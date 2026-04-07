@@ -1,0 +1,47 @@
+@let serviceList = services();
+<div class="container">
+    <h2>Servicios</h2>
+    <button (click)="openCloseFormModal()">Agregar servicio</button>
+</div>
+<section class="row-container">
+    @for (item of serviceList; track item.id) {
+    <div class="row">
+        <div class="data-container">
+            <div class="data">
+                <h5>Nombre</h5>
+                <h3>{{item.title}}</h3>
+            </div>
+            <div class="data">
+                <h5>Código</h5>
+                <h3>{{item.code}}</h3>
+            </div>
+            <div class="data">
+                <h5>Capacidad</h5>
+                <h3>{{item.capacity}}</h3>
+            </div>
+            <div class="data">
+                <h5>Duración(Horas/Minutos)</h5>
+                <h3>{{item.duration}}</h3>
+            </div>
+            <div class="data">
+                <h5>Precio</h5>
+                <h3>{{item.price}}</h3>
+            </div>
+            <div class="data">
+                <h5>Estado</h5>
+                <h3>{{item.statusId}}</h3>
+            </div>
+            <div class="data">
+                <button (click)="openUpdateFormModal(item)">Actualizar</button>
+            </div>
+        </div>
+    </div>
+    }
+</section>
+@if(formModal()){
+<app-modal (closeModalAction)="closeFormModal()" [data]="formModalTemplate()" modalTitle="Formulario de Servicio">
+    <ng-template #formTemplate>
+        <app-service-form [service]="serviceSelected()" (emitService)="submit($event)" />
+    </ng-template>
+</app-modal>
+}

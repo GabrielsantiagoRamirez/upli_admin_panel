@@ -1,0 +1,15 @@
+{
+  "/api-upli": {
+    "target": "https://upli.cl",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/api-upli": ""
+    }
+  },
+  "/api": {
+    "target": "http://localhost:5298",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

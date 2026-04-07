@@ -1,0 +1,14 @@
+<div class="form">
+    <form [formGroup]="formLogin" (ngSubmit)="login()">
+        <h3>Ingresa con tu cuenta</h3>
+        <div class="inputBox">
+            <input type="text" formControlName="user">
+            <span class="inputPlaceholder">Usuario</span>
+        </div>
+        <div class="inputBox">
+            <input [type]="showPasswordAction() ? 'password' : 'text'" formControlName="password">
+            <span class="inputPlaceholder">Contraseña</span>
+        </div>
+        <button type="submit" [disabled]="formLogin.invalid">Ingresar</button>
+    </form>
+</div>

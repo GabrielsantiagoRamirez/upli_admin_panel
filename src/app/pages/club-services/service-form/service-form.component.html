@@ -1,0 +1,34 @@
+<form [formGroup]="serviceForm" (ngSubmit)="submit()">
+    <button type="submit" [disabled]="serviceForm.invalid">Guardar</button>
+    <div class="inputBox">
+        <input type="text" formControlName="title">
+        <span class="inputPlaceholder">Nombre</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="code">
+        <span class="inputPlaceholder">Código(Opcional)</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="description">
+        <span class="inputPlaceholder">Descripción</span>
+    </div>
+    <div class="inputBox">
+        <input type="number" formControlName="capacity">
+        <span class="inputPlaceholder">Capacidad</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="duration">
+        <span class="inputPlaceholder">Duración(Horas/Minutos)</span>
+    </div>
+    <div class="inputBox">
+        <input type="number" formControlName="price">
+        <span class="inputPlaceholder">Precio</span>
+    </div>
+    <div class="inputBox">
+        <select formControlName="statusId">
+            <option value="1">Activo</option>
+            <option value="2">Inactivo</option>
+        </select>
+        <span class="inputPlaceholder">Estado</span>
+    </div>
+</form>

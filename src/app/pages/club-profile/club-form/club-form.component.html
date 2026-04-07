@@ -1,0 +1,59 @@
+<form [formGroup]="clubForm" (ngSubmit)="submit()">
+    <button type="submit" [disabled]="clubForm.invalid">Guardar</button>
+    <div class="inputBox">
+        <input type="text" formControlName="name">
+        <span class="inputPlaceholder">Nombre</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="description">
+        <span class="inputPlaceholder">Descripción</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="identityDocument">
+        <span class="inputPlaceholder">Registro comercial</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="phone">
+        <span class="inputPlaceholder">Teléfono</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="whatsapp">
+        <span class="inputPlaceholder">WhatsApp</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="schedule">
+        <span class="inputPlaceholder">Horario</span>
+    </div>
+    <div class="inputBox">
+        <select formControlName="category">
+            @for (item of categories(); track item.id) {
+            <option [value]="item.id">{{item.name}}</option>
+            }
+        </select>
+        <span class="inputPlaceholder">Categoría</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="address">
+        <span class="inputPlaceholder">Dirección</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="latitude">
+        <span class="inputPlaceholder">Latitud</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="longitude">
+        <span class="inputPlaceholder">Longitud</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="country">
+        <span class="inputPlaceholder">Pais</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="state">
+        <span class="inputPlaceholder">Departamento/Estado</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="city">
+        <span class="inputPlaceholder">Ciudad/Municipio</span>
+    </div>
+</form>

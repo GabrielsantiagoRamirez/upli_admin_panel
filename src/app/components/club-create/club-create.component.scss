@@ -1,0 +1,155 @@
+.custom-marker-container {
+  background: transparent !important;
+  border: none !important;
+  
+  .custom-marker-pin {
+    position: relative;
+    width: 30px;
+    height: 42px;
+    
+    .marker-inner {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 20px;
+      background-color: #ff4444;
+      border: 3px solid white;
+      border-radius: 50%;
+      box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.3),
+        0 0 0 4px rgba(255, 68, 68, 0.2);
+      z-index: 1000;
+    }
+    
+    &::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 12px solid #ff4444;
+      z-index: 999;
+    }
+    
+    .marker-shadow {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 8px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      filter: blur(2px);
+    }
+  }
+}
+
+@keyframes markerAppear {
+  0% {
+    transform: translateX(-50%) scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.2);
+  }
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 1;
+  }
+}
+
+.custom-marker-container .marker-inner {
+  animation: markerAppear 0.3s ease-out;
+}
+
+@keyframes bounce {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-8px);
+  }
+}
+
+.marker-bounce .marker-inner {
+  animation: bounce 0.5s ease-in-out 2;
+}
+
+.leaflet-control-locate {
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    background: #f4f4f4;
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+#map {
+  height: 400px;
+  width: 100%;
+  z-index: 1;
+  
+  .leaflet-container {
+    font-family: inherit;
+  }
+}
+
+.map-modal {
+  .modal-content {
+    max-width: 800px;
+    
+    #map {
+      border-radius: 8px;
+      overflow: hidden;
+    }
+  }
+}
+
+.btn-location{
+  background-color: #d96405; 
+  color: white;
+}
+
+.btn-location:hover {
+  background-color: #b85304; 
+  color: white;
+}
+
+.btn-confirm{
+  background-color: #d96405; 
+  color: white;
+}
+
+.btn-confirm:hover {
+  background-color: #b85304; 
+  color: white;
+}
+
+.btn-save{
+  background-color: #d96405; 
+  color: white;
+}
+
+.btn-save:hover {
+  background-color: #b85304; 
+  color: white;
+}

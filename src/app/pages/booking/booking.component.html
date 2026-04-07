@@ -1,0 +1,41 @@
+<div class="container">
+    @if (!isUserLogged()){
+    <h2 style="justify-self: center;">¡Ingresa a tu cuenta para continuar!</h2>
+    <section class="container container-login">
+        <app-login />
+        <div class="separator"></div>
+        <app-sign-up />
+    </section>
+    }
+    @else {
+    <h2>Reserva de {{service()?.title}} para {{user().name}}</h2>
+    <!-- Resumen de la reserva -->
+    <section class="booking-summary">
+        <h3>Resumen del Servicio</h3>
+        <p><strong>Servicio:</strong> {{ service()?.title }}</p>
+        <p><strong>Descripción:</strong> {{ service()?.description }}</p>
+        <p><strong>Precio:</strong> ${{ service()?.price }}</p>
+        <p><strong>Duración:</strong> {{ service()?.duration }} Hrs</p>
+    </section>
+
+    <!-- Formulario de reserva -->
+    <section class="booking-form">
+        <h3>Selecciona la Fecha y Hora</h3>
+        <form (ngSubmit)="submitBooking()">
+            <div class="inputBox">
+                <input type="date" [(ngModel)]="bookingDate" [ngModelOptions]="{standalone: true}" />
+                <span class="inputPlaceholder">Fecha</span>
+            </div>
+            <div class="inputBox">
+                <input type="time" [(ngModel)]="bookingTime" [ngModelOptions]="{standalone: true}" step="3600" />
+                <span class="inputPlaceholder">Hora</span>
+            </div>
+            <div class="inputBox">
+                <input type="number" [(ngModel)]="peopleNumber" [ngModelOptions]="{standalone: true}" />
+                <span class="inputPlaceholder">Cantidad</span>
+            </div>
+            <button type="submit">Reservar</button>
+        </form>
+    </section>
+    }
+</div>

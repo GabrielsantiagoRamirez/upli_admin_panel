@@ -1,0 +1,145 @@
+.club-page {
+  padding: 2rem;
+  color: white;
+
+  
+
+  .club-list {
+    list-style: none;
+    padding: 0;
+
+    li {
+      background: #1f1f1f;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      border-radius: 5px;
+      border-left: 4px solid #ff4d4d;
+    }
+  }
+}
+
+.club-form-sidebar {
+  position: fixed;
+  top: 0;
+  right: -100%;
+  width: 300px;
+  height: 100%;
+  background: #330000;
+  padding: 2rem;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.4);
+  transition: right 0.3s ease;
+  z-index: 1000;
+
+  &.open {
+    right: 0;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    input {
+      padding: 0.5rem;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background-color: #fff;
+      color: #000;
+    }
+
+    button {
+      background-color: #ff4d4d;
+      border: none;
+      padding: 0.5rem;
+      border-radius: 4px;
+      color: white;
+      cursor: pointer;
+    }
+  }
+
+  .close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: transparent;
+    color: white;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+  }
+}
+
+.club-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 2rem;
+  background-color: #1f1f1f;
+  color: white;
+  border-radius: 6px;
+  overflow: hidden;
+
+  thead {
+    background-color: #330000;
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: #ff4d4d;
+    }
+  }
+
+  .ttbody {
+    .trr {
+      border-bottom: 1px solid #333;
+
+      &:hover {
+        background-color: #292929;
+      }
+
+      td {
+        padding: 0.8rem 1rem;
+      }
+
+      .status-badge {
+        display: inline-block;
+        padding: 0.3rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        text-align: center;
+        background-color: #555;
+        color: white;
+
+        &.active {
+          background-color: #24d57c;
+          color: black;
+        }
+      }
+    }
+  }
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.add-club-btn {
+  width: 12%;
+  height: 40px;
+  background-color: #ff00008c; 
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.add-club-btn:hover {
+  background-color: #7a1f1f; 
+}
+
+.card{
+background-color: #1e1e1e;
+}

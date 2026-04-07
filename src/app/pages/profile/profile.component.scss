@@ -1,0 +1,23 @@
+.container-app {
+    display: flex;
+    justify-content: center;
+}
+
+.separator {
+    width: 5px;
+    background-color: var(--main-color);
+    height: auto;
+    margin: 10px;
+    border-radius: 10px;
+}
+
+@media screen and (max-width: 811px) {
+    .container-app{
+        display: grid;
+    }
+
+    .separator {
+        width: auto;
+        height: 5px;
+    }
+}

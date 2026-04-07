@@ -1,0 +1,28 @@
+<div class="container ">
+  <div class="switch-selector mt-24 mb-4">
+    <button
+      [class.active]="userType === 'club'"
+      (click)="selectType('club')"
+    >
+      Club
+    </button>
+    <button
+      [class.active]="userType === 'cliente'"
+      (click)="selectType('cliente')"
+    >
+      Cliente
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="login()">
+    <h3>Login de {{ userType }}</h3>
+
+    <app-input placeHolder="Usuario" formControlName="user" />
+    <app-input placeHolder="Contraseña" formControlName="password" type="password" />
+
+    <button [disabled]="form.invalid">Ingresar</button>
+
+    <span><b>Regístrate con nosotros y disfruta <br />de nuestros servicios</b></span>
+    <button class="secondary" type="button" (click)="goToRegister()">Registrarse</button>
+  </form>
+</div>

@@ -1,0 +1,22 @@
+<form [formGroup]="eventForm" (ngSubmit)="submit()">
+    <button type="submit" [disabled]="eventForm.invalid">Guardar</button>
+    <div class="inputBox">
+        <input type="text" formControlName="title">
+        <span class="inputPlaceholder">Nombre</span>
+    </div>
+    <div class="inputBox">
+        <input type="text" formControlName="description">
+        <span class="inputPlaceholder">Descripción</span>
+    </div>
+    <div class="inputBox">
+        <input type="datetime-local" formControlName="startDate">
+        <span class="inputPlaceholder">Fecha del evento</span>
+    </div>
+    <div class="inputBox">
+        <select formControlName="statusId">
+            <option value="1">Activo</option>
+            <option value="2">Inactivo</option>
+        </select>
+        <span class="inputPlaceholder">Estado</span>
+    </div>
+</form>

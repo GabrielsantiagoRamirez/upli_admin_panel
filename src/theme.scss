@@ -1,0 +1,44 @@
+:root {
+    --app-container: #030004;
+    --main-color: #FFFFFF;
+    --secundary-container: #3D3E5C;
+
+    --border-radius: 20px;
+
+    // --primaryColor: #D451F4;
+    // --primaryShade1: #759695;
+    // --primaryShade2: #95bbba;
+
+    --primaryColor: #f45151;
+    --secondaryColor: #480e0e;
+
+    // --primaryColor: #D451F4;
+    // --secondaryColor: #240E48;
+
+    // --secondaryColor: #240E48;
+    // --secondaryShade1: #d3b896;
+    // --secondaryShade2: #ebd3b7;
+
+    // --accentColor: #0086A4;
+    // --accentShade1: #e0f2f1;
+    // --accentShade2: #b2dfdb;
+
+    --errorColor: #bd2c2c;
+    --errorShade1: #ddaeae;
+    --errorShade2: #f3dcdc;
+
+    // --gradient1: #e5c2b6;
+    // --gradient2: #ddaabe;
+    // --gradient3: #aacad6;
+    // --gradient4: #a6d8cc;
+
+    --success: #114619;
+    --error: #5e1616;
+    --info: #0f3650;
+    --warning: #535a16;
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+        filter: invert(1);
+    }
+}

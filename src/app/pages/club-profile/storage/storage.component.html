@@ -1,0 +1,10 @@
+<div class="container">
+    <h3>{{club().name ?? 'Test'}}</h3>
+    <span><b>Sube tu logo</b></span>
+    <input id="file" type="file" accept="image/*" (change)="selectUploadImage($event)">
+    <label for="file" style="margin: 10px;" class="file">Cargar</label>
+    <img [ngSrc]="getCDNImage()" (error)="onImageError($event)" alt="Logo" width="200" height="200" priority />
+    <span><b>Subir Pdf con registro comercial</b></span>
+    <input id="file2" type="file" accept="application/pdf" (change)="selectUploadImage($event, true)">
+    <label for="file2" style="margin: 10px;" class="file">Cargar</label>
+</div>

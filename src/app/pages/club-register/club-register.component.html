@@ -1,0 +1,15 @@
+<div class="container">
+
+
+  <form [formGroup]="form" *ngIf="step === 1" (ngSubmit)="sendVerificationCode()">
+    <h3>¡Regístrate y agrega los clubs<br /> que desees aparezcan en las<br /> búsquedas de los viajeros!</h3>
+    <app-input placeHolder="Nombre" formControlName="name" />
+    <app-input placeHolder="Apellido" formControlName="lastName" />
+    <app-input placeHolder="Correo" formControlName="email" />
+    <app-input placeHolder="Teléfono" formControlName="phone" />
+    <app-input placeHolder="Contraseña" formControlName="password" type="password" />
+    <button [disabled]="form.invalid">Enviar código</button>
+  </form>
+
+
+</div>

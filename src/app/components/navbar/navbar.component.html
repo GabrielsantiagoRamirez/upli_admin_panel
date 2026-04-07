@@ -1,0 +1,22 @@
+<main class="main-content">
+  <header class="header">
+    <div class="login" *ngIf="!isLoggedIn()" routerLink="/club-login">
+      Login
+    </div>
+    <span *ngIf="isLoggedIn()" class="welcome-text"
+      >Hola!, {{ getUserName() }}
+      <!-- ({{ getUserRole() }}) --></span
+    >
+
+    <div *ngIf="isLoggedIn()" class="profile-wrapper">
+      <button class="profile-icon" (click)="toggleProfileMenu()">👤</button>
+
+      <div class="profile-menu" *ngIf="showProfileMenu">
+        <button (click)="logout()">Cerrar sesión</button>
+        <button (click)="logout()">Opcion 1</button>
+        <button (click)="logout()">Opcion 2</button>
+        <button (click)="logout()">Opcion 3</button>
+      </div>
+    </div>
+  </header>
+</main>

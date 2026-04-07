@@ -1,0 +1,8 @@
+<div class="container">
+    <form [formGroup]="form" (submit)="login()">
+        <h3>Login de administrador</h3>
+        <app-input placeHolder="Usuario" formControlName="user" />
+        <app-input placeHolder="Contraseña" formControlName="password" type="password" />
+        <button [disabled]="form.invalid">Ingresar</button>
+    </form>
+</div>

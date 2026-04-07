@@ -1,0 +1,45 @@
+@let clubInfo = this.club();
+<div class="container">
+    <h2>Reservas de {{clubInfo?.name}}</h2>
+    <section class="row-container">
+        <h2>Reservas</h2>
+        @for (item of bookingList(); track item.id) {
+        <div class="row">
+            <div class="data-container">
+                <div class="data">
+                    <h5>Usuario</h5>
+                    <h3>{{item.client?.name}}</h3>
+                </div>
+                <div class="data">
+                    <h5>Servicio</h5>
+                    <h3>{{item.service?.title}}</h3>
+                </div>
+                <div class="data">
+                    <h5>Capacidad</h5>
+                    <h3>{{item.peopleNumber}}</h3>
+                </div>
+                <div class="data">
+                    <h5>Precio</h5>
+                    <h3>{{item.service?.price}}</h3>
+                </div>
+                <div class="data">
+                    <h5>Fecha</h5>
+                    <h3>{{item.bookingDate | date:'medium'}}</h3>
+                </div>
+                <div class="data">
+                    <h5>Estado</h5>
+                    <h3 class="badge">{{item.statusId | status}}</h3>
+                </div>
+                @if (item.statusId < 3 && !isBookingExpired(item.bookingDate)) {
+                <div class="data">
+                    <button (click)="updateBookingStatus(item, 1)">Aceptar</button>
+                </div>
+                <div class="data">
+                    <button (click)="updateBookingStatus(item, 2)" class="secundary">Rechazar</button>
+                </div>
+                }
+            </div>
+        </div>
+        }
+    </section>
+</div>

@@ -1,0 +1,71 @@
+<!-- Vista solo para mobil -->
+<div class="block lg:hidden">
+  <div class="swiper mySwiper w-full max-w-7xl mx-auto mt-8 rounded-xl overflow-hidden">
+    <div class="swiper-wrapper">
+      <div
+        class="swiper-slide flex flex-col lg:flex-row items-center justify-between bg-neutral-900 text-white h-[400px] lg:h-[400px]"
+        *ngFor="let event of events"
+      >
+        <div class="flex-[0.4] py-6 h-full flex flex-col justify-center px-6">
+          <p class="uppercase text-neutral-400">Exclusivo en línea</p>
+          <h2 class="text-4xl font-bold text-pink-500 mb-2">{{ event.title }}</h2>
+          <p class="text-lg text-neutral-300 mb-4">{{ event.description }}</p>
+          <a
+            *ngIf="event.image"
+            [href]="event.image"
+            target="_blank"
+            class="bg-pink-500 text-white px-6 py-2 rounded-md hover:bg-pink-600 transition text-center"
+          >
+            Ver Más
+          </a>
+        </div>
+        <div class="flex-[1.0] h-full w-full">
+          <img
+            [attr.src]="event.image"
+            alt="Banner"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Vista solo para pc -->
+<div class="hidden lg:block">
+  <div class="swiper mySwiper w-full max-w-7xl mx-auto mt-8 rounded-xl overflow-hidden">
+    <div class="swiper-wrapper">
+      <div
+        class="swiper-slide flex flex-col lg:flex-row items-center justify-between bg-neutral-900 text-white h-[300px] lg:h-[250px] p-0 relative"
+        *ngFor="let event of events"
+      >
+        <div
+          class="flex-[0.3] px-6 lg:px-12 py-8 h-full flex flex-col justify-center z-10 bg-neutral-800 bg-neutral-900"
+          style="
+            border-top-right-radius: 180px;
+            border-bottom-right-radius: 180px;
+          "
+        >
+          <p class="uppercase text-neutral-400">Exclusivo en línea</p>
+          <h2 class="text-4xl font-bold text-pink-500 mb-2">{{ event.title }}</h2>
+          <p class="text-lg text-neutral-300 mb-4">{{ event.description }}</p>
+          <a
+            *ngIf="event.action"
+            [href]="event.action"
+            target="_blank"
+            class="bg-pink-500 text-white px-6 py-2 rounded-md hover:bg-pink-600 transition w-[150px] text-center"
+          >
+            Ver Más
+          </a>
+        </div>
+        <div class="absolute right-0 top-0 w-[74%] z-0">
+          <img
+            [attr.src]="event.image"
+            alt="Banner"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,54 @@
+@let clubInfo = club();
+<div class="container">
+  <section class="club-profile">
+    <div class="club-header">
+      <img [ngSrc]="getCDNImage()" alt="Logo del Club" class="club-logo" priority width="100" height="100" (error)="onImageError($event)">
+      <div class="club-info">
+        <h1>{{ clubInfo?.name }}</h1>
+        <p class="club-description">{{ clubInfo?.description }}</p>
+        <div class="club-details">
+          <p><strong>Teléfono:</strong> {{ clubInfo?.phone }}</p>
+          <p><strong>Dirección:</strong> {{ clubInfo?.address }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="club-map">
+    @if (clubInfo) {
+    <h3>Ubicación</h3>
+    <app-map-simple [lat]="clubInfo.latitude ?? 0" [lng]="clubInfo.longitude ?? 0"
+      [clubName]="clubInfo.name ?? 'Club'" />
+    }
+  </section>
+  <div>
+    <h3>Servicios</h3>
+    @if (!clubInfo?.services || clubInfo?.services?.length === 0) {
+    <div>No hay servicios registrados</div>
+    }
+  </div>
+  <section class="card-container">
+    @for (item of clubInfo?.services; track item.id) {
+    <div class="card">
+      <h4>{{ item.title }}</h4>
+      <p>{{ item.description }}</p>
+      <p>Capacidad: {{item.capacity}}</p>
+      <p>Duración: {{item.duration}}</p>
+      <p>Precio: {{item.price}}</p>
+      <button (click)="goToBooking(item)">Reservar</button>
+    </div>
+    }
+  </section>
+  <section>
+    <h3>Eventos</h3>
+    @if (!clubInfo?.events || clubInfo?.events?.length === 0) {
+    <div>No hay eventos registrados</div>
+    }
+    @for (item of clubInfo?.events; track item.id) {
+    <div class="card">
+      <h4>{{ item.title }}</h4>
+      <p>{{ item.description }}</p>
+      <p>Fecha: {{item.startDate | date: 'dd/MM/yyyy, h:mm a'}}</p>
+    </div>
+    }
+  </section>
+</div>

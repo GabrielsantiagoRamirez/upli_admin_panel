@@ -1,0 +1,15 @@
+<div class="verification-form">
+  <h2>Verifica tu correo</h2>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <label>Correo electrónico</label>
+    <input type="email" [value]="email" disabled />
+
+    <label>Código de verificación</label>
+    <input type="text" formControlName="code" required />
+
+    <button type="submit" [disabled]="form.invalid">Verificar</button>
+  </form>
+
+  <p *ngIf="message" [style.color]="success ? 'green' : 'red'">{{ message }}</p>
+</div>

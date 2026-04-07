@@ -1,0 +1,25 @@
+<div class="email-confirmation-container">
+  <div class="email-card">
+    <h2>Confirmación de correo</h2>
+    <p>Hemos enviado un codigo de verificación a tu correo electrónico.</p>
+    <p class="email-text">{{ userEmail }}</p>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <p>
+        Por favor revisa tu bandeja de entrada y ingresa el codigo para activar
+        tu cuenta.
+      </p>
+
+      <label>Código de verificación</label>
+      <input type="text" formControlName="code" required />
+      <div class="button-container">
+        <button type="submit" [disabled]="form.invalid">Verificar</button>
+        <button class="resend-btn" (click)="resendEmail()">
+          Reenviar correo
+        </button>
+      </div>
+    </form>
+    <p *ngIf="message" class="confirmation-message">{{ message }}</p>
+
+    <p *ngIf="message" class="confirmation-message">{{ message }}</p>
+  </div>
+</div>

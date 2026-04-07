@@ -1,0 +1,77 @@
+.email-confirmation-container {
+  display: flex;
+  
+  justify-content: center;
+  align-items: center;
+  background-color: #0e090b;
+}
+
+.email-card {
+  background-color: #4a1511;
+  color: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.email-card h2 {
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+.email-card p {
+  margin: 10px 0;
+}
+
+.email-text {
+  font-weight: bold;
+  color: #ff7575;
+}
+
+.resend-btn {
+
+  background-color: #ef4c56;
+  color: white;
+ 
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.resend-btn:hover {
+  background-color: #d93d47;
+}
+
+.confirmation-message {
+  margin-top: 15px;
+  color: #b7e4c7;
+}
+
+.button-container {
+  display: flex;
+  gap: 10px; 
+  margin-top: 1rem;
+}
+
+.button-container button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+form {
+  width: 100%;
+  padding: 8px;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+
+
+

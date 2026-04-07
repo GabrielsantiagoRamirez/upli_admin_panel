@@ -1,0 +1,99 @@
+.container {
+    min-height: 100vh;
+}
+
+.container-login {
+    display: flex;
+    justify-content: center;
+}
+
+.separator {
+    width: 5px;
+    background-color: var(--main-color);
+    height: auto;
+    margin: 10px;
+    border-radius: 10px;
+}
+
+@media screen and (max-width: 811px) {
+    .container {
+        display: grid;
+    }
+
+    .separator {
+        width: auto;
+        height: 5px;
+    }
+}
+
+// ------------------------------------------------------------------ 
+/* Resumen de la reserva */
+.booking-summary {
+    // background: #f9f9f9;
+    background-color: var(--secondaryColor);
+    // border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  
+  .booking-summary p {
+    margin: 5px 0;
+    // color: #555;
+  }
+  
+  /* Formulario de reserva */
+  .booking-form {
+    // background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+  }
+  
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    // color: #333;
+    margin-bottom: 8px;
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+  
+  .form-group input:focus {
+    border-color: #007bff;
+    outline: none;
+  }
+  
+  /* Botón de reserva */
+  .btn-primary {
+    display: block;
+    width: 100%;
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    text-align: center;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  
+  .btn-primary:hover {
+    background-color: #0056b3;
+    transform: translateY(-2px);
+  }
