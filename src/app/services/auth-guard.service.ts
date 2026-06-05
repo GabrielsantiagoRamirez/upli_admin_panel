@@ -3,6 +3,7 @@ import { ActivatedRouteSnapshot, Route, Router, RouterStateSnapshot, UrlSegment,
 import { UserService } from './user.service';
 import { Observable } from 'rxjs';
 import { RolEnum } from '../interfaces/rol-enum';
+import { AdminSessionService } from '../core/admin-api/admin-session.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +12,7 @@ export class AuthGuardService {
 
   #router = inject(Router);
   #userService = inject(UserService);
+  #adminSessionService = inject(AdminSessionService);
 
   canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree
 
@@ -35,10 +37,14 @@ export class AuthGuardService {
   canLoad(
     route: Route,
     segments: UrlSegment[]): Observable<boolean> | Promise<boolean> | boolean {
-    return true;
+    return this.#adminSessionService.canAccessAdminPanel();
   }
 
   checkUserLogin(route: ActivatedRouteSnapshot, url: any): boolean {
+    if (this.#adminSessionService.canAccessAdminPanel()) {
+      return true;
+    }
+
     if (this.getToken(route.data.role)) {
       const user = this.getUser(route.data.role);
       if (route.data.role && user && route.data.role.indexOf(user.role) === -1) {
@@ -74,8 +80,8 @@ export class AuthGuardService {
     if (role.some(x => x == RolEnum.Client))
       return 'login';
     else if (role.some(x => x == RolEnum.ClubUser))
-      return 'login-club';
+      return 'admin/login';
     else
-      return 'login-admin';
+      return 'admin/login';
   }
 }

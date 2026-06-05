@@ -49,9 +49,7 @@ export class AppComponent {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event: any) => {
-        this.showHeader = !event.url.includes('/club-profile');
-        this.showHeader = !event.url.includes('/club');
-        
+        this.showHeader = !event.url.includes('/admin');
       });
 
     effect((onCleanup) => {

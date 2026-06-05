@@ -10,7 +10,7 @@ export const environment = {
     },
     CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/la-barra-f3806.firebasestorage.app/o/',
     CDNMediaToken: '?alt=media&token=860f98d0-97c7-416a-b355-5b226af4e649',
-    apiUrl: "http://localhost:5298/api/",
+    apiUrl: "/api/",
     //apiUrl: "https://hugo2555-002-site1.ltempurl.com/api/"
     //apiUrl: "https://localhost:7130/api/"
 };
