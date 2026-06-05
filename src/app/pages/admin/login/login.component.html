@@ -1,8 +1,32 @@
-<div class="container">
+<div class="auth-shell">
+  <section class="auth-card">
+    <div class="brand-head">
+      <img src="/logo.png" alt="CIERVO logo" />
+      <div>
+        <p class="brand">CIERVO</p>
+        <h2>Acceso administrativo</h2>
+      </div>
+    </div>
+
+    <p class="subtitle">Gestiona negocios, eventos y operaciones desde un panel ejecutivo.</p>
     <form [formGroup]="form" (submit)="login()">
-        <h3>Login de administrador</h3>
-        <app-input placeHolder="Usuario" formControlName="user" />
-        <app-input placeHolder="Contraseña" formControlName="password" type="password" />
-        <button [disabled]="form.invalid">Ingresar</button>
+      <label>Tipo de cuenta</label>
+      <select formControlName="accountKind">
+        <option value="PlatformAdmin">Super Admin</option>
+        <option value="BusinessUser">Dueno de negocio</option>
+      </select>
+
+      <label>Usuario</label>
+      <app-input placeHolder="Ingresa tu usuario" formControlName="user" />
+
+      <label>Contraseña</label>
+      <app-input
+        placeHolder="Ingresa tu contraseña"
+        formControlName="password"
+        type="password"
+      />
+
+      <button [disabled]="form.invalid">Entrar al panel</button>
     </form>
+  </section>
 </div>

@@ -1,0 +1,64 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SERVICES</p>
+    <h1>Servicios</h1>
+    <p>Configuracion y control del catalogo de servicios premium.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Servicios por negocio</h3>
+    @if (canSelectBusiness()) {
+    <div class="filters">
+      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
+      <button type="button" (click)="loadServices()">Cargar servicios</button>
+    </div>
+    } @else {
+    <div class="filters">
+      <button type="button" (click)="loadServices()">Actualizar servicios</button>
+    </div>
+    }
+
+    @if (usingLegacyListEndpoint()) {
+    <p class="legacy-note">
+      Aviso tecnico: este modulo no debe usar endpoints legacy.
+    </p>
+    }
+
+    <div class="editor">
+      <input type="text" [(ngModel)]="servicePayload.name" placeholder="Nombre servicio" />
+      <input type="text" [(ngModel)]="servicePayload.description" placeholder="Descripcion" />
+      <input type="number" [(ngModel)]="servicePayload.price" placeholder="Precio" />
+      <input type="text" [(ngModel)]="selectedServiceId" placeholder="serviceId para editar" />
+      <div class="actions">
+        <button type="button" (click)="createService()">Crear</button>
+        <button type="button" class="ghost-btn" (click)="updateService()">Editar</button>
+      </div>
+    </div>
+
+    @if (loading()) {
+    <div class="loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Procesando servicios...</p>
+    </div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (services().length === 0) {
+    <div class="admin-empty-state">No hay servicios para el negocio seleccionado.</div>
+    } @else {
+    <div class="list-wrap">
+      @for (service of services(); track service.id) {
+      <article class="service-item">
+        <div>
+          <h4>{{ service.title || ('Servicio #' + service.id) }}</h4>
+          <p>{{ service.description || '-' }}</p>
+        </div>
+        <div class="actions">
+          <span class="admin-badge">ID {{ service.id }}</span>
+          <button type="button" class="small ghost-btn" (click)="deleteService(service.id!)">Eliminar</button>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </section>
+</section>

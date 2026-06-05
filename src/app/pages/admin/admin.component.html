@@ -1,6 +1,89 @@
-@if (!isUserLogged()) {
-<app-login />
-}
-@else {
-<app-club-list />
-}
+<section class="dashboard">
+  <header class="hero admin-card">
+    <div>
+      <p class="kicker">CIERVO EXECUTIVE PANEL</p>
+      <h1>Dashboard Administrativo</h1>
+      <p>Vista general del estado operacional y comercial de la plataforma.</p>
+    </div>
+    <span class="admin-badge">En linea</span>
+  </header>
+
+  @if (loading()) {
+  <section class="admin-card loading-state">
+    <div class="admin-loader"></div>
+    <p>Cargando dashboard...</p>
+  </section>
+  } @else if (error()) {
+  <section class="admin-card">
+    <div class="admin-empty-state">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="loadDashboardData()">Reintentar</button>
+    </div>
+  </section>
+  } @else {
+  <section class="metrics-grid">
+    @if (metrics().length === 0) {
+    <article class="admin-card admin-empty-state">Sin metricas disponibles.</article>
+    } @else { @for (metric of metrics(); track metric[0]) {
+    <article class="metric admin-card">
+      <p>{{ metric[0] }}</p>
+      <h3>{{ metric[1] }}</h3>
+      <small>Dato en tiempo real</small>
+    </article>
+    } }
+  </section>
+
+  <section class="admin-card">
+    <h3>Actividad reciente</h3>
+    @if (activity().length === 0) {
+    <div class="admin-empty-state">No hay actividad reciente.</div>
+    } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Registro</th>
+            <th>Detalle</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of activity(); track $index) {
+          <tr>
+            <td>#{{ $index + 1 }}</td>
+            <td>{{ item | json }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Eventos (dashboard)</h3>
+      @if (events().length === 0) {
+      <div class="admin-empty-state">Sin eventos para mostrar.</div>
+      } @else {
+      <ul>
+        @for (event of events(); track $index) {
+        <li>{{ event | json }}</li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Vakupli</h3>
+      @if (vakupli().length === 0) {
+      <div class="admin-empty-state">Sin datos de vakupli.</div>
+      } @else {
+      <ul>
+        @for (item of vakupli(); track $index) {
+        <li>{{ item | json }}</li>
+        }
+      </ul>
+      }
+    </article>
+  </section>
+  }
+</section>

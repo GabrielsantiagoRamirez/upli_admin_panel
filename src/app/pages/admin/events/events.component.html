@@ -1,0 +1,53 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">EVENTS</p>
+    <h1>Eventos</h1>
+    <p>Panel para publicaciones, control y calendarizacion de eventos.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Eventos por negocio</h3>
+    @if (canSelectBusiness()) {
+    <div class="filters">
+      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
+      <button type="button" (click)="loadEvents()">Cargar eventos</button>
+    </div>
+    } @else {
+    <div class="filters">
+      <button type="button" (click)="loadEvents()">Actualizar eventos</button>
+    </div>
+    }
+
+    @if (usingLegacyListEndpoint()) {
+    <p class="legacy-note">
+      Aviso tecnico: este modulo no debe usar endpoints legacy.
+    </p>
+    }
+
+    @if (loading()) {
+    <div class="loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Cargando eventos...</p>
+    </div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (events().length === 0) {
+    <div class="admin-empty-state">No hay eventos para el negocio seleccionado.</div>
+    } @else {
+    <div class="list-wrap">
+      @for (event of events(); track event?.id ?? $index) {
+      <article class="event-item">
+        <div>
+          <h4>{{ event?.title || ('Evento #' + (event?.id || $index)) }}</h4>
+          <p>{{ event | json }}</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="small" (click)="publishEvent(event?.id)">Publicar</button>
+          <button type="button" class="small ghost-btn" (click)="cancelEvent(event?.id)">Cancelar</button>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </section>
+</section>

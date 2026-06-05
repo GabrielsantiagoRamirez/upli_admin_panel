@@ -2,9 +2,11 @@ import { Component, inject } from '@angular/core';
 import { InputComponent } from '../../../components/input/input.component';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../services/alert.service';
-import { UserService } from '../../../services/user.service';
-import { LoginService } from '../../../services/login.service';
-import { LoginResponse } from '../../../interfaces/login-response';
+import { Router } from '@angular/router';
+import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
+import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 
 @Component({
   selector: 'app-login',
@@ -15,25 +17,72 @@ import { LoginResponse } from '../../../interfaces/login-response';
 export class LoginComponent {
 
   #alertService = inject(AlertService);
-  #userService = inject(UserService);
-  #loginService = inject(LoginService);
+  #authService = inject(AdminAuthService);
+  #apiErrorService = inject(ApiErrorService);
+  #businessesService = inject(AdminBusinessesService);
+  #sessionService = inject(AdminSessionService);
+  #router = inject(Router);
 
   form: FormGroup = inject(FormBuilder).group({
+    accountKind: ['PlatformAdmin', Validators.required],
     user: ['', Validators.required],
     password: ['', Validators.required]
   });
 
   login() {
+    if (this.form.invalid) return;
+
     this.#alertService.loadingStatus(true);
-    this.#loginService.clubLogin(this.form.value).subscribe({
-      next: (data) => data.status ? this.finishLogin(data.value) : this.#alertService.displayError(data.msg),
-      error: (ex) => this.#alertService.displayError(ex.message)
+    const { accountKind, user, password } = this.form.value;
+    const request = { user, password };
+    const login$ = accountKind === 'BusinessUser'
+      ? this.#authService.businessLogin(request)
+      : this.#authService.adminLogin(request);
+
+    login$.subscribe({
+      next: (data) => {
+        if (data.status === false) {
+          this.#alertService.loadingStatus(false);
+          this.#alertService.displayError(data.message ?? data.msg ?? 'No se pudo iniciar sesion.');
+          return;
+        }
+        if (accountKind === 'BusinessUser' && !this.#sessionService.getBusinessId()) {
+          this.loadBusinessContextAndFinish();
+          return;
+        }
+        this.finishLogin();
+      },
+      error: (ex) => {
+        this.#alertService.loadingStatus(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+      }
     });
   }
 
-  finishLogin(user: LoginResponse) {
-    this.#userService.setUser(user);
+  finishLogin() {
     this.#alertService.loadingStatus();
+    this.#router.navigate(['/admin/dashboard']);
+  }
+
+  private loadBusinessContextAndFinish() {
+    this.#businessesService.getBusinesses().subscribe({
+      next: (response) => {
+        const businesses = (response.value ?? response.data ?? []) as Array<{ id?: number | string }>;
+        const businessId = businesses[0]?.id;
+        if (!businessId) {
+          this.#alertService.loadingStatus(false);
+          this.#alertService.displayError('No se encontro un negocio asociado a esta cuenta.');
+          return;
+        }
+
+        this.#sessionService.updateSession({ businessId });
+        this.finishLogin();
+      },
+      error: (ex) => {
+        this.#alertService.loadingStatus(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+      }
+    });
   }
 
 }

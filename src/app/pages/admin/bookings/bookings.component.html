@@ -1,0 +1,60 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">BOOKINGS</p>
+    <h1>Reservas</h1>
+    <p>Monitoreo de reservas por negocio con foco en cumplimiento operativo.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Consultar reservas por negocio</h3>
+    @if (canSelectBusiness()) {
+    <div class="filters">
+      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
+      <button type="button" (click)="loadBookings()">Cargar reservas</button>
+    </div>
+    } @else {
+    <div class="filters">
+      <button type="button" (click)="loadBookings()">Actualizar reservas</button>
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Cargando reservas...</p>
+    </div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (bookings().length === 0) {
+    <div class="admin-empty-state">
+      No hay reservas para el negocio seleccionado.
+    </div>
+    } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Detalle</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (booking of bookings(); track booking.id) {
+          <tr>
+            <td>{{ booking.id }}</td>
+            <td>{{ booking | json }}</td>
+            <td>{{ booking.status || '-' }}</td>
+            <td>
+              <button type="button" class="small" (click)="updateStatus(booking, 'confirmed')">Confirmar</button>
+              <button type="button" class="small ghost-btn" (click)="updateStatus(booking, 'cancelled')">Cancelar</button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</section>

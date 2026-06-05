@@ -1,0 +1,163 @@
+.businesses {
+  display: grid;
+  gap: 1rem;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.8rem;
+}
+
+.section-label {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin: 0 0 0.2rem;
+}
+
+h2 {
+  margin: 0;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.editor-block {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.filter-group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.filter-group label {
+  color: var(--ciervo-text-muted);
+  font-size: 0.85rem;
+}
+
+.filter-group input,
+.filter-group select {
+  width: 100%;
+  margin: 0;
+  height: 44px;
+}
+
+.list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.legacy-note {
+  color: var(--ciervo-warning);
+}
+
+.loading-box {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+}
+
+.business-card {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.business-main {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.business-main h3 {
+  margin: 0 0 0.2rem;
+}
+
+.business-main p {
+  margin: 0 0 0.4rem;
+}
+
+.card-image {
+  border-radius: 12px;
+  border: 1px solid var(--ciervo-border-gold);
+  object-fit: cover;
+}
+
+.business-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.business-meta small {
+  color: var(--ciervo-text-muted);
+}
+
+.business-meta p {
+  margin-top: 0.2rem;
+  color: var(--ciervo-text-primary);
+}
+
+.business-actions {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.business-actions button {
+  width: auto;
+  min-width: 118px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--ciervo-gold-soft);
+}
+
+.status {
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.status-warning {
+  color: var(--ciervo-warning);
+}
+
+.status-success {
+  color: var(--ciervo-success);
+}
+
+@media (max-width: 1080px) {
+  .business-card {
+    grid-template-columns: 1fr;
+  }
+
+  .business-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 680px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-block {
+    grid-template-columns: 1fr;
+  }
+
+  .business-meta {
+    grid-template-columns: 1fr;
+  }
+}

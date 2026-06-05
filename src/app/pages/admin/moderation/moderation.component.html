@@ -1,0 +1,38 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">MODERATION</p>
+    <h1>Moderacion</h1>
+    <p>Control de calidad de contenido y reseñas en la red de negocios.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Moderacion de reseñas</h3>
+    <p class="legacy-note">
+      Aviso tecnico: falta endpoint GET para listar reseñas pendientes.
+      TODO: backend debe exponer listado para moderación operativa.
+    </p>
+
+    @if (loading()) {
+    <div class="loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Procesando moderacion...</p>
+    </div>
+    } @else if (pendingReviews().length === 0) {
+    <div class="admin-empty-state">
+      {{ error() }}
+    </div>
+    } @else {
+    <div class="list-wrap">
+      @for (review of pendingReviews(); track review.id) {
+      <article class="review-item">
+        <p>{{ review.text }}</p>
+        <div class="actions">
+          <button type="button" class="small" (click)="moderate(review.id, 'approved')">Aprobar</button>
+          <button type="button" class="small ghost-btn" (click)="moderate(review.id, 'rejected')">Rechazar</button>
+        </div>
+      </article>
+      }
+    </div>
+    }
+  </section>
+</section>

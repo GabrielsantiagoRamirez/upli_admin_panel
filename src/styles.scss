@@ -500,3 +500,127 @@ input:checked+.slider:before {
     max-width: 100%;
 }
 //End Tables
+
+/* =========================
+   CIERVO ADMIN THEME
+   ========================= */
+:root {
+    --ciervo-bg: #050505;
+    --ciervo-surface: #0D0D0D;
+    --ciervo-surface-elevated: #141414;
+    --ciervo-gold: #D4AF37;
+    --ciervo-gold-soft: #F5D77A;
+    --ciervo-text-primary: #F8F5EC;
+    --ciervo-text-muted: #B8B8B8;
+    --ciervo-border-gold: rgba(212, 175, 55, 0.25);
+    --ciervo-error: #EF4444;
+    --ciervo-success: #22C55E;
+    --ciervo-warning: #F59E0B;
+
+    /* legacy aliases to avoid breaking old styles */
+    --app-container: var(--ciervo-bg);
+    --secondaryColor: var(--ciervo-surface);
+    --primaryColor: var(--ciervo-gold);
+    --main-color: var(--ciervo-text-primary);
+    --errorColor: var(--ciervo-error);
+    --success: var(--ciervo-success);
+    --warning: var(--ciervo-warning);
+}
+
+html,
+body {
+    background: radial-gradient(circle at top right, #111111 0%, var(--ciervo-bg) 55%);
+    color: var(--ciervo-text-primary);
+}
+
+body {
+    line-height: 1.45;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--ciervo-text-primary);
+}
+
+p,
+span,
+small {
+    color: var(--ciervo-text-muted);
+}
+
+input,
+select,
+textarea {
+    background: var(--ciervo-surface-elevated);
+    border: 1px solid var(--ciervo-border-gold);
+    color: var(--ciervo-text-primary);
+    border-radius: 12px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--ciervo-gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+}
+
+button {
+    background: linear-gradient(135deg, var(--ciervo-gold), var(--ciervo-gold-soft));
+    color: #111111;
+    border: 1px solid var(--ciervo-gold);
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+button:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.admin-card {
+    background: linear-gradient(180deg, #151515, #0f0f0f);
+    border: 1px solid var(--ciervo-border-gold);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
+}
+
+.admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--ciervo-border-gold);
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--ciervo-gold-soft);
+}
+
+.admin-empty-state {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    border: 1px dashed var(--ciervo-border-gold);
+    border-radius: 14px;
+    color: var(--ciervo-text-muted);
+}
+
+.admin-loader {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 3px solid rgba(212, 175, 55, 0.2);
+    border-top-color: var(--ciervo-gold);
+    animation: ciervo-spin 0.8s linear infinite;
+}
+
+@keyframes ciervo-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

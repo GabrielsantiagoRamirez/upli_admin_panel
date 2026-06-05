@@ -1,0 +1,14 @@
+export interface ApiResponse<T = unknown> {
+  status?: boolean;
+  msg?: string;
+  message?: string;
+  value?: T;
+  data?: T;
+}
+
+export interface ApiErrorResponse {
+  status?: number;
+  title?: string;
+  message?: string;
+  errors?: Record<string, string[]>;
+}

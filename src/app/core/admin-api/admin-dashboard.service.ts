@@ -1,0 +1,57 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { ApiResponse } from './api-response.models';
+import {
+  DashboardActivityItem,
+  DashboardEventItem,
+  DashboardSummary,
+  DashboardVakupliItem,
+} from './admin-dashboard.models';
+import { buildApiUrl } from './api-url.util';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AdminDashboardService {
+  #http = inject(HttpClient);
+
+  getSummary(businessId?: number | string) {
+    const params = this.withBusinessId(new HttpParams(), businessId);
+    return this.#http.get<ApiResponse<DashboardSummary>>(
+      buildApiUrl('dashboard/summary'),
+      { params }
+    );
+  }
+
+  getActivity(businessId?: number | string, take = 10) {
+    let params = this.withBusinessId(new HttpParams(), businessId);
+    params = params.set('take', String(take));
+    return this.#http.get<ApiResponse<DashboardActivityItem[]>>(
+      buildApiUrl('dashboard/activity'),
+      { params }
+    );
+  }
+
+  getEvents(businessId?: number | string) {
+    const params = this.withBusinessId(new HttpParams(), businessId);
+    return this.#http.get<ApiResponse<DashboardEventItem[]>>(
+      buildApiUrl('dashboard/events'),
+      { params }
+    );
+  }
+
+  getVakupli(businessId?: number | string) {
+    const params = this.withBusinessId(new HttpParams(), businessId);
+    return this.#http.get<ApiResponse<DashboardVakupliItem[]>>(
+      buildApiUrl('dashboard/vakupli'),
+      { params }
+    );
+  }
+
+  private withBusinessId(params: HttpParams, businessId?: number | string) {
+    if (businessId === undefined || businessId === null || businessId === '') {
+      return params;
+    }
+    return params.set('businessId', String(businessId));
+  }
+}

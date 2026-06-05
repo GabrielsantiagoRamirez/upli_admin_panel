@@ -10,6 +10,7 @@ const initialValue: LoginResponse = {
   expiresIn: undefined,
   role: 0,
 };
+const ADMIN_SESSION_KEY = 'ciervo_admin_session';
 
 @Injectable({
   providedIn: 'root',
@@ -50,13 +51,17 @@ export class UserService {
 
 
   validateToken() {
-    const user = JSON.parse(localStorage.getItem('user')!);
+    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
+    if (!raw) return false;
+    const user = JSON.parse(raw);
     this.user.set(user);
     return user ? true : false;
   }
 
   validateStoreUserToken() {
-    const user = JSON.parse(localStorage.getItem('clubUser')!);
+    const raw = localStorage.getItem('clubUser');
+    if (!raw) return false;
+    const user = JSON.parse(raw);
     this.clubUser.set(user);
 
     if (user)
@@ -68,13 +73,15 @@ export class UserService {
   }
 
   validateCustomerToken() {
-    const user = JSON.parse(localStorage.getItem('customer')!);
+    const raw = localStorage.getItem('customer');
+    if (!raw) return false;
+    const user = JSON.parse(raw);
     this.customer.set(user);
     return user ? true : false;
   }
 
   setUser(usuario: LoginResponse) {
-    localStorage.setItem('user', JSON.stringify(usuario));
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(usuario));
     this.isLogged.set(true);
     this.user.set(usuario);
   }
@@ -92,7 +99,7 @@ export class UserService {
   }
 
   deleteUser() {
-    localStorage.removeItem('user');
+    localStorage.removeItem(ADMIN_SESSION_KEY);
     this.isLogged.set(false);
     this.user.set(initialValue);
   }
