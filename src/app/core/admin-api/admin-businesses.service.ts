@@ -1,0 +1,72 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { ApiResponse } from './api-response.models';
+import {
+  AdminBusiness,
+  CreateBusinessRequest,
+  UpdateBusinessRequest,
+  UpdateBusinessStatusRequest,
+} from './admin-business.models';
+import { buildApiUrl } from './api-url.util';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class AdminBusinessesService {
+  #http = inject(HttpClient);
+
+  getBusinesses() {
+    return this.#http.get<ApiResponse<AdminBusiness[]>>(buildApiUrl('businesses'));
+  }
+
+  getBusinessById(id: number | string) {
+    return this.#http.get<ApiResponse<AdminBusiness>>(buildApiUrl(`businesses/${id}`));
+  }
+
+  createBusiness(payload: CreateBusinessRequest) {
+    return this.#http.post<ApiResponse<AdminBusiness>>(
+      buildApiUrl('businesses'),
+      payload
+    );
+  }
+
+  updateBusiness(id: number | string, payload: UpdateBusinessRequest) {
+    return this.#http.put<ApiResponse<AdminBusiness>>(
+      buildApiUrl(`businesses/${id}`),
+      payload
+    );
+  }
+
+  highlightBusiness(id: number | string, highlighted: boolean) {
+    return this.#http.put<ApiResponse<AdminBusiness>>(
+      buildApiUrl(`businesses/${id}/highlight?highlighted=${highlighted}`),
+      {}
+    );
+  }
+
+  uploadPhoto(id: number | string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.#http.post<ApiResponse<unknown>>(
+      buildApiUrl(`businesses/${id}/photos`),
+      formData
+    );
+  }
+
+  uploadDocument(id: number | string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.#http.post<ApiResponse<unknown>>(
+      buildApiUrl(`businesses/${id}/documents`),
+      formData
+    );
+  }
+
+  updateStatus(id: number | string, payload: UpdateBusinessStatusRequest) {
+    const statusId = payload['statusId'];
+    return this.#http.put<ApiResponse<AdminBusiness>>(
+      buildApiUrl(`businesses/${id}/status?statusId=${statusId}`),
+      {}
+    );
+  }
+}

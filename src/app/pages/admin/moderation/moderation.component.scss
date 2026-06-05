@@ -1,0 +1,48 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.legacy-note {
+  color: var(--ciervo-warning);
+}
+
+.loading-wrap {
+  margin-top: 0.8rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.list-wrap {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.review-item {
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  padding: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--ciervo-gold-soft);
+}

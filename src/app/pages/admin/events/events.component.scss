@@ -1,0 +1,69 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 0.6rem;
+}
+
+.filters input {
+  margin: 0;
+  width: 240px;
+}
+
+.filters button {
+  width: auto;
+}
+
+.legacy-note {
+  margin-top: 0.65rem;
+  color: var(--ciervo-warning);
+}
+
+.loading-wrap {
+  margin-top: 0.8rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.list-wrap {
+  margin-top: 0.9rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.event-item {
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 12px;
+  padding: 0.8rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.event-item p {
+  margin-top: 0.35rem;
+  word-break: break-word;
+}
+
+.actions {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--ciervo-gold-soft);
+}
