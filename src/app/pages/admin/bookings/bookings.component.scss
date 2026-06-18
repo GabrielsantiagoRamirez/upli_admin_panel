@@ -15,6 +15,8 @@
   display: flex;
   gap: 0.7rem;
   margin-top: 0.6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
 }
 
 .filters input {
@@ -54,4 +56,11 @@ td {
 .ghost-btn {
   background: transparent;
   color: var(--ciervo-gold-soft);
+}
+
+@media (max-width: 640px) {
+  .filters input,
+  .filters button {
+    width: 100%;
+  }
 }

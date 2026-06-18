@@ -1,17 +1,23 @@
 import { Routes } from '@angular/router';
 import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
+import { businessOwnerGuard, businessStaffGuard, superAdminGuard } from './core/admin-api/super-admin.guard';
 
 export const routes: Routes = [
   {
-    path: 'admin/login',
+    path: 'login',
     loadComponent: () =>
       import('./pages/admin/login/login.component').then((m) => m.LoginComponent),
     data: { showFooter: false },
   },
   {
+    path: 'admin/login',
+    redirectTo: '/login',
+    pathMatch: 'full',
+  },
+  {
     path: 'admin',
-    canActivate: [AuthGuardService],
+    canActivate: [AuthGuardService, superAdminGuard],
     data: { role: [RolEnum.Admin], showFooter: false },
     loadComponent: () =>
       import('./pages/admin/admin-layout/admin-layout.component').then(
@@ -36,6 +42,84 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'users',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/users/users.component').then(
+            (m) => m.AdminUsersComponent
+          ),
+      },
+      {
+        path: 'users/:id',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/user-detail/user-detail.component').then(
+            (m) => m.AdminUserDetailComponent
+          ),
+      },
+      {
+        path: 'business-owners',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/business-owners/business-owners.component').then(
+            (m) => m.AdminBusinessOwnersComponent
+          ),
+      },
+      {
+        path: 'business-owners/:id',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/business-owner-detail/business-owner-detail.component').then(
+            (m) => m.AdminBusinessOwnerDetailComponent
+          ),
+      },
+      {
+        path: 'staff',
+        loadComponent: () =>
+          import('./pages/admin/staff/staff.component').then(
+            (m) => m.AdminStaffComponent
+          ),
+      },
+      {
+        path: 'staff/:id',
+        loadComponent: () =>
+          import('./pages/admin/staff-detail/staff-detail.component').then(
+            (m) => m.AdminStaffDetailComponent
+          ),
+      },
+      {
+        path: 'approvals',
+        loadComponent: () =>
+          import('./pages/admin/generic-resource/generic-resource.component').then(
+            (m) => m.AdminGenericResourceComponent
+          ),
+        data: { resource: 'approvals' },
+      },
+      {
+        path: 'approvals/:type',
+        loadComponent: () =>
+          import('./pages/admin/generic-resource/generic-resource.component').then(
+            (m) => m.AdminGenericResourceComponent
+          ),
+        data: { resource: 'approvals' },
+      },
+      {
+        path: 'audit',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/audit/audit.component').then(
+            (m) => m.AdminAuditComponent
+          ),
+      },
+      {
+        path: 'audit/:id',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/audit-detail/audit-detail.component').then(
+            (m) => m.AdminAuditDetailComponent
+          ),
+      },
+      {
         path: 'services',
         loadComponent: () =>
           import('./pages/admin/services/services.component').then(
@@ -55,6 +139,30 @@ export const routes: Routes = [
           import('./pages/admin/bookings/bookings.component').then(
             (m) => m.AdminBookingsComponent
           ),
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./pages/admin/generic-resource/generic-resource.component').then(
+            (m) => m.AdminGenericResourceComponent
+          ),
+        data: { resource: 'products' },
+      },
+      {
+        path: 'promotions',
+        loadComponent: () =>
+          import('./pages/admin/generic-resource/generic-resource.component').then(
+            (m) => m.AdminGenericResourceComponent
+          ),
+        data: { resource: 'promotions' },
+      },
+      {
+        path: 'discounts',
+        loadComponent: () =>
+          import('./pages/admin/generic-resource/generic-resource.component').then(
+            (m) => m.AdminGenericResourceComponent
+          ),
+        data: { resource: 'discounts' },
       },
       {
         path: 'moderation',
@@ -85,8 +193,106 @@ export const routes: Routes = [
     ],
   },
   {
+    path: 'owner',
+    canActivate: [AuthGuardService, businessOwnerGuard],
+    data: { role: [RolEnum.Admin], showFooter: false },
+    loadComponent: () =>
+      import('./pages/admin/admin-layout/admin-layout.component').then(
+        (m) => m.AdminLayoutComponent
+      ),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent),
+      },
+      {
+        path: 'businesses',
+        loadComponent: () => import('./pages/admin/club-list/club-list.component').then((m) => m.ClubListComponent),
+      },
+      {
+        path: 'businesses/new',
+        loadComponent: () => import('./pages/admin/club-list/club-list.component').then((m) => m.ClubListComponent),
+      },
+      {
+        path: 'businesses/:businessId',
+        loadComponent: () => import('./pages/admin/club-list/club-list.component').then((m) => m.ClubListComponent),
+      },
+      {
+        path: 'businesses/:businessId/edit',
+        loadComponent: () => import('./pages/admin/club-list/club-list.component').then((m) => m.ClubListComponent),
+      },
+      {
+        path: 'businesses/:businessId/staff',
+        loadComponent: () => import('./pages/admin/staff/staff.component').then((m) => m.AdminStaffComponent),
+      },
+      {
+        path: 'businesses/:businessId/staff/:id',
+        loadComponent: () =>
+          import('./pages/admin/staff-detail/staff-detail.component').then(
+            (m) => m.AdminStaffDetailComponent
+          ),
+      },
+      {
+        path: 'businesses/:businessId/services',
+        loadComponent: () => import('./pages/admin/services/services.component').then((m) => m.AdminServicesComponent),
+      },
+      {
+        path: 'businesses/:businessId/events',
+        loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent),
+      },
+      {
+        path: 'businesses/:businessId/bookings',
+        loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent),
+      },
+      {
+        path: 'businesses/:businessId/payments',
+        loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent),
+      },
+      {
+        path: 'businesses/:businessId/ads',
+        loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent),
+      },
+      {
+        path: 'businesses/:businessId/products',
+        loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
+        data: { resource: 'products' },
+      },
+      {
+        path: 'businesses/:businessId/promotions',
+        loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
+        data: { resource: 'promotions' },
+      },
+      {
+        path: 'businesses/:businessId/discounts',
+        loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
+        data: { resource: 'discounts' },
+      },
+    ],
+  },
+  {
+    path: 'staff',
+    canActivate: [AuthGuardService, businessStaffGuard],
+    data: { role: [RolEnum.Admin], showFooter: false },
+    loadComponent: () =>
+      import('./pages/admin/admin-layout/admin-layout.component').then(
+        (m) => m.AdminLayoutComponent
+      ),
+    children: [
+      { path: '', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent) },
+      { path: 'services', loadComponent: () => import('./pages/admin/services/services.component').then((m) => m.AdminServicesComponent) },
+      { path: 'events', loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent) },
+      { path: 'bookings', loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent) },
+      { path: 'payments', loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
+      { path: 'ads', loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent) },
+      { path: 'products', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'products' } },
+      { path: 'promotions', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'promotions' } },
+      { path: 'discounts', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'discounts' } },
+    ],
+  },
+  {
     path: '**',
-    redirectTo: '/admin/login',
+    redirectTo: '/login',
     pathMatch: 'full',
   },
 ];

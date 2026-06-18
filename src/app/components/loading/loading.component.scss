@@ -1,48 +1,128 @@
-.spinner {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    --clr: var(--primaryColor);
-    --gap: 6px;
-    /* gap between each circle */
-    width: 100px;
-    height: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--gap);
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  pointer-events: all;
 }
 
-.spinner span {
-    cursor: wait;
-    min-width: 20px;
-    height: 20px;
-    border-radius: 100%;
-    background-color: var(--clr);
-    opacity: 0;
+:host::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(212, 175, 55, 0.16), transparent 28rem),
+    rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(7px);
 }
 
-.spinner span:nth-child(1) {
-    animation: fade 1s ease-in-out infinite;
+.ciervo-loader {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  color: var(--ciervo-gold-soft, #f5d77a);
 }
 
-.spinner span:nth-child(2) {
-    animation: fade 1s ease-in-out 0.33s infinite;
+.loader-orbit {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: grid;
+  place-items: center;
 }
 
-.spinner span:nth-child(3) {
-    animation: fade 1s ease-in-out 0.66s infinite;
+.orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(212, 175, 55, 0.18);
 }
 
-@keyframes fade {
+.orbit-one {
+  border-top-color: var(--ciervo-gold, #d4af37);
+  border-right-color: rgba(245, 215, 122, 0.72);
+  animation: ciervo-loader-spin 1.2s linear infinite;
+}
 
-    0%,
-    100% {
-        opacity: 1;
-    }
+.orbit-two {
+  inset: 15px;
+  border-bottom-color: var(--ciervo-gold-soft, #f5d77a);
+  border-left-color: rgba(212, 175, 55, 0.58);
+  animation: ciervo-loader-spin 1.8s linear infinite reverse;
+}
 
-    60% {
-        opacity: 0;
-    }
+.deer-mark {
+  position: relative;
+  z-index: 1;
+  width: 98px;
+  height: 98px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #151515, #050505);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  box-shadow:
+    0 0 36px rgba(212, 175, 55, 0.2),
+    inset 0 0 24px rgba(212, 175, 55, 0.08);
+  animation: ciervo-loader-pulse 1.7s ease-in-out infinite;
+}
+
+.deer-mark svg {
+  width: 78px;
+  height: 78px;
+  overflow: visible;
+}
+
+.deer-mark path {
+  fill: none;
+  stroke: var(--ciervo-gold-soft, #f5d77a);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 5px rgba(245, 215, 122, 0.35));
+}
+
+.deer-mark .head {
+  fill: rgba(212, 175, 55, 0.14);
+  stroke: var(--ciervo-gold, #d4af37);
+}
+
+.deer-mark .face-line,
+.deer-mark .muzzle {
+  stroke-width: 3;
+  opacity: 0.9;
+}
+
+.ciervo-loader p {
+  margin: 0;
+  color: var(--ciervo-gold-soft, #f5d77a);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ciervo-loader small {
+  color: rgba(245, 215, 122, 0.72);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+@keyframes ciervo-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ciervo-loader-pulse {
+  0%,
+  100% {
+    transform: scale(0.96);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
 }

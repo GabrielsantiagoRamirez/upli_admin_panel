@@ -17,6 +17,10 @@ import { buildApiUrl } from './api-url.util';
 export class AdminAdsService {
   #http = inject(HttpClient);
 
+  getGlobalAds() {
+    return this.#http.get<ApiResponse<AdCampaign[]>>(buildApiUrl('admin/ads'));
+  }
+
   createCampaign(businessId: number | string, payload: CreateCampaignRequest) {
     return this.#http.post<ApiResponse<AdCampaign>>(
       buildApiUrl(`businesses/${businessId}/ads/campaigns`),

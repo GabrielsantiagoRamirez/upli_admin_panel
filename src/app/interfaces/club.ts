@@ -23,6 +23,8 @@ export interface Club {
     likes?: number,
     category?: number,
     statusId?: number,
+    approvalStatus?: number,
+    approvalStatusName?: string,
     bookings?: Booking[],
     clubComments?: ClubComment[],
     manages?: Manage[],

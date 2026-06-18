@@ -7,7 +7,7 @@
 
   <section class="admin-card">
     <h3>Servicios por negocio</h3>
-    @if (canSelectBusiness()) {
+    @if (isSuperAdmin()) {
     <div class="filters">
       <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
       <button type="button" (click)="loadServices()">Cargar servicios</button>
@@ -24,16 +24,28 @@
     </p>
     }
 
+    @if (!isSuperAdmin() && (canCreate() || canEdit())) {
     <div class="editor">
       <input type="text" [(ngModel)]="servicePayload.name" placeholder="Nombre servicio" />
       <input type="text" [(ngModel)]="servicePayload.description" placeholder="Descripcion" />
       <input type="number" [(ngModel)]="servicePayload.price" placeholder="Precio" />
-      <input type="text" [(ngModel)]="selectedServiceId" placeholder="serviceId para editar" />
+      <input type="text" [(ngModel)]="servicePayload.currency" placeholder="Moneda" />
+      <select [(ngModel)]="servicePayload.statusId">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
       <div class="actions">
-        <button type="button" (click)="createService()">Crear</button>
-        <button type="button" class="ghost-btn" (click)="updateService()">Editar</button>
+        @if (canCreate()) {
+        <button type="button" (click)="selectedServiceId ? updateService() : createService()">
+          {{ selectedServiceId ? 'Guardar cambios' : 'Crear servicio' }}
+        </button>
+        }
+        @if (canEdit()) {
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+        }
       </div>
     </div>
+    }
 
     @if (loading()) {
     <div class="loading-wrap">
@@ -49,12 +61,17 @@
       @for (service of services(); track service.id) {
       <article class="service-item">
         <div>
-          <h4>{{ service.title || ('Servicio #' + service.id) }}</h4>
+          <h4>{{ serviceName(service) }}</h4>
           <p>{{ service.description || '-' }}</p>
         </div>
         <div class="actions">
           <span class="admin-badge">ID {{ service.id }}</span>
+          <span class="admin-badge">{{ service.price || service.basePrice || 0 }} {{ service.currency || 'COP' }}</span>
+          <span class="admin-badge">{{ service.approvalStatusName || service.approvalStatus || 'Pendiente' }}</span>
+          @if (canEdit()) {
+          <button type="button" class="small" (click)="editService(service)">Editar</button>
           <button type="button" class="small ghost-btn" (click)="deleteService(service.id!)">Eliminar</button>
+          }
         </div>
       </article>
       }

@@ -1,11 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { AdminEventsService } from '../../../core/admin-api/admin-events.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
+import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 
 @Component({
   selector: 'app-admin-events',
@@ -19,6 +21,8 @@ export class AdminEventsComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #alertService = inject(AlertService);
   #businessContext = inject(BusinessContextService);
+  #sessionService = inject(AdminSessionService);
+  #route = inject(ActivatedRoute);
 
   selectedBusinessId = '';
   loading = signal(false);
@@ -26,14 +30,48 @@ export class AdminEventsComponent implements OnInit {
   usingLegacyListEndpoint = signal(true);
   events = signal<any[]>([]);
   canSelectBusiness = () => this.#businessContext.canSelectBusiness();
+  isSuperAdmin = () => this.#sessionService.isSuperAdmin();
+  isStaff = () => this.#sessionService.isBusinessStaff();
+  canView = () => !this.isStaff() || this.#sessionService.hasPermission('events.view');
+  canCreate = () => !this.isStaff() || this.#sessionService.hasPermission('events.create');
+  canEdit = () => !this.isStaff() || this.#sessionService.hasPermission('events.edit');
+  selectedEventId = '';
+  eventPayload: Record<string, unknown> = this.emptyPayload();
 
   ngOnInit(): void {
-    this.selectedBusinessId = this.#businessContext.activeBusinessId();
+    this.selectedBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#businessContext.activeBusinessId();
+    if (!this.isSuperAdmin() && this.selectedBusinessId) {
+      this.#businessContext.setSelectedBusinessId(this.selectedBusinessId);
+      this.eventPayload['clubId'] = this.selectedBusinessId;
+      this.eventPayload['businessId'] = this.selectedBusinessId;
+    }
     if (this.selectedBusinessId) this.loadEvents();
   }
 
   loadEvents() {
     this.syncSelectedBusiness();
+    if (!this.canView()) {
+      this.events.set([]);
+      this.error.set('No tienes permiso para ver este modulo.');
+      return;
+    }
+    if (this.isSuperAdmin()) {
+      this.loading.set(true);
+      this.error.set('');
+      this.usingLegacyListEndpoint.set(false);
+      this.#adminEventsService.getGlobalEvents().subscribe({
+        next: (response) => {
+          this.loading.set(false);
+          this.events.set((this.extractData(response) as any[]) ?? []);
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.error.set(this.#apiErrorService.getErrorMessage(err));
+        },
+      });
+      return;
+    }
+
     const businessId = this.#businessContext.activeBusinessId();
     if (!businessId) {
       this.error.set('Selecciona un negocio para consultar eventos.');
@@ -61,12 +99,101 @@ export class AdminEventsComponent implements OnInit {
     }
   }
 
-  publishEvent(eventId: number | string) {
+  saveEvent(): void {
+    if (this.selectedEventId) {
+      this.updateEvent();
+      return;
+    }
+    this.createEvent();
+  }
+
+  createEvent(): void {
+    if (!this.canCreate()) {
+      this.#alertService.displayError('No tienes permiso para crear en este modulo.');
+      return;
+    }
+    const businessId = this.#businessContext.activeBusinessId();
+    if (!businessId) return;
     this.loading.set(true);
-    this.#adminEventsService.publishEvent(eventId).subscribe({
-      next: () => {
+    this.#alertService.clear();
+    this.#adminEventsService.createEvent(this.buildEventPayload(businessId)).subscribe({
+      next: (response) => {
         this.loading.set(false);
-        this.#alertService.displaySuccess('Evento publicado.');
+        if (response.status === false || response.success === false) {
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo crear el evento.');
+          return;
+        }
+        this.#alertService.displaySuccess('Evento guardado. Debe ser aprobado antes de mostrarse al cliente.');
+        this.resetForm();
+        this.loadEvents();
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
+  }
+
+  updateEvent(): void {
+    if (!this.canEdit()) {
+      this.#alertService.displayError('No tienes permiso para editar este registro.');
+      return;
+    }
+    const businessId = this.#businessContext.activeBusinessId();
+    if (!businessId || !this.selectedEventId) return;
+    this.loading.set(true);
+    this.#alertService.clear();
+    this.#adminEventsService.updateEvent(this.selectedEventId, this.buildEventPayload(businessId)).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo actualizar el evento.');
+          return;
+        }
+        this.#alertService.displaySuccess('Evento guardado. Debe ser aprobado antes de mostrarse al cliente.');
+        this.resetForm();
+        this.loadEvents();
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
+  }
+
+  editEvent(event: Record<string, unknown>): void {
+    this.selectedEventId = String(event['id'] ?? '');
+    this.eventPayload = {
+      title: event['title'] ?? event['name'] ?? '',
+      description: event['description'] ?? '',
+      startDate: this.toDateTimeLocal(event['startDate'] ?? event['startsAt']),
+      endDate: this.toDateTimeLocal(event['endDate'] ?? event['endsAt']),
+      clubId: event['clubId'] ?? event['businessId'] ?? this.#businessContext.activeBusinessId(),
+      businessId: event['businessId'] ?? event['clubId'] ?? this.#businessContext.activeBusinessId(),
+    };
+  }
+
+  resetForm(): void {
+    this.selectedEventId = '';
+    this.eventPayload = this.emptyPayload();
+  }
+
+  publishEvent(eventId: number | string) {
+    if (!this.canEdit()) {
+      this.#alertService.displayError('No tienes permiso para editar este registro.');
+      return;
+    }
+    this.loading.set(true);
+    this.#alertService.clear();
+    this.#adminEventsService.publishEvent(eventId).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo publicar el evento.');
+          return;
+        }
+        this.#alertService.displaySuccess('Evento guardado. Debe ser aprobado antes de mostrarse al cliente.');
+        this.loadEvents();
       },
       error: (err) => {
         this.loading.set(false);
@@ -76,11 +203,21 @@ export class AdminEventsComponent implements OnInit {
   }
 
   cancelEvent(eventId: number | string) {
+    if (!this.canEdit()) {
+      this.#alertService.displayError('No tienes permiso para editar este registro.');
+      return;
+    }
     this.loading.set(true);
+    this.#alertService.clear();
     this.#adminEventsService.cancelEvent(eventId).subscribe({
-      next: () => {
+      next: (response) => {
         this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo cancelar el evento.');
+          return;
+        }
         this.#alertService.displaySuccess('Evento cancelado.');
+        this.loadEvents();
       },
       error: (err) => {
         this.loading.set(false);
@@ -92,5 +229,32 @@ export class AdminEventsComponent implements OnInit {
   private extractData(response: ApiResponse<unknown> | null): unknown {
     if (!response) return null;
     return response.value ?? response.data ?? null;
+  }
+
+  private buildEventPayload(businessId: string): Record<string, unknown> {
+    return {
+      ...this.eventPayload,
+      clubId: Number(businessId),
+      businessId: Number(businessId),
+    };
+  }
+
+  private emptyPayload(): Record<string, unknown> {
+    const businessId = this.#businessContext.activeBusinessId();
+    return {
+      title: '',
+      description: '',
+      startDate: '',
+      endDate: '',
+      clubId: businessId,
+      businessId,
+    };
+  }
+
+  private toDateTimeLocal(value: unknown): string {
+    if (!value) return '';
+    const date = new Date(String(value));
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toISOString().slice(0, 16);
   }
 }

@@ -10,6 +10,10 @@ import { buildApiUrl } from './api-url.util';
 export class AdminEventsService {
   #http = inject(HttpClient);
 
+  getGlobalEvents() {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/events'));
+  }
+
   getEventsByBusiness(businessId: number | string, onlyUpcoming = false) {
     const suffix = onlyUpcoming ? '&onlyUpcoming=true' : '';
     return this.#http.get<ApiResponse<unknown[]>>(
