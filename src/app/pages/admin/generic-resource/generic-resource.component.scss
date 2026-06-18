@@ -1,0 +1,48 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.active-tab {
+  background: rgba(212, 175, 55, 0.16);
+  color: var(--ciervo-text-primary);
+}
+
+.badge-visible,
+.badge-active,
+.badge-approval-2 {
+  border-color: rgba(34, 197, 94, 0.5);
+  color: #86efac;
+}
+
+.badge-hidden,
+.badge-approval-1 {
+  border-color: rgba(245, 158, 11, 0.5);
+  color: #facc15;
+}
+
+.badge-approval-3 {
+  border-color: rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+}
+
+.badge-approval-4,
+.badge-inactive {
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #cbd5e1;
+}

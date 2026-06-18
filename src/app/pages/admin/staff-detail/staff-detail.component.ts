@@ -1,0 +1,179 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Location } from '@angular/common';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AdminBusinessStaffService } from '../../../core/admin-api/admin-business-staff.service';
+import { BusinessStaff, BusinessStaffPayload } from '../../../core/admin-api/admin-business-staff.models';
+import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { AlertService } from '../../../services/alert.service';
+import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+
+@Component({
+  selector: 'app-admin-staff-detail',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './staff-detail.component.html',
+  styleUrl: './staff-detail.component.scss',
+})
+export class AdminStaffDetailComponent implements OnInit {
+  #route = inject(ActivatedRoute);
+  #staffService = inject(AdminBusinessStaffService);
+  #apiErrorService = inject(ApiErrorService);
+  #alertService = inject(AlertService);
+  #sessionService = inject(AdminSessionService);
+  #location = inject(Location);
+  #router = inject(Router);
+
+  id = '';
+  businessId = '';
+  loading = signal(false);
+  error = signal('');
+  staff = signal<BusinessStaff | null>(null);
+  payload: BusinessStaffPayload = { email: '' };
+  readonly permissionOptions = [
+    { group: 'Servicios', items: [
+      { value: 'services.view', label: 'Ver' },
+      { value: 'services.create', label: 'Crear' },
+      { value: 'services.edit', label: 'Editar' },
+    ] },
+    { group: 'Eventos', items: [
+      { value: 'events.view', label: 'Ver' },
+      { value: 'events.create', label: 'Crear' },
+      { value: 'events.edit', label: 'Editar' },
+    ] },
+    { group: 'Reservas', items: [
+      { value: 'bookings.view', label: 'Ver' },
+      { value: 'bookings.edit', label: 'Editar' },
+    ] },
+    { group: 'Pagos', items: [
+      { value: 'payments.view', label: 'Ver' },
+    ] },
+    { group: 'Promociones', items: [
+      { value: 'promotions.view', label: 'Ver' },
+      { value: 'promotions.create', label: 'Crear' },
+      { value: 'promotions.edit', label: 'Editar' },
+    ] },
+    { group: 'Descuentos', items: [
+      { value: 'discounts.view', label: 'Ver' },
+      { value: 'discounts.create', label: 'Crear' },
+      { value: 'discounts.edit', label: 'Editar' },
+    ] },
+    { group: 'Productos', items: [
+      { value: 'products.view', label: 'Ver' },
+      { value: 'products.create', label: 'Crear' },
+      { value: 'products.edit', label: 'Editar' },
+    ] },
+    { group: 'Ads', items: [
+      { value: 'ads.view', label: 'Ver' },
+      { value: 'ads.create', label: 'Crear' },
+      { value: 'ads.edit', label: 'Editar' },
+    ] },
+  ];
+  isSuperAdmin = () => this.#sessionService.isSuperAdmin();
+
+  ngOnInit(): void {
+    this.id = this.#route.snapshot.paramMap.get('id') ?? '';
+    this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? '';
+    this.loadStaff();
+  }
+
+  loadStaff(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.#staffService.getStaffById(this.id).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        const staff = (response.value ?? response.data ?? null) as BusinessStaff | null;
+        this.staff.set(staff);
+        this.payload = {
+          fullName: staff?.fullName ?? staff?.name ?? '',
+          email: staff?.email ?? '',
+          phone: staff?.phone ?? '',
+          businessId: staff?.businessId,
+          statusId: staff?.statusId,
+          permissions: this.normalizePermissions(staff),
+          permissionsJson: JSON.stringify(this.normalizePermissions(staff)),
+        };
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.error.set(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
+  }
+
+  save(): void {
+    if (this.isSuperAdmin()) return;
+    this.loading.set(true);
+    const permissions = this.selectedPermissions();
+    const payload = {
+      ...this.payload,
+      permissions,
+      permissionsJson: JSON.stringify(permissions),
+    };
+    const request$ = this.businessId
+      ? this.#staffService.updateBusinessStaff(this.businessId, this.id, payload)
+      : this.#staffService.updateStaff(this.id, payload);
+    request$.subscribe({
+      next: () => {
+        this.loading.set(false);
+        this.#alertService.displaySuccess('Staff actualizado.');
+        this.loadStaff();
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
+  }
+
+  goBack(): void {
+    if (window.history.length > 1) {
+      this.#location.back();
+      return;
+    }
+    this.#router.navigate([this.businessId ? `/owner/businesses/${this.businessId}/staff` : '/admin/staff']);
+  }
+
+  isPermissionSelected(permission: string): boolean {
+    return this.selectedPermissions().includes(permission);
+  }
+
+  togglePermission(permission: string): void {
+    if (this.isSuperAdmin()) return;
+    const permissions = new Set(this.selectedPermissions());
+    if (permissions.has(permission)) {
+      permissions.delete(permission);
+    } else {
+      permissions.add(permission);
+    }
+    this.payload.permissions = Array.from(permissions);
+    this.payload.permissionsJson = JSON.stringify(this.payload.permissions);
+  }
+
+  selectedPermissions(): string[] {
+    return this.cleanPermissions(this.payload.permissions ?? []);
+  }
+
+  private normalizePermissions(staff: BusinessStaff | null | undefined): string[] {
+    const source = staff?.permissions?.length ? staff.permissions : staff?.permissionsJson;
+    if (Array.isArray(source)) return this.cleanPermissions(source);
+    if (typeof source !== 'string' || !source.trim()) return [];
+
+    try {
+      const parsed = JSON.parse(source) as unknown;
+      if (Array.isArray(parsed)) return this.cleanPermissions(parsed);
+    } catch {
+      return this.cleanPermissions(source.split(','));
+    }
+    return [];
+  }
+
+  private cleanPermissions(values: unknown[]): string[] {
+    const allowed = new Set(this.permissionOptions.flatMap(group => group.items.map(item => item.value)));
+    return values
+      .map(value => String(value).trim())
+      .filter(value => allowed.has(value));
+  }
+}

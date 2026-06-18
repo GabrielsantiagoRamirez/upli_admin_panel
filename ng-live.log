@@ -214,3 +214,7 @@ Application bundle generation failed. [1.618 seconds]
 
 [2m2:00:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ new dependencies optimized: [33mswiper, swiper/modules[32m[39m
 [2m2:00:16 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32m✨ optimized dependencies changed. reloading[39m
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+Application bundle generation failed. [1.155 seconds]
+

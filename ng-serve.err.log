@@ -1,0 +1,39 @@
+[1m[33mComponent HMR has been enabled.
+If you encounter application reload issues, you can manually reload the page to bypass HMR and/or disable this feature with the `--no-hmr` command line option.
+Please consider reporting any issues you encounter here: https://github.com/angular/angular-cli/issues
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m

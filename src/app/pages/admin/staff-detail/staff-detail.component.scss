@@ -1,0 +1,111 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.permission-picker {
+  border: 1px solid rgba(240, 200, 84, 0.32);
+  border-radius: var(--ciervo-radius);
+  padding: 0.9rem;
+  background: rgba(255, 255, 255, 0.02);
+  display: grid;
+  gap: 0.8rem;
+}
+
+.permission-picker__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ciervo-gold-soft);
+  font-weight: 700;
+}
+
+.permission-picker__header small,
+.selected-permissions small {
+  color: var(--ciervo-text-muted);
+  font-weight: 500;
+}
+
+.permission-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.permission-group {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid rgba(240, 200, 84, 0.2);
+  border-radius: var(--ciervo-radius);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.permission-group strong {
+  color: var(--ciervo-text-primary);
+  font-size: 0.86rem;
+}
+
+.permission-group__actions,
+.selected-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.permission-chip {
+  min-height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 200, 84, 0.42);
+  background: transparent;
+  color: var(--ciervo-text-muted);
+  padding: 0 0.9rem;
+  font-weight: 700;
+}
+
+.permission-chip.selected {
+  background: var(--ciervo-gold);
+  color: #080808;
+  border-color: var(--ciervo-gold);
+}
+
+.selected-permissions {
+  min-height: 28px;
+  align-items: center;
+}
+
+.selected-permissions span {
+  border-radius: 999px;
+  background: rgba(240, 200, 84, 0.12);
+  color: var(--ciervo-gold-soft);
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+@media (max-width: 1180px) {
+  .permission-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .permission-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .permission-options {
+    grid-template-columns: 1fr;
+  }
+}

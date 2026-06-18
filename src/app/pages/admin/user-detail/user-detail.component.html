@@ -1,0 +1,45 @@
+<section class="module-page">
+  <header class="admin-card">
+    <div class="detail-header-row">
+      <button type="button" class="ghost-btn back-btn" (click)="goBack()">Volver</button>
+      <div>
+        <p class="module-kicker">USUARIO</p>
+        <h1>Detalle de usuario</h1>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando usuario...</p></section>
+  } @else if (error()) {
+  <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+  <section class="admin-card">
+    <h3>Editar usuario</h3>
+    <div class="admin-form-grid">
+      <input type="text" [(ngModel)]="payload.fullName" placeholder="Nombre completo" />
+      <input type="email" [(ngModel)]="payload.email" placeholder="Email" />
+      <input type="text" [(ngModel)]="payload.phone" placeholder="Teléfono" />
+      <select [(ngModel)]="payload.statusId">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+      <button type="button" (click)="save()">Guardar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h3>Negocios asociados</h3>
+    @if (businesses().length === 0) {
+    <div class="admin-empty-state">No hay negocios asociados.</div>
+    } @else {
+    <pre class="admin-json">{{ businesses() | json }}</pre>
+    }
+  </section>
+
+  <section class="admin-card">
+    <h3>Datos crudos</h3>
+    <pre class="admin-json">{{ user() | json }}</pre>
+  </section>
+  }
+</section>
