@@ -7,7 +7,7 @@
 
   <section class="admin-card">
     <h3>Consultar reservas por negocio</h3>
-    @if (canSelectBusiness()) {
+    @if (isSuperAdmin()) {
     <div class="filters">
       <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
       <button type="button" (click)="loadBookings()">Cargar reservas</button>
@@ -35,7 +35,10 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Detalle</th>
+            <th>Cliente</th>
+            <th>Servicio / Evento</th>
+            <th>Fecha</th>
+            <th>Personas</th>
             <th>Estado</th>
             <th>Acciones</th>
           </tr>
@@ -44,11 +47,19 @@
           @for (booking of bookings(); track booking.id) {
           <tr>
             <td>{{ booking.id }}</td>
-            <td>{{ booking | json }}</td>
+            <td>{{ value(booking, 'clientName', 'customerName', 'userName', 'clientId') }}</td>
+            <td>{{ value(booking, 'serviceName', 'serviceId') }} / {{ value(booking, 'eventName', 'eventId') }}</td>
+            <td>{{ value(booking, 'bookingDate', 'date', 'createdAt') }}</td>
+            <td>{{ value(booking, 'peopleNumber', 'numberOfPeople', 'quantity') }}</td>
             <td>{{ booking.status || '-' }}</td>
             <td>
+              <button type="button" class="small ghost-btn" (click)="showDetail(booking)">Detalle</button>
+              @if (canEdit()) {
               <button type="button" class="small" (click)="updateStatus(booking, 'confirmed')">Confirmar</button>
               <button type="button" class="small ghost-btn" (click)="updateStatus(booking, 'cancelled')">Cancelar</button>
+              } @else {
+              <span class="admin-badge">Solo lectura</span>
+              }
             </td>
           </tr>
           }
@@ -57,4 +68,19 @@
     </div>
     }
   </section>
+
+  @if (selectedBooking()) {
+  <section class="admin-card">
+    <h3>Detalle de reserva #{{ selectedBooking()?.id }}</h3>
+    <div class="readonly-summary">
+      <span>Cliente: {{ value(selectedBooking(), 'clientName', 'customerName', 'userName', 'clientId') }}</span>
+      <span>Servicio: {{ value(selectedBooking(), 'serviceName', 'serviceId') }}</span>
+      <span>Evento: {{ value(selectedBooking(), 'eventName', 'eventId') }}</span>
+      <span>Fecha: {{ value(selectedBooking(), 'bookingDate', 'date', 'createdAt') }}</span>
+      <span>Personas: {{ value(selectedBooking(), 'peopleNumber', 'numberOfPeople', 'quantity') }}</span>
+      <span>Estado: {{ value(selectedBooking(), 'status', 'statusId') }}</span>
+    </div>
+    <pre class="admin-json">{{ selectedBooking() | json }}</pre>
+  </section>
+  }
 </section>

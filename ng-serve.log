@@ -1,0 +1,38 @@
+
+> client@0.0.0 start
+> ng serve --host 127.0.0.1 --port 4201
+
+[33m>[39m Building...
+[32m√[39m Building...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mscripts.js[39m         [2m | [22m[2mscripts[22m               [2m | [22m[36m301.64 kB[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m             [2m | [22m [36m90.20 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m51.50 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                [2m | [22m [36m47.14 kB[39m[2m | [22m
+[32mchunk-JWU2SOB4.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m2.54 kB[39m[2m | [22m
+[32mchunk-A35LZG76.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.85 kB[39m[2m | [22m
+[32mchunk-CZJLB7T5.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.08 kB[39m[2m | [22m
+[32mchunk-JSUPQCRS.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m715 bytes[39m[2m | [22m
+
+[1m [22m                  [2m | [22m[1mInitial total[22m         [2m | [22m[1m496.68 kB[22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
+[32mchunk-WHUUUD72.js[39m  [2m | [22m[2mclub-list-component[22m   [2m | [22m [36m37.47 kB[39m[2m | [22m
+[32mchunk-F62ESHJ4.js[39m  [2m | [22m[2mservices-component[22m    [2m | [22m [36m20.78 kB[39m[2m | [22m
+[32mchunk-YLXRIBMJ.js[39m  [2m | [22m[2madmin-component[22m       [2m | [22m [36m17.81 kB[39m[2m | [22m
+[32mchunk-M5EKAMGA.js[39m  [2m | [22m[2mevents-component[22m      [2m | [22m [36m15.88 kB[39m[2m | [22m
+[32mchunk-CBVHUGZH.js[39m  [2m | [22m[2mlogin-component[22m       [2m | [22m [36m15.08 kB[39m[2m | [22m
+[32mchunk-45YFDNF4.js[39m  [2m | [22m[2mbookings-component[22m    [2m | [22m [36m14.77 kB[39m[2m | [22m
+[32mchunk-6BE4MSLN.js[39m  [2m | [22m[2mmoderation-component[22m  [2m | [22m [36m10.05 kB[39m[2m | [22m
+[32mchunk-3H2FOMQ7.js[39m  [2m | [22m[2madmin-layout-component[22m[2m | [22m [36m10.03 kB[39m[2m | [22m
+[32mchunk-YJFKBL6L.js[39m  [2m | [22m[2mpayments-component[22m    [2m | [22m  [36m3.08 kB[39m[2m | [22m
+[32mchunk-OOFYGG2J.js[39m  [2m | [22m[2mads-component[22m         [2m | [22m  [36m2.98 kB[39m[2m | [22m
+[32mchunk-OEAG7JSP.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.82 kB[39m[2m | [22m
+[32mchunk-CE7T7EOA.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.78 kB[39m[2m | [22m
+[32mchunk-RANJALXD.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.52 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.511 seconds]
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4201[22m/[39m

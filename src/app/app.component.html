@@ -1,9 +1,9 @@
 @if (isLoading()) {
 <div class="loading">
-    <app-loading />
+    <app-loading [message]="loadingMessage()" [estimate]="loadingEstimate()" />
 </div>
 }
-<app-header *ngIf="showHeader" class="hidden sm:block"></app-header>
+<app-header *ngIf="showHeader && !isAdminRoute" class="hidden sm:block"></app-header>
 
 
 <main>
@@ -41,4 +41,3 @@
   
   
 <app-footer *ngIf="showFooter"></app-footer>
-<app-footer-admin *ngIf="!showFooter"></app-footer-admin>

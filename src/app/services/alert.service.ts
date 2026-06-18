@@ -7,13 +7,37 @@ import { Response } from '../interfaces/response';
 export class AlertService {
 
   isLoading = signal(false);
+  loadingMessage = signal('Cargando informacion');
+  loadingEstimate = signal('Tiempo estimado: 5 a 10 segundos');
+  private pendingRequests = 0;
+  private manualLoading = false;
   notify = signal({
     title: 'title',
     msg: '',
     status: false
   });
 
-  loadingStatus = (value: boolean = false) => this.isLoading.set(value);
+  loadingStatus = (
+    value: boolean = false,
+    options?: { message?: string; estimate?: string }
+  ) => {
+    this.manualLoading = value;
+    if (options?.message) this.loadingMessage.set(options.message);
+    if (options?.estimate) this.loadingEstimate.set(options.estimate);
+    this.syncLoadingState();
+  };
+
+  startRequestLoading(message = 'Cargando informacion', estimate = 'Tiempo estimado: 5 a 10 segundos') {
+    this.pendingRequests += 1;
+    this.loadingMessage.set(message);
+    this.loadingEstimate.set(estimate);
+    this.syncLoadingState();
+  }
+
+  finishRequestLoading() {
+    this.pendingRequests = Math.max(0, this.pendingRequests - 1);
+    this.syncLoadingState();
+  }
 
   error(message?: string) {
     this.notify.set({
@@ -47,6 +71,14 @@ export class AlertService {
     });
   }
 
+  clear() {
+    this.notify.set({
+      title: '',
+      msg: '',
+      status: false
+    });
+  }
+
   displayError(error?: string) {
     this.loadingStatus();
     this.error(error ?? "Ha ocurrido un error");
@@ -72,4 +104,8 @@ export class AlertService {
   }
 
   displayResult = (data: Response) => data.status ? this.displaySuccess() : this.displayError(data.msg);
+
+  private syncLoadingState() {
+    this.isLoading.set(this.manualLoading || this.pendingRequests > 0);
+  }
 }

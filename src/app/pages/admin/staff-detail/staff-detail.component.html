@@ -1,0 +1,74 @@
+<section class="module-page">
+  <header class="admin-card">
+    <div class="detail-header-row">
+      <button type="button" class="ghost-btn back-btn" (click)="goBack()">Volver</button>
+      <div>
+        <p class="module-kicker">STAFF</p>
+        <h1>Detalle de staff</h1>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando staff...</p></section>
+  } @else if (error()) {
+  <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+  <section class="admin-card">
+    <h3>{{ isSuperAdmin() ? 'Detalle de staff' : 'Editar staff' }}</h3>
+    <div class="admin-form-grid">
+      <input type="text" [(ngModel)]="payload.fullName" placeholder="Nombre completo" [disabled]="isSuperAdmin()" />
+      <input type="email" [(ngModel)]="payload.email" placeholder="Email" [disabled]="isSuperAdmin()" />
+      <input type="text" [(ngModel)]="payload.phone" placeholder="Telefono" [disabled]="isSuperAdmin()" />
+      <input type="text" [(ngModel)]="payload.businessId" placeholder="Negocio" [disabled]="isSuperAdmin()" />
+      <select [(ngModel)]="payload.statusId" [disabled]="isSuperAdmin()">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+      <div class="permission-picker admin-wide-field">
+        <div class="permission-picker__header">
+          <span>Permisos</span>
+          <small>{{ selectedPermissions().length }} seleccionados</small>
+        </div>
+        <div class="permission-options">
+          @for (group of permissionOptions; track group.group) {
+          <div class="permission-group">
+            <strong>{{ group.group }}</strong>
+            <div class="permission-group__actions">
+              @for (permission of group.items; track permission.value) {
+              <button
+                type="button"
+                class="permission-chip"
+                [class.selected]="isPermissionSelected(permission.value)"
+                [disabled]="isSuperAdmin()"
+                (click)="togglePermission(permission.value)"
+              >
+                {{ permission.label }}
+              </button>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        <div class="selected-permissions">
+          @if (selectedPermissions().length === 0) {
+          <small>Sin permisos seleccionados.</small>
+          } @else {
+          @for (permission of selectedPermissions(); track permission) {
+          <span>{{ permission }}</span>
+          }
+          }
+        </div>
+      </div>
+      @if (!isSuperAdmin()) {
+      <button type="button" (click)="save()">Guardar</button>
+      }
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h3>Datos crudos</h3>
+    <pre class="admin-json">{{ staff() | json }}</pre>
+  </section>
+  }
+</section>

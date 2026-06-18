@@ -2,72 +2,321 @@
 <div class="businesses">
   <header class="admin-card heading">
     <div>
-      <p class="section-label">CIERVO</p>
-      <h2>Negocios registrados</h2>
-      <small>Gestion y activacion de bares, hoteles, clubes y venues.</small>
+      <p class="section-label">{{ isSuperAdmin() ? 'SUPER ADMIN' : 'MIS COMERCIOS' }}</p>
+      <h2>{{ pageTitle() }}</h2>
+      <small>
+        @if (isSuperAdmin()) {
+        Revision, aprobacion y activacion de comercios creados por los dueños.
+        } @else {
+        Crea y administra tus comercios. Puedes tener hasta 3 comercios.
+        }
+      </small>
     </div>
-    <span class="admin-badge">{{ clubs.length }} resultados</span>
+    <span class="admin-badge">{{ clubs.length }} resultado{{ clubs.length === 1 ? '' : 's' }}</span>
   </header>
 
-  @if (usingLegacyListEndpoint()) {
-  <section class="admin-card">
-    <p class="legacy-note">
-      Listado conectado a endpoints V2 de negocios segun contrato admin.
-    </p>
-  </section>
-  }
-
+  @if (canUseGlobalManagement()) {
   <section class="admin-card filters">
-    <div class="filter-group">
-      <label>Buscar negocio</label>
-      <input type="text" placeholder="Nombre, ciudad, ID..." (keyup)="filterClubs($event)" />
+    <div class="filter-group wide-field">
+      <label>Buscar comercio</label>
+      <input type="text" placeholder="Nombre, ciudad, documento o ID..." [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
     </div>
     <div class="filter-group">
-      <label>Categoria</label>
-      <select (change)="filterByCategory($event)">
-        <option value="0">Todos</option>
-        @for (item of categories(); track item.id) {
-        <option [value]="item.id">{{ item.name }}</option>
+      <label>Pais</label>
+      <select [(ngModel)]="filters.country" (ngModelChange)="onFilterCountryChange()">
+        <option value="">Todos</option>
+        @for (country of countries; track country.name) {
+        <option [value]="country.name">{{ country.name }}</option>
         }
       </select>
     </div>
+    <div class="filter-group">
+      <label>Departamento / Region</label>
+      <select [(ngModel)]="filters.state" (ngModelChange)="onFilterStateChange()" [disabled]="!filters.country">
+        <option value="">Todos</option>
+        @for (state of filterStates(); track state.name) {
+        <option [value]="state.name">{{ state.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Ciudad / Comuna</label>
+      @if (filters.state) {
+      <input type="text" placeholder="Filtrar ciudad o comuna" [(ngModel)]="filterCitySearch" />
+      <select [(ngModel)]="filters.city" (ngModelChange)="applyFilters()" [disabled]="!filters.state">
+        <option value="">Todas</option>
+        @for (city of filteredFilterCities(); track city) {
+        <option [value]="city">{{ city }}</option>
+        }
+      </select>
+      } @else {
+      <small class="help-text">Selecciona primero un departamento/region.</small>
+      }
+    </div>
+    <div class="filter-group">
+      <label>Categoria</label>
+      <select [(ngModel)]="filters.category" (ngModelChange)="applyFilters()">
+        <option [ngValue]="0">Todas</option>
+        @for (item of categories(); track item.id) {
+        <option [ngValue]="item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Estado operativo</label>
+      <select [(ngModel)]="filters.statusId" (ngModelChange)="applyFilters()">
+        <option [ngValue]="-1">Todos</option>
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="2">Creado</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+    </div>
   </section>
+  }
 
-  <section class="admin-card filters editor-block">
-    <div class="filter-group">
-      <label>Nombre negocio (admin create/update)</label>
-      <input type="text" [(ngModel)]="businessPayload.name" placeholder="Nombre" />
+  @if (!isSuperAdmin() || selectedBusiness) {
+  <section class="admin-card editor-block">
+    <div class="editor-heading">
+      <div>
+        <p class="section-label">{{ isSuperAdmin() ? 'Detalle' : (selectedBusinessId ? 'Editar' : 'Crear') }}</p>
+        <h3>{{ selectedBusinessId ? businessPayload.name || 'Comercio seleccionado' : 'Nuevo comercio' }}</h3>
+      </div>
+      <small>
+        @if (isSuperAdmin()) {
+        Vista de solo lectura. SuperAdmin solo aprueba, rechaza, activa o inactiva.
+        } @else if (hasReachedBusinessLimit()) {
+        Ya alcanzaste el limite de 3 comercios.
+        } @else {
+        Completa la informacion del comercio para enviarlo a revision.
+        }
+      </small>
     </div>
-    <div class="filter-group">
-      <label>Descripcion</label>
-      <input type="text" [(ngModel)]="businessPayload.description" placeholder="Descripcion" />
+
+    @if (selectedBusiness) {
+    <div class="readonly-summary">
+      <span>ID: {{ selectedBusiness.id }}</span>
+      <span>Creado: {{ selectedBusiness.creationDate || '-' }}</span>
+      <span>Score: {{ selectedBusiness.score ?? 0 }}</span>
+      <span>Likes: {{ selectedBusiness.likes ?? 0 }}</span>
     </div>
-    <div class="filter-group">
-      <label>businessId para editar</label>
-      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="ID para update" />
+    }
+
+    <fieldset class="readonly-fieldset" [disabled]="!canEditBusinesses() || hasReachedBusinessLimit()">
+      <div class="form-section">
+        <h4>Informacion basica</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Nombre comercio *</label>
+            <input type="text" [(ngModel)]="businessPayload.name" placeholder="Nombre" [class.invalid]="showFieldError('name')" />
+            @if (showFieldError('name')) { <small class="field-error">El nombre es obligatorio.</small> }
+          </div>
+          <div class="filter-group wide-field">
+            <label>Descripcion</label>
+            <textarea [(ngModel)]="businessPayload.description" placeholder="Describe el comercio"></textarea>
+          </div>
+          <div class="filter-group">
+            <label>Categoria *</label>
+            <select [(ngModel)]="businessPayload.category" [class.invalid]="showFieldError('category')">
+              @for (item of categories(); track item.id) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+              }
+            </select>
+            @if (showFieldError('category')) { <small class="field-error">Selecciona una categoria.</small> }
+          </div>
+          <div class="filter-group">
+            <label>Horario generado</label>
+            <input type="text" [(ngModel)]="businessPayload.schedule" readonly placeholder="Se genera automaticamente" />
+          </div>
+        </div>
+        <div class="schedule-builder">
+          <label class="schedule-toggle">
+            <input type="checkbox" [(ngModel)]="sameScheduleForSelectedDays" (ngModelChange)="onSameScheduleToggle()" />
+            <span>Mismo horario para todos los dias seleccionados</span>
+          </label>
+          <div class="schedule-days">
+            @for (day of weekDays; track day.key) {
+            <div class="schedule-day" [class.closed]="!scheduleDays[day.key].active">
+              <label class="day-active">
+                <input type="checkbox" [(ngModel)]="scheduleDays[day.key].active" (ngModelChange)="toggleScheduleDay(day.key)" />
+                <span>{{ day.label }}</span>
+              </label>
+              <div class="time-fields">
+                <input type="time" [(ngModel)]="scheduleDays[day.key].open" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays" />
+                <input type="time" [(ngModel)]="scheduleDays[day.key].close" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays" />
+              </div>
+              <button type="button" class="mini-btn" (click)="copyScheduleToActiveDays(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays">
+                Copiar
+              </button>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Contacto</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Telefono</label>
+            <input type="text" [(ngModel)]="businessPayload.phone" placeholder="3000000000" />
+          </div>
+          <div class="filter-group">
+            <label>WhatsApp</label>
+            <input type="text" [(ngModel)]="businessPayload.whatsapp" placeholder="+573000000000" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Ubicacion</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Pais *</label>
+            <select [(ngModel)]="businessPayload.country" (ngModelChange)="onCountryChange()" [class.invalid]="showFieldError('country')">
+              <option value="">Seleccionar</option>
+              @for (country of countries; track country.name) {
+              <option [value]="country.name">{{ country.name }}</option>
+              }
+            </select>
+            @if (showFieldError('country')) { <small class="field-error">Selecciona el pais.</small> }
+          </div>
+          <div class="filter-group">
+            <label>Departamento / Region *</label>
+            <select [(ngModel)]="businessPayload.state" (ngModelChange)="onStateChange()" [disabled]="!businessPayload.country" [class.invalid]="showFieldError('state')">
+              <option value="">Seleccionar</option>
+              @for (state of availableStates(); track state.name) {
+              <option [value]="state.name">{{ state.name }}</option>
+              }
+            </select>
+            @if (showFieldError('state')) { <small class="field-error">Selecciona departamento o region.</small> }
+          </div>
+          <div class="filter-group">
+            <label>Ciudad / Municipio / Comuna *</label>
+            @if (businessPayload.state) {
+            <input type="text" placeholder="Filtrar ciudad, municipio o comuna" [(ngModel)]="citySearch" />
+            <select [(ngModel)]="businessPayload.city" (ngModelChange)="onCityChange()" [class.invalid]="showFieldError('city')">
+              <option value="">Seleccionar</option>
+              @for (city of filteredAvailableCities(); track city) {
+              <option [value]="city">{{ city }}</option>
+              }
+            </select>
+            } @else {
+            <small class="help-text">Selecciona primero un departamento/region.</small>
+            }
+            @if (showFieldError('city')) { <small class="field-error">Selecciona ciudad o comuna.</small> }
+          </div>
+          <div class="filter-group wide-field">
+            <label>Direccion *</label>
+            <input type="text" [(ngModel)]="businessPayload.address" placeholder="Calle 1 # 2-3" [class.invalid]="showFieldError('address')" />
+            @if (showFieldError('address')) { <small class="field-error">La direccion es obligatoria.</small> }
+          </div>
+          <div class="map-panel wide-field">
+            <div class="map-copy">
+              <h5>Ubica tu negocio en el mapa</h5>
+              <p>Busca la direccion para verla lo mas cerca posible.</p>
+            </div>
+            <div class="map-search">
+              <input type="text" [(ngModel)]="mapSearch" placeholder="Direccion completa para buscar" />
+              <button type="button" class="ghost-btn" (click)="searchAddressOnMap()" [disabled]="mapLoading">
+                {{ mapLoading ? 'Buscando...' : 'Buscar en mapa' }}
+              </button>
+            </div>
+            <div class="map-canvas">
+              @if (mapEmbedUrl) {
+              <iframe title="Mapa de ubicacion del comercio" [src]="mapEmbedUrl" loading="lazy"></iframe>
+              }
+            </div>
+            @if (mapMessage) { <small class="help-text">{{ mapMessage }}</small> }
+          </div>
+          <details class="advanced-location wide-field">
+            <summary>Coordenadas avanzadas</summary>
+            <div class="editor-grid compact-grid">
+              <div class="filter-group">
+                <label>Latitud</label>
+                <input type="number" [(ngModel)]="businessPayload.latitude" placeholder="4.7110" readonly />
+              </div>
+              <div class="filter-group">
+                <label>Longitud</label>
+                <input type="number" [(ngModel)]="businessPayload.longitude" placeholder="-74.0721" readonly />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Documentos</h4>
+        <div class="editor-grid">
+          <div class="filter-group wide-field">
+            <label>Documento legal del comercio</label>
+            <input #documentInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onDocumentSelected($event)" />
+            <button type="button" class="ghost-btn upload-btn" (click)="documentInput.click()">Seleccionar documento</button>
+            <small class="help-text">
+              @if (selectedDocumentFile) {
+              Listo para subir: {{ selectedDocumentFile.name }}
+              } @else if (hasDocument(businessPayload)) {
+              Documento cargado.
+              } @else {
+              Sin documento cargado.
+              }
+            </small>
+          </div>
+          <div class="filter-group wide-field">
+            <label>URL guardada del documento</label>
+            <input type="url" [(ngModel)]="businessPayload.identityDocument" placeholder="https://..." />
+            <small class="help-text">Este campo se completa con la URL que devuelva el backend al subir el archivo. Puedes usar una URL publica solo como respaldo temporal.</small>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    @if (selectedBusiness && isSuperAdmin()) {
+    <div class="form-section">
+      <h4>Estado administrativo</h4>
+      <div class="readonly-summary">
+        <span>Estado actual: {{ selectedBusiness.statusId ?? '-' }}</span>
+        <span>Dueño: {{ primaryOwnerName(selectedBusiness) }}</span>
+      </div>
     </div>
-    <div class="business-actions">
-      <button type="button" (click)="createBusiness()">Crear</button>
-      <button type="button" class="ghost-btn" (click)="updateBusiness()">Editar</button>
+    }
+
+    <div class="business-actions editor-actions">
+      @if (canEditBusinesses()) {
+      <button type="button" (click)="saveBusiness()" [disabled]="loading() || hasReachedBusinessLimit()">
+        {{ selectedBusinessId ? 'Guardar cambios' : 'Crear comercio' }}
+      </button>
+      <button type="button" class="ghost-btn" (click)="resetBusinessForm()">Limpiar</button>
+      }
+      @if (hasDocument(businessPayload)) {
+      <button type="button" class="ghost-btn" (click)="documentDownload(businessPayload)">Ver documento</button>
+      }
     </div>
   </section>
+  }
 
+  @if (canUseGlobalManagement() || isBusinessAdmin()) {
   <section class="list">
     @if (loading()) {
     <div class="admin-card loading-box">
       <div class="admin-loader"></div>
-      <p>Cargando negocios...</p>
+      <p>Cargando comercios...</p>
     </div>
     } @else if (error()) {
     <div class="admin-empty-state">{{ error() }}</div>
     } @else if (clubs.length === 0) {
-    <div class="admin-empty-state">No hay negocios para mostrar con los filtros actuales.</div>
+    <div class="admin-empty-state">
+      @if (isSuperAdmin()) {
+      No hay comercios para mostrar con los filtros actuales.
+      } @else {
+      Aun no tienes comercios. Crea tu primer comercio desde el formulario.
+      }
+    </div>
     } @else { @for (item of clubs; track item.id) {
     <article class="admin-card business-card">
       <div class="business-main">
         <img
           [ngSrc]="getCDNImage(item.id)"
-          alt="Logo del negocio"
+          alt="Logo del comercio"
           class="card-image"
           priority
           width="84"
@@ -77,37 +326,79 @@
         <div>
           <h3>{{ item.name }}</h3>
           <p>{{ item.address }}</p>
-          <span class="admin-badge">{{ item.category ?? 0 | category }}</span>
+          <div class="badge-row">
+            <span class="admin-badge">{{ item.category ?? 0 | category }}</span>
+            <span class="admin-badge muted">{{ item.country || '-' }} / {{ item.state || '-' }} / {{ item.city || '-' }}</span>
+          </div>
         </div>
       </div>
 
       <div class="business-meta">
+        <div><small>Telefono</small><p>{{ item.phone || '-' }}</p></div>
+        <div><small>Documento</small><p>{{ hasDocument(item) ? 'Cargado' : 'Sin documento cargado' }}</p></div>
         <div>
-          <small>Telefono</small>
-          <p>{{ item.phone || '-' }}</p>
-        </div>
-        <div>
-          <small>Estado</small>
+          <small>Aprobacion</small>
           <p>
-            @if (item.statusId == 2) {
+            @if (isPendingApproval(item)) {
             <span class="status status-warning">Pendiente</span>
             } @else {
-            <span class="status status-success">Activo</span>
+            <span class="status status-success">{{ item.approvalStatusName || 'Aprobado' }}</span>
             }
           </p>
         </div>
+        <div>
+          <small>Estado operativo</small>
+          <p>
+            @if (item.statusId == 0) {
+            <span class="status status-muted">Inactivo</span>
+            } @else if (item.statusId == 1) {
+            <span class="status status-success">Activo</span>
+            } @else {
+            <span class="status status-warning">Creado</span>
+            }
+          </p>
+        </div>
+        <div><small>Metricas</small><p>{{ item.score ?? 0 }} score / {{ item.likes ?? 0 }} likes</p></div>
+        <div><small>Dueño principal</small><p>{{ primaryOwnerName(item) }}</p></div>
       </div>
 
       <div class="business-actions">
+        <button type="button" class="ghost-btn" (click)="selectBusinessForEdit(item)">
+          {{ isSuperAdmin() ? 'Ver detalle' : 'Editar' }}
+        </button>
+        @if (hasDocument(item)) {
         <button type="button" class="ghost-btn" (click)="documentDownload(item)">Ver documento</button>
-        @if (item.statusId == 2) {
-        <button type="button" (click)="updateClubStatus(item)">Aprobar</button>
+        } @else {
+        <span class="document-empty">Sin documento</span>
         }
         @if (isSuperAdmin()) {
+        @if (isPendingApproval(item)) {
+        <button type="button" (click)="approveBusiness(item)">Aprobar</button>
+        }
+        @if (item.statusId != 0) {
+        <button type="button" class="ghost-btn" (click)="updateClubStatus(item, 0)">Desactivar</button>
+        } @else {
+        <button type="button" class="ghost-btn" (click)="updateClubStatus(item, 1)">Activar</button>
+        }
         <button type="button" class="ghost-btn" (click)="toggleHighlight(item, true)">Destacar</button>
         }
+        <button type="button" class="ghost-btn" (click)="viewBusinessStaff(item)">Ver personal</button>
       </div>
+      @if (!isSuperAdmin()) {
+      <div class="business-actions owner-module-actions">
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'staff')">Staff</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'services')">Servicios</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'events')">Eventos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'bookings')">Reservas</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'payments')">Pagos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'products')">Productos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'promotions')">Promociones</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'discounts')">Descuentos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'ads')">Ads</button>
+      </div>
+      }
     </article>
     } }
   </section>
+  }
 </div>

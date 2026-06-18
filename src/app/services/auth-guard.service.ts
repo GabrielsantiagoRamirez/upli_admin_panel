@@ -80,8 +80,8 @@ export class AuthGuardService {
     if (role.some(x => x == RolEnum.Client))
       return 'login';
     else if (role.some(x => x == RolEnum.ClubUser))
-      return 'admin/login';
+      return 'login';
     else
-      return 'admin/login';
+      return 'login';
   }
 }

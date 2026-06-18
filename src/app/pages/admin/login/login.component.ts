@@ -5,8 +5,9 @@ import { AlertService } from '../../../services/alert.service';
 import { Router } from '@angular/router';
 import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
-import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { ApiResponse } from '../../../core/admin-api/api-response.models';
+import { AdminSession } from '../../../core/admin-api/admin-auth.models';
 
 @Component({
   selector: 'app-login',
@@ -19,13 +20,11 @@ export class LoginComponent {
   #alertService = inject(AlertService);
   #authService = inject(AdminAuthService);
   #apiErrorService = inject(ApiErrorService);
-  #businessesService = inject(AdminBusinessesService);
   #sessionService = inject(AdminSessionService);
   #router = inject(Router);
 
   form: FormGroup = inject(FormBuilder).group({
-    accountKind: ['PlatformAdmin', Validators.required],
-    user: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
 
@@ -33,21 +32,15 @@ export class LoginComponent {
     if (this.form.invalid) return;
 
     this.#alertService.loadingStatus(true);
-    const { accountKind, user, password } = this.form.value;
-    const request = { user, password };
-    const login$ = accountKind === 'BusinessUser'
-      ? this.#authService.businessLogin(request)
-      : this.#authService.adminLogin(request);
+    const { email, password } = this.form.value;
+    const request = { email, password };
 
-    login$.subscribe({
+    this.#authService.login(request).subscribe({
       next: (data) => {
-        if (data.status === false) {
+        const response = data as ApiResponse<AdminSession>;
+        if (response.status === false || response.success === false) {
           this.#alertService.loadingStatus(false);
-          this.#alertService.displayError(data.message ?? data.msg ?? 'No se pudo iniciar sesion.');
-          return;
-        }
-        if (accountKind === 'BusinessUser' && !this.#sessionService.getBusinessId()) {
-          this.loadBusinessContextAndFinish();
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo iniciar sesion.');
           return;
         }
         this.finishLogin();
@@ -61,28 +54,19 @@ export class LoginComponent {
 
   finishLogin() {
     this.#alertService.loadingStatus();
-    this.#router.navigate(['/admin/dashboard']);
-  }
-
-  private loadBusinessContextAndFinish() {
-    this.#businessesService.getBusinesses().subscribe({
-      next: (response) => {
-        const businesses = (response.value ?? response.data ?? []) as Array<{ id?: number | string }>;
-        const businessId = businesses[0]?.id;
-        if (!businessId) {
-          this.#alertService.loadingStatus(false);
-          this.#alertService.displayError('No se encontro un negocio asociado a esta cuenta.');
-          return;
-        }
-
-        this.#sessionService.updateSession({ businessId });
-        this.finishLogin();
-      },
-      error: (ex) => {
-        this.#alertService.loadingStatus(false);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
-      }
-    });
+    if (this.#sessionService.isSuperAdmin()) {
+      this.#router.navigate(['/admin/dashboard']);
+      return;
+    }
+    if (this.#sessionService.isBusinessOwner()) {
+      this.#router.navigate(['/owner/dashboard']);
+      return;
+    }
+    if (this.#sessionService.isBusinessStaff()) {
+      this.#router.navigate(['/staff']);
+      return;
+    }
+    this.#router.navigate(['/login']);
   }
 
 }

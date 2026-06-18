@@ -19,6 +19,14 @@
 }
 
 .filters {
+  margin-bottom: 1rem;
+}
+
+.editor {
+  margin-bottom: 1rem;
+}
+
+.filters {
   grid-template-columns: minmax(220px, 260px) auto;
 }
 
@@ -64,9 +72,19 @@
 
 .service-item {
   border: 1px solid rgba(212, 175, 55, 0.2);
-  border-radius: 12px;
+  border-radius: var(--ciervo-radius);
   padding: 0.8rem;
   display: flex;
   justify-content: space-between;
   gap: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+
+  .service-item {
+    flex-direction: column;
+  }
 }

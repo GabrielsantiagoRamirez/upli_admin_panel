@@ -1,4 +1,7 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AlertService } from '../../../services/alert.service';
 import { Club } from '../../../interfaces/club';
 import { categories } from '../../../common/constants';
@@ -11,6 +14,33 @@ import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
+import { BusinessPayload } from '../../../core/admin-api/admin-business.models';
+import { LOCATIONS } from '../../../shared/data/locations/locations.data';
+import { CountryLocation } from '../../../shared/data/locations/locations.models';
+
+interface BusinessForm extends BusinessPayload {
+  id?: number | string;
+}
+
+type BusinessField = keyof BusinessForm;
+
+interface ScheduleDay {
+  key: string;
+  label: string;
+  short: string;
+}
+
+interface ScheduleDayValue {
+  active: boolean;
+  open: string;
+  close: string;
+}
+
+interface GeocodeResult {
+  lat: string;
+  lon: string;
+  display_name?: string;
+}
 
 @Component({
   selector: 'app-club-list',
@@ -19,6 +49,8 @@ import { BusinessContextService } from '../../../core/admin-api/business-context
   styleUrl: './club-list.component.scss'
 })
 export class ClubListComponent implements OnInit {
+  private readonly pendingApprovalStatus = 1;
+
 
   #alertService = inject(AlertService);
   #adminBusinessesService = inject(AdminBusinessesService);
@@ -26,22 +58,70 @@ export class ClubListComponent implements OnInit {
   #businessContext = inject(BusinessContextService);
   #apiErrorService = inject(ApiErrorService);
   #storageService = inject(StorageService);
+  #http = inject(HttpClient);
+  #sanitizer = inject(DomSanitizer);
+  #router = inject(Router);
 
   protected clubList = signal<Club[]>([]);
   protected clubListFiltered = signal<Club[]>([]);
   protected categories = signal(categories);
   private storageBasePathImages = 'clubs/images/';
-  protected storageBasePathDocuments = 'clubs/documents/';
   loading = signal<boolean>(false);
   error = signal<string>('');
-  usingLegacyListEndpoint = signal<boolean>(false);
   selectedBusinessId = '';
-  businessPayload = {
-    name: '',
-    description: '',
+  selectedBusiness?: Club;
+  selectedDocumentFile?: File;
+  submitted = false;
+  citySearch = '';
+  filterCitySearch = '';
+  sameScheduleForSelectedDays = false;
+  mapSearch = '';
+  mapMessage = '';
+  mapLoading = false;
+  mapCenter = { lat: 4.711, lng: -74.0721 };
+  markerPosition = { x: 50, y: 50 };
+  mapEmbedUrl?: SafeResourceUrl;
+
+  readonly weekDays: ScheduleDay[] = [
+    { key: 'mon', label: 'Lunes', short: 'Lun' },
+    { key: 'tue', label: 'Martes', short: 'Mar' },
+    { key: 'wed', label: 'Miercoles', short: 'Mie' },
+    { key: 'thu', label: 'Jueves', short: 'Jue' },
+    { key: 'fri', label: 'Viernes', short: 'Vie' },
+    { key: 'sat', label: 'Sabado', short: 'Sab' },
+    { key: 'sun', label: 'Domingo', short: 'Dom' },
+  ];
+
+  scheduleDays: Record<string, ScheduleDayValue> = this.createDefaultSchedule();
+
+  filters = {
+    query: '',
+    country: '',
+    state: '',
+    city: '',
+    category: 0,
+    statusId: -1,
   };
 
+  businessPayload: BusinessForm = this.getEmptyBusinessForm();
+
+  readonly countries: CountryLocation[] = LOCATIONS;
+
   isSuperAdmin = () => this.#adminSessionService.isSuperAdmin();
+  isBusinessAdmin = () => this.#adminSessionService.isBusinessAdmin();
+  canCreateBusinesses = () => this.isBusinessAdmin() && this.clubList().length < 3;
+  canEditBusinesses = () => this.isBusinessAdmin();
+  canUseGlobalManagement = () => this.isSuperAdmin();
+  hasReachedBusinessLimit = () => this.isBusinessAdmin() && this.clubList().length >= 3 && !this.selectedBusinessId;
+  pageTitle = () => this.isSuperAdmin() ? 'Negocios registrados' : 'Mis comercios';
+  selectedCountry = () => this.countries.find(country => country.name === this.businessPayload.country);
+  availableStates = () => this.selectedCountry()?.states ?? [];
+  selectedState = () => this.availableStates().find(state => state.name === this.businessPayload.state);
+  availableCities = () => this.selectedState()?.cities ?? [];
+  filterStates = () => this.countries.find(country => country.name === this.filters.country)?.states ?? [];
+  filterCities = () => this.filterStates().find(state => state.name === this.filters.state)?.cities ?? [];
+  filteredAvailableCities = () => this.filterCityList(this.availableCities(), this.citySearch);
+  filteredFilterCities = () => this.filterCityList(this.filterCities(), this.filterCitySearch);
 
   ngOnInit(): void {
     this.getBusinesses();
@@ -51,43 +131,22 @@ export class ClubListComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
 
-    if (!this.#adminSessionService.isSuperAdmin()) {
-      const businessId = this.#businessContext.activeBusinessId();
-      if (!businessId) {
-        this.loading.set(false);
-        this.error.set('No se encontro un negocio asociado a la sesion.');
-        return;
-      }
-
-      this.usingLegacyListEndpoint.set(false);
-      this.#adminBusinessesService.getBusinessById(businessId).subscribe({
-        next: (data) => {
-          const result = this.extractData(data) as Club | null;
-          this.loading.set(false);
-          const businesses = result ? [result] : [];
-          this.clubList.set(businesses);
-          this.clubListFiltered.set(businesses);
-        },
-        error: (ex) => {
-          this.loading.set(false);
-          const msg = this.#apiErrorService.getErrorMessage(ex);
-          this.error.set(msg);
-          this.#alertService.displayError(msg);
-        }
-      });
-      return;
-    }
-
-    this.usingLegacyListEndpoint.set(false);
     this.#adminBusinessesService.getBusinesses().subscribe({
       next: (data) => {
-        let result = this.extractData(data);
+        const result = this.extractBusinessArray(data);
         this.loading.set(false);
-        const businesses = (result ?? []) as Club[];
+        const businesses = result
+          .map(item => this.normalizeBusiness(item))
+          .filter((item): item is Club => !!item);
         this.clubList.set(businesses);
-        this.clubListFiltered.set(businesses);
+        this.applyFilters();
+        if (!this.isSuperAdmin() && businesses.length === 1) this.selectBusinessForEdit(businesses[0]);
       },
       error: (ex) => {
+        if (!this.isSuperAdmin()) {
+          this.loadActiveBusinessFallback(ex);
+          return;
+        }
         this.loading.set(false);
         const msg = this.#apiErrorService.getErrorMessage(ex);
         this.error.set(msg);
@@ -96,42 +155,73 @@ export class ClubListComponent implements OnInit {
     });
   }
 
-  getCDNImage = (id: number) => this.#storageService.getFileByPath(this.storageBasePathImages + id.toString()!);
+  getCDNImage = (id: number) => this.#storageService.getFileByPath(this.storageBasePathImages + id.toString());
 
   onImageError(event: Event): void {
     const target = event.target as HTMLImageElement;
     target.src = 'logo.png';
   }
 
-  filterClubs = (event: any) => {
-    const value = event.target.value.toLowerCase();
+  applyFilters(): void {
+    const query = this.filters.query.trim().toLowerCase();
     this.clubListFiltered.set(
-      this.clubList()?.filter(x =>
-        x.name?.toLowerCase().includes(value)
-        || x.description?.toLowerCase().includes(value)
-        || x.country?.toLowerCase().includes(value)
-        || x.city?.toLowerCase().includes(value)
-        || x.state?.toLowerCase().includes(value)
-        || x.id?.toString().toLowerCase().includes(value)
-      )
+      this.clubList().filter(club => {
+        const matchesQuery = !query
+          || club.name?.toLowerCase().includes(query)
+          || club.description?.toLowerCase().includes(query)
+          || club.country?.toLowerCase().includes(query)
+          || club.city?.toLowerCase().includes(query)
+          || club.state?.toLowerCase().includes(query)
+          || club.id?.toString().toLowerCase().includes(query);
+        const matchesCountry = !this.filters.country || club.country === this.filters.country;
+        const matchesState = !this.filters.state || club.state === this.filters.state;
+        const matchesCity = !this.filters.city || club.city === this.filters.city;
+        const matchesCategory = this.filters.category === 0 || club.category === Number(this.filters.category);
+        const matchesStatus = this.filters.statusId === -1 || club.statusId === Number(this.filters.statusId);
+
+        return matchesQuery && matchesCountry && matchesState && matchesCity && matchesCategory && matchesStatus;
+      })
     );
   }
 
-  filterByCategory(event: any) {
-    const categoryId = event.target.value;
-    this.clubListFiltered.set(categoryId === '0'
-      ? this.clubList()
-      : this.clubList().filter(club => club.category?.toString() === categoryId));
+  onFilterCountryChange(): void {
+    this.filters.state = '';
+    this.filters.city = '';
+    this.filterCitySearch = '';
+    this.applyFilters();
   }
 
-  updateClubStatus(club: Club) {
+  onFilterStateChange(): void {
+    this.filters.city = '';
+    this.filterCitySearch = '';
+    this.applyFilters();
+  }
+
+  onCountryChange(): void {
+    this.businessPayload.state = '';
+    this.businessPayload.city = '';
+    this.citySearch = '';
+    this.centerMapFromLocation();
+  }
+
+  onStateChange(): void {
+    this.businessPayload.city = '';
+    this.citySearch = '';
+    this.centerMapFromLocation();
+  }
+
+  onCityChange(): void {
+    this.centerMapFromLocation();
+  }
+
+  updateClubStatus(club: Club, statusId = StatusEnum.Enabled) {
+    if (!this.isSuperAdmin()) return;
     this.loading.set(true);
-    const payload = { statusId: StatusEnum.Enabled };
-    this.#adminBusinessesService.updateStatus(club.id!, payload).subscribe({
-      next: (data) => {
+    this.#adminBusinessesService.updateStatus(club.id!, { statusId }).subscribe({
+      next: () => {
         this.loading.set(false);
-        this.clubList.set(this.clubList().map(x => x.id === club.id ? { ...x, statusId: StatusEnum.Enabled } : x));
-        this.clubListFiltered.set(this.clubListFiltered().map(x => x.id === club.id ? { ...x, statusId: StatusEnum.Enabled } : x));
+        this.clubList.set(this.clubList().map(x => x.id === club.id ? { ...x, statusId } : x));
+        this.applyFilters();
         this.#alertService.displaySuccess('Estado actualizado correctamente.');
       },
       error: (ex) => {
@@ -141,12 +231,54 @@ export class ClubListComponent implements OnInit {
     });
   }
 
-  createBusiness() {
+  approveBusiness(club: Club): void {
+    if (!this.isSuperAdmin() || !club.id) return;
     this.loading.set(true);
-    this.#adminBusinessesService.createBusiness({ ...this.businessPayload }).subscribe({
+    this.#adminBusinessesService.approveBusiness(club.id).subscribe({
       next: () => {
         this.loading.set(false);
-        this.#alertService.displaySuccess('Solicitud de creacion enviada.');
+        this.clubList.set(this.clubList().filter(item => item.id !== club.id));
+        this.applyFilters();
+        this.#alertService.displaySuccess('Negocio aprobado correctamente.');
+      },
+      error: (ex) => {
+        this.loading.set(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+      }
+    });
+  }
+
+  saveBusiness() {
+    this.submitted = true;
+    if (!this.canEditBusinesses()) {
+      this.#alertService.displayError('SuperAdmin solo puede revisar, aprobar, activar o inactivar negocios.');
+      return;
+    }
+    if (!this.selectedBusinessId && this.hasReachedBusinessLimit()) {
+      this.#alertService.displayError('Ya alcanzaste el limite de 3 comercios.');
+      return;
+    }
+    if (!this.isBusinessPayloadValid()) {
+      this.#alertService.displayError('Completa los campos obligatorios marcados para guardar el negocio.');
+      return;
+    }
+
+    if (!this.selectedBusinessId && !this.canCreateBusinesses()) {
+      this.#alertService.displayError('No puedes crear mas comercios desde esta cuenta.');
+      return;
+    }
+
+    this.selectedBusinessId ? this.updateBusiness() : this.createBusiness();
+  }
+
+  createBusiness() {
+    if (!this.canCreateBusinesses()) return;
+    this.loading.set(true);
+    this.#adminBusinessesService.createBusiness(this.buildBusinessPayload()).subscribe({
+      next: (response) => {
+        const created = this.extractData(response) as Club | null;
+        const createdId = this.getValue(created, 'id', 'ID') as number | string | undefined;
+        this.afterBusinessSaved(createdId);
       },
       error: (ex) => {
         this.loading.set(false);
@@ -159,12 +291,9 @@ export class ClubListComponent implements OnInit {
     if (!this.selectedBusinessId) return;
     this.loading.set(true);
     this.#adminBusinessesService
-      .updateBusiness(this.selectedBusinessId, { ...this.businessPayload })
+      .updateBusiness(this.selectedBusinessId, this.buildBusinessPayload())
       .subscribe({
-        next: () => {
-          this.loading.set(false);
-          this.#alertService.displaySuccess('Solicitud de actualizacion enviada.');
-        },
+        next: () => this.afterBusinessSaved(this.selectedBusinessId),
         error: (ex) => {
           this.loading.set(false);
           this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
@@ -173,6 +302,7 @@ export class ClubListComponent implements OnInit {
   }
 
   toggleHighlight(club: Club, highlighted: boolean) {
+    if (!this.isSuperAdmin()) return;
     this.loading.set(true);
     this.#adminBusinessesService.highlightBusiness(club.id!, highlighted).subscribe({
       next: () => {
@@ -188,23 +318,428 @@ export class ClubListComponent implements OnInit {
     });
   }
 
-  documentDownload(club: Club) {
-    this.#alertService.loadingStatus(true);
-    const filePath = `${this.storageBasePathDocuments}${club.id}`; // Ruta del archivo en Firebase Storage
+  viewBusinessStaff(club: Club): void {
+    if (!club.id) return;
+    this.#businessContext.setSelectedBusinessId(club.id);
+    if (this.isSuperAdmin()) {
+      this.#router.navigate(['/admin/staff'], {
+        queryParams: { businessId: club.id },
+      });
+      return;
+    }
+    this.#router.navigate(['/owner/businesses', club.id, 'staff']);
+  }
 
-    this.#storageService.downloadFile(filePath).then((url: string) => {
-      const a = document.createElement('a');
-      a.href = url;
-      a.target = '_blank';
-      a.download = `${club.name || 'document'}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      this.#alertService.displaySuccess('El archivo se ha descargado correctamente.');
+  manageBusinessModule(club: Club, module: string): void {
+    if (!club.id || this.isSuperAdmin()) return;
+    this.#businessContext.setSelectedBusinessId(club.id);
+    this.#router.navigate(['/owner/businesses', club.id, module]);
+  }
+
+  selectBusinessForEdit(club: Club): void {
+    const normalized = this.normalizeBusiness(club);
+    if (!normalized) return;
+    this.selectedBusiness = normalized;
+    this.selectedBusinessId = String(normalized.id ?? '');
+    if (!this.isSuperAdmin() && this.selectedBusinessId) {
+      this.#businessContext.setSelectedBusinessId(this.selectedBusinessId);
+    }
+    this.selectedDocumentFile = undefined;
+    this.submitted = false;
+    this.businessPayload = {
+      id: normalized.id,
+      name: normalized.name ?? '',
+      description: normalized.description ?? '',
+      phone: normalized.phone ?? '',
+      whatsapp: normalized.whatsapp ?? '',
+      schedule: normalized.schedule ?? '',
+      address: normalized.address ?? '',
+      latitude: normalized.latitude ?? null,
+      longitude: normalized.longitude ?? null,
+      country: normalized.country ?? '',
+      state: normalized.state ?? '',
+      city: normalized.city ?? '',
+      category: Number(normalized.category ?? 1),
+      identityDocument: normalized.identityDocument ?? '',
+      statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
+    };
+    this.scheduleDays = this.createDefaultSchedule();
+    this.mapSearch = normalized.address ?? '';
+    this.syncMapFromPayload();
+  }
+
+  resetBusinessForm(): void {
+    if (!this.canEditBusinesses() && this.selectedBusiness) {
+      this.selectBusinessForEdit(this.selectedBusiness);
+      return;
+    }
+
+    this.selectedBusinessId = '';
+    this.selectedBusiness = undefined;
+    this.businessPayload = this.getEmptyBusinessForm();
+    this.scheduleDays = this.createDefaultSchedule();
+    this.mapSearch = '';
+    this.mapMessage = '';
+    this.syncMapFromPayload();
+    this.selectedDocumentFile = undefined;
+    this.submitted = false;
+  }
+
+  onDocumentSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.selectedDocumentFile = input.files?.[0];
+  }
+
+  documentDownload(club: Club | BusinessForm) {
+    const documentPath = this.getDocumentPath(club);
+    if (!documentPath) {
+      this.#alertService.displayError('Sin documento cargado.');
+      return;
+    }
+
+    if (/^https?:\/\//i.test(documentPath)) {
+      window.open(documentPath, '_blank', 'noopener');
+      return;
+    }
+
+    this.#alertService.loadingStatus(true);
+    this.#storageService.downloadFile(documentPath).then((url: string) => {
+      window.open(url, '_blank', 'noopener');
+      this.#alertService.displaySuccess('Documento abierto correctamente.');
     }).catch((error) => {
-      this.#alertService.displayError('Error al descargar el archivo: ' + error.message);
+      this.#alertService.displayError('Error al abrir el documento: ' + error.message);
+    }).finally(() => this.#alertService.loadingStatus(false));
+  }
+
+  hasDocument(club?: Club | BusinessForm): boolean {
+    return !!this.getDocumentPath(club);
+  }
+
+  primaryOwnerName(club: Club): string {
+    const owner = this.getValue(club, 'primaryOwner', 'mainOwner', 'owner', 'businessOwner') as Record<string, unknown> | undefined;
+    const directName = this.getValue(club, 'primaryOwnerName', 'ownerName', 'businessOwnerName');
+    if (directName) return String(directName);
+    if (!owner || typeof owner !== 'object') return 'Sin dueño principal';
+    return String(
+      this.getValue(owner, 'fullName', 'name', 'email') ?? 'Sin dueño principal'
+    );
+  }
+
+  showFieldError(field: BusinessField): boolean {
+    return this.submitted && !this.isFieldValid(field);
+  }
+
+  toggleScheduleDay(dayKey: string): void {
+    const day = this.scheduleDays[dayKey];
+    if (!day) return;
+    if (day.active && this.sameScheduleForSelectedDays) this.copyScheduleToActiveDays(dayKey);
+    this.syncScheduleString();
+  }
+
+  updateScheduleTime(dayKey: string): void {
+    if (this.sameScheduleForSelectedDays) this.copyScheduleToActiveDays(dayKey);
+    this.syncScheduleString();
+  }
+
+  onSameScheduleToggle(): void {
+    if (this.sameScheduleForSelectedDays) {
+      const firstActiveDay = this.weekDays.find(day => this.scheduleDays[day.key]?.active);
+      if (firstActiveDay) this.copyScheduleToActiveDays(firstActiveDay.key);
+    }
+    this.syncScheduleString();
+  }
+
+  copyScheduleToActiveDays(sourceKey: string): void {
+    const source = this.scheduleDays[sourceKey];
+    if (!source) return;
+    this.weekDays.forEach(day => {
+      if (day.key !== sourceKey && this.scheduleDays[day.key].active) {
+        this.scheduleDays[day.key].open = source.open;
+        this.scheduleDays[day.key].close = source.close;
+      }
+    });
+    this.syncScheduleString();
+  }
+
+  searchAddressOnMap(): void {
+    const query = [
+      this.businessPayload.address,
+      this.businessPayload.city,
+      this.businessPayload.state,
+      this.businessPayload.country,
+    ].filter(Boolean).join(', ');
+
+    if (!query.trim()) {
+      this.mapMessage = 'Escribe la direccion y selecciona ciudad para buscar en el mapa.';
+      return;
+    }
+
+    this.mapLoading = true;
+    this.mapMessage = 'Buscando ubicacion...';
+    this.#http
+      .get<GeocodeResult[]>('https://nominatim.openstreetmap.org/search', {
+        params: {
+          q: query,
+          format: 'json',
+          limit: 1,
+        },
+      })
+      .subscribe({
+        next: (results) => {
+          this.mapLoading = false;
+          const result = results[0];
+          if (!result) {
+            this.mapMessage = 'No encontramos esa direccion. Puedes ajustar la ubicacion manualmente en avanzado.';
+            return;
+          }
+          this.setCoordinates(Number(result.lat), Number(result.lon));
+          this.mapSearch = result.display_name ?? query;
+          this.mapMessage = 'Ubicacion encontrada. El mapa muestra la zona mas cercana a la direccion.';
+        },
+        error: () => {
+          this.mapLoading = false;
+          this.mapMessage = 'No se pudo consultar el mapa. Puedes ingresar coordenadas en avanzado.';
+        },
+      });
+  }
+
+  useManualCoordinates(): void {
+    this.mapMessage = 'Modo avanzado: puedes editar latitud y longitud si el mapa no encontro tu direccion.';
+  }
+
+  private afterBusinessSaved(businessId?: number | string | null): void {
+    const id = businessId || this.selectedBusinessId;
+    if (id && this.isBusinessAdmin()) {
+      this.#adminSessionService.updateSession({ businessId: id });
+      this.#businessContext.setSelectedBusinessId(id);
+    }
+    if (id && this.selectedDocumentFile) {
+      this.#adminBusinessesService.uploadDocument(id, this.selectedDocumentFile).subscribe({
+        next: (response) => {
+          const result = this.extractData(response) as Record<string, unknown> | null;
+          const documentUrl = this.getValue(result, 'identityDocument', 'storagePath', 'url', 'path') as string | undefined;
+          if (documentUrl) this.businessPayload.identityDocument = documentUrl;
+          this.finishSuccessfulSave('Negocio y documento guardados correctamente.');
+        },
+        error: (ex) => {
+          this.loading.set(false);
+          this.#alertService.displayError('El negocio se guardo, pero el documento no se pudo subir: ' + this.#apiErrorService.getErrorMessage(ex));
+          this.getBusinesses();
+        },
+      });
+      return;
+    }
+
+    this.finishSuccessfulSave('Negocio guardado correctamente.');
+  }
+
+  private finishSuccessfulSave(message: string): void {
+    this.loading.set(false);
+    this.#alertService.displaySuccess(message);
+    if (this.canEditBusinesses()) this.resetBusinessForm();
+    this.getBusinesses();
+  }
+
+  private buildBusinessPayload(): BusinessPayload {
+    this.syncScheduleString();
+    return {
+      name: this.businessPayload.name.trim(),
+      description: this.businessPayload.description?.trim(),
+      phone: this.businessPayload.phone?.trim(),
+      whatsapp: this.businessPayload.whatsapp?.trim(),
+      schedule: this.businessPayload.schedule?.trim(),
+      address: this.businessPayload.address.trim(),
+      latitude: this.toNullableNumber(this.businessPayload.latitude),
+      longitude: this.toNullableNumber(this.businessPayload.longitude),
+      country: this.businessPayload.country,
+      state: this.businessPayload.state,
+      city: this.businessPayload.city,
+      category: Number(this.businessPayload.category),
+      identityDocument: this.businessPayload.identityDocument?.trim(),
+      statusId: Number(this.businessPayload.statusId),
+    };
+  }
+
+  private isBusinessPayloadValid(): boolean {
+    return ['name', 'address', 'country', 'state', 'city', 'category', 'statusId']
+      .every(field => this.isFieldValid(field as BusinessField));
+  }
+
+  private isFieldValid(field: BusinessField): boolean {
+    const value = this.businessPayload[field];
+    if (field === 'category') return Number(value) > 0;
+    if (field === 'statusId') return value !== undefined && value !== null && value !== '';
+    return value !== undefined && value !== null && String(value).trim() !== '';
+  }
+
+  private getEmptyBusinessForm(): BusinessForm {
+    return {
+      name: '',
+      description: '',
+      phone: '',
+      whatsapp: '',
+      schedule: '',
+      address: '',
+      latitude: null,
+      longitude: null,
+      country: '',
+      state: '',
+      city: '',
+      category: 1,
+      identityDocument: '',
+      statusId: StatusEnum.Created,
+    };
+  }
+
+  private createDefaultSchedule(): Record<string, ScheduleDayValue> {
+    return this.weekDays.reduce((result, day) => {
+      result[day.key] = {
+        active: false,
+        open: '18:00',
+        close: '03:00',
+      };
+      return result;
+    }, {} as Record<string, ScheduleDayValue>);
+  }
+
+  private syncScheduleString(): void {
+    const activeDays = this.weekDays.filter(day => this.scheduleDays[day.key]?.active);
+    if (!activeDays.length) {
+      this.businessPayload.schedule = '';
+      return;
+    }
+
+    const groups: { days: ScheduleDay[]; open: string; close: string }[] = [];
+    activeDays.forEach(day => {
+      const value = this.scheduleDays[day.key];
+      const last = groups[groups.length - 1];
+      if (last && last.open === value.open && last.close === value.close) {
+        last.days.push(day);
+      } else {
+        groups.push({ days: [day], open: value.open, close: value.close });
+      }
     });
 
+    this.businessPayload.schedule = groups
+      .map(group => `${this.formatDayRange(group.days)} ${this.formatTime(group.open)} - ${this.formatTime(group.close)}`)
+      .join(' / ');
+  }
+
+  private formatDayRange(days: ScheduleDay[]): string {
+    if (days.length === 1) return days[0].short;
+    return `${days[0].short}-${days[days.length - 1].short}`;
+  }
+
+  private formatTime(value: string): string {
+    if (!value) return '--:--';
+    const [hourRaw, minute = '00'] = value.split(':');
+    const hour = Number(hourRaw);
+    if (!Number.isFinite(hour)) return value;
+    const period = hour >= 12 ? 'PM' : 'AM';
+    const normalizedHour = hour % 12 || 12;
+    return `${normalizedHour}:${minute} ${period}`;
+  }
+
+  private centerMapFromLocation(): void {
+    const coordinatesByCountry: Record<string, { lat: number; lng: number }> = {
+      Colombia: { lat: 4.711, lng: -74.0721 },
+      Chile: { lat: -33.4489, lng: -70.6693 },
+    };
+    const center = coordinatesByCountry[this.businessPayload.country] ?? this.mapCenter;
+    this.mapCenter = center;
+    if (!this.businessPayload.latitude || !this.businessPayload.longitude) this.setCoordinates(center.lat, center.lng);
+  }
+
+  private syncMapFromPayload(): void {
+    const lat = this.toNullableNumber(this.businessPayload.latitude) ?? this.mapCenter.lat;
+    const lng = this.toNullableNumber(this.businessPayload.longitude) ?? this.mapCenter.lng;
+    this.setCoordinates(lat, lng);
+  }
+
+  private setCoordinates(lat: number, lng: number): void {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+    this.mapCenter = { lat, lng };
+    this.markerPosition = { x: 50, y: 50 };
+    this.businessPayload.latitude = Number(lat.toFixed(6));
+    this.businessPayload.longitude = Number(lng.toFixed(6));
+    this.mapEmbedUrl = this.buildMapEmbedUrl(lat, lng);
+  }
+
+  private buildMapEmbedUrl(lat: number, lng: number): SafeResourceUrl {
+    const delta = 0.012;
+    const bbox = [
+      (lng - delta).toFixed(6),
+      (lat - delta).toFixed(6),
+      (lng + delta).toFixed(6),
+      (lat + delta).toFixed(6),
+    ].join(',');
+    const url = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    return this.#sanitizer.bypassSecurityTrustResourceUrl(url);
+  }
+
+  private normalizeBusiness(club: Club | null): Club | null {
+    if (!club) return null;
+    return {
+      ...club,
+      id: this.getValue(club, 'id', 'ID') as number,
+      creationDate: this.getValue(club, 'creationDate', 'CREATION_DATE') as string | undefined,
+      name: this.getValue(club, 'name', 'NAME') as string | undefined,
+      description: this.getValue(club, 'description', 'DESCRIPTION') as string | undefined,
+      phone: this.getValue(club, 'phone', 'PHONE') as string | undefined,
+      whatsapp: this.getValue(club, 'whatsapp', 'WHATSAPP') as string | undefined,
+      schedule: this.getValue(club, 'schedule', 'SCHEDULE') as string | undefined,
+      address: this.getValue(club, 'address', 'ADDRESS') as string | undefined,
+      latitude: this.toNullableNumber(this.getValue(club, 'latitude', 'LATITUDE')) ?? undefined,
+      longitude: this.toNullableNumber(this.getValue(club, 'longitude', 'LONGITUDE')) ?? undefined,
+      city: this.getValue(club, 'city', 'CITY') as string | undefined,
+      state: this.getValue(club, 'state', 'STATE') as string | undefined,
+      country: this.getValue(club, 'country', 'COUNTRY') as string | undefined,
+      score: this.toNullableNumber(this.getValue(club, 'score', 'SCORE')) ?? undefined,
+      likes: this.toNullableNumber(this.getValue(club, 'likes', 'LIKES')) ?? undefined,
+      category: this.toNullableNumber(this.getValue(club, 'category', 'CATEGORY')) ?? undefined,
+      identityDocument: this.getValue(club, 'identityDocument', 'IDENTITY_DOCUMENT', 'storagePath') as string | undefined,
+      statusId: this.toNullableNumber(this.getValue(club, 'statusId', 'STATUS_ID')) ?? undefined,
+      approvalStatus: this.toNullableNumber(this.getValue(club, 'approvalStatus', 'APPROVAL_STATUS')) ?? undefined,
+      approvalStatusName: this.getValue(club, 'approvalStatusName', 'APPROVAL_STATUS_NAME') as string | undefined,
+    };
+  }
+
+  isPendingApproval(club: Club): boolean {
+    return Number(club.approvalStatus) === this.pendingApprovalStatus;
+  }
+
+  private getDocumentPath(club?: Club | BusinessForm): string {
+    if (!club) return '';
+    return String(this.getValue(club, 'identityDocument', 'IDENTITY_DOCUMENT', 'storagePath', 'documentUrl') ?? '').trim();
+  }
+
+  private filterCityList(cities: string[], search: string): string[] {
+    const value = this.normalizeSearch(search);
+    if (!value) return cities;
+    return cities.filter(city => this.normalizeSearch(city).includes(value));
+  }
+
+  private normalizeSearch(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
+  }
+
+  private toNullableNumber(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const numberValue = Number(value);
+    return Number.isFinite(numberValue) ? numberValue : null;
+  }
+
+  private getValue(source: unknown, ...keys: string[]): unknown {
+    if (!source || typeof source !== 'object') return undefined;
+    const record = source as Record<string, unknown>;
+    for (const key of keys) {
+      if (record[key] !== undefined && record[key] !== null) return record[key];
+    }
+    return undefined;
   }
 
   private extractData(response: { value?: unknown; data?: unknown } | null): unknown {
@@ -212,4 +747,59 @@ export class ClubListComponent implements OnInit {
     return response.value ?? response.data ?? null;
   }
 
+  private extractBusinessArray(response: unknown): Club[] {
+    const candidates = this.collectArrayCandidates(response);
+    const firstArray = candidates.find(Array.isArray);
+    if (firstArray) return firstArray as Club[];
+    return [];
+  }
+
+  private collectArrayCandidates(source: unknown): unknown[] {
+    if (Array.isArray(source)) return [source];
+    if (!source || typeof source !== 'object') return [];
+
+    const record = source as Record<string, unknown>;
+    const directKeys = [
+      'value',
+      'data',
+      'items',
+      'records',
+      'result',
+      'results',
+      'businesses',
+      'clubs',
+      'pending',
+      'pendingApprovals',
+      'approvals',
+    ];
+
+    return directKeys.flatMap((key) => this.collectArrayCandidates(record[key]));
+  }
+
+  private loadActiveBusinessFallback(originalError: unknown): void {
+    const businessId = this.#businessContext.activeBusinessId();
+    if (!businessId) {
+      this.loading.set(false);
+      this.clubList.set([]);
+      this.clubListFiltered.set([]);
+      return;
+    }
+
+    this.#adminBusinessesService.getBusinessById(businessId).subscribe({
+      next: (data) => {
+        const result = this.normalizeBusiness(this.extractData(data) as Club | null);
+        this.loading.set(false);
+        const businesses = result ? [result] : [];
+        this.clubList.set(businesses);
+        this.clubListFiltered.set(businesses);
+        if (result) this.selectBusinessForEdit(result);
+      },
+      error: () => {
+        this.loading.set(false);
+        const msg = this.#apiErrorService.getErrorMessage(originalError);
+        this.error.set(msg);
+        this.#alertService.displayError(msg);
+      }
+    });
+  }
 }

@@ -1,5 +1,6 @@
 export interface ApiResponse<T = unknown> {
   status?: boolean;
+  success?: boolean;
   msg?: string;
   message?: string;
   value?: T;

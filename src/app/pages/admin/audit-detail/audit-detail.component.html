@@ -1,0 +1,32 @@
+<section class="module-page">
+  <header class="admin-card">
+    <div class="detail-header-row">
+      <button type="button" class="ghost-btn back-btn" (click)="goBack()">Volver</button>
+      <div>
+        <p class="module-kicker">AUDITORIA</p>
+        <h1>Detalle de log</h1>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando log...</p></section>
+  } @else if (error()) {
+  <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+  <section class="admin-card">
+    <h3>Resumen</h3>
+    <div class="readonly-summary">
+      <span>Actor: {{ log()?.actorName || log()?.actorId || '-' }}</span>
+      <span>Accion: {{ log()?.action || '-' }}</span>
+      <span>Entidad: {{ log()?.entity || '-' }}</span>
+      <span>Fecha: {{ log()?.createdAt || log()?.date || '-' }}</span>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h3>Detalle completo</h3>
+    <pre class="admin-json">{{ log() | json }}</pre>
+  </section>
+  }
+</section>

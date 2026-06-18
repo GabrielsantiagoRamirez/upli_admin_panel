@@ -11,10 +11,20 @@ export class ApiErrorService {
       const payload = error.error as ApiErrorResponse | string | null;
       if (typeof payload === 'string' && payload) return payload;
       if (payload && typeof payload === 'object') {
-        return payload.message || payload.title || error.message;
+        return payload.message || payload.title || this.getFallbackMessage(error.status);
       }
-      return error.message || 'Error de comunicacion con la API.';
+      return this.getFallbackMessage(error.status);
     }
     return 'Error inesperado.';
+  }
+
+  private getFallbackMessage(status: number): string {
+    if (status === 0) return 'No fue posible conectar con el servidor.';
+    if (status === 400) return 'La solicitud no es valida. Revisa la informacion e intenta de nuevo.';
+    if (status === 401) return 'Tu sesion expiro. Inicia sesion nuevamente.';
+    if (status === 403) return 'No tienes permisos para consultar esta informacion.';
+    if (status === 404) return 'No hay datos disponibles actualmente.';
+    if (status >= 500) return 'El servidor no pudo procesar la solicitud. Intenta mas tarde.';
+    return 'No fue posible completar la solicitud.';
   }
 }
