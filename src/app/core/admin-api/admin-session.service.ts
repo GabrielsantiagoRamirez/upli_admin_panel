@@ -8,7 +8,7 @@ const ADMIN_SESSION_KEY = 'ciervo_admin_session';
 })
 export class AdminSessionService {
   setSession(session: AdminSession): void {
-    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(this.normalizeSession(session)));
   }
 
   updateSession(patch: Partial<AdminSession>): void {
@@ -31,6 +31,11 @@ export class AdminSessionService {
     return session?.accessToken ?? session?.token ?? session?.authToken ?? null;
   }
 
+  getRefreshToken(): string | null {
+    const session = this.getSession();
+    return session?.refreshToken ?? null;
+  }
+
   getRole(): string | number | null {
     const session = this.getSession();
     return session?.roleId ?? session?.role ?? null;
@@ -47,6 +52,23 @@ export class AdminSessionService {
     return businessId === undefined || businessId === null ? '' : String(businessId);
   }
 
+  getPermissions(): string[] {
+    const session = this.getSession();
+    const source = session?.permissions?.length ? session.permissions : session?.permissionsJson;
+    if (Array.isArray(source)) return source.map(permission => String(permission).trim()).filter(Boolean);
+    if (typeof source !== 'string' || !source.trim()) return [];
+    try {
+      const parsed = JSON.parse(source) as unknown;
+      return Array.isArray(parsed) ? parsed.map(permission => String(permission).trim()).filter(Boolean) : [];
+    } catch {
+      return source.split(',').map(permission => permission.trim()).filter(Boolean);
+    }
+  }
+
+  hasPermission(permission: string): boolean {
+    return this.getPermissions().includes(permission);
+  }
+
   clearSession(): void {
     localStorage.removeItem(ADMIN_SESSION_KEY);
   }
@@ -57,33 +79,84 @@ export class AdminSessionService {
 
   isSuperAdmin(): boolean {
     const session = this.getSession();
-    const role = this.getRole();
-    return (
-      session?.accountKind === 'PlatformAdmin' ||
-      role === 3 ||
-      role === 'SuperAdmin' ||
-      role === 'super_admin' ||
-      role === 'SUPER_ADMIN'
-    );
+    const accountKind = String(session?.accountKind ?? '').toLowerCase();
+    return accountKind === 'platformadmin';
+  }
+
+  isBusinessOwner(): boolean {
+    const session = this.getSession();
+    const accountKind = String(session?.accountKind ?? '').toLowerCase();
+    return accountKind === 'businessowner' && Number(session?.businessRoleId) === 1;
+  }
+
+  isBusinessStaff(): boolean {
+    const session = this.getSession();
+    const accountKind = String(session?.accountKind ?? '').toLowerCase();
+    return accountKind === 'businessstaff' && Number(session?.businessRoleId) === 2;
   }
 
   isBusinessAdmin(): boolean {
-    const session = this.getSession();
-    const role = this.getRole();
-    return (
-      session?.accountKind === 'BusinessUser' ||
-      role === 2 ||
-      role === 'BusinessAdmin' ||
-      role === 'business_admin' ||
-      role === 'BUSINESS_ADMIN' ||
-      role === 'Owner' ||
-      role === 'owner' ||
-      role === 'Dueño' ||
-      role === 'Dueno'
-    );
+    return this.isBusinessOwner();
   }
 
   canAccessAdminPanel(): boolean {
-    return this.isAuthenticated() && (this.isSuperAdmin() || this.isBusinessAdmin());
+    return this.isAuthenticated() && (this.isSuperAdmin() || this.isBusinessOwner() || this.isBusinessStaff());
+  }
+
+  private normalizeSession(session: AdminSession): AdminSession {
+    const record = session as Record<string, unknown>;
+    const accessToken = this.firstString(
+      session.accessToken,
+      session.token,
+      session.authToken,
+      record['access_token'],
+      record['ACCESS_TOKEN'],
+      record['jwt'],
+      record['JWT']
+    );
+    const refreshToken = this.firstString(
+      session.refreshToken,
+      record['refresh_token'],
+      record['REFRESH_TOKEN']
+    );
+    const roleId = this.firstValue(session.roleId, record['role_id'], record['ROLE_ID']);
+    const roleName = this.firstString(session.roleName, record['role_name'], record['ROLE_NAME'], session.role);
+    const userId = this.firstValue(session.userId, record['user_id'], record['USER_ID'], session.id);
+    const businessId = this.firstValue(session.businessId, record['business_id'], record['BUSINESS_ID']);
+    const clubId = this.firstValue(session.clubId, record['club_id'], record['CLUB_ID'], businessId);
+    const accountKind = this.firstString(session.accountKind, record['account_kind'], record['ACCOUNT_KIND']);
+    const businessRoleId = this.firstValue(session.businessRoleId, record['business_role_id'], record['BUSINESS_ROLE_ID']);
+    const permissions = this.firstValue(session.permissions, record['permissions'], record['PERMISSIONS']);
+    const permissionsJson = this.firstValue(session.permissionsJson, record['permissions_json'], record['PERMISSIONS_JSON']);
+
+    return {
+      ...session,
+      accessToken: accessToken ?? session.accessToken,
+      refreshToken: refreshToken ?? session.refreshToken,
+      roleId: this.toNumberIfNumeric(roleId) as number | undefined,
+      roleName: roleName ?? session.roleName,
+      userId: userId as string | number | undefined,
+      businessId: businessId as string | number | undefined,
+      clubId: clubId as string | number | undefined,
+      businessRoleId: this.toNumberIfNumeric(businessRoleId) as number | undefined,
+      accountKind: accountKind ?? session.accountKind,
+      permissions: Array.isArray(permissions) ? permissions as string[] : session.permissions,
+      permissionsJson: permissionsJson as string | string[] | undefined,
+    };
+  }
+
+  private firstValue(...values: unknown[]): unknown {
+    return values.find((value) => value !== undefined && value !== null && value !== '');
+  }
+
+  private firstString(...values: unknown[]): string | undefined {
+    const value = this.firstValue(...values);
+    return value === undefined ? undefined : String(value);
+  }
+
+  private toNumberIfNumeric(value: unknown): unknown {
+    if (typeof value !== 'string') return value;
+    const numericValue = Number(value);
+    return Number.isNaN(numericValue) ? value : numericValue;
   }
 }

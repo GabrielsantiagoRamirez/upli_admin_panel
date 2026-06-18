@@ -5,6 +5,7 @@ import {
   DashboardActivityItem,
   DashboardEventItem,
   DashboardSummary,
+  SuperAdminDashboardSummary,
   DashboardVakupliItem,
 } from './admin-dashboard.models';
 import { buildApiUrl } from './api-url.util';
@@ -20,6 +21,12 @@ export class AdminDashboardService {
     return this.#http.get<ApiResponse<DashboardSummary>>(
       buildApiUrl('dashboard/summary'),
       { params }
+    );
+  }
+
+  getSuperAdminSummary() {
+    return this.#http.get<ApiResponse<SuperAdminDashboardSummary>>(
+      buildApiUrl('admin/dashboard/summary')
     );
   }
 

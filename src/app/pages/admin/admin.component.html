@@ -2,8 +2,8 @@
   <header class="hero admin-card">
     <div>
       <p class="kicker">CIERVO EXECUTIVE PANEL</p>
-      <h1>Dashboard Administrativo</h1>
-      <p>Vista general del estado operacional y comercial de la plataforma.</p>
+      <h1>{{ dashboardTitle() }}</h1>
+      <p>{{ dashboardDescription() }}</p>
     </div>
     <span class="admin-badge">En linea</span>
   </header>
@@ -13,12 +13,34 @@
     <div class="admin-loader"></div>
     <p>Cargando dashboard...</p>
   </section>
-  } @else if (error()) {
+  } @else if (error() && !isSuperAdmin()) {
   <section class="admin-card">
     <div class="admin-empty-state">
       <p>{{ error() }}</p>
+      @if (isBusinessOwner()) {
       <button type="button" (click)="loadDashboardData()">Reintentar</button>
+      }
     </div>
+  </section>
+  } @else {
+  @if (isBusinessStaff()) {
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Negocio asignado</h3>
+      <p><strong>ID {{ businessId() || '-' }}</strong></p>
+    </article>
+    <article class="admin-card">
+      <h3>Modulos disponibles</h3>
+      @if (permissions().length === 0) {
+      <div class="admin-empty-state">No tienes modulos asignados. Solicita permisos al dueño del negocio.</div>
+      } @else {
+      <div class="chip-list">
+        @for (permission of permissions(); track permission) {
+        <span class="admin-badge">{{ permission }}</span>
+        }
+      </div>
+      }
+    </article>
   </section>
   } @else {
   <section class="metrics-grid">
@@ -32,7 +54,65 @@
     </article>
     } }
   </section>
+  }
 
+  @if (isSuperAdmin()) {
+  @if (error()) {
+  <section class="admin-card">
+    <div class="admin-empty-state">{{ error() }}</div>
+  </section>
+  }
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Últimos dueños registrados</h3>
+      @if (recentOwners().length === 0) {
+      <div class="admin-empty-state">Sin datos actualmente.</div>
+      } @else {
+      <ul>
+        @for (owner of recentOwners(); track $index) {
+        <li><strong>{{ itemTitle(owner) }}</strong><br /><small>{{ itemDetail(owner) }}</small></li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Staff creado por dueños</h3>
+      @if (recentStaff().length === 0) {
+      <div class="admin-empty-state">Sin datos actualmente.</div>
+      } @else {
+      <ul>
+        @for (staff of recentStaff(); track $index) {
+        <li><strong>{{ itemTitle(staff) }}</strong><br /><small>{{ itemDetail(staff) }}</small></li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Negocios sin dueño</h3>
+      @if (businessesWithoutOwner().length === 0) {
+      <div class="admin-empty-state">Sin datos actualmente.</div>
+      } @else {
+      <ul>
+        @for (business of businessesWithoutOwner(); track $index) {
+        <li><strong>{{ itemTitle(business) }}</strong><br /><small>{{ itemDetail(business) }}</small></li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Auditoría reciente</h3>
+      @if (recentAuditLogs().length === 0) {
+      <div class="admin-empty-state">Sin actividad reciente.</div>
+      } @else {
+      <ul>
+        @for (log of recentAuditLogs(); track $index) {
+        <li><strong>{{ itemTitle(log) }}</strong><br /><small>{{ itemDetail(log) }}</small></li>
+        }
+      </ul>
+      }
+    </article>
+  </section>
+  } @else if (isBusinessOwner()) {
   <section class="admin-card">
     <h3>Actividad reciente</h3>
     @if (activity().length === 0) {
@@ -61,7 +141,7 @@
 
   <section class="extra-grid">
     <article class="admin-card">
-      <h3>Eventos (dashboard)</h3>
+      <h3>Eventos</h3>
       @if (events().length === 0) {
       <div class="admin-empty-state">Sin eventos para mostrar.</div>
       } @else {
@@ -85,5 +165,6 @@
       }
     </article>
   </section>
+  }
   }
 </section>

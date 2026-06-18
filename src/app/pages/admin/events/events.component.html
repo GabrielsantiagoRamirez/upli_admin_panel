@@ -7,7 +7,7 @@
 
   <section class="admin-card">
     <h3>Eventos por negocio</h3>
-    @if (canSelectBusiness()) {
+    @if (isSuperAdmin()) {
     <div class="filters">
       <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
       <button type="button" (click)="loadEvents()">Cargar eventos</button>
@@ -22,6 +22,21 @@
     <p class="legacy-note">
       Aviso tecnico: este modulo no debe usar endpoints legacy.
     </p>
+    }
+
+    @if (!isSuperAdmin() && (canCreate() || canEdit())) {
+    <div class="editor">
+      <input type="text" [(ngModel)]="eventPayload['title']" placeholder="Titulo" />
+      <input type="text" [(ngModel)]="eventPayload['description']" placeholder="Descripcion" />
+      <input type="datetime-local" [(ngModel)]="eventPayload['startDate']" />
+      <input type="datetime-local" [(ngModel)]="eventPayload['endDate']" />
+      <div class="actions">
+        <button type="button" (click)="saveEvent()">
+          {{ selectedEventId ? 'Guardar cambios' : 'Crear evento' }}
+        </button>
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+      </div>
+    </div>
     }
 
     @if (loading()) {
@@ -39,11 +54,16 @@
       <article class="event-item">
         <div>
           <h4>{{ event?.title || ('Evento #' + (event?.id || $index)) }}</h4>
-          <p>{{ event | json }}</p>
+          <p>{{ event?.description || '-' }}</p>
+          <small>{{ event?.startDate || event?.startsAt || '-' }} - {{ event?.endDate || event?.endsAt || '-' }}</small>
         </div>
         <div class="actions">
+          <span class="admin-badge">{{ event?.approvalStatusName || event?.approvalStatus || 'Pendiente' }}</span>
+          @if (canEdit()) {
+          <button type="button" class="small" (click)="editEvent(event)">Editar</button>
           <button type="button" class="small" (click)="publishEvent(event?.id)">Publicar</button>
           <button type="button" class="small ghost-btn" (click)="cancelEvent(event?.id)">Cancelar</button>
+          }
         </div>
       </article>
       }

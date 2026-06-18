@@ -19,6 +19,10 @@ export class AdminBusinessesService {
     return this.#http.get<ApiResponse<AdminBusiness[]>>(buildApiUrl('businesses'));
   }
 
+  getPendingApprovals() {
+    return this.#http.get<ApiResponse<AdminBusiness[]>>(buildApiUrl('admin/approvals/pending'));
+  }
+
   getBusinessById(id: number | string) {
     return this.#http.get<ApiResponse<AdminBusiness>>(buildApiUrl(`businesses/${id}`));
   }
@@ -63,10 +67,16 @@ export class AdminBusinessesService {
   }
 
   updateStatus(id: number | string, payload: UpdateBusinessStatusRequest) {
-    const statusId = payload['statusId'];
     return this.#http.put<ApiResponse<AdminBusiness>>(
-      buildApiUrl(`businesses/${id}/status?statusId=${statusId}`),
+      buildApiUrl(`businesses/${id}/status?statusId=${payload.statusId}`),
       {}
+    );
+  }
+
+  approveBusiness(id: number | string) {
+    return this.#http.post<ApiResponse<AdminBusiness>>(
+      buildApiUrl(`admin/approvals/businesses/${id}/approve`),
+      undefined
     );
   }
 }

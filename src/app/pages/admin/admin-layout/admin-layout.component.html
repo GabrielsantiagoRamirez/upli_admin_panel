@@ -1,4 +1,7 @@
 <div class="admin-shell">
+  @if (sidebarOpen) {
+  <button class="sidebar-backdrop" type="button" aria-label="Cerrar menu" (click)="closeSidebar()"></button>
+  }
   <aside class="sidebar" [class.sidebar-open]="sidebarOpen">
     <div class="brand">
       <img src="/logo.png" alt="Logo CIERVO" class="brand-logo" />
@@ -9,17 +12,31 @@
     </div>
     <nav>
       @for (item of menuItems(); track item.path) {
-      <a [routerLink]="item.path" routerLinkActive="active">
+      <a
+        [routerLink]="isDisabled(item) ? null : item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [class.disabled]="isDisabled(item)"
+        (click)="isDisabled(item) ? $event.preventDefault() : closeSidebar()"
+      >
         <span>{{ item.icon }}</span> {{ item.label }}
       </a>
       }
     </nav>
+    @if (isBusinessOwner() && !hasOwnerBusiness()) {
+    <p class="sidebar-message">Selecciona un negocio para activar los modulos operativos.</p>
+    }
+    @if (hasNoStaffBusiness()) {
+    <p class="sidebar-message">Tu sesion no tiene negocio asignado. Contacta al dueño.</p>
+    } @else if (hasNoStaffModules()) {
+    <p class="sidebar-message">No tienes modulos asignados. Solicita permisos al dueño del negocio.</p>
+    }
   </aside>
 
   <section class="content">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="menu-btn" type="button" (click)="toggleSidebar()">Menu</button>
+        <button class="menu-btn" type="button" (click)="toggleSidebar()">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</button>
         <div>
           <span class="eyebrow">CIERVO</span>
           <h1>Administracion premium</h1>

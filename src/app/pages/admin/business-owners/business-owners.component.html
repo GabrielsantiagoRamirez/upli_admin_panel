@@ -1,0 +1,65 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">DUEÑOS</p>
+    <h1>Dueños de negocio</h1>
+    <p>Consulta de usuarios tipo Dueño y sus comercios. La asociacion ocurre automaticamente cuando el Dueño crea comercios.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Filtros</h3>
+    <div class="admin-toolbar">
+      <input type="text" [(ngModel)]="filters.query" placeholder="Nombre, email o ID" />
+      <select [(ngModel)]="filters.businessId">
+        <option value="">Todos los comercios</option>
+        @for (business of businesses(); track business.id) {
+        <option [value]="business.id">{{ business.name || business.id }}</option>
+        }
+      </select>
+      <select [(ngModel)]="filters.statusId">
+        <option value="">Todos</option>
+        <option value="1">Activo</option>
+        <option value="0">Inactivo</option>
+      </select>
+      <button type="button" (click)="loadOwners()">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando dueños...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (owners().length === 0) {
+    <div class="admin-empty-state">Sin datos actualmente.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Dueño</th>
+            <th>Comercios</th>
+            <th>Login</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (owner of owners(); track owner.id ?? owner.userId) {
+          <tr>
+            <td><strong>{{ ownerName(owner) }}</strong><br /><small>{{ owner.email || '-' }}</small></td>
+            <td>{{ owner.businessName || owner.businessId || '-' }}</td>
+            <td>{{ owner.canLogin === false ? 'No' : 'Si' }}</td>
+            <td>{{ owner.status || owner.statusId || '-' }}</td>
+            <td>
+              <div class="admin-actions">
+                <a class="button small" [routerLink]="['/admin/business-owners', owner.id ?? owner.userId]">Detalle</a>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</section>

@@ -15,6 +15,8 @@
   display: flex;
   gap: 0.7rem;
   margin-top: 0.6rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
 }
 
 .filters input {
@@ -46,7 +48,7 @@
 
 .event-item {
   border: 1px solid rgba(212, 175, 55, 0.2);
-  border-radius: 12px;
+  border-radius: var(--ciervo-radius);
   padding: 0.8rem;
   display: flex;
   justify-content: space-between;
@@ -61,9 +63,21 @@
 .actions {
   display: flex;
   gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .ghost-btn {
   background: transparent;
   color: var(--ciervo-gold-soft);
+}
+
+@media (max-width: 640px) {
+  .filters input,
+  .filters button {
+    width: 100%;
+  }
+
+  .event-item {
+    flex-direction: column;
+  }
 }

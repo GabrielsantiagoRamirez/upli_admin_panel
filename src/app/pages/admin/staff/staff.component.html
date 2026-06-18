@@ -1,0 +1,131 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">STAFF</p>
+    <h1>Personal/Staff</h1>
+    <p>
+      @if (isSuperAdmin()) {
+      Consulta el personal creado por los dueños. La creacion y edicion de staff pertenece al Dueño.
+      } @else {
+      Gestiona el personal asociado a tu negocio y sus permisos basicos.
+      }
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Filtros</h3>
+    <div class="admin-toolbar">
+      @if (isSuperAdmin()) {
+      <select [(ngModel)]="filters.businessId" (ngModelChange)="loadStaff()">
+        <option value="">Selecciona negocio</option>
+        @for (business of businesses(); track business.id) {
+        <option [value]="business.id">{{ business.name || business.id }}</option>
+        }
+      </select>
+      }
+      <input type="text" [(ngModel)]="filters.query" (ngModelChange)="applyStaffFilters()" placeholder="Nombre, email o ID" />
+      <select [(ngModel)]="filters.statusId" (ngModelChange)="applyStaffFilters()">
+        <option value="">Todos</option>
+        <option value="1">Activo</option>
+        <option value="0">Inactivo</option>
+      </select>
+    </div>
+  </section>
+
+  @if (canManageStaff()) {
+  <section class="admin-card">
+    <h3>{{ selectedStaffId ? 'Editar staff' : 'Crear/asociar staff' }}</h3>
+    <div class="admin-form-grid">
+      <input type="text" [(ngModel)]="payload.fullName" placeholder="Nombre completo" />
+      <input type="email" [(ngModel)]="payload.email" placeholder="Email" />
+      <input type="text" [(ngModel)]="payload.phone" placeholder="Telefono" />
+      <input type="password" [(ngModel)]="payload.password" placeholder="Contraseña" />
+      <select [(ngModel)]="payload.statusId">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+      <div class="permission-picker wide-field">
+        <div class="permission-picker__header">
+          <span>Permisos</span>
+          <small>{{ selectedPermissions().length }} seleccionados</small>
+        </div>
+        <div class="permission-options">
+          @for (group of permissionOptions(); track group.group) {
+          <div class="permission-group">
+            <strong>{{ group.group }}</strong>
+            <div class="permission-group__actions">
+              @for (permission of group.items; track permission.value) {
+              <button
+                type="button"
+                class="permission-chip"
+                [class.selected]="isPermissionSelected(permission.value)"
+                (click)="togglePermission(permission.value)"
+              >
+                {{ permission.label }}
+              </button>
+              }
+            </div>
+          </div>
+          }
+        </div>
+        <div class="selected-permissions">
+          @if (selectedPermissions().length === 0) {
+          <small>Sin permisos seleccionados.</small>
+          } @else {
+          @for (permission of selectedPermissions(); track permission) {
+          <span>{{ permission }}</span>
+          }
+          }
+        </div>
+      </div>
+      <div class="admin-actions">
+        <button type="button" (click)="saveStaff()">{{ selectedStaffId ? 'Guardar' : 'Crear' }}</button>
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+      </div>
+    </div>
+  </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando staff...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (staff().length === 0) {
+    <div class="admin-empty-state">Sin datos actualmente.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Empleado</th>
+            <th>Negocio</th>
+            <th>Permisos</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of staff(); track item.id ?? item.userId) {
+          <tr>
+            <td><strong>{{ staffName(item) }}</strong><br /><small>{{ item.email || '-' }}</small></td>
+            <td>{{ item.businessName || businessName(item.businessId) }}</td>
+            <td>{{ item.permissions?.join(', ') || '-' }}</td>
+            <td>{{ item.status || item.statusId || '-' }}</td>
+            <td>
+              <div class="admin-actions">
+                <a class="button small" [routerLink]="staffDetailLink(item)">Detalle</a>
+                @if (canManageStaff()) {
+                <button type="button" class="small ghost-btn" (click)="editStaff(item)">Editar</button>
+                <button type="button" class="small ghost-btn" (click)="updateStatus(item, 0)">Inactivar</button>
+                <button type="button" class="small" (click)="updateStatus(item, 1)">Activar</button>
+                }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</section>

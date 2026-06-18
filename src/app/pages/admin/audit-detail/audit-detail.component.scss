@@ -1,0 +1,26 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.readonly-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.readonly-summary span {
+  border: 1px solid var(--ciervo-border-gold);
+  border-radius: 8px;
+  color: var(--ciervo-text-muted);
+  font-size: 0.82rem;
+  padding: 0.42rem 0.62rem;
+}

@@ -15,9 +15,43 @@ import { buildApiUrl } from './api-url.util';
 export class AdminCatalogService {
   #http = inject(HttpClient);
 
+  getGlobalServices() {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/services'));
+  }
+
+  getGlobalProducts() {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/products'));
+  }
+
+  getGlobalPromotions() {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/promotions'));
+  }
+
+  getGlobalDiscounts() {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/discounts'));
+  }
+
   getServices(businessId: number | string) {
     return this.#http.get<ApiResponse<unknown[]>>(
       buildApiUrl(`businesses/${businessId}/services`)
+    );
+  }
+
+  getProducts(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown[]>>(
+      buildApiUrl(`businesses/${businessId}/products`)
+    );
+  }
+
+  getPromotions(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown[]>>(
+      buildApiUrl(`businesses/${businessId}/promotions`)
+    );
+  }
+
+  getDiscounts(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown[]>>(
+      buildApiUrl(`businesses/${businessId}/discounts`)
     );
   }
 

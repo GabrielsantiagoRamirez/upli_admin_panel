@@ -8,16 +8,10 @@
       </div>
     </div>
 
-    <p class="subtitle">Gestiona negocios, eventos y operaciones desde un panel ejecutivo.</p>
+    <p class="subtitle">Ingresa con tu cuenta para acceder al panel correspondiente.</p>
     <form [formGroup]="form" (submit)="login()">
-      <label>Tipo de cuenta</label>
-      <select formControlName="accountKind">
-        <option value="PlatformAdmin">Super Admin</option>
-        <option value="BusinessUser">Dueno de negocio</option>
-      </select>
-
-      <label>Usuario</label>
-      <app-input placeHolder="Ingresa tu usuario" formControlName="user" />
+      <label>Email</label>
+      <app-input placeHolder="Ingresa tu email" formControlName="email" />
 
       <label>Contraseña</label>
       <app-input

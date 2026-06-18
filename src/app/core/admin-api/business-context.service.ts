@@ -14,7 +14,7 @@ export class BusinessContextService {
 
   readonly selectedBusinessId = this.#selectedBusinessId.asReadonly();
   readonly activeBusinessId = computed(() => {
-    if (this.#sessionService.isSuperAdmin()) {
+    if (this.#sessionService.isSuperAdmin() || this.#sessionService.isBusinessOwner()) {
       return this.#selectedBusinessId();
     }
 
@@ -22,7 +22,7 @@ export class BusinessContextService {
   });
 
   canSelectBusiness(): boolean {
-    return this.#sessionService.isSuperAdmin();
+    return this.#sessionService.isSuperAdmin() || this.#sessionService.isBusinessOwner();
   }
 
   setSelectedBusinessId(businessId: number | string): void {

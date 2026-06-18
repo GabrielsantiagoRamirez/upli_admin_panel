@@ -1,0 +1,119 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">{{ resource() | uppercase }}</p>
+    <h1>{{ config().title }}</h1>
+    <p>{{ config().description }}</p>
+  </header>
+
+  <section class="admin-card">
+    @if (resource() === 'approvals') {
+    <div class="tab-row">
+      @for (tab of approvalTabs; track tab) {
+      <button type="button" class="ghost-btn" [class.active-tab]="activeTab() === tab" (click)="activeTab.set(tab)">
+        {{ tab }}
+      </button>
+      }
+    </div>
+    }
+
+    @if (!isSuperAdmin() && resource() !== 'approvals' && (canCreate() || canEdit())) {
+    <div class="editor">
+      @if (resource() === 'products') {
+      <input type="text" [(ngModel)]="payload['name']" placeholder="Nombre producto" />
+      <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
+      <input type="text" [(ngModel)]="payload['category']" placeholder="Categoria" />
+      <input type="number" [(ngModel)]="payload['price']" placeholder="Precio" />
+      <input type="text" [(ngModel)]="payload['currency']" placeholder="Moneda" />
+      <input type="number" [(ngModel)]="payload['stockQuantity']" placeholder="Stock" />
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAvailable']" /> Disponible</label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAgeRestricted']" /> Restriccion edad</label>
+      } @else if (resource() === 'promotions') {
+      <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo promocion" />
+      <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
+      <input type="text" [(ngModel)]="payload['promotionType']" placeholder="Tipo" />
+      <input type="text" [(ngModel)]="payload['city']" placeholder="Ciudad" />
+      <input type="date" [(ngModel)]="payload['startsAt']" />
+      <input type="date" [(ngModel)]="payload['endsAt']" />
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isHighlighted']" /> Destacada</label>
+      } @else if (resource() === 'discounts') {
+      <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo descuento" />
+      <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
+      <input type="text" [(ngModel)]="payload['discountType']" placeholder="Tipo" />
+      <input type="number" [(ngModel)]="payload['value']" placeholder="Valor" />
+      <input type="date" [(ngModel)]="payload['startsAt']" />
+      <input type="date" [(ngModel)]="payload['endsAt']" />
+      }
+      <select [(ngModel)]="payload['statusId']">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+      <div class="admin-actions">
+        <button type="button" (click)="save()">{{ selectedItemId ? 'Guardar cambios' : 'Crear' }}</button>
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+      </div>
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando informacion...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if ((resource() === 'approvals' ? currentApprovalItems() : items()).length === 0) {
+    <div class="admin-empty-state">No hay datos para mostrar.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            @for (column of config().columns; track column.label) {
+            <th>{{ column.label }}</th>
+            }
+            @if (isSuperAdmin() && resource() === 'approvals') {
+            <th>Acciones</th>
+            } @else if (!isSuperAdmin() && resource() !== 'approvals') {
+            <th>Acciones</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of (resource() === 'approvals' ? currentApprovalItems() : items()); track value(item, ['id'])) {
+          <tr>
+            @for (column of config().columns; track column.label) {
+            <td>
+              @if (column.type) {
+              <span class="admin-badge" [class]="badgeClass(value(item, column.keys), column.type)">
+                {{ badgeLabel(value(item, column.keys), column.type) }}
+              </span>
+              } @else {
+              {{ value(item, column.keys) }}
+              }
+            </td>
+            }
+            @if (isSuperAdmin() && resource() === 'approvals') {
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="approve(item)">Aprobar</button>
+                <button type="button" class="small ghost-btn" (click)="reject(item)">Rechazar</button>
+                <button type="button" class="small ghost-btn" (click)="suspend(item)">Suspender</button>
+              </div>
+            </td>
+            } @else if (!isSuperAdmin() && resource() !== 'approvals') {
+            <td>
+              <div class="admin-actions">
+                @if (canEdit()) {
+                <button type="button" class="small" (click)="edit(item)">Editar</button>
+                <button type="button" class="small ghost-btn" (click)="remove(item)">Eliminar</button>
+                } @else {
+                <span class="admin-badge">Solo lectura</span>
+                }
+              </div>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</section>

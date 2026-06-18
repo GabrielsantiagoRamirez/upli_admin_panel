@@ -2,12 +2,116 @@
   <header class="admin-card">
     <p class="module-kicker">ADS</p>
     <h1>Ads</h1>
-    <p>Modulo preparado para campanas y banners por negocio.</p>
+    <p>Campanas y banners del negocio.</p>
   </header>
 
+  @if (!isSuperAdmin() && (canCreate() || canEdit())) {
   <section class="admin-card">
-    <div class="admin-empty-state">
-      Ruta lista. La conexion operativa queda para la siguiente fase.
+    <h3>{{ selectedCampaignId ? 'Editar campana' : 'Crear campana' }}</h3>
+    <div class="editor">
+      <input type="text" [(ngModel)]="campaignPayload['name']" placeholder="Nombre campana" />
+      <input type="text" [(ngModel)]="campaignPayload['description']" placeholder="Descripcion" />
+      <input type="date" [(ngModel)]="campaignPayload['startsAt']" />
+      <input type="date" [(ngModel)]="campaignPayload['endsAt']" />
+      <select [(ngModel)]="campaignPayload['statusId']">
+        <option [ngValue]="1">Activa</option>
+        <option [ngValue]="0">Inactiva</option>
+      </select>
+      <div class="admin-actions">
+        <button type="button" (click)="saveCampaign()">{{ selectedCampaignId ? 'Guardar cambios' : 'Crear campana' }}</button>
+        <button type="button" class="ghost-btn" (click)="resetCampaign()">Limpiar</button>
+      </div>
     </div>
   </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando campanas...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (campaigns().length === 0) {
+    <div class="admin-empty-state">No hay campanas para mostrar.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Nombre</th>
+            <th>Vigencia</th>
+            <th>Estado</th>
+            <th>Aprobacion</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (campaign of campaigns(); track campaign.id) {
+          <tr>
+            <td>{{ campaign.id }}</td>
+            <td>{{ value(campaign, 'name') }}</td>
+            <td>{{ value(campaign, 'startsAt', 'startDate') }} - {{ value(campaign, 'endsAt', 'endDate') }}</td>
+            <td><span class="admin-badge">{{ value(campaign, 'status', 'statusId') }}</span></td>
+            <td><span class="admin-badge">{{ value(campaign, 'approvalStatusName', 'approvalStatus') }}</span></td>
+            <td>
+              <div class="admin-actions">
+                @if (isSuperAdmin()) {
+                <button type="button" class="small" (click)="approve(campaign)">Aprobar</button>
+                <button type="button" class="small ghost-btn" (click)="reject(campaign)">Rechazar</button>
+                } @else {
+                <button type="button" class="small" (click)="editCampaign(campaign)">Editar</button>
+                <button type="button" class="small ghost-btn" (click)="loadBanners(campaign)">Banners</button>
+                @if (canEdit()) {
+                <button type="button" class="small ghost-btn" (click)="deleteCampaign(campaign)">Eliminar</button>
+                }
+                }
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  @if (!isSuperAdmin() && selectedCampaignId) {
+  <section class="admin-card">
+    <h3>Banners de campana #{{ selectedCampaignId }}</h3>
+    <div class="editor">
+      <input type="text" [(ngModel)]="bannerPayload['title']" placeholder="Titulo banner" />
+      <input type="text" [(ngModel)]="bannerPayload['imageUrl']" placeholder="URL imagen" />
+      <input type="text" [(ngModel)]="bannerPayload['targetUrl']" placeholder="URL destino" />
+      <input type="text" [(ngModel)]="bannerPayload['cta']" placeholder="CTA" />
+      <input type="text" [(ngModel)]="bannerPayload['placement']" placeholder="Placement" />
+      <input type="text" [(ngModel)]="bannerPayload['city']" placeholder="Ciudad" />
+      <button type="button" (click)="saveBanner()">{{ selectedBannerId ? 'Guardar banner' : 'Crear banner' }}</button>
+    </div>
+
+    @if (banners().length === 0) {
+    <div class="admin-empty-state">No hay banners para esta campana.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>ID</th><th>Titulo</th><th>Placement</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (banner of banners(); track banner.id) {
+          <tr>
+            <td>{{ banner.id }}</td>
+            <td>{{ value(banner, 'title') }}</td>
+            <td>{{ value(banner, 'placement') }}</td>
+            <td>
+              <button type="button" class="small" (click)="editBanner(banner)">Editar</button>
+              <button type="button" class="small ghost-btn" (click)="deleteBanner(banner)">Eliminar</button>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
 </section>
