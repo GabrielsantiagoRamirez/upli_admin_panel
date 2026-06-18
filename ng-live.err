@@ -1,0 +1,911 @@
+[1m[33mComponent HMR has been enabled.
+If you encounter application reload issues, you can manually reload the page to bypass HMR and/or disable this feature with the `--no-hmr` command line option.
+Please consider reporting any issues you encounter here: https://github.com/angular/angular-cli/issues
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/core/admin-api/admin-auth.interceptor.ts:97:32:
+[37m      97 │   return handle(withBearer(req, [32mtoken[37m));
+         ╵                                 [32m~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/core/admin-api/admin-auth.interceptor.ts:97:32:
+[37m      97 │   return handle(withBearer(req, [32mtoken[37m));
+         ╵                                 [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'serviceName' does not exist on type 'AdminServicesComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/services/services.component.html:64:17:
+[37m      64 │           <h4>{{ [32mserviceName[37m(service) }}</h4>
+         ╵                  [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component AdminServicesComponent.
+
+    src/app/pages/admin/services/services.component.ts:17:15:
+[37m      17 │   templateUrl: [32m'./services.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/core/admin-api/admin-auth.interceptor.ts:97:32:
+[37m      97 │   return handle(withBearer(req, [32mtoken[37m));
+         ╵                                 [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2352: Conversion of type 'Service' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Service'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/services/services.component.ts:194:19:
+[37m      194 │     const record = [32mservice as Record<string, unknown>[37m;
+          ╵                    [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/core/admin-api/admin-auth.interceptor.ts:97:32:
+[37m      97 │   return handle(withBearer(req, [32mtoken[37m));
+         ╵                                 [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2352: Conversion of type 'Service' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Service'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/services/services.component.ts:194:19:
+[37m      194 │     const record = [32mservice as Record<string, unknown>[37m;
+          ╵                    [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type 'string | null' is not assignable to parameter of type 'string'.
+  Type 'null' is not assignable to type 'string'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/core/admin-api/admin-auth.interceptor.ts:97:32:
+[37m      97 │   return handle(withBearer(req, [32mtoken[37m));
+         ╵                                 [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2352: Conversion of type 'Service' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Service'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/services/services.component.ts:194:19:
+[37m      194 │     const record = [32mservice as Record<string, unknown>[37m;
+          ╵                    [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2352: Conversion of type 'Service' to type 'Record<string, unknown>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Index signature for type 'string' is missing in type 'Service'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/services/services.component.ts:194:19:
+[37m      194 │     const record = [32mservice as Record<string, unknown>[37m;
+          ╵                    [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLink is not used within the template of CardComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/card/card.component.ts:14:12:
+[37m      14 │   imports: [[32mRouterLink[37m, ModalComponent, MapSimpleComponent, NgOpti...
+         ╵             [32m~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ModalComponent is not used within the template of CardComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/card/card.component.ts:14:24:
+[37m      14 │   imports: [RouterLink, [32mModalComponent[37m, MapSimpleComponent, NgOpti...
+         ╵                         [32m~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: MapSimpleComponent is not used within the template of CardComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/card/card.component.ts:14:40:
+[37m      14 │ ...rLink, ModalComponent, [32mMapSimpleComponent[37m, NgOptimizedImage, Ca...
+         ╵                           [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: CategoryPipe is not used within the template of CardComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/card/card.component.ts:14:78:
+[37m      14 │ ...MapSimpleComponent, NgOptimizedImage, [32mCategoryPipe[37m, CommonModule],
+         ╵                                          [32m~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: CardComponent is not used within the template of LayoutComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layout/layout.component.ts:30:4:
+[37m      30 │     [32mCardComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ModalComponent is not used within the template of LayoutComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layout/layout.component.ts:31:4:
+[37m      31 │     [32mModalComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ClubFormComponent is not used within the template of LayoutComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layout/layout.component.ts:32:4:
+[37m      32 │     [32mClubFormComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: StorageComponent is not used within the template of LayoutComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/layout/layout.component.ts:33:4:
+[37m      33 │     [32mStorageComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ModalComponent is not used within the template of ClubEventsComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-events/club-events.component.ts:17:12:
+[37m      17 │   imports: [[32mModalComponent[37m, EventFormComponent, DatePipe, StatusPi...
+         ╵             [32m~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: EventFormComponent is not used within the template of ClubEventsComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-events/club-events.component.ts:17:28:
+[37m      17 │ ...orts: [ModalComponent, [32mEventFormComponent[37m, DatePipe, StatusPipe...
+         ╵                           [32m~~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: DatePipe is not used within the template of ClubEventsComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-events/club-events.component.ts:17:48:
+[37m      17 │ ...ponent, EventFormComponent, [32mDatePipe[37m, StatusPipe, CommonModule,...
+         ╵                                [32m~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: StatusPipe is not used within the template of ClubEventsComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-events/club-events.component.ts:17:58:
+[37m      17 │ ...ntFormComponent, DatePipe, [32mStatusPipe[37m, CommonModule, FormsModule],
+         ╵                               [32m~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: CardComponent is not used within the template of ClubProfileComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-profile/club-profile.component.ts:29:4:
+[37m      29 │     [32mCardComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ModalComponent is not used within the template of ClubProfileComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-profile/club-profile.component.ts:30:4:
+[37m      30 │     [32mModalComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: ClubFormComponent is not used within the template of ClubProfileComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-profile/club-profile.component.ts:31:4:
+[37m      31 │     [32mClubFormComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: StorageComponent is not used within the template of ClubProfileComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/club-profile/club-profile.component.ts:32:4:
+[37m      32 │     [32mStorageComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: All imports are unused[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.ts:8:2:
+[37m      8 │   [32mimports[37m: [LoginComponent, ClubListComponent],
+        ╵   [32m~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'AdminComponent' does not exist on type 'typeof import("c:/Users/gabri/OneDrive/Escritorio/Ciervo Club/Front/Ciervo-front/src/app/pages/admin/admin.component")'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:29:64:
+[37m      29 │ ...rt('./pages/admin/admin.component').then((m) => m.[32mAdminComponent[37m),
+         ╵                                                      [32m~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'loading' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:11:7:
+[37m      11 │   @if ([32mloading[37m()) {
+         ╵        [32m~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'error' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:16:14:
+[37m      16 │   } @else if ([32merror[37m()) {
+         ╵               [32m~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'error' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:19:12:
+[37m      19 │       <p>{{ [32merror[37m() }}</p>
+         ╵             [32m~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'loadDashboardData' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:20:37:
+[37m      20 │ ...on type="button" (click)="[32mloadDashboardData[37m()">Reintentar</button>
+         ╵                              [32m~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'metrics' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:25:9:
+[37m      25 │     @if ([32mmetrics[37m().length === 0) {
+         ╵          [32m~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'metrics' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:27:30:
+[37m      27 │     } @else { @for (metric of [32mmetrics[37m(); track metric[0]) {
+         ╵                               [32m~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'activity' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:38:9:
+[37m      38 │     @if ([32mactivity[37m().length === 0) {
+         ╵          [32m~~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'activity' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:50:24:
+[37m      50 │           @for (item of [32mactivity[37m(); track $index) {
+         ╵                         [32m~~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8004: No pipe found with name 'json'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:53:26:
+[37m      53 │             <td>{{ item | [32mjson[37m }}</td>
+         ╵                           [32m~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'events' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:65:11:
+[37m      65 │       @if ([32mevents[37m().length === 0) {
+         ╵            [32m~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'events' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:69:23:
+[37m      69 │         @for (event of [32mevents[37m(); track $index) {
+         ╵                        [32m~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8004: No pipe found with name 'json'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:70:23:
+[37m      70 │         <li>{{ event | [32mjson[37m }}</li>
+         ╵                        [32m~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'vakupli' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:77:11:
+[37m      77 │       @if ([32mvakupli[37m().length === 0) {
+         ╵            [32m~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'vakupli' does not exist on type 'AdminComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:81:22:
+[37m      81 │         @for (item of [32mvakupli[37m(); track $index) {
+         ╵                       [32m~~~~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8004: No pipe found with name 'json'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.html:82:22:
+[37m      82 │         <li>{{ item | [32mjson[37m }}</li>
+         ╵                       [32m~~~~[0m
+
+  Error occurs in the template of component AdminComponent.
+
+    src/app/pages/admin/admin.component.ts:9:15:
+[37m      9 │   templateUrl: [32m'./admin.component.html'[37m,
+        ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'getGlobalAds' does not exist on type 'AdminAdsService'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/ads/ads.component.ts:56:25:
+[37m      56 │       ? this.#adsService.[32mgetGlobalAds[37m()
+         ╵                          [32m~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'response' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/ads/ads.component.ts:60:13:
+[37m      60 │       next: ([32mresponse[37m) => {
+         ╵              [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/ads/ads.component.ts:68:14:
+[37m      68 │       error: ([32merr[37m) => {
+         ╵               [32m~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'usingLegacyListEndpoint' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:12:7:
+[37m      12 │   @if ([32musingLegacyListEndpoint[37m()) {
+         ╵        [32m~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:39:25:
+[37m      39 │ ...ut type="text" [32m[(ngModel)]="businessPayload.name"[37m placeholder="...
+         ╵                   [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessPayload' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:39:38:
+[37m      39 │ ...ype="text" [(ngModel)]="[32mbusinessPayload[37m.name" placeholder="Nomb...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessPayload' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:39:38:
+[37m      39 │ ...ype="text" [(ngModel)]="[32mbusinessPayload[37m.name" placeholder="Nomb...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:43:25:
+[37m      43 │ ...ype="text" [32m[(ngModel)]="businessPayload.description"[37m placeholde...
+         ╵               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessPayload' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:43:38:
+[37m      43 │ ...ype="text" [(ngModel)]="[32mbusinessPayload[37m.description" placeholde...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessPayload' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:43:38:
+[37m      43 │ ...ype="text" [(ngModel)]="[32mbusinessPayload[37m.description" placeholde...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG8002: Can't bind to 'ngModel' since it isn't a known property of 'input'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:47:25:
+[37m      47 │ ...put type="text" [32m[(ngModel)]="selectedBusinessId"[37m placeholder="I...
+         ╵                    [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'selectedBusinessId' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:47:38:
+[37m      47 │ ...pe="text" [(ngModel)]="[32mselectedBusinessId[37m" placeholder="ID para...
+         ╵                           [32m~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'selectedBusinessId' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:47:38:
+[37m      47 │ ...pe="text" [(ngModel)]="[32mselectedBusinessId[37m" placeholder="ID para...
+         ╵                           [32m~~~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'createBusiness' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:50:37:
+[37m      50 │       <button type="button" (click)="[32mcreateBusiness[37m()">Crear</button>
+         ╵                                      [32m~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'updateBusiness' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:51:55:
+[37m      51 │ ...tton" class="ghost-btn" (click)="[32mupdateBusiness[37m()">Editar</button>
+         ╵                                     [32m~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'loading' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:56:9:
+[37m      56 │     @if ([32mloading[37m()) {
+         ╵          [32m~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'error' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:61:16:
+[37m      61 │     } @else if ([32merror[37m()) {
+         ╵                 [32m~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'error' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:62:38:
+[37m      62 │     <div class="admin-empty-state">{{ [32merror[37m() }}</div>
+         ╵                                       [32m~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'isSuperAdmin' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:106:13:
+[37m      106 │         @if ([32misSuperAdmin[37m()) {
+          ╵              [32m~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'toggleHighlight' does not exist on type 'ClubListComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/club-list/club-list.component.html:107:57:
+[37m      107 │ ...ss="ghost-btn" (click)="[32mtoggleHighlight[37m(item, true)">Destacar<...
+          ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component ClubListComponent.
+
+    src/app/pages/admin/club-list/club-list.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./club-list.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'clear' does not exist on type 'AlertService'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/events/events.component.ts:118:23:
+[37m      118 │     this.#alertService.[32mclear[37m();
+          ╵                        [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'clear' does not exist on type 'AlertService'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/events/events.component.ts:145:23:
+[37m      145 │     this.#alertService.[32mclear[37m();
+          ╵                        [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'clear' does not exist on type 'AlertService'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/events/events.component.ts:187:23:
+[37m      187 │     this.#alertService.[32mclear[37m();
+          ╵                        [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'clear' does not exist on type 'AlertService'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/events/events.component.ts:211:23:
+[37m      211 │     this.#alertService.[32mclear[37m();
+          ╵                        [32m~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "../../../core/admin-api/admin-payments.service"[0m
+
+    src/app/pages/admin/payments/payments.component.ts:5:37:
+[37m      5 │ ...ntsService } from [32m'../../../core/admin-api/admin-payments.service'[37m;
+        ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module '../../../core/admin-api/admin-payments.service' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:5:37:
+[37m      5 │ ...ntsService } from [32m'../../../core/admin-api/admin-payments.service'[37m;
+        ╵                      [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:61:10:
+[37m      61 │         ? [32mthis.#paymentsService[37m.getAdminIntents(this.filters)
+         ╵           [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:62:10:
+[37m      62 │         : [32mthis.#paymentsService[37m.getAdminTransactions(this.filters)
+         ╵           [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:64:10:
+[37m      64 │         ? [32mthis.#paymentsService[37m.getBusinessIntents(businessId, thi...
+         ╵           [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2571: Object is of type 'unknown'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:65:10:
+[37m      65 │         : [32mthis.#paymentsService[37m.getBusinessTransactions(businessId...
+         ╵           [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'response' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:68:13:
+[37m      68 │       next: ([32mresponse[37m) => {
+         ╵              [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS7006: Parameter 'err' implicitly has an 'any' type.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/payments/payments.component.ts:76:14:
+[37m      76 │       error: ([32merr[37m) => {
+         ╵               [32m~~~[0m
+
+[39m[22m
