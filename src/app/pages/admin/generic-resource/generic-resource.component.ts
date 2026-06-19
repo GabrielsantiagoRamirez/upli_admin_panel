@@ -10,6 +10,9 @@ import { AdminSessionService } from '../../../core/admin-api/admin-session.servi
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AlertService } from '../../../services/alert.service';
 import { AdminCatalogService } from '../../../core/admin-api/admin-catalog.service';
+import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { ProductCategoryService } from '../../../services/product-category.service';
+import { ProductCategory } from '../../../interfaces/product-category';
 
 type ResourceKind = 'approvals' | 'products' | 'promotions' | 'discounts';
 
@@ -42,7 +45,7 @@ const CONFIG: Record<ResourceKind, ResourceConfig> = {
     columns: [
       { label: 'ID', keys: ['id'] },
       { label: 'Nombre', keys: ['name', 'title'] },
-      { label: 'Categoria', keys: ['category'] },
+      { label: 'Categoria', keys: ['productCategoryName', 'productCategory', 'categoryName', 'category'] },
       { label: 'Precio', keys: ['price', 'basePrice'] },
       { label: 'Stock', keys: ['stockQuantity', 'stock', 'inventory'] },
       { label: 'Estado', keys: ['statusId', 'status', 'isActive'], type: 'status' },
@@ -97,12 +100,17 @@ export class AdminGenericResourceComponent implements OnInit {
   #sessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
   #catalogService = inject(AdminCatalogService);
+  #businessesService = inject(AdminBusinessesService);
+  #productCategoryService = inject(ProductCategoryService);
 
   loading = signal(false);
   error = signal('');
   activeTab = signal('businesses');
   items = signal<Record<string, unknown>[]>([]);
   pending = signal<Record<string, Record<string, unknown>[]>>({});
+  productCategories = signal<ProductCategory[]>([]);
+  productCategoryLoading = signal(false);
+  productCategoryError = signal('');
   selectedItemId = '';
   payload: Record<string, unknown> = {};
 
@@ -267,6 +275,7 @@ export class AdminGenericResourceComponent implements OnInit {
       title: item['title'] ?? item['name'] ?? '',
       description: item['description'] ?? '',
       category: item['category'] ?? '',
+      productCategoryId: item['productCategoryId'] ?? item['product_category_id'] ?? null,
       price: item['price'] ?? item['basePrice'] ?? 0,
       currency: item['currency'] ?? 'COP',
       stockQuantity: item['stockQuantity'] ?? item['stock'] ?? item['inventory'] ?? 0,
@@ -282,6 +291,7 @@ export class AdminGenericResourceComponent implements OnInit {
       statusId: item['statusId'] ?? 1,
       isActive: item['isActive'] ?? true,
     };
+    this.loadProductCategoriesForActiveBusiness();
   }
 
   resetForm(): void {
@@ -291,6 +301,7 @@ export class AdminGenericResourceComponent implements OnInit {
       title: '',
       description: '',
       category: '',
+      productCategoryId: null,
       price: 0,
       currency: 'COP',
       stockQuantity: 0,
@@ -306,6 +317,13 @@ export class AdminGenericResourceComponent implements OnInit {
       statusId: 1,
       isActive: true,
     };
+    this.loadProductCategoriesForActiveBusiness();
+  }
+
+  productLegacyCategory(): string {
+    const legacy = this.payload['category'];
+    const productCategoryId = this.payload['productCategoryId'];
+    return !productCategoryId && legacy ? String(legacy) : '';
   }
 
   private loadPendingApprovals(): void {
@@ -384,11 +402,21 @@ export class AdminGenericResourceComponent implements OnInit {
       isActive: Number(this.payload['statusId'] ?? 1) === 1,
     };
     if (this.resource() === 'products') {
-      return {
+      const productCategoryId = this.numericOrNull(this.payload['productCategoryId']);
+      const productPayload: Record<string, unknown> = {
         ...common,
         name: this.payload['name'],
         price: Number(this.payload['price'] ?? 0),
         stockQuantity: Number(this.payload['stockQuantity'] ?? 0),
+      };
+      if (productCategoryId) {
+        productPayload['productCategoryId'] = productCategoryId;
+        delete productPayload['category'];
+      } else if (!productPayload['category']) {
+        delete productPayload['category'];
+      }
+      return {
+        ...productPayload,
       };
     }
     if (this.resource() === 'promotions') {
@@ -435,6 +463,49 @@ export class AdminGenericResourceComponent implements OnInit {
 
   private itemId(item: Record<string, unknown>): string | number {
     return (item['id'] ?? item['campaignId']) as string | number;
+  }
+
+  private loadProductCategoriesForActiveBusiness(): void {
+    if (this.resource() !== 'products' || this.isSuperAdmin()) return;
+    const businessId = this.#businessContext.activeBusinessId();
+    if (!businessId) return;
+
+    this.productCategoryLoading.set(true);
+    this.productCategoryError.set('');
+    this.#businessesService.getBusinessById(businessId).subscribe({
+      next: (response) => {
+        const business = (response.value ?? response.data ?? response) as Record<string, unknown>;
+        const businessCategoryId = this.numericOrNull(business['category'] ?? business['businessCategoryId'] ?? business['categoryId']);
+        if (!businessCategoryId) {
+          this.productCategoryLoading.set(false);
+          this.productCategories.set([]);
+          this.productCategoryError.set('Este negocio no tiene categoria asignada.');
+          return;
+        }
+        this.#productCategoryService.getByBusinessCategory(businessCategoryId).subscribe({
+          next: (categories) => {
+            this.productCategoryLoading.set(false);
+            this.productCategories.set(categories);
+          },
+          error: (err) => {
+            this.productCategoryLoading.set(false);
+            this.productCategoryError.set(this.#apiErrorService.getErrorMessage(err));
+            this.productCategories.set([]);
+          },
+        });
+      },
+      error: (err) => {
+        this.productCategoryLoading.set(false);
+        this.productCategoryError.set(this.#apiErrorService.getErrorMessage(err));
+        this.productCategories.set([]);
+      },
+    });
+  }
+
+  private numericOrNull(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   }
 
   private extractArray(response: ApiResponse<unknown> | null): Record<string, unknown>[] {

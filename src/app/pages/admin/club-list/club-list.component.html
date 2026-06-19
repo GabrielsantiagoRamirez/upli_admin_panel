@@ -115,13 +115,13 @@
             <textarea [(ngModel)]="businessPayload.description" placeholder="Describe el comercio"></textarea>
           </div>
           <div class="filter-group">
-            <label>Categoria *</label>
-            <select [(ngModel)]="businessPayload.category" [class.invalid]="showFieldError('category')">
+            <label>Categoria</label>
+            <select [(ngModel)]="businessPayload.category">
+              <option [ngValue]="undefined">Sin categoria</option>
               @for (item of categories(); track item.id) {
               <option [ngValue]="item.id">{{ item.name }}</option>
               }
             </select>
-            @if (showFieldError('category')) { <small class="field-error">Selecciona una categoria.</small> }
           </div>
           <div class="filter-group">
             <label>Horario generado</label>

@@ -23,6 +23,17 @@
   color: var(--ciervo-text-primary);
 }
 
+.field-stack {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field-stack span {
+  color: var(--ciervo-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
 .badge-visible,
 .badge-active,
 .badge-approval-2 {

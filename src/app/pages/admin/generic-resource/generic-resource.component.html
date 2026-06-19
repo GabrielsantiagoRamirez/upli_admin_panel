@@ -21,7 +21,22 @@
       @if (resource() === 'products') {
       <input type="text" [(ngModel)]="payload['name']" placeholder="Nombre producto" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
-      <input type="text" [(ngModel)]="payload['category']" placeholder="Categoria" />
+      <label class="field-stack">
+        <span>Categoría de producto *</span>
+        <select [(ngModel)]="payload['productCategoryId']" [disabled]="productCategoryLoading() || productCategories().length === 0">
+          <option [ngValue]="null">Seleccionar categoría</option>
+          @for (category of productCategories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      @if (productCategoryLoading()) {
+      <small class="admin-empty-state">Cargando categorías de producto...</small>
+      } @else if (productCategoryError()) {
+      <small class="admin-empty-state">{{ productCategoryError() }}</small>
+      } @else if (productLegacyCategory()) {
+      <small class="admin-empty-state">Categoría legacy: {{ productLegacyCategory() }}</small>
+      }
       <input type="number" [(ngModel)]="payload['price']" placeholder="Precio" />
       <input type="text" [(ngModel)]="payload['currency']" placeholder="Moneda" />
       <input type="number" [(ngModel)]="payload['stockQuantity']" placeholder="Stock" />

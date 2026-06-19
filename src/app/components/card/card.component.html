@@ -5,8 +5,7 @@
       <img [ngSrc]="club().image ?? 'logo.png'" alt="Imagen del club" class="card-image" priority width="300" height="150" (error)="onImageError($event)">
       <div class="image-overlay"></div>
       <div class="category-tags">
-        <span class="category-tag">{{ clubInfo.category || 'Bar' }}</span>
-        <span class="category-tag">{{ clubInfo.category || 'Disco' }}</span>
+        <span class="category-tag">{{ clubInfo.category | category }}</span>
       </div>
 
       <button class="favorite-button" (click)="toggleFavorite($event)" [class.is-favorite]="isFavorite">

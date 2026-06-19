@@ -89,7 +89,7 @@ export class AdminUsersComponent implements OnInit {
 
     this.loading.set(true);
     const request$ = this.selectedUserId
-      ? this.#usersService.updateUser(this.selectedUserId, ownerPayload)
+      ? this.#ownersService.updateOwner(this.selectedUserId, ownerPayload)
       : this.#ownersService.createOwner(ownerPayload);
 
     request$.subscribe({
@@ -112,10 +112,14 @@ export class AdminUsersComponent implements OnInit {
 
   editUser(user: AdminUser): void {
     this.selectedUserId = String(user.id ?? user.userId ?? '');
+    const fullName = user.fullName ?? [user.name, user.lastName ?? user.lastname].filter(Boolean).join(' ');
+    const fallbackParts = String(fullName ?? '').trim().split(/\s+/);
+    const fallbackLastName = fallbackParts.length > 1 ? fallbackParts.slice(1).join(' ') : '';
     this.payload = {
-      fullName: user.fullName ?? [user.name, user.lastName].filter(Boolean).join(' '),
-      name: user.name ?? '',
-      lastName: user.lastName ?? '',
+      fullName,
+      name: user.name ?? fallbackParts[0] ?? '',
+      lastName: user.lastName ?? user.lastname ?? fallbackLastName,
+      lastname: user.lastName ?? user.lastname ?? fallbackLastName,
       email: user.email ?? '',
       phone: user.phone ?? '',
       identityDocument: String(user.identityDocument ?? user['document'] ?? ''),
@@ -157,10 +161,16 @@ export class AdminUsersComponent implements OnInit {
 
   roleLabel(user: AdminUser): string {
     const roleId = Number(user.roleId);
+    const businessRoleId = Number(user.businessRoleId ?? user.rolId);
     const accountKind = String(user.accountKind ?? '');
     if (roleId === this.platformAdminRoleId || accountKind === 'PlatformAdmin') return 'SuperAdmin';
-    if (roleId === this.businessOwnerRoleId || accountKind === 'BusinessUser') return 'Dueño';
-    if (roleId === this.businessStaffRoleId || accountKind === 'BusinessStaff') return 'Staff';
+    if (
+      accountKind === 'BusinessOwner' ||
+      accountKind === 'BusinessUser' ||
+      roleId === this.businessOwnerRoleId ||
+      businessRoleId === this.businessOwnerRoleId
+    ) return 'Dueño';
+    if (accountKind === 'BusinessStaff' || roleId === this.businessStaffRoleId || businessRoleId === this.businessStaffRoleId) return 'Staff';
     return 'Usuario';
   }
 

@@ -8,6 +8,7 @@ import {
   UpdateBusinessStatusRequest,
 } from './admin-business.models';
 import { buildApiUrl } from './api-url.util';
+import { BusinessCategory } from '../../interfaces/business-category';
 
 @Injectable({
   providedIn: 'root',
@@ -17,6 +18,12 @@ export class AdminBusinessesService {
 
   getBusinesses() {
     return this.#http.get<ApiResponse<AdminBusiness[]>>(buildApiUrl('businesses'));
+  }
+
+  getBusinessCategories() {
+    return this.#http.get<ApiResponse<BusinessCategory[]> | BusinessCategory[]>(
+      buildApiUrl('business-categories')
+    );
   }
 
   getPendingApprovals() {

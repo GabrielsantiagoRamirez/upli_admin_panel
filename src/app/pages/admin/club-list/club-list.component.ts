@@ -4,7 +4,6 @@ import { Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AlertService } from '../../../services/alert.service';
 import { Club } from '../../../interfaces/club';
-import { categories } from '../../../common/constants';
 import { StorageService } from '../../../services/storage.service';
 import { NgOptimizedImage, CommonModule } from '@angular/common';
 import { CategoryPipe } from '../../../common/category.pipe';
@@ -17,6 +16,7 @@ import { BusinessContextService } from '../../../core/admin-api/business-context
 import { BusinessPayload } from '../../../core/admin-api/admin-business.models';
 import { LOCATIONS } from '../../../shared/data/locations/locations.data';
 import { CountryLocation } from '../../../shared/data/locations/locations.models';
+import { BusinessCategoryService } from '../../../services/business-category.service';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -57,6 +57,7 @@ export class ClubListComponent implements OnInit {
   #adminSessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
   #apiErrorService = inject(ApiErrorService);
+  #businessCategoryService = inject(BusinessCategoryService);
   #storageService = inject(StorageService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
@@ -64,7 +65,7 @@ export class ClubListComponent implements OnInit {
 
   protected clubList = signal<Club[]>([]);
   protected clubListFiltered = signal<Club[]>([]);
-  protected categories = signal(categories);
+  protected categories = this.#businessCategoryService.categories;
   private storageBasePathImages = 'clubs/images/';
   loading = signal<boolean>(false);
   error = signal<string>('');
@@ -124,7 +125,12 @@ export class ClubListComponent implements OnInit {
   filteredFilterCities = () => this.filterCityList(this.filterCities(), this.filterCitySearch);
 
   ngOnInit(): void {
+    this.loadBusinessCategories();
     this.getBusinesses();
+  }
+
+  loadBusinessCategories(): void {
+    this.#businessCategoryService.load().subscribe();
   }
 
   getBusinesses() {
@@ -359,7 +365,7 @@ export class ClubListComponent implements OnInit {
       country: normalized.country ?? '',
       state: normalized.state ?? '',
       city: normalized.city ?? '',
-      category: Number(normalized.category ?? 1),
+      category: this.toNullableNumber(normalized.category) ?? undefined,
       identityDocument: normalized.identityDocument ?? '',
       statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
     };
@@ -554,20 +560,19 @@ export class ClubListComponent implements OnInit {
       country: this.businessPayload.country,
       state: this.businessPayload.state,
       city: this.businessPayload.city,
-      category: Number(this.businessPayload.category),
+      category: this.toNullableNumber(this.businessPayload.category) ?? undefined,
       identityDocument: this.businessPayload.identityDocument?.trim(),
       statusId: Number(this.businessPayload.statusId),
     };
   }
 
   private isBusinessPayloadValid(): boolean {
-    return ['name', 'address', 'country', 'state', 'city', 'category', 'statusId']
+    return ['name', 'address', 'country', 'state', 'city', 'statusId']
       .every(field => this.isFieldValid(field as BusinessField));
   }
 
   private isFieldValid(field: BusinessField): boolean {
     const value = this.businessPayload[field];
-    if (field === 'category') return Number(value) > 0;
     if (field === 'statusId') return value !== undefined && value !== null && value !== '';
     return value !== undefined && value !== null && String(value).trim() !== '';
   }
@@ -585,7 +590,7 @@ export class ClubListComponent implements OnInit {
       country: '',
       state: '',
       city: '',
-      category: 1,
+      category: undefined,
       identityDocument: '',
       statusId: StatusEnum.Created,
     };

@@ -1,17 +1,14 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, inject } from '@angular/core';
+import { BusinessCategoryService } from '../services/business-category.service';
 
 @Pipe({
-    name: 'category'
+    name: 'category',
+    pure: false
 })
 export class CategoryPipe implements PipeTransform {
-    transform(category: number): string {
-        const statusMap: { [key: number]: string } = {
-            1: 'Bar',
-            2: 'Discoteca',
-            3: 'Licorera/Botillería',
-            4: 'Discobar',
-            5: 'Gastrobar'
-        };
-        return statusMap[category] || 'Sin categoría';
+    private readonly businessCategoryService = inject(BusinessCategoryService);
+
+    transform(category: number | null | undefined): string {
+        return this.businessCategoryService.getName(category);
     }
 }

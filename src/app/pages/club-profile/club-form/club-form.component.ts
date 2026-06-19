@@ -1,7 +1,7 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Club } from '../../../interfaces/club';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { categories } from '../../../common/constants';
+import { BusinessCategoryService } from '../../../services/business-category.service';
 
 @Component({
   selector: 'app-club-form',
@@ -13,8 +13,9 @@ export class ClubFormComponent {
 
   club = input<Club>();
   emitClub = output<Club>();
+  private readonly businessCategoryService = inject(BusinessCategoryService);
 
-  protected categories = signal(categories);
+  protected categories = this.businessCategoryService.categories;
 
   clubForm: FormGroup = inject(FormBuilder).group({
     id: [0],
@@ -24,7 +25,7 @@ export class ClubFormComponent {
     phone: ['', Validators.required],
     whatsapp: [''],
     schedule: [''],
-    category: [0, Validators.required],
+    category: [null],
     address: ['', Validators.required],
     latitude: [0, Validators.required],
     longitude: [0, Validators.required],
@@ -34,6 +35,7 @@ export class ClubFormComponent {
   });
 
   ngOnInit(): void {
+    this.businessCategoryService.load().subscribe();
     if (this.club() !== undefined)
       this.initForm(this.club()!);
   }

@@ -4,35 +4,105 @@
 
 [33m>[39m Building...
 [32m√[39m Building...
-[1mInitial chunk files[22m[2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
-[32mscripts.js[39m         [2m | [22m[2mscripts[22m               [2m | [22m[36m301.64 kB[39m[2m | [22m
-[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m             [2m | [22m [36m90.20 kB[39m[2m | [22m
-[32mmain.js[39m            [2m | [22m[2mmain[22m                  [2m | [22m [36m51.50 kB[39m[2m | [22m
-[32mstyles.css[39m         [2m | [22m[2mstyles[22m                [2m | [22m [36m47.14 kB[39m[2m | [22m
-[32mchunk-JWU2SOB4.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m2.54 kB[39m[2m | [22m
-[32mchunk-A35LZG76.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.85 kB[39m[2m | [22m
-[32mchunk-CZJLB7T5.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.08 kB[39m[2m | [22m
-[32mchunk-JSUPQCRS.js[39m  [2m | [22m[2m-[22m                     [2m | [22m[36m715 bytes[39m[2m | [22m
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mscripts.js[39m         [2m | [22m[2mscripts[22m                   [2m | [22m[36m301.64 kB[39m[2m | [22m
+[32mpolyfills.js[39m       [2m | [22m[2mpolyfills[22m                 [2m | [22m [36m90.20 kB[39m[2m | [22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m [36m64.90 kB[39m[2m | [22m
+[32mstyles.css[39m         [2m | [22m[2mstyles[22m                    [2m | [22m [36m51.16 kB[39m[2m | [22m
+[32mchunk-KHEREENO.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m5.85 kB[39m[2m | [22m
+[32mchunk-NPVNXOYL.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m2.83 kB[39m[2m | [22m
+[32mchunk-45KT4QL7.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.12 kB[39m[2m | [22m
+[32mchunk-CZJLB7T5.js[39m  [2m | [22m[2m-[22m                         [2m | [22m  [36m1.08 kB[39m[2m | [22m
 
-[1m [22m                  [2m | [22m[1mInitial total[22m         [2m | [22m[1m496.68 kB[22m
+[1m [22m                  [2m | [22m[1mInitial total[22m             [2m | [22m[1m518.78 kB[22m
 
-[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                 [2m | [22m [1mRaw size[22m
-[32mchunk-WHUUUD72.js[39m  [2m | [22m[2mclub-list-component[22m   [2m | [22m [36m37.47 kB[39m[2m | [22m
-[32mchunk-F62ESHJ4.js[39m  [2m | [22m[2mservices-component[22m    [2m | [22m [36m20.78 kB[39m[2m | [22m
-[32mchunk-YLXRIBMJ.js[39m  [2m | [22m[2madmin-component[22m       [2m | [22m [36m17.81 kB[39m[2m | [22m
-[32mchunk-M5EKAMGA.js[39m  [2m | [22m[2mevents-component[22m      [2m | [22m [36m15.88 kB[39m[2m | [22m
-[32mchunk-CBVHUGZH.js[39m  [2m | [22m[2mlogin-component[22m       [2m | [22m [36m15.08 kB[39m[2m | [22m
-[32mchunk-45YFDNF4.js[39m  [2m | [22m[2mbookings-component[22m    [2m | [22m [36m14.77 kB[39m[2m | [22m
-[32mchunk-6BE4MSLN.js[39m  [2m | [22m[2mmoderation-component[22m  [2m | [22m [36m10.05 kB[39m[2m | [22m
-[32mchunk-3H2FOMQ7.js[39m  [2m | [22m[2madmin-layout-component[22m[2m | [22m [36m10.03 kB[39m[2m | [22m
-[32mchunk-YJFKBL6L.js[39m  [2m | [22m[2mpayments-component[22m    [2m | [22m  [36m3.08 kB[39m[2m | [22m
-[32mchunk-OOFYGG2J.js[39m  [2m | [22m[2mads-component[22m         [2m | [22m  [36m2.98 kB[39m[2m | [22m
-[32mchunk-OEAG7JSP.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.82 kB[39m[2m | [22m
-[32mchunk-CE7T7EOA.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.78 kB[39m[2m | [22m
-[32mchunk-RANJALXD.js[39m  [2m | [22m[2m-[22m                     [2m | [22m  [36m1.52 kB[39m[2m | [22m
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m [1mRaw size[22m
+[32mchunk-6PROSOZM.js[39m  [2m | [22m[2mclub-list-component[22m       [2m | [22m[36m118.55 kB[39m[2m | [22m
+[32mchunk-3FUM7W7R.js[39m  [2m | [22m[2mgeneric-resource-component[22m[2m | [22m [36m50.83 kB[39m[2m | [22m
+[32mchunk-JGLN7FVE.js[39m  [2m | [22m[2mstaff-component[22m           [2m | [22m [36m39.58 kB[39m[2m | [22m
+[32mchunk-V6OY4AMG.js[39m  [2m | [22m[2mads-component[22m             [2m | [22m [36m36.78 kB[39m[2m | [22m
+[32mchunk-GEZZRUX2.js[39m  [2m | [22m[2m-[22m                         [2m | [22m [36m36.73 kB[39m[2m | [22m
+[32mchunk-UQNOCFVY.js[39m  [2m | [22m[2madmin-component[22m           [2m | [22m [36m35.04 kB[39m[2m | [22m
+[32mchunk-RGMAKX32.js[39m  [2m | [22m[2musers-component[22m           [2m | [22m [36m33.83 kB[39m[2m | [22m
+[32mchunk-DD6JLIAV.js[39m  [2m | [22m[2mevents-component[22m          [2m | [22m [36m28.18 kB[39m[2m | [22m
+[32mchunk-QLHVM3AD.js[39m  [2m | [22m[2mservices-component[22m        [2m | [22m [36m26.72 kB[39m[2m | [22m
+[32mchunk-S2N2QGY3.js[39m  [2m | [22m[2mstaff-detail-component[22m    [2m | [22m [36m23.49 kB[39m[2m | [22m
+[32mchunk-GHGBP5XL.js[39m  [2m | [22m[2mbookings-component[22m        [2m | [22m [36m22.48 kB[39m[2m | [22m
+[32mchunk-6FOEOYVL.js[39m  [2m | [22m[2mbusiness-owners-component[22m [2m | [22m [36m21.25 kB[39m[2m | [22m
+[32mchunk-RHOKLARL.js[39m  [2m | [22m[2madmin-layout-component[22m    [2m | [22m [36m19.16 kB[39m[2m | [22m
+[32mchunk-X5V5UEVA.js[39m  [2m | [22m[2mpayments-component[22m        [2m | [22m [36m14.51 kB[39m[2m | [22m
+[32mchunk-LNXRRIHR.js[39m  [2m | [22m[2mlogin-component[22m           [2m | [22m [36m14.10 kB[39m[2m | [22m
+[2m...and 13 more lazy chunks files. Use "--verbose" to show all the files.[22m
 
-Application bundle generation complete. [2.511 seconds]
+Application bundle generation complete. [4.182 seconds]
 
 Watch mode enabled. Watching for file changes...
 NOTE: Raw file sizes do not reflect development server per-request transformations.
+[2m6:21:36 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m Re-optimizing dependencies because vite config has changed
   [32m➜[39m  [1mLocal[22m:   [36mhttp://127.0.0.1:[1m4201[22m/[39m
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mchunk-BDACQJYO.js[39m  [2m | [22m[2mgeneric-resource-component[22m[2m | [22m[36m55.58 kB[39m[2m | [22m
+
+Application bundle generation complete. [2.125 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mchunk-5X6MIKCX.js[39m  [2m | [22m[2mgeneric-resource-component[22m[2m | [22m[36m58.48 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.509 seconds]
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mchunk-IBGDXYFS.js[39m  [2m | [22m[2mgeneric-resource-component[22m[2m | [22m[36m58.70 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.578 seconds]
+
+Component update sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m                      [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m                     [2m | [22m[1mRaw size[22m
+[32mchunk-FLEI2LS4.js[39m  [2m | [22m[2mgeneric-resource-component[22m[2m | [22m[36m58.65 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.539 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-NGBY6GJ2.js[39m  [2m | [22m[2musers-component[22m[2m | [22m[36m34.35 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.314 seconds]
+
+Page reload sent to client(s).
+[33m>[39m Changes detected. Rebuilding...
+[32m√[39m Changes detected. Rebuilding...
+[1mInitial chunk files[22m[2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mmain.js[39m            [2m | [22m[2mmain[22m           [2m | [22m[36m64.90 kB[39m[2m | [22m
+
+[1mLazy chunk files[22m   [2m | [22m[1mNames[22m          [2m | [22m[1mRaw size[22m
+[32mchunk-XVRUFLHX.js[39m  [2m | [22m[2musers-component[22m[2m | [22m[36m34.35 kB[39m[2m | [22m
+
+Application bundle generation complete. [0.250 seconds]
+
+Page reload sent to client(s).

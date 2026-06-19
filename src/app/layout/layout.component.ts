@@ -17,11 +17,11 @@ import { ModalComponent } from '../components/modal/modal.component';
 import { ClubFormComponent } from '../pages/club-profile/club-form/club-form.component';
 import { Manage } from '../interfaces/manage';
 import { StorageComponent } from '../pages/club-profile/storage/storage.component';
-import { categories } from '../common/constants';
 import { StatusEnum } from '../interfaces/status-enum';
 import { CommonModule } from '@angular/common';
 import { HostListener } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { BusinessCategoryService } from '../services/business-category.service';
 
 @Component({
   selector: 'app-layout',
@@ -43,11 +43,12 @@ export class LayoutComponent {
   #alertService = inject(AlertService);
   #userService = inject(UserService);
   #router = inject(Router);
+  #businessCategoryService = inject(BusinessCategoryService);
   protected clubList = signal<Club[]>([]);
   protected clubListFiltered = signal<Club[]>([]);
   user = computed(() => this.#userService.clubUser());
 
-  protected categories = signal(categories);
+  protected categories = this.#businessCategoryService.categories;
 
   clubSelected = signal<Club | undefined>(undefined);
 
@@ -66,7 +67,7 @@ export class LayoutComponent {
 
   ngOnInit() {
 
-    
+    this.#businessCategoryService.load().subscribe();
     this.getClubList();
 
     console.log('Usuario actual en ClubProfile:', this.user());

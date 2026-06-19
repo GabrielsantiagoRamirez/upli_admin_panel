@@ -1,1709 +1,1228 @@
 {
   "rows": [
     {
-      "area": "Login Dueño",
+      "area": "SuperAdmin",
       "action": "login visual",
       "ok": true,
-      "detail": "{\"href\":\"http://localhost:4200/owner/dashboard\",\"text\":\"CIERVO\\n\\nAcceso administrativo\\n\\nIngresa con tu cuenta para acceder al panel correspondiente.\\n\\nEmail\\nIngresa tu email\\nContraseña\\nIngresa tu contraseña\\nEntrar al panel\\n\\nCIERVO\\n\\nPanel Administrativo\\nD\\nDashboard\\nN\\nMis negocios\\n+\\nCrear negocio\\nT\\nStaff\\nS\\nServicios\\nE\\nEventos\\nR\\nReservas\\n$\\nPagos\\nM\\nPromociones\\n%\\nDescuentos\\nP\\nProductos\\nA\\nAds\\nCIERVO\\nAdministracion premium\\nCerrar sesion\\n\\nCIERVO EXECUTIVE PANEL\\n\\nDashboard del dueño\\n\\nGestiona tus negocios y revisa el estado de aprobacion del contenido.\\n\\nEn linea\\n\\nCargando dashboard...\",\"values\":[\"will@gmail.com\",\"will@gmail.com\"],\"buttonDisabled\":false}",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\01-owner-login.png"
+      "detail": "{\"href\":\"http://127.0.0.1:4201/admin/dashboard\",\"accountKind\":\"PlatformAdmin\",\"roleName\":\"SuperAdmin\"}",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-01-login-dashboard.png"
     },
     {
-      "area": "Login Dueño",
-      "action": "tokens guardados",
+      "area": "Fixtures",
+      "action": "owner token y negocio base",
       "ok": true,
-      "detail": "{\"hasSession\":true,\"hasAccessToken\":true,\"hasRefreshToken\":true,\"accountKind\":\"BusinessOwner\",\"businessRoleId\":1,\"accessTokenExpiresAt\":\"2026-06-18T19:24:37.4655075Z\",\"refreshTokenExpiresAt\":\"2026-07-18T18:54:37.2919473Z\"}",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\01-owner-login.png"
+      "detail": "{\"ok\":true,\"businessId\":1,\"count\":1}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "pantalla visible",
+      "area": "Fixtures",
+      "action": "crear pendiente products",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nMIS COMERCIOS\n\nMis comercios\nCrea y administra tus comercios. Puedes tener hasta 3 comerc",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":11,\"body\":{\"status\":true,\"value\":{\"id\":11,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:02.6321287Z\",\"updatedAt\":null,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"name\":\"SA Producto aprobar 1781827439283\",\"description\":\"Producto pendiente creado por E2E\",\"category\":\"bebidas\",\"productCategoryId\":null,\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":5,\"isAvailable\":true,\"isAgeRestricted\":false,\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Staff",
+      "area": "Fixtures",
+      "action": "crear pendiente services",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":9,\"body\":{\"status\":true,\"value\":{\"id\":9,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:03.0462073Z\",\"updatedAt\":null,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"name\":\"SA Servicio rechazar 1781827439283\",\"description\":\"Servicio pendiente creado por E2E\",\"basePrice\":0,\"currency\":\"COP\",\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Servicios",
+      "area": "Fixtures",
+      "action": "crear pendiente events",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":12,\"body\":{\"status\":true,\"value\":{\"id\":12,\"creationDate\":\"2026-06-19T00:04:03.4745001\",\"title\":\"SA Evento aprobar 1781827439283\",\"description\":\"Evento pendiente creado por E2E\",\"startDate\":\"2026-07-01T20:00:00Z\",\"endDate\":\"2026-07-01T23:00:00Z\",\"statusId\":1,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"clubId\":1,\"club\":null},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Eventos",
+      "area": "Fixtures",
+      "action": "crear pendiente promotions",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":6,\"body\":{\"status\":true,\"value\":{\"id\":6,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:03.8835532Z\",\"updatedAt\":null,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"title\":\"SA Promo rechazar 1781827439283\",\"description\":\"Promocion pendiente creada por E2E\",\"promotionType\":\"general\",\"startsAt\":\"2026-07-01T00:00:00\",\"endsAt\":\"2026-07-20T00:00:00\",\"dayMode\":null,\"city\":\"Bogota\",\"isHighlighted\":false,\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Reservas",
+      "area": "Fixtures",
+      "action": "crear pendiente discounts",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":6,\"body\":{\"status\":true,\"value\":{\"id\":6,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:04.2974027Z\",\"updatedAt\":null,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"title\":\"SA Descuento aprobar 1781827439283\",\"description\":\"Descuento pendiente creado por E2E\",\"discountType\":\"percentage\",\"value\":10,\"startsAt\":\"2026-07-01T00:00:00\",\"endsAt\":\"2026-07-20T00:00:00\",\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Pagos",
+      "area": "Fixtures",
+      "action": "crear pendiente ads",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "{\"status\":200,\"id\":4,\"body\":{\"status\":true,\"value\":{\"id\":4,\"businessId\":1,\"name\":\"SA Ads rechazar 1781827439283\",\"description\":\"Campana pendiente creada por E2E\",\"status\":0,\"approvalStatus\":0,\"approvalNote\":null,\"startsAt\":\"2026-07-01T00:00:00\",\"endsAt\":\"2026-07-20T00:00:00\",\"createdAt\":\"2026-06-19T00:04:04.7226859Z\"},\"msg\":null}}",
+      "evidence": ""
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Productos",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/dashboard",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nCIERVO EXECUTIVE PANEL\n\nDashboard Administrativo\n\nVista general del estado operacional y comercial de la plataforma.\n\nEn linea\n\nNegocios creados\n\n1\nDato en tiempo real\n\nNegocios activos/aprobados\n\n1\nDato en tiempo real\n\nNegocios pendientes\n\n0\nDato en tiempo r",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-dashboard.png"
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Promociones",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/users",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nUSUARIOS\n\nUsuarios\n\nGestion global de usuarios. En esta fase el SuperAdmin crea y administra Dueños.\n\nFiltros\nTodos los roles\nSuperAdmin\nDueño\nStaff\nTodos los estados\nActivo\nInactivo\nTodos los paises\nColombia\nChile\nFiltrar\nCrear dueño\nPais\nColombia\nChile\nDepa",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-users.png"
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Descuentos",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/business-owners",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nDUEÑOS\n\nDueños de negocio\n\nConsulta de usuarios tipo Dueño y sus comercios. La asociacion ocurre automaticamente cuando el Dueño crea comercios.\n\nFiltros\nTodos los comercios\nNegocio UI Sin Ubicacion\nTodos\nActivo\nInactivo\nFiltrar\nDUEÑO\tCOMERCIOS\tLOGIN\tESTADO\tA",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-business-owners.png"
     },
     {
-      "area": "Hub Mis Negocios",
-      "action": "acceso Ads",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/businesses",
       "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\02-owner-hub.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSUPER ADMIN\n\nNegocios registrados\nRevision, aprobacion y activacion de comercios creados por los dueños.\n1 resultado\nBuscar comercio\nPais\nTodos\nColombia\nChile\nDepartamento / Region\nTodos\nCiudad / Comuna\nSelecciona primero un departamento/region.\nCategoria\nTod",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-businesses.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "services",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/approvals",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSERVICES\n\nServicios\n\nConfiguracion y co",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-services.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nNo hay datos para mostrar.",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-approvals.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "events",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/products",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nEVENTS\n\nEventos\n\nPanel para publicacion",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-events.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPRODUCTS\n\nProductos\n\nCatalogo de productos y estados de aprobacion.\n\nID\tNOMBRE\tCATEGORIA\tPRECIO\tSTOCK\tESTADO\tAPROBACION\tVISIBLE\n11\tSA Producto aprobar 1781827439283\t-\t-\t-\tActivo\tPendiente de aprobacion\tNo visible\n10\tSA Producto aprobar 1781827251902\t-\t-\t-\tAct",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-products.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "bookings",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/services",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nBOOKINGS\n\nReservas\n\nMonitoreo de reserv",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-bookings.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSERVICES\n\nServicios\n\nConfiguracion y control del catalogo de servicios premium.\n\nServicios por negocio\nCargar servicios\n\nAviso tecnico: este modulo no debe usar endpoints legacy.\n\nSA Servicio rechazar 1781827439283\n\n-\n\nID 9\n0 COP\n1\nEditar\nEliminar\nSA Servicio",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-services.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "products",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/events",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPRODUCTS\n\nProductos\n\nCatalogo de produc",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-products.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nEVENTS\n\nEventos\n\nPanel para publicaciones, control y calendarizacion de eventos.\n\nEventos por negocio\nCargar eventos\nEvento #12\n\n-\n\n2026-07-01T20:00:00 - 2026-07-01T23:00:00\n1\nEditar\nPublicar\nCancelar\nEvento #11\n\n-\n\n2026-07-01T20:00:00 - 2026-07-01T23:00:00\n2",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-events.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "promotions",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/promotions",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPROMOTIONS\n\nPromociones\n\nPromociones cr",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-promotions.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPROMOTIONS\n\nPromociones\n\nPromociones creadas por negocios y su visibilidad.\n\nID\tTITULO\tTIPO\tCIUDAD\tINICIO\tFIN\tAPROBACION\tVISIBLE\n6\tSA Promo rechazar 1781827439283\t-\t-\t2026-07-01T00:00:00\t2026-07-20T00:00:00\tPendiente de aprobacion\tNo visible\n5\tSA Promo rechaz",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-promotions.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "discounts",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/discounts",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nDISCOUNTS\n\nDescuentos\n\nDescuentos cread",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-discounts.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nDISCOUNTS\n\nDescuentos\n\nDescuentos creados por negocios y su aprobacion.\n\nID\tTITULO\tTIPO\tVALOR\tINICIO\tFIN\tAPROBACION\tVISIBLE\n6\tSA Descuento aprobar 1781827439283\t-\t-\t2026-07-01T00:00:00\t2026-07-20T00:00:00\tPendiente de aprobacion\tNo visible\n5\tSA Descuento apro",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-discounts.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "payments",
+      "area": "Navegacion SuperAdmin",
+      "action": "/admin/ads",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPAYMENTS\n\nPagos\n\nConsulta de intencione",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-payments.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nADS\n\nAds\n\nCampanas y banners del negocio.\n\nID\tNOMBRE\tVIGENCIA\tESTADO\tAPROBACION\tACCIONES\n4\tSA Ads rechazar 1781827439283\t2026-07-01T00:00:00 - 2026-07-20T00:00:00\t0\t0\t\nAprobar\nRechazar\n\n3\tSA Ads rechazar 1781827251902\t2026-07-01T00:00:00 - 2026-07-20T00:00:00",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-nav-admin-ads.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "staff",
+      "area": "Usuarios",
+      "action": "crear dueño UI",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSTAFF\n\nPersonal/Staff\n\nGestiona el pers",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-staff.png"
+      "detail": "{\"fields\":{\"name\":true,\"lastName\":true,\"doc\":true,\"email\":true,\"phone\":true,\"password\":true},\"text\":\"Success\\n\\nDueño creado correctamente.\\n\\nCIERVO\\n\\nPanel Administrativo\\nD\\nDashboard\\nU\\nUsuarios\\nO\\nDueños de negocio\\nN\\nNegocios\\nA\\nAprobaciones\\nS\\nServicios\\nE\\nEventos\\nP\\nProductos\\nM\\nPromociones\\n%\\nDescuentos\\nR\\nAds\\nB\\nReservas\\n$\\nPagos\\nL\\nAuditoría\\nCIERVO\\nAdministracion premium\\nCerrar sesion\\n\\nUSUARIOS\\n\\nUsuarios\\n\\nGestion global de usuarios. En esta fase el SuperAdmin crea y administra Dueños.\\n\\nFiltros\\nTodos los roles\\nSuperAdmin\\nDueño\\nStaff\\nTodos los estados\\nActivo\\nInactivo\\nTodos los paises\\nColombia\\nChile\\nFiltrar\\nCrear dueño\\nPais\\nColombia\\nChile\\nDepartamento / Region\\nSelecciona primero un departamento/region.\\nActivo\\nInactivo\\nCrear dueño\\nLimpiar\\nUSUARIO\\tROL\\tESTADO\\tUBICACION\\tACCIONES\\nSA Owner 1781827439283\\nsa.owner.1781827439283@ciervo.test\\tDueño\\t1\\t- / - / -\\t\\nDetalle\\nEditar\\nInactivar\\nActivar\\n\\nSA Owner 1781827\"}",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-02-create-owner.png"
     },
     {
-      "area": "Navegación Dueño",
-      "action": "ads",
+      "area": "Usuarios",
+      "action": "editar dueño UI si existe accion",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nADS\n\nAds\n\nCampanas y banners del negoci",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\nav-ads.png"
+      "detail": "Success\n\nUsuario actualizado.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nUSUARIOS\n\nUsuarios\n\nGestion global de usuarios. En esta fase el SuperAdmin crea y administra Dueños.\n\nFiltros\nTodos los roles\nSuperAdmin\nDueño\nStaff\nTodos los estados\nActivo\nInactivo\nTodos los paises\nColombia\nChile\nFiltrar\nCrear dueño\nPais\nColombia\nChile\nDepartamento / Region\nSelecciona primero un departamento/region.\nActivo\nInactivo\nCrear dueño\nLimpiar\nUSUARIO\tROL\tESTADO\tUBICACION\tACCIONES\nSA Owner 1781827439283\nsa.owner.1781827439283@ciervo.test\tDueño\t1\t- / - / -\t\nDetalle\nEditar\nInactivar\nActivar\n\nSA Owner 1781827251902\n",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-03-edit-owner.png"
     },
     {
-      "area": "Servicios",
-      "action": "crear servicio UI",
+      "area": "Dueños de negocio",
+      "action": "listado visible",
       "ok": true,
-      "detail": "Success\n\nServicio guardado. Queda pendiente de aprobacion.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSERVICES\n\nServicios\n\nConfiguracion y control del catalogo de servicios premium.\n\nServicios por negocio\nActualizar servicios\nActivo\nInactivo\nCrear servicio\nLimpiar\nServicio UI 1781807477506\n\nServicio creado desde UI E2E\n\nID 2\n2500",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\10-service-create.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nDUEÑOS\n\nDueños de negocio\n\nConsulta de usuarios tipo Dueño y sus comercios. La asociacion ocurre automaticamente cuando el Dueño crea comercios.\n\nFiltros\nTodos los comercios\nNegocio UI Sin Ubicacion\nTodos\nActivo\nInactivo\nFiltrar\nDUEÑO\tCOMERCIOS\tLOGIN\tESTADO\tACCIONES\nSA Owner 1781826019434\nsa.owner.1781826019434@ciervo.test\t-\tSi\t1\t\nDetalle\n\nSA Owner 17818272",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-04-business-owners.png"
     },
     {
-      "area": "Servicios",
-      "action": "editar servicio UI",
+      "area": "Dueños de negocio",
+      "action": "ver detalle/asociados",
       "ok": true,
-      "detail": "Success\n\nServicio guardado. Queda pendiente de aprobacion.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSERVICES\n\nServicios\n\nConfiguracion y control del catalogo de servicios premium.\n\nServicios por negocio\nActualizar servicios\nActivo\nInactivo\nGuardar cambios\nLimpiar\nServicio UI 1781807477506\n\nServicio creado desde UI E2E\n\nID 2\n250",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\11-service-edit.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nDUEÑOS\n\nDueños de negocio\n\nConsulta de usuarios tipo Dueño y sus comercios. La asociacion ocurre automaticamente cuando el Dueño crea comercios.\n\nFiltros\nTodos los comercios\nNegocio UI Sin Ubicacion\nTodos\nActivo\nInactivo\nFiltrar\nDUEÑO\tCOMERCIOS\tLOGIN\tESTADO\tACCIONES\nSA Owner 1781826019434\nsa.owner.1781826019434@ciervo.test\t-\tSi\t1\t\nDetalle\n\nSA Owner 1781827251902\nsa.owner.1781827251902@ciervo.test\t-\tSi\t1\t\nDetalle\n\nSA Owner 1781827439283\nsa.owner.1781827439",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-05-business-owner-detail.png"
     },
     {
-      "area": "Servicios",
-      "action": "eliminar servicio UI",
+      "area": "Negocios",
+      "action": "listado visible",
       "ok": true,
-      "detail": "Success\n\nServicio eliminado.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSERVICES\n\nServicios\n\nConfiguracion y control del catalogo de servicios premium.\n\nServicios por negocio\nActualizar servicios\nActivo\nInactivo\nGuardar cambios\nLimpiar\nServicio UI 1781807477506\n\nServicio creado desde UI E2E\n\nID 2\n25000 COP\n1\nEditar\nEliminar",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\12-service-delete.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSUPER ADMIN\n\nNegocios registrados\nRevision, aprobacion y activacion de comercios creados por los dueños.\n1 resultado\nBuscar comercio\nPais\nTodos\nColombia\nChile\nDepartamento / Region\nTodos\nCiudad / Comuna\nSelecciona primero un departamento/region.\nCategoria\nTodas\nBar\nHoteles\nRestaurantes\nBares\nDiscotecas\nLicorerias\nFarmacias\nTurismo\nTransporte\nEstado operativo\nTodos\nActivo\nCreado\nInactivo\nNegocio UI Sin Ubicacion\n\nCarrera 12\n\nBar\nColombia / La Guajira / Mai",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-06-businesses-list.png"
     },
     {
-      "area": "Eventos",
-      "action": "crear evento UI",
+      "area": "Negocios",
+      "action": "filtro buscar comercio",
       "ok": true,
-      "detail": "Success\n\nEvento guardado. Debe ser aprobado antes de mostrarse al cliente.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nEVENTS\n\nEventos\n\nPanel para publicaciones, control y calendarizacion de eventos.\n\nEventos por negocio\nActualizar eventos\nCrear evento\nLimpiar\nEvento QA check\n\nEvento QA\n\n2026-07-03T20:00:00 - 2026-07-03T23:00:00\n1",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\13-event-create.png"
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nSUPER ADMIN\n\nNegocios registrados\nRevision, aprobacion y activacion de comercios creados por los dueños.\n0 resultados\nBuscar comercio\nPais\nTodos\nColombia\nChile\nDepartamento / Region\nTodos\nCiudad / Comuna\nSelecciona primero un departamento/region.\nCategoria\nTodas\nBar\nHoteles\nRestaurantes\nBares\nDiscotecas\nLicorerias\nFarmacias\nTurismo\nTransporte\nEstado operativo\nTodos\nActivo\nCreado\nInactivo\nNo hay comercios para mostrar con los filtros actuales.",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-07-business-filter.png"
     },
     {
-      "area": "Eventos",
-      "action": "editar evento UI",
+      "area": "Negocios",
+      "action": "ver detalle negocio",
       "ok": true,
-      "detail": "Success\n\nEvento guardado. Debe ser aprobado antes de mostrarse al cliente.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nEVENTS\n\nEventos\n\nPanel para publicaciones, control y calendarizacion de eventos.\n\nEventos por negocio\nActualizar eventos\nCrear evento\nLimpiar\nEvento QA check\n\nEvento QA\n\n2026-07-03T20:00:00 - 2026-07-03T23:00:00\n1",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\14-event-edit.png"
+      "detail": "{\"hasCard\":true,\"hasDetail\":true,\"hasApprove\":false,\"hasStatus\":true,\"hasHighlight\":true,\"hasEditableSave\":false,\"text\":\"CIERVO\\n\\nPanel Administrativo\\nD\\nDashboard\\nU\\nUsuarios\\nO\\nDueños de negocio\\nN\\nNegocios\\nA\\nAprobaciones\\nS\\nServicios\\nE\\nEventos\\nP\\nProductos\\nM\\nPromociones\\n%\\nDescuentos\\nR\\nAds\\nB\\nReservas\\n$\\nPagos\\nL\\nAuditoría\\nCIERVO\\nAdministracion premium\\nCerrar sesion\\n\\nSUPER ADMIN\\n\\nNegocios registrados\\nRevision, aprobacion y activacion de comercios creados por los dueños.\\n1 resultado\\nBuscar comercio\\nPais\\nTodos\\nColombia\\nChile\\nDepartamento / Region\\nTodos\\nCiudad / Comuna\\nSelecciona primero un departamento/region.\\nCategoria\\nTodas\\nBar\\nHoteles\\nRestaurantes\\nBares\\nDiscotecas\\nLicorerias\\nFarmacias\\nTurismo\\nTransporte\\nEstado operativo\\nTodos\\nActivo\\nCreado\\nInactivo\\n\\nDetalle\\n\\nNegocio UI Sin Ubicacion\\nVista de solo lectura. SuperAdmin solo aprueba, rechaza, activa o inactiva.\\nID: 1\\nCreado: 2026-06-17T22:32:07.5673977\\nScore: 0\\nLikes: 0\\nInformacion basica\\nNombre comercio *\\nDescripcion\\nCategoria\\nSin categoria\\nBar\\nHoteles\\nRestaurantes\\nBares\\nDiscotecas\\nLicorerias\\nFarmacias\\nTurismo\\nTransporte\\nHorario generado\\nMismo horario para todos los dias seleccionados\\nLunes\\nCopiar\\nMartes\\nCopiar\\nMiercoles\\nCopiar\\nJueves\\nCopiar\\nViernes\\nCopiar\\nSabado\\nCopiar\\nDomingo\\nCopiar\\nContacto\\nTelefono\\nWhatsApp\\nUbicacion\\nPais *\\nSeleccionar\\nColombia\\nChile\\nDepartamento / Region *\\nSeleccionar\\nAmazonas\\nAntioquia\\nArauca\\nAtlántico\\nBogotá D.C.\\nBolívar\\nBoyacá\\nCaldas\\nCaquetá\\nCasanare\\nCauca\\nCesar\\nChocó\\nCórdoba\\nCundinamarca\\nGuainía\\nGuaviare\\nHuila\\nLa Guajira\\nMagdalena\\nMeta\\nNariño\\nNorte de Santander\\nPutumayo\\nQuindío\\nRisaralda\\nSan Andrés y Providencia\\nSantander\\nSucre\\nTolima\\nValle del Cauca\\nVaupés\\nVichada\\nCiudad / Municipio / Comuna *\\nSeleccionar\\nRiohacha\\nAlbania\\nBarrancas\\nDibulla\\nDistracción\\nEl Molino\\nFonseca\\nHatonuevo\\nLa Jagua del Pilar\\nMaicao\\nManaure\\nSan Juan del Cesar\\nUribia\\nUrumita\\nVillanueva\\nDireccion *\\nUbica tu negocio en el mapa\\n\\nBusca la direccion para verla lo mas cerca posible.\\n\\nBuscar en mapa\\nCoordenadas avanzadas\\nDocumentos\\nDocumento legal del comercio\\nSeleccionar documento\\nSin documento cargado.\\nURL guardada del documento\\nEste campo se completa con la URL que devuelva el backend al subir el archivo. Puedes usar una URL publica solo como respaldo temporal.\\nEstado administrativo\\nEstado actual: 0\\nDueño: Will Dae\\nNegocio UI Sin Ubicacion\\n\\nCarrera 12\\n\\nBar\\nColombia / La Guajira / Maicao\\nTelefono\\n\\n3213123123\\n\\nDocumento\\n\\nSin documento cargado\\n\\nAprobacion\\n\\nAprobado\\n\\nEstado operativo\\n\\nInactivo\\n\\nMetricas\\n\\n0 score / 0 likes\\n\\nDueño principal\\n\\nWill Dae\\n\\nVer detalle\\nSin documento\\nActivar\\nDestacar\\nVer personal\"}",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-08-business-detail-actions.png"
     },
     {
-      "area": "Eventos",
-      "action": "publicar/cancelar evento UI",
+      "area": "Negocios",
+      "action": "editar negocio desde SuperAdmin",
       "ok": true,
-      "detail": "Success\n\nEvento cancelado.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nEVENTS\n\nEventos\n\nPanel para publicaciones, control y calendarizacion de eventos.\n\nEventos por negocio\nActualizar eventos\nCrear evento\nLimpiar\nEvento QA check\n\nEvento QA\n\n2026-07-03T20:00:00 - 2026-07-03T23:00:00\n1\nEditar\nPublicar\nCancelar\nEvento QA\n\nEvento crea",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\15-event-publish-cancel.png"
+      "detail": "No existe accion editable en UI: vista de solo lectura para SuperAdmin.",
+      "evidence": ""
+    },
+    {
+      "area": "Negocios",
+      "action": "aprobar negocio si existe boton",
+      "ok": true,
+      "detail": "No habia negocio pendiente visible para aprobar.",
+      "evidence": ""
+    },
+    {
+      "area": "Negocios",
+      "action": "activar/desactivar y destacar",
+      "ok": true,
+      "detail": "{\"hasStatus\":true,\"hasHighlight\":true}",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "GET pendientes",
+      "ok": true,
+      "detail": "{\"businesses\":0,\"services\":2,\"events\":8,\"products\":1,\"promotions\":2,\"discounts\":2,\"ads\":1}",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-09-approvals.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "productos pendientes aparecen",
+      "ok": true,
+      "detail": "[{\"id\":11,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:02.633\",\"updatedAt\":null,\"approvalStatus\":1,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":null,\"isVisibleToClient\":false,\"name\":\"SA Producto aprobar 1781827439283\",\"description\":\"Producto pendiente creado por E2E\",\"category\":\"bebidas\",\"productCategoryId\":null,\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":5,\"isAvailable\":true,\"isAgeRestricted\":false,\"isActive\":true}]",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista businesses",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nNo hay datos para mostrar.",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-businesses.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista services",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n9\t1\tSA Servicio rechazar 1781827439283\tActivo\tPendiente de aprobacion\tNo visible\t2026-06-19T00:04:03.047\t\nAprob",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-services.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista events",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n12\t1\tSA Evento aprobar 1781827439283\tActivo\tPendiente de aprobacion\tNo visible\t2026-06-19T00:04:03.4745001\t\nApr",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-events.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista products",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n11\t1\tSA Producto aprobar 1781827439283\tActivo\tPendiente de aprobacion\tNo visible\t2026-06-19T00:04:02.633\t\nAprob",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-products.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista promotions",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n6\t1\tSA Promo rechazar 1781827439283\tActivo\tPendiente de aprobacion\tNo visible\t2026-06-19T00:04:03.883\t\nAprobar\n",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-promotions.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista discounts",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n6\t1\tSA Descuento aprobar 1781827439283\tActivo\tPendiente de aprobacion\tNo visible\t2026-06-19T00:04:04.297\t\nAprob",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-discounts.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "ver detalle/lista ads",
+      "ok": true,
+      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nU\nUsuarios\nO\nDueños de negocio\nN\nNegocios\nA\nAprobaciones\nS\nServicios\nE\nEventos\nP\nProductos\nM\nPromociones\n%\nDescuentos\nR\nAds\nB\nReservas\n$\nPagos\nL\nAuditoría\nCIERVO\nAdministracion premium\nCerrar sesion\n\nAPPROVALS\n\nAprobaciones pendientes\n\nRevision de contenido creado por negocios antes de ser visible para clientes.\n\nbusinesses\nservices\nevents\nproducts\npromotions\ndiscounts\nads\nID\tNEGOCIO\tNOMBRE\tESTADO OPERATIVO\tAPROBACION\tVISIBLE\tCREACION\tACCIONES\n4\t1\tSA Ads rechazar 1781827439283\tInactivo\t0\tNo visible\t2026-06-19T00:04:04.723\t\nAprobar\nRechazar\nSuspender",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-approval-ads.png"
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "approve products",
+      "ok": true,
+      "detail": "{\"id\":11,\"status\":200,\"stillPending\":false,\"body\":{\"status\":true,\"value\":{\"id\":11,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:02.633\",\"updatedAt\":null,\"approvalStatus\":2,\"approvedByUserId\":1,\"approvedAt\":\"2026-06-19T00:05:11.7883054Z\",\"rejectedReason\":null,\"isVisibleToClient\":true,\"name\":\"SA Producto aprobar 1781827439283\",\"description\":\"Producto pendiente creado por E2E\",\"category\":\"bebidas\",\"productCategoryId\":null,\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":5,\"isAvailable\":true,\"isAgeRestricted\":false,\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "reject services",
+      "ok": true,
+      "detail": "{\"id\":9,\"status\":200,\"stillPending\":false,\"body\":{\"status\":true,\"value\":{\"id\":9,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:03.047\",\"updatedAt\":null,\"approvalStatus\":3,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":\"Rechazo E2E SuperAdmin\",\"isVisibleToClient\":false,\"name\":\"SA Servicio rechazar 1781827439283\",\"description\":\"Servicio pendiente creado por E2E\",\"basePrice\":0,\"currency\":\"COP\",\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "approve events",
+      "ok": true,
+      "detail": "{\"id\":12,\"status\":200,\"stillPending\":false,\"body\":{\"status\":true,\"value\":{\"id\":12,\"creationDate\":\"2026-06-19T00:04:03.4745001\",\"title\":\"SA Evento aprobar 1781827439283\",\"description\":\"Evento pendiente creado por E2E\",\"startDate\":\"2026-07-01T20:00:00\",\"endDate\":\"2026-07-01T23:00:00\",\"statusId\":1,\"approvalStatus\":2,\"approvedByUserId\":1,\"approvedAt\":\"2026-06-19T00:05:13.2381097Z\",\"rejectedReason\":null,\"isVisibleToClient\":true,\"clubId\":1,\"club\":null},\"msg\":null}}",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "reject promotions",
+      "ok": true,
+      "detail": "{\"id\":6,\"status\":200,\"stillPending\":false,\"body\":{\"status\":true,\"value\":{\"id\":6,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:03.883\",\"updatedAt\":null,\"approvalStatus\":3,\"approvedByUserId\":null,\"approvedAt\":null,\"rejectedReason\":\"Rechazo E2E SuperAdmin\",\"isVisibleToClient\":false,\"title\":\"SA Promo rechazar 1781827439283\",\"description\":\"Promocion pendiente creada por E2E\",\"promotionType\":\"general\",\"startsAt\":\"2026-07-01T00:00:00\",\"endsAt\":\"2026-07-20T00:00:00\",\"dayMode\":null,\"city\":\"Bogota\",\"isHighlighted\":false,\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
+    },
+    {
+      "area": "Aprobaciones",
+      "action": "approve discounts",
+      "ok": true,
+      "detail": "{\"id\":6,\"status\":200,\"stillPending\":false,\"body\":{\"status\":true,\"value\":{\"id\":6,\"businessId\":1,\"createdAt\":\"2026-06-19T00:04:04.297\",\"updatedAt\":null,\"approvalStatus\":2,\"approvedByUserId\":1,\"approvedAt\":\"2026-06-19T00:05:14.5119941Z\",\"rejectedReason\":null,\"isVisibleToClient\":true,\"title\":\"SA Descuento aprobar 1781827439283\",\"description\":\"Descuento pendiente creado por E2E\",\"discountType\":\"percentage\",\"value\":10,\"startsAt\":\"2026-07-01T00:00:00\",\"endsAt\":\"2026-07-20T00:00:00\",\"isActive\":true},\"msg\":null}}",
+      "evidence": ""
+    },
+    {
+      "area": "Ads",
+      "action": "rechazar campana pendiente",
+      "ok": true,
+      "detail": "{\"id\":4,\"status\":200,\"body\":{\"status\":true,\"value\":true,\"msg\":null}}",
+      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\sa-ads-reject.png"
+    },
+    {
+      "area": "Usuarios",
+      "action": "GET admin/users",
+      "ok": true,
+      "detail": "{\"status\":200,\"count\":8}",
+      "evidence": ""
+    },
+    {
+      "area": "Dueños",
+      "action": "GET admin/business-owners",
+      "ok": true,
+      "detail": "{\"status\":200,\"count\":4}",
+      "evidence": ""
+    },
+    {
+      "area": "Negocios",
+      "action": "GET businesses",
+      "ok": true,
+      "detail": "{\"status\":200,\"count\":1}",
+      "evidence": ""
     },
     {
       "area": "Productos",
-      "action": "crear producto UI",
+      "action": "GET admin/products",
       "ok": true,
-      "detail": "Success\n\nRegistro guardado. Queda pendiente de aprobacion.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPRODUCTS\n\nProductos\n\nCatalogo de productos y estados de aprobacion.\n\n Disponible Restriccion edad\nActivo\nInactivo\nCrear\nLimpiar\nID\tNOMBRE\tCATEGORIA\tPRECIO\tSTOCK\tESTADO\tAPROBACION\tVISIBLE\tACCIONES\n6\tProducto UI 1781808916762\tbebid",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\03-product-create.png"
+      "detail": "{\"status\":200,\"count\":11}",
+      "evidence": ""
     },
     {
-      "area": "Productos",
-      "action": "editar producto UI",
+      "area": "Servicios",
+      "action": "GET admin/services",
       "ok": true,
-      "detail": "Success\n\nRegistro actualizado. Queda pendiente de aprobacion.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPRODUCTS\n\nProductos\n\nCatalogo de productos y estados de aprobacion.\n\n Disponible Restriccion edad\nActivo\nInactivo\nCrear\nLimpiar\nID\tNOMBRE\tCATEGORIA\tPRECIO\tSTOCK\tESTADO\tAPROBACION\tVISIBLE\tACCIONES\n6\tProducto UI 1781808916762 ed",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\04-product-edit.png"
+      "detail": "{\"status\":200,\"count\":9}",
+      "evidence": ""
     },
     {
-      "area": "Productos",
-      "action": "eliminar producto UI",
+      "area": "Eventos",
+      "action": "GET admin/events",
       "ok": true,
-      "detail": "Success\n\nRegistro eliminado.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nPRODUCTS\n\nProductos\n\nCatalogo de productos y estados de aprobacion.\n\n Disponible Restriccion edad\nActivo\nInactivo\nCrear\nLimpiar\nNo hay datos para mostrar.",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\05-product-delete.png"
+      "detail": "{\"status\":200,\"count\":12}",
+      "evidence": ""
     },
     {
-      "area": "Reservas",
-      "action": "ver reserva QA/listado",
+      "area": "Promociones",
+      "action": "GET admin/promotions",
       "ok": true,
-      "detail": "CIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nBOOKINGS\n\nReservas\n\nMonitoreo de reservas por negocio con foco en cumplimiento operativo.\n\nConsultar reservas por negocio\nActualizar reservas\nID\tCliente\tServicio / Evento\tFecha\tPersonas\tEstado\tAcciones\n1\t-\t1 / -\t2026-06-25T17:14:26.593\t-\tconfirmed\tDetalleConfirmarCancelar",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\06-bookings.png"
+      "detail": "{\"status\":200,\"count\":6}",
+      "evidence": ""
     },
     {
-      "area": "Reservas",
-      "action": "cambiar estado UI",
+      "area": "Descuentos",
+      "action": "GET admin/discounts",
       "ok": true,
-      "detail": "Success\n\nEstado de reserva actualizado.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nBOOKINGS\n\nReservas\n\nMonitoreo de reservas por negocio con foco en cumplimiento operativo.\n\nConsultar reservas por negocio\nActualizar reservas\nID\tCliente\tServicio / Evento\tFecha\tPersonas\tEstado\tAcciones\n1\t-\t1 / -\t2026-06-25T17:14:26.593\t-\tconfirmed\t",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\07-booking-status.png"
+      "detail": "{\"status\":200,\"count\":6}",
+      "evidence": ""
     },
     {
-      "area": "Login Staff QA",
-      "action": "login visual",
+      "area": "Ads",
+      "action": "GET admin/ads",
       "ok": true,
-      "detail": "http://localhost:4200/staff",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "ve Servicios",
-      "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "ve Reservas",
-      "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "ve Pagos",
-      "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "oculta Mis negocios",
-      "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "oculta Crear negocio",
-      "ok": true,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Permisos Staff",
-      "action": "oculta Staff",
-      "ok": false,
-      "detail": "",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\08-staff-login.png"
-    },
-    {
-      "area": "Crear negocio",
-      "action": "mensaje ubicación faltante",
-      "ok": true,
-      "detail": "Success\n\nNegocio guardado correctamente.\n\nCIERVO\n\nPanel Administrativo\nD\nDashboard\nN\nMis negocios\n+\nCrear negocio\nT\nStaff\nS\nServicios\nE\nEventos\nR\nReservas\n$\nPagos\nM\nPromociones\n%\nDescuentos\nP\nProductos\nA\nAds\nCIERVO\nAdministracion premium\nCerrar sesion\n\nMIS COMERCIOS\n\nMis comercios\nCrea y administra tus comercios. Puedes tener hasta 3 comercios.\n1 resultado\n\nEditar\n\nNegocio UI Sin Ubicacion\nCompleta la informacion del comercio para enviarlo a revision.\nID: 1\nCreado: 2026-06-17T22:32:07.5673977\nScore: 0\nLikes: 0\nInformacion basica\nNombre comercio *\nDescripcion\nCategoria *\nBar\nDiscoteca\nLicorera/Botillería\nDiscobar\nGastrobar\nHorario generado\nMismo horario para todos los dias seleccionados\nLunes\nCopiar\nMartes\nCopiar\nMiercoles\nCopiar\nJueves\nCopiar\nViernes\nCopiar\nSabado\nCopiar\nDomingo\nCopiar\nCon",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\09-create-business-location.png"
-    },
-    {
-      "area": "Auth Refresh",
-      "action": "accessToken expirado usa refreshToken",
-      "ok": true,
-      "detail": "{\"refreshUrls\":[\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token\",\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token\"],\"refreshState\":{\"href\":\"http://localhost:4200/owner/businesses\",\"hasSession\":true,\"body\":\"CIERVO\\n\\nPanel Administrativo\\nD\\nDashboard\\nN\\nMis negocios\\n+\\nCrear negocio\\nT\\nStaff\\nS\\nServicios\\nE\\nEventos\\nR\\nReservas\\n$\\nPagos\\nM\\nPromociones\\n%\\nDescuentos\\nP\\nProductos\\nA\\nAds\\nCIERVO\\nAdministracion premium\\nCerrar sesion\\n\\nMIS COMERCIOS\\n\\nMis comercios\\nCrea y administra tus comercios. Puedes tener hasta 3 comerc\"},\"api\":[{\"requestId\":\"77122EA63AD5DBE0412946387D71A4B5\",\"status\":204,\"url\":\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses\",\"method\":\"OPTIONS\",\"statusText\":\"\",\"headers\":{\"access-control-allow-headers\":\"authorization\",\"access-control-allow-methods\":\"GET\",\"access-control-allow-origin\":\"http://localhost:4200\",\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"content-type\":\"text/html\",\"date\":\"Thu, 18 Jun 2026 18:55:41 GMT\",\"server\":\"Google Frontend\",\"vary\":\"Origin\",\"x-cloud-trace-context\":\"8749c8a7d8ff05b43a9c71b46f9397e3\"}},{\"requestId\":\"18624.1915\",\"status\":401,\"url\":\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses\",\"method\":\"GET\",\"statusText\":\"\",\"headers\":{\"www-authenticate\":\"Bearer error=\\\"invalid_token\\\"\",\"access-control-allow-origin\":\"http://localhost:4200\",\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"content-length\":\"0\",\"date\":\"Thu, 18 Jun 2026 18:55:41 GMT\",\"x-cloud-trace-context\":\"ffbc2109f00e2b853a9c71b46f939f16\",\"vary\":\"Origin\",\"server\":\"Google Frontend\",\"content-type\":\"text/html\"}},{\"requestId\":\"1D27F520AD3BFCCAB12458BE1E1C38F8\",\"status\":204,\"url\":\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token\",\"method\":\"OPTIONS\",\"statusText\":\"\",\"headers\":{\"access-control-allow-headers\":\"content-type\",\"access-control-allow-methods\":\"POST\",\"access-control-allow-origin\":\"http://localhost:4200\",\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"content-type\":\"text/html\",\"date\":\"Thu, 18 Jun 2026 18:55:41 GMT\",\"server\":\"Google Frontend\",\"vary\":\"Origin\",\"x-cloud-trace-context\":\"c23c19381bc040d83a9c71b46f939441\"}},{\"requestId\":\"18624.1917\",\"status\":200,\"url\":\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token\",\"method\":\"POST\",\"payload\":\"{\\\"refreshToken\\\":\\\"qfw7QFDdWtKaThqIc3itAfmWDkuyCLJB6WPuX+JbRVnwGQ9rmHnepv50eYD+6WT7zE7M8g5S31SpJp13QSAIGA==\\\"}\",\"statusText\":\"\",\"headers\":{\"access-control-allow-origin\":\"http://localhost:4200\",\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"date\":\"Thu, 18 Jun 2026 18:55:41 GMT\",\"content-type\":\"application/json; charset=utf-8\",\"vary\":\"Origin\",\"server\":\"Google Frontend\"}},{\"requestId\":\"18624.1918\",\"status\":200,\"url\":\"https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses\",\"method\":\"GET\",\"statusText\":\"\",\"headers\":{\"access-control-allow-origin\":\"http://localhost:4200\",\"alt-svc\":\"h3=\\\":443\\\"; ma=2592000,h3-29=\\\":443\\\"; ma=2592000\",\"date\":\"Thu, 18 Jun 2026 18:55:42 GMT\",\"content-type\":\"application/json; charset=utf-8\",\"vary\":\"Origin\",\"server\":\"Google Frontend\"}}]}",
-      "evidence": "C:\\Users\\gabri\\OneDrive\\Escritorio\\Ciervo Club\\Front\\Ciervo-front\\validation-artifacts\\16-refresh-token.png"
+      "detail": "{\"status\":200,\"count\":4}",
+      "evidence": ""
     }
   ],
-  "failures": [
-    {
-      "requestId": "18624.1915",
-      "status": 401,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "www-authenticate": "Bearer error=\"invalid_token\"",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-length": "0",
-        "date": "Thu, 18 Jun 2026 18:55:41 GMT",
-        "x-cloud-trace-context": "ffbc2109f00e2b853a9c71b46f939f16",
-        "vary": "Origin",
-        "server": "Google Frontend",
-        "content-type": "text/html"
-      },
-      "response": ""
-    }
-  ],
+  "failures": [],
   "api": [
     {
-      "requestId": "5C58BF7A49905C391B20DCF755DDA64C",
+      "requestId": "ACB5B908FEFEA98DF55C922B4F1E5D83",
       "status": 204,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:35 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "feebfc65eb01f8e9de04f795e7099339;o=1"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.155",
+      "requestId": "37336.155",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
       "method": "POST",
-      "payload": "{\"email\":\"will@gmail.com\",\"password\":\"will@gmail.com\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:37 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"email\":\"admin.panel@ciervoclub.test\",\"password\":\"CiervoDev#2026!\"}",
+      "statusText": ""
     },
     {
-      "requestId": "B50BC9CBABF1649BF33E0BD5F2449CC1",
+      "requestId": "4B0DA65B56E07AE73617840AEF9AFCAB",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/dashboard/activity?businessId=1&take=10",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/dashboard/summary",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:37 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "63beaf5498fa94ab1ef01e2f358bd412"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "7911380D0E0103D1CF1CA3DACD4EC900",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/dashboard/summary?businessId=1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:37 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "1dce605cf8b332a91ef01e2f358bd64d"
-      }
+      "requestId": "37336.163",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
+      "method": "POST",
+      "payload": "{\"user\":\"will@gmail.com\",\"password\":\"will@gmail.com\"}",
+      "statusText": ""
     },
     {
-      "requestId": "5EB4BEBF478E6A7E5E472CB79CB52F01",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/dashboard/vakupli?businessId=1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:37 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "d1470460906b9c111ef01e2f358bdf9c"
-      }
+      "requestId": "37336.162",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/dashboard/summary",
+      "method": "GET",
+      "statusText": ""
     },
     {
-      "requestId": "CBDB30587BB8F7AA917673C4F45AF91C",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/dashboard/events?businessId=1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:37 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "e222c609a2c740421ef01e2f358bd1d7"
-      }
-    },
-    {
-      "requestId": "96590B3406A437A61E254CECBC8D7D30",
+      "requestId": "EBC409540978206E7D36D04448A85000",
       "status": 204,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:38 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "2a746a80bc818e061ef01e2f358bd33e"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.253",
+      "requestId": "37336.164",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:38 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "E2A5271FE15DD10043E97AA6A5963C70",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:39 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "b5b6d09d51d8ba931ef01e2f358bd395"
-      }
-    },
-    {
-      "requestId": "18624.342",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:40 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "0C016B09A84E982E9A1A4D4145F6C0F9",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:41 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "81b7f706f28687b81ef01e2f358bdcf6"
-      }
-    },
-    {
-      "requestId": "18624.428",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:41 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "39F5AEFF4EE326C167EAF89961DAD688",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/by-business/1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:42 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "ca7734ae63544d4a1ef01e2f358bdc87"
-      }
-    },
-    {
-      "requestId": "18624.515",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/by-business/1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:42 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "3C0F3F2A391FDFF87325BE90C51E5F90",
+      "requestId": "BD76A3E7331AD52EA1DAAB7F81F7B5A8",
       "status": 204,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:43 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "12de2d4929853c82d9af9c4c6a22af7c"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.602",
+      "requestId": "37336.165",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:44 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "method": "POST",
+      "payload": "{\"name\":\"SA Producto aprobar 1781827439283\",\"description\":\"Producto pendiente creado por E2E\",\"category\":\"bebidas\",\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":5,\"statusId\":1,\"isActive\":true,\"isAvailable\":true}",
+      "statusText": ""
     },
     {
-      "requestId": "AF630D60DF90AAFC349929CE4F551A8E",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/promotions",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:45 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "ebe2daa3d015da55d9af9c4c6a22a285"
-      }
-    },
-    {
-      "requestId": "18624.689",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/promotions",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:45 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "936170FA10687299D08093F987756019",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/discounts",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:46 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "1d207a9b6bae49cbd9af9c4c6a22aacb;o=1"
-      }
-    },
-    {
-      "requestId": "18624.777",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/discounts",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:46 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "9BCB58BD653187222DFAA03600C44776",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/payments/intents?page=1&pageSize=20",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:47 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "2c6623bb9e15a6dbd9af9c4c6a22a6e9"
-      }
-    },
-    {
-      "requestId": "18624.864",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/payments/intents?page=1&pageSize=20",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:48 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "8D90A9F939789C926E02FFCDA1208E5D",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/businesses/1/staff",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:49 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "56f503495e0aa1b6d9af9c4c6a22a1bb"
-      }
-    },
-    {
-      "requestId": "EB6A875C4EF7626FDFF7D73F12B7B0F3",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/permissions/staff-catalog",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:49 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "b1e7597b52a5d2a6d9af9c4c6a22a236"
-      }
-    },
-    {
-      "requestId": "18624.952",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/permissions/staff-catalog",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:49 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "18624.953",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/businesses/1/staff",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:49 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "1F8B82739BC0330167DD477390551A0D",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/ads/campaigns",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:50 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "9b3d033959654843e5a40249c935a758"
-      }
-    },
-    {
-      "requestId": "18624.1039",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/ads/campaigns",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:51 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "2C31BCF54BF67653A3540D227DA78248",
+      "requestId": "0897E7F884ABB317D847245446C19F2B",
       "status": 204,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:52 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "bd6292dcb9162887e5a40249c935a55d"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1127",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:52 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "32052085B7CB8888CEF048BA4FC6F8DB",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:53 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "e0d2f1adc9fde454e5a40249c935a3ef"
-      }
-    },
-    {
-      "requestId": "18624.1128",
+      "requestId": "37336.166",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
       "method": "POST",
-      "payload": "{\"name\":\"Servicio UI 1781808894349\",\"description\":\"Servicio creado desde UI E2E\",\"price\":25000,\"basePrice\":25000,\"currency\":\"COP\",\"statusId\":1,\"isActive\":true,\"title\":\"Servicio UI 1781808894349\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:53 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"name\":\"SA Servicio rechazar 1781827439283\",\"description\":\"Servicio pendiente creado por E2E\",\"price\":25000,\"currency\":\"COP\",\"statusId\":1,\"isActive\":true}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1129",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:53 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "31CBBB3419EAECCE19ED68FF1544CAA6",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services/4",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:56 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "5766f181fbf1088ce5a40249c935afde"
-      }
-    },
-    {
-      "requestId": "18624.1130",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services/4",
-      "method": "PUT",
-      "payload": "{\"name\":\"Servicio UI 1781808894349 editado\",\"description\":\"Servicio creado desde UI E2E\",\"price\":25000,\"basePrice\":25000,\"currency\":\"COP\",\"statusId\":1,\"isActive\":true,\"title\":\"Servicio UI 1781808894349 editado\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:56 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "18624.1131",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:56 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "CA1521FD7C5D487F28BFFE427699E1DF",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services/4",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "DELETE",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:54:58 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "68a15e08011d58e622dc40eb93d8d96d"
-      }
-    },
-    {
-      "requestId": "18624.1132",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/services/4",
-      "method": "DELETE",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:54:59 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "A4D741399C35B6FBDF62CC9626D02BD7",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:01 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "971644d6d844c35022dc40eb93d8d66a"
-      }
-    },
-    {
-      "requestId": "18624.1218",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:01 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "9A23F371BC0B60B4EC8C79169564C023",
+      "requestId": "A56D7092060687FA65C7746557DA6F86",
       "status": 204,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:02 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "4749e9c2a213b47822dc40eb93d8de5e"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1220",
+      "requestId": "37336.167",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events",
       "method": "POST",
-      "payload": "{\"title\":\"Evento UI 1781808903914\",\"description\":\"Evento creado desde UI E2E\",\"startDate\":\"2026-07-01T20:00\",\"endDate\":\"2026-07-01T23:00\",\"clubId\":1,\"businessId\":1}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:03 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"name\":\"SA Evento aprobar 1781827439283\",\"title\":\"SA Evento aprobar 1781827439283\",\"description\":\"Evento pendiente creado por E2E\",\"startsAt\":\"2026-07-01T20:00:00Z\",\"endsAt\":\"2026-07-01T23:00:00Z\",\"startDate\":\"2026-07-01T20:00:00Z\",\"endDate\":\"2026-07-01T23:00:00Z\",\"statusId\":1,\"isActive\":true,\"clubId\":1}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1221",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:03 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "548BAEEAD162DA3E2DFE276C676F0CE0",
+      "requestId": "6D7A9EC323C404CD31D674D15B858394",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/promotions",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:06 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "e9e216dd1de78f0b0e599d151a49c4ba"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1222",
+      "requestId": "37336.168",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/promotions",
+      "method": "POST",
+      "payload": "{\"title\":\"SA Promo rechazar 1781827439283\",\"description\":\"Promocion pendiente creada por E2E\",\"promotionType\":\"general\",\"city\":\"Bogota\",\"startsAt\":\"2026-07-01\",\"endsAt\":\"2026-07-20\",\"statusId\":1,\"isActive\":true,\"isHighlighted\":false}",
+      "statusText": ""
+    },
+    {
+      "requestId": "1270F75948DE428C5677086071879F66",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/discounts",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.169",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/discounts",
+      "method": "POST",
+      "payload": "{\"title\":\"SA Descuento aprobar 1781827439283\",\"description\":\"Descuento pendiente creado por E2E\",\"discountType\":\"percentage\",\"value\":10,\"startsAt\":\"2026-07-01\",\"endsAt\":\"2026-07-20\",\"statusId\":1,\"isActive\":true}",
+      "statusText": ""
+    },
+    {
+      "requestId": "E688115F3DA945CD65307F469DE2EA3B",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/ads/campaigns",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.170",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/ads/campaigns",
+      "method": "POST",
+      "payload": "{\"name\":\"SA Ads rechazar 1781827439283\",\"description\":\"Campana pendiente creada por E2E\",\"startsAt\":\"2026-07-01\",\"endsAt\":\"2026-07-20\",\"statusId\":1,\"isActive\":true}",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.256",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/dashboard/summary",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "D3BC0211906412530C8BF46F07605362",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.345",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "CE79C9B453B495109866818B9E43A859",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners?statusId=1",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "DDC2E62753D03EBE7E01057467AF57B3",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "8B50AD54A1853345A29E14B8FC43E79A",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.434",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.435",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.436",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners?statusId=1",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "332BC360B48B10DBCCCCBA6BA24F75DF",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/business-categories",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.525",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.524",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/business-categories",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "360289FA85151046D2BED238239B1696",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.615",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "041691488E37C79CF464D1533B7C57B4",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/products",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.703",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/products",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "9F6CDE2A41932D66981A54FC335172D1",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/services",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.790",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/services",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "FD148F50747F994D71A08EFA6DE6116B",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/events",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.876",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/events",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "8AA6F3A57CA5DDF81244ABC0E9D14BBA",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/promotions",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.964",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/promotions",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "5A948AE5BB059AEA687C30DA66BA7959",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/discounts",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1052",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/discounts",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "D5CAEA0BA756594455851F6AB760FDBB",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1138",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "EBD2D895ED80CDB7E1EDD25749B8BDEC",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1227",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "67F329F1E173AEC798F8B07F7C37AD56",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1228",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "POST",
+      "payload": "{\"fullName\":\"SA Owner 1781827439283\",\"name\":\"SA\",\"lastName\":\"Owner 1781827439283\",\"email\":\"sa.owner.1781827439283@ciervo.test\",\"phone\":\"3027439283\",\"identityDocument\":\"1827439283\",\"password\":\"CiervoDev#2026!\",\"rolId\":1,\"roleId\":1,\"accountKind\":\"BusinessOwner\",\"statusId\":1,\"country\":\"\",\"state\":\"\",\"city\":\"\",\"lastname\":\"Owner 1781827439283\",\"document\":\"1827439283\"}",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1229",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "E31190A20891BCF18908F8F162A4E9ED",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners/7",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1230",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners/7",
       "method": "PUT",
-      "payload": "{\"title\":\"Evento UI 1781808903914 editado\",\"description\":\"Evento creado desde UI E2E\",\"startDate\":\"2026-07-02T01:00\",\"endDate\":\"2026-07-02T04:00\",\"clubId\":1,\"businessId\":1}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:06 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"fullName\":\"SA Owner 1781827439283\",\"name\":\"SA\",\"lastName\":\"Owner 1781827439283\",\"lastname\":\"Owner 1781827439283\",\"email\":\"sa.owner.1781827439283@ciervo.test\",\"phone\":\"3127439283\",\"identityDocument\":\"\",\"roleId\":1,\"accountKind\":\"BusinessOwner\",\"statusId\":1,\"document\":\"\",\"rolId\":1}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1223",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:06 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "ADD15AB00DFDEAADF54612E8EC2EAACA",
+      "requestId": "A20D974B894814C3B0F7C71F3E40FF04",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7/publish",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:09 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "9e7829f60cae7a600e599d151a49cc13"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1224",
+      "requestId": "37336.1231",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7/publish",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "0326CBA76FF53750ECD3353A731D085B",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "C11B621507D32F5BC6DBD2A2A7A340F6",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners?statusId=1",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "DF8BB03D15A9988295F837939546B570",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1320",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1321",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1322",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners?statusId=1",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "762721484442E0BBC6252C548BB706BB",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners/5",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1325",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners/5",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "5BEA919D071FFB748E1674F25D7D2594",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/business-categories",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1414",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1413",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/business-categories",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "7F5E776E51D2B844B6BE8C4B5A88EB1D",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1504",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/business-categories",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1505",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "F8F42197487EE2CDE6BD417CE4728F86",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/status?statusId=1",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1509",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/status?statusId=1",
       "method": "PUT",
       "payload": "{}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:09 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "115814A1C13C5F06C2E4CEC257CC87DF",
+      "requestId": "4176E69A0868B0A0A0739FB0F820D5E2",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:09 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "8d1b71c58a4d8b7d0e599d151a49c573"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1225",
+      "requestId": "37336.1599",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:10 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "8D3046646F911D3311E8F16CCFDAA426",
+      "requestId": "EEE69B404AE3739CB7EA9986D3D7350E",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7/cancel",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:11 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "038aabaec36734a6c1b8e525fe555f3c"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1226",
+      "requestId": "37336.1600",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events/7/cancel",
-      "method": "PUT",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1688",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1776",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "0AEBE68BCF2AA9EA2E4251BC422F2936",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1864",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.1952",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "ACA858469D52B32DE5AFF625ED724396",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2040",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2128",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2216",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "683A5BB8D86766736E127D3ACAD7B8F3",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/products/11/approve",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2217",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/products/11/approve",
+      "method": "POST",
       "payload": "{}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:11 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1227",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/events?clubId=1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:12 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "AD35285D603A4625A1B3D3A99B3251EA",
+      "requestId": "A66FE16C01FC37F4F4F524613C7EE6DE",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:14 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "d2cc86d4caebbd22c1b8e525fe555a65"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1314",
+      "requestId": "37336.2218",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:14 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "D13FFEFCD267445FEE7C1B7DBED45C1A",
+      "requestId": "2066C637C4003F6900851F6103D5F430",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/services/9/reject",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:15 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "a0fec7fda8ce055ac1b8e525fe555f24"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1315",
+      "requestId": "37336.2219",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/services/9/reject",
       "method": "POST",
-      "payload": "{\"name\":\"Producto UI 1781808916762\",\"title\":\"\",\"description\":\"Producto creado desde UI E2E\",\"category\":\"bebidas\",\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":7,\"isAvailable\":true,\"isAgeRestricted\":false,\"promotionType\":\"\",\"discountType\":\"\",\"value\":0,\"city\":\"\",\"isHighlighted\":false,\"startsAt\":\"\",\"endsAt\":\"\",\"statusId\":1,\"isActive\":true}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:15 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"reason\":\"Rechazo E2E SuperAdmin\"}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1316",
+      "requestId": "37336.2220",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:16 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "A1E877388AE3823A18797090E56DD3AD",
+      "requestId": "D00F5E2FDA99F6FA48D3A7C3A66A7BB9",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products/6",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/events/12/approve",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:18 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "ecd36cfa1791347c1f2039285a885fcf;o=1"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1317",
+      "requestId": "37336.2221",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products/6",
-      "method": "PUT",
-      "payload": "{\"name\":\"Producto UI 1781808916762 editado\",\"title\":\"Producto UI 1781808916762\",\"description\":\"Producto creado desde UI E2E\",\"category\":\"bebidas\",\"price\":5100,\"currency\":\"COP\",\"stockQuantity\":7,\"isAvailable\":true,\"isAgeRestricted\":false,\"promotionType\":\"\",\"discountType\":\"\",\"value\":0,\"city\":\"\",\"isHighlighted\":false,\"startsAt\":\"\",\"endsAt\":\"\",\"statusId\":1,\"isActive\":true}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:18 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "18624.1318",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:19 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "71ABD2A50930A654465D1F14C2183589",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products/6",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "DELETE",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:21 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "63508a288759889f1f2039285a885654"
-      }
-    },
-    {
-      "requestId": "18624.1319",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products/6",
-      "method": "DELETE",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:21 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "E278323C65239C0B435B0586A9FF8C42",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:21 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "0a7a9f135e26f89b1f2039285a885ce1"
-      }
-    },
-    {
-      "requestId": "18624.1320",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1/products",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:21 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "6928FD3C8E48E3EFC4673E84D4A90BF0",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/by-business/1",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:23 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "15c126023f9062221f2039285a885def"
-      }
-    },
-    {
-      "requestId": "18624.1406",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/by-business/1",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:23 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "3A83EDD15FF17E68BF3462A4DBCF543F",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/1/status",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:24 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "de692787d6027d7a657b6433c22cac3b"
-      }
-    },
-    {
-      "requestId": "18624.1407",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/bookings/1/status",
-      "method": "PUT",
-      "payload": "{\"status\":\"confirmed\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:24 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "7F9F4B99DB5EEEE32239FFA5EEF4FA94",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:30 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "e3dbd971357d4ca1657b6433c22caff5;o=1"
-      }
-    },
-    {
-      "requestId": "18624.1562",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/events/12/approve",
       "method": "POST",
-      "payload": "{\"email\":\"qa.staff@ciervo.test\",\"password\":\"CiervoDev#2026!\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:31 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1652",
+      "requestId": "37336.2222",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "6F4F8ADFE2C89D66A025086653EAC295",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/promotions/6/reject",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2223",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/promotions/6/reject",
       "method": "POST",
-      "payload": "{\"email\":\"will@gmail.com\",\"password\":\"will@gmail.com\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:34 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{\"reason\":\"Rechazo E2E SuperAdmin\"}",
+      "statusText": ""
     },
     {
-      "requestId": "07240A75782996ABAC8CF9944138DAA7",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:34 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "0ba2611fcb246c067c79b498e3e73058"
-      }
-    },
-    {
-      "requestId": "18624.1738",
+      "requestId": "37336.2224",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:34 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "FB10415DE4E38456AD44A18F8359B3A9",
+      "requestId": "C15C47A65B690387E87B4A5DFCA6EF0B",
       "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/discounts/6/approve",
       "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization,content-type",
-        "access-control-allow-methods": "PUT",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:35 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "008778eb4d7bf59d7c79b498e3e739e6"
-      }
+      "statusText": ""
     },
     {
-      "requestId": "18624.1742",
+      "requestId": "37336.2225",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses/1",
-      "method": "PUT",
-      "payload": "{\"name\":\"Negocio UI Sin Ubicacion\",\"description\":\"Bar temático con música en vivo, coctelería de autor, eventos privados y experiencias nocturnas para adultos.\",\"phone\":\"3213123123\",\"whatsapp\":\"123123123123\",\"schedule\":\"\",\"address\":\"Carrera 12\",\"latitude\":11.381418,\"longitude\":-72.240087,\"country\":\"Colombia\",\"state\":\"La Guajira\",\"city\":\"Maicao\",\"category\":1,\"identityDocument\":\"\",\"statusId\":2}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:35 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "18624.1743",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:36 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
-    },
-    {
-      "requestId": "30D299874F5C0D864FF3523D26F6DD46",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:40 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "480cc49d1cfc65843a9c71b46f939380"
-      }
-    },
-    {
-      "requestId": "18624.1829",
-      "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/login",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/discounts/6/approve",
       "method": "POST",
-      "payload": "{\"email\":\"will@gmail.com\",\"password\":\"will@gmail.com\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:40 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{}",
+      "statusText": ""
     },
     {
-      "requestId": "77122EA63AD5DBE0412946387D71A4B5",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "authorization",
-        "access-control-allow-methods": "GET",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:41 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "8749c8a7d8ff05b43a9c71b46f9397e3"
-      }
-    },
-    {
-      "requestId": "18624.1915",
-      "status": 401,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "method": "GET",
-      "statusText": "",
-      "headers": {
-        "www-authenticate": "Bearer error=\"invalid_token\"",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-length": "0",
-        "date": "Thu, 18 Jun 2026 18:55:41 GMT",
-        "x-cloud-trace-context": "ffbc2109f00e2b853a9c71b46f939f16",
-        "vary": "Origin",
-        "server": "Google Frontend",
-        "content-type": "text/html"
-      }
-    },
-    {
-      "requestId": "1D27F520AD3BFCCAB12458BE1E1C38F8",
-      "status": 204,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token",
-      "method": "OPTIONS",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-headers": "content-type",
-        "access-control-allow-methods": "POST",
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "content-type": "text/html",
-        "date": "Thu, 18 Jun 2026 18:55:41 GMT",
-        "server": "Google Frontend",
-        "vary": "Origin",
-        "x-cloud-trace-context": "c23c19381bc040d83a9c71b46f939441"
-      }
-    },
-    {
-      "requestId": "18624.1917",
+      "requestId": "37336.2226",
       "status": 200,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/auth/refresh-token",
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/approvals/pending",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "F50F5CC05438FB0DDAF13FFAD06AA97F",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads/campaigns/4/reject?note=Rechazo%20E2E%20SuperAdmin",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2227",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads/campaigns/4/reject?note=Rechazo%20E2E%20SuperAdmin",
       "method": "POST",
-      "payload": "{\"refreshToken\":\"qfw7QFDdWtKaThqIc3itAfmWDkuyCLJB6WPuX+JbRVnwGQ9rmHnepv50eYD+6WT7zE7M8g5S31SpJp13QSAIGA==\"}",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:41 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "payload": "{}",
+      "statusText": ""
     },
     {
-      "requestId": "18624.1918",
+      "requestId": "5AD7D1FA2C15B6AC5A8B7ED403BCD33C",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2228",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/users",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "BDDE5AB3AF5B6DF71875CC06C975F005",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2229",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/business-owners",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "4CFF3421C55098B7BE02909FA4A9E734",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2230",
       "status": 200,
       "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
       "method": "GET",
-      "statusText": "",
-      "headers": {
-        "access-control-allow-origin": "http://localhost:4200",
-        "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
-        "date": "Thu, 18 Jun 2026 18:55:42 GMT",
-        "content-type": "application/json; charset=utf-8",
-        "vary": "Origin",
-        "server": "Google Frontend"
-      }
+      "statusText": ""
+    },
+    {
+      "requestId": "275D16C07946295312F5A303F649C29E",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/products",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2231",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/products",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "10D7ACCB344C3A982E69D48EAEA1621E",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/services",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2232",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/services",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "1E54FB86106C0F81B4AA3BC291B23797",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/events",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2233",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/events",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "A63FC522409481062977454C161A9084",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/promotions",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2234",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/promotions",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "284D4DD226DC2EAC0133C798A9111833",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/discounts",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2235",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/discounts",
+      "method": "GET",
+      "statusText": ""
+    },
+    {
+      "requestId": "2FD48322D9BC9AFBCE64432F577B8CA3",
+      "status": 204,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads",
+      "method": "OPTIONS",
+      "statusText": ""
+    },
+    {
+      "requestId": "37336.2236",
+      "status": 200,
+      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/admin/ads",
+      "method": "GET",
+      "statusText": ""
     }
   ],
   "loadingFailures": [],
@@ -1730,15 +1249,15 @@
       "source": "recommendation",
       "level": "verbose",
       "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808873649.059,
-      "url": "http://localhost:4200/login",
+      "timestamp": 1781827438846.493,
+      "url": "http://127.0.0.1:4201/login",
       "args": [
         {
           "type": "object",
           "subtype": "node",
           "className": "HTMLInputElement",
           "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.1.1"
+          "objectId": "2432216727937537998.1.1"
         }
       ]
     },
@@ -1764,16 +1283,92 @@
       "source": "recommendation",
       "level": "verbose",
       "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808874356.293,
-      "url": "http://localhost:4200/login",
+      "timestamp": 1781827439542.596,
+      "url": "http://127.0.0.1:4201/login",
       "args": [
         {
           "type": "object",
           "subtype": "node",
           "className": "HTMLInputElement",
           "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.2.1"
+          "objectId": "2432216727937537998.2.1"
         }
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "source": "recommendation",
+      "level": "verbose",
+      "text": "[DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
+      "timestamp": 1781827446786.195,
+      "url": "http://127.0.0.1:4201/admin/users",
+      "args": [
+        {
+          "type": "object",
+          "subtype": "node",
+          "className": "HTMLInputElement",
+          "description": "input.ng-untouched.ng-pristine.ng-valid",
+          "objectId": "2432216727937537998.4.1"
+        }
+      ]
+    },
+    {
+      "type": "warning",
+      "args": [
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"3\" and \"6\". Find more at https://angular.dev/errors/NG0955"
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
       ]
     },
     {
@@ -1948,88 +1543,70 @@
       "source": "recommendation",
       "level": "verbose",
       "text": "[DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808890628.683,
-      "url": "http://localhost:4200/owner/businesses/1/staff",
+      "timestamp": 1781827462739.783,
+      "url": "http://127.0.0.1:4201/admin/users",
       "args": [
         {
           "type": "object",
           "subtype": "node",
           "className": "HTMLInputElement",
           "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.12.1"
+          "objectId": "2432216727937537998.14.1"
         }
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connecting..."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"3\" and \"6\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connected."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"3\" and \"6\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "log",
+      "type": "warning",
       "args": [
-        "Angular is running in development mode."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"3\" and \"6\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connecting..."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connected."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "log",
+      "type": "warning",
       "args": [
-        "Angular is running in development mode."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connecting..."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "debug",
+      "type": "warning",
       "args": [
-        "[vite] connected."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
-      "type": "log",
+      "type": "warning",
       "args": [
-        "Angular is running in development mode."
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connecting..."
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connected."
-      ]
-    },
-    {
-      "type": "log",
-      "args": [
-        "Angular is running in development mode."
+        "NG0955: The provided track expression resulted in duplicated keys for a given collection. Adjust the tracking expression such that it uniquely identifies all the items in the collection. Duplicated keys were: \nkey \"1\" at index \"4\" and \"7\". Find more at https://angular.dev/errors/NG0955"
       ]
     },
     {
@@ -2066,108 +1643,6 @@
       "type": "log",
       "args": [
         "Angular is running in development mode."
-      ]
-    },
-    {
-      "source": "recommendation",
-      "level": "verbose",
-      "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808928420.066,
-      "url": "http://localhost:4200/login",
-      "args": [
-        {
-          "type": "object",
-          "subtype": "node",
-          "className": "HTMLInputElement",
-          "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.18.1"
-        }
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connecting..."
-      ]
-    },
-    {
-      "type": "log",
-      "args": [
-        "Angular is running in development mode."
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connected."
-      ]
-    },
-    {
-      "source": "recommendation",
-      "level": "verbose",
-      "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808929604.037,
-      "url": "http://localhost:4200/login",
-      "args": [
-        {
-          "type": "object",
-          "subtype": "node",
-          "className": "HTMLInputElement",
-          "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.19.1"
-        }
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connecting..."
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connected."
-      ]
-    },
-    {
-      "type": "log",
-      "args": [
-        "Angular is running in development mode."
-      ]
-    },
-    {
-      "source": "recommendation",
-      "level": "verbose",
-      "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808932940.64,
-      "url": "http://localhost:4200/login",
-      "args": [
-        {
-          "type": "object",
-          "subtype": "node",
-          "className": "HTMLInputElement",
-          "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.20.1"
-        }
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connecting..."
-      ]
-    },
-    {
-      "type": "log",
-      "args": [
-        "Angular is running in development mode."
-      ]
-    },
-    {
-      "type": "debug",
-      "args": [
-        "[vite] connected."
       ]
     },
     {
@@ -2195,25 +1670,21 @@
       ]
     },
     {
-      "source": "recommendation",
-      "level": "verbose",
-      "text": "[DOM] Input elements should have autocomplete attributes (suggested: \"current-password\"): (More info: https://goo.gl/9p2vKq) %o",
-      "timestamp": 1781808939474.253,
-      "url": "http://localhost:4200/login",
+      "type": "warning",
       "args": [
-        {
-          "type": "object",
-          "subtype": "node",
-          "className": "HTMLInputElement",
-          "description": "input.ng-untouched.ng-pristine.ng-valid",
-          "objectId": "8113740592264644373.23.1"
-        }
+        "NG02956: The NgOptimizedImage directive (activated on an <img> element with the `ngSrc=\"https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/clubs%2Fimages%2F1\"`) has detected that there is no preconnect tag present for this image. Preconnecting to the origin(s) that serve priority images ensures that these images are delivered as soon as possible. To fix this, please add the following element into the <head> of the document:\n  <link rel=\"preconnect\" href=\"https://firebasestorage.googleapis.com\">"
       ]
     },
     {
       "type": "debug",
       "args": [
         "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
       ]
     },
     {
@@ -2225,21 +1696,127 @@
     {
       "type": "debug",
       "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
         "[vite] connected."
       ]
     },
     {
-      "source": "network",
-      "level": "error",
-      "text": "Failed to load resource: the server responded with a status of 401 ()",
-      "timestamp": 1781808942836.831,
-      "url": "https://ciervo-backend-613568140358.southamerica-east1.run.app/api/businesses",
-      "networkRequestId": "18624.1915"
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
     },
     {
-      "type": "warning",
+      "type": "debug",
       "args": [
-        "NG02956: The NgOptimizedImage directive (activated on an <img> element with the `ngSrc=\"https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/clubs%2Fimages%2F1\"`) has detected that there is no preconnect tag present for this image. Preconnecting to the origin(s) that serve priority images ensures that these images are delivered as soon as possible. To fix this, please add the following element into the <head> of the document:\n  <link rel=\"preconnect\" href=\"https://firebasestorage.googleapis.com\">"
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connecting..."
+      ]
+    },
+    {
+      "type": "debug",
+      "args": [
+        "[vite] connected."
+      ]
+    },
+    {
+      "type": "log",
+      "args": [
+        "Angular is running in development mode."
       ]
     }
   ]

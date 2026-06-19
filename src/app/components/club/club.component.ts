@@ -5,6 +5,7 @@ import { ClubService } from '../../services/club.service';
 import { Club, ClubCreateDTO } from '../../interfaces/club';
 import { Response } from '../../interfaces/response';
 import { RouterModule } from '@angular/router'; 
+import { BusinessCategoryService } from '../../services/business-category.service';
 
 @Component({
   selector: 'app-club',
@@ -17,20 +18,17 @@ export class ClubComponent implements OnInit {
   clubs: Club[] = [];
   currentStep = 1;
   formOpen = false;
-  categories = [
-    { id: 1, name: 'Bar' },
-    { id: 2, name: 'Restaurante' },
-    { id: 3, name: 'Club' },
-  ];
+  categories = this.businessCategoryService.categories;
 
   newClub: ClubCreateDTO = {
     name: '',
     description: '',
   };
 
-  constructor(private clubService: ClubService, ) {}
+  constructor(private clubService: ClubService, private businessCategoryService: BusinessCategoryService) {}
 
   ngOnInit(): void {
+    this.businessCategoryService.load().subscribe();
     this.getClubs();
     
   }

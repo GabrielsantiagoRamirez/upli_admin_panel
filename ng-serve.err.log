@@ -37,3 +37,45 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m

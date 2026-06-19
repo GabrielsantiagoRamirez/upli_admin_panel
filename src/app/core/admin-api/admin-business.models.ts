@@ -36,7 +36,7 @@ export interface BusinessPayload {
   city: string;
   state: string;
   country: string;
-  category: number;
+  category?: number;
   identityDocument?: string;
   statusId: number;
 }
