@@ -79,3 +79,321 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'appVersion' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin-layout/admin-layout.component.html:52:15:
+[37m      52 │       <span>{{ [32mappVersion[37m }}</span>
+         ╵                [32m~~~~~~~~~~[0m
+
+  Error occurs in the template of component AdminLayoutComponent.
+
+    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
+[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'environmentLabel' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin-layout/admin-layout.component.html:53:15:
+[37m      53 │       <span>{{ [32menvironmentLabel[37m }}</span>
+         ╵                [32m~~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component AdminLayoutComponent.
+
+    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
+[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'currentYear' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin-layout/admin-layout.component.html:54:15:
+[37m      54 │       <span>{{ [32mcurrentYear[37m }}</span>
+         ╵                [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component AdminLayoutComponent.
+
+    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
+[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
+[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
+          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
+[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
+          ╵                                                             [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m

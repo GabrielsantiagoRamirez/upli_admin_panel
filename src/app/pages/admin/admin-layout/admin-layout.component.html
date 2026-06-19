@@ -47,5 +47,15 @@
     <main class="content-area">
       <router-outlet />
     </main>
+    <footer class="admin-footer">
+      <span>&copy; Ciervo Club</span>
+      <span class="country-flags" aria-label="Colombia y Chile">
+        <img src="/images/colombia.svg" alt="Colombia" />
+        <img src="/images/chile.svg" alt="Chile" />
+      </span>
+      <span>{{ appVersion }}</span>
+      <span>{{ environmentLabel }}</span>
+      <span>{{ currentYear }}</span>
+    </footer>
   </section>
 </div>

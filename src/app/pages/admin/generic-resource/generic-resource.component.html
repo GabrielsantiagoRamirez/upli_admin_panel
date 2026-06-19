@@ -40,8 +40,8 @@
       <input type="number" [(ngModel)]="payload['price']" placeholder="Precio" />
       <input type="text" [(ngModel)]="payload['currency']" placeholder="Moneda" />
       <input type="number" [(ngModel)]="payload['stockQuantity']" placeholder="Stock" />
-      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAvailable']" /> Disponible</label>
-      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAgeRestricted']" /> Restriccion edad</label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAvailable']" /><span>Disponible</span></label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAgeRestricted']" /><span>Restriccion edad</span></label>
       } @else if (resource() === 'promotions') {
       <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo promocion" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
@@ -49,7 +49,7 @@
       <input type="text" [(ngModel)]="payload['city']" placeholder="Ciudad" />
       <input type="date" [(ngModel)]="payload['startsAt']" />
       <input type="date" [(ngModel)]="payload['endsAt']" />
-      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isHighlighted']" /> Destacada</label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isHighlighted']" /><span>Destacada</span></label>
       } @else if (resource() === 'discounts') {
       <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo descuento" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
@@ -108,7 +108,7 @@
             <td>
               <div class="admin-actions">
                 <button type="button" class="small" (click)="approve(item)">Aprobar</button>
-                <button type="button" class="small ghost-btn" (click)="reject(item)">Rechazar</button>
+                <button type="button" class="small danger-btn" (click)="reject(item)">Rechazar</button>
                 <button type="button" class="small ghost-btn" (click)="suspend(item)">Suspender</button>
               </div>
             </td>
@@ -117,7 +117,7 @@
               <div class="admin-actions">
                 @if (canEdit()) {
                 <button type="button" class="small" (click)="edit(item)">Editar</button>
-                <button type="button" class="small ghost-btn" (click)="remove(item)">Eliminar</button>
+                <button type="button" class="small danger-btn" (click)="remove(item)">Eliminar</button>
                 } @else {
                 <span class="admin-badge">Solo lectura</span>
                 }

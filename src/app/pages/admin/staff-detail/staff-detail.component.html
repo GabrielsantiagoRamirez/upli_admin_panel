@@ -16,6 +16,34 @@
   } @else {
   <section class="admin-card">
     <h3>{{ isSuperAdmin() ? 'Detalle de staff' : 'Editar staff' }}</h3>
+    @if (isSuperAdmin()) {
+    <div class="detail-summary">
+      <div>
+        <span>Nombre</span>
+        <strong>{{ staffName() }}</strong>
+      </div>
+      <div>
+        <span>Correo</span>
+        <strong>{{ payload.email || '-' }}</strong>
+      </div>
+      <div>
+        <span>Telefono</span>
+        <strong>{{ payload.phone || '-' }}</strong>
+      </div>
+      <div>
+        <span>Estado</span>
+        <strong>{{ payload.statusId === 1 ? 'Activo' : payload.statusId === 0 ? 'Inactivo' : (staff()?.status || '-') }}</strong>
+      </div>
+      <div>
+        <span>Negocio asociado</span>
+        <strong>{{ businessLabel() }}</strong>
+      </div>
+      <div>
+        <span>Permisos</span>
+        <strong>{{ selectedPermissions().length || 0 }}</strong>
+      </div>
+    </div>
+    }
     <div class="admin-form-grid">
       <input type="text" [(ngModel)]="payload.fullName" placeholder="Nombre completo" [disabled]="isSuperAdmin()" />
       <input type="email" [(ngModel)]="payload.email" placeholder="Email" [disabled]="isSuperAdmin()" />

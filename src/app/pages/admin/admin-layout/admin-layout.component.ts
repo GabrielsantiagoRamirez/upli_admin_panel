@@ -27,6 +27,9 @@ export class AdminLayoutComponent {
 
   sidebarOpen = false;
   currentUrl = signal(this.#router.url);
+  readonly currentYear = new Date().getFullYear();
+  readonly appVersion = 'v1.0.0';
+  readonly environmentLabel = 'Cloud Run';
 
   constructor() {
     this.#router.events

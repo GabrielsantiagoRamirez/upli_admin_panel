@@ -608,6 +608,306 @@ button:hover {
     transform: translateY(-1px);
 }
 
+body.ciervo-admin-route {
+    --ciervo-control-height: 42px;
+    --ciervo-control-radius: 10px;
+}
+
+body.ciervo-admin-route p,
+body.ciervo-admin-route a,
+body.ciervo-admin-route span,
+body.ciervo-admin-route h1,
+body.ciervo-admin-route h2,
+body.ciervo-admin-route h3,
+body.ciervo-admin-route h4,
+body.ciervo-admin-route h5,
+body.ciervo-admin-route h6 {
+    margin: 0;
+}
+
+body.ciervo-admin-route button,
+body.ciervo-admin-route a.button,
+body.ciervo-admin-route input.button,
+body.ciervo-admin-route .file {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    width: auto;
+    min-width: 112px;
+    height: var(--ciervo-control-height);
+    min-height: var(--ciervo-control-height);
+    padding: 0 1rem;
+    margin: 0;
+    border-radius: var(--ciervo-control-radius);
+    border: 1px solid var(--ciervo-gold);
+    background: linear-gradient(135deg, var(--ciervo-gold), var(--ciervo-gold-soft));
+    color: #0b0b0b;
+    font: 800 0.92rem "DM Sans", sans-serif;
+    line-height: 1;
+    white-space: nowrap;
+    box-sizing: border-box;
+    box-shadow: none;
+}
+
+body.ciervo-admin-route button:hover,
+body.ciervo-admin-route a.button:hover,
+body.ciervo-admin-route input.button:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+}
+
+body.ciervo-admin-route button:focus-visible,
+body.ciervo-admin-route a.button:focus-visible,
+body.ciervo-admin-route input:focus-visible,
+body.ciervo-admin-route select:focus-visible,
+body.ciervo-admin-route textarea:focus-visible {
+    outline: 2px solid rgba(245, 215, 122, 0.75);
+    outline-offset: 2px;
+}
+
+body.ciervo-admin-route button:disabled,
+body.ciervo-admin-route a.button.disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+    pointer-events: none;
+    transform: none;
+}
+
+body.ciervo-admin-route .ghost-btn,
+body.ciervo-admin-route .secondary-btn,
+body.ciervo-admin-route a.button.ghost-btn {
+    background: transparent;
+    color: var(--ciervo-gold-soft);
+    border-color: var(--ciervo-gold);
+}
+
+body.ciervo-admin-route .ghost-btn:hover,
+body.ciervo-admin-route .secondary-btn:hover,
+body.ciervo-admin-route a.button.ghost-btn:hover {
+    background: rgba(212, 175, 55, 0.12);
+    color: var(--ciervo-text-primary);
+    filter: none;
+}
+
+body.ciervo-admin-route .danger-btn,
+body.ciervo-admin-route button[aria-label*="Eliminar"],
+body.ciervo-admin-route button[aria-label*="Rechazar"] {
+    background: rgba(239, 68, 68, 0.12);
+    color: #FCA5A5;
+    border-color: rgba(239, 68, 68, 0.72);
+}
+
+body.ciervo-admin-route .danger-btn:hover {
+    background: rgba(239, 68, 68, 0.22);
+    color: #FEE2E2;
+}
+
+body.ciervo-admin-route .small {
+    min-width: 96px;
+    width: auto;
+    height: var(--ciervo-control-height);
+    min-height: var(--ciervo-control-height);
+    padding: 0 0.9rem;
+    border-radius: var(--ciervo-control-radius);
+}
+
+body.ciervo-admin-route input,
+body.ciervo-admin-route select,
+body.ciervo-admin-route textarea {
+    width: 100%;
+    min-height: var(--ciervo-control-height);
+    margin: 0;
+    border-radius: var(--ciervo-control-radius);
+    border-width: 1px;
+    font: 600 0.92rem "DM Sans", sans-serif;
+}
+
+body.ciervo-admin-route .filters,
+body.ciervo-admin-route .actions,
+body.ciervo-admin-route .admin-actions,
+body.ciervo-admin-route .admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+body.ciervo-admin-route td > .admin-actions,
+body.ciervo-admin-route .admin-table td .admin-actions,
+body.ciervo-admin-route .table-wrap td .admin-actions {
+    gap: 0.75rem;
+    justify-content: flex-start;
+}
+
+body.ciervo-admin-route .tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+body.ciervo-admin-route .tab-row button {
+    min-width: 128px;
+}
+
+body.ciervo-admin-route .filters {
+    margin-bottom: 1rem;
+}
+
+body.ciervo-admin-route .filters input,
+body.ciervo-admin-route .filters select {
+    flex: 1 1 240px;
+    max-width: 340px;
+}
+
+body.ciervo-admin-route .editor {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+body.ciervo-admin-route .editor .actions {
+    grid-column: 1 / -1;
+}
+
+body.ciervo-admin-route .inline-check {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 58px;
+    gap: 0.75rem;
+    padding: 0.85rem 0.95rem 0.85rem 3.4rem;
+    margin: 0;
+    border: 1px solid rgba(212, 175, 55, 0.22);
+    border-radius: var(--ciervo-control-radius);
+    background: rgba(255, 255, 255, 0.025);
+    color: var(--ciervo-text-primary);
+    font-weight: 800;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+body.ciervo-admin-route .inline-check input[type="checkbox"] {
+    position: absolute;
+    left: 0.95rem;
+    top: 50%;
+    transform: translateY(-50%);
+    appearance: none;
+    width: 1.55rem;
+    height: 1.55rem;
+    min-height: 1.55rem;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(245, 215, 122, 0.55);
+    border-radius: 7px;
+    background: #0b0b0b;
+    display: grid;
+    place-items: center;
+}
+
+body.ciervo-admin-route .inline-check input[type="checkbox"]::after {
+    content: "";
+    width: 0.42rem;
+    height: 0.78rem;
+    border: solid #0b0b0b;
+    border-width: 0 0.18rem 0.18rem 0;
+    transform: rotate(45deg) scale(0);
+    transition: transform 0.15s ease;
+}
+
+body.ciervo-admin-route .inline-check input[type="checkbox"]:checked {
+    background: var(--ciervo-gold-soft);
+    border-color: var(--ciervo-gold-soft);
+}
+
+body.ciervo-admin-route .inline-check input[type="checkbox"]:checked::after {
+    transform: rotate(45deg) scale(1);
+}
+
+body.ciervo-admin-route .inline-check:has(input[type="checkbox"]:checked) {
+    border-color: rgba(245, 215, 122, 0.75);
+    background: rgba(212, 175, 55, 0.1);
+}
+
+body.ciervo-admin-route .inline-check span {
+    margin: 0;
+    color: var(--ciervo-text-primary);
+}
+
+body.ciervo-admin-route .list-wrap {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+body.ciervo-admin-route .service-item,
+body.ciervo-admin-route .event-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: center;
+    padding: 0.9rem 1rem;
+    border: 1px solid rgba(212, 175, 55, 0.18);
+    border-radius: var(--ciervo-radius);
+    background: rgba(255, 255, 255, 0.025);
+}
+
+body.ciervo-admin-route .service-item h4,
+body.ciervo-admin-route .event-item h4 {
+    margin: 0 0 0.25rem;
+}
+
+body.ciervo-admin-route .service-item p,
+body.ciervo-admin-route .event-item p,
+body.ciervo-admin-route .event-item small {
+    margin: 0;
+}
+
+body.ciervo-admin-route .admin-badge,
+body.ciervo-admin-route .badge {
+    min-height: 30px;
+    border-radius: 8px;
+    padding: 0.3rem 0.6rem;
+    border-width: 1px;
+    margin: 0;
+    box-shadow: none;
+    white-space: nowrap;
+}
+
+body.ciervo-admin-route .table-wrap,
+body.ciervo-admin-route .admin-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+
+body.ciervo-admin-route .table-wrap table,
+body.ciervo-admin-route .admin-table {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+}
+
+body.ciervo-admin-route .table-wrap th,
+body.ciervo-admin-route .table-wrap td,
+body.ciervo-admin-route .admin-table th,
+body.ciervo-admin-route .admin-table td {
+    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    padding: 0.85rem 0.75rem;
+    text-align: left;
+    vertical-align: middle;
+}
+
+body.ciervo-admin-route .table-wrap th,
+body.ciervo-admin-route .admin-table th {
+    color: var(--ciervo-gold-soft);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+}
+
 .admin-card {
     background: linear-gradient(180deg, #151515, #0f0f0f);
     border: 1px solid var(--ciervo-border-gold);

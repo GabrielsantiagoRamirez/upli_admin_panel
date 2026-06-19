@@ -113,7 +113,7 @@
               <div class="admin-actions">
                 <a class="button small" [routerLink]="['/admin/users', user.id ?? user.userId]">Detalle</a>
                 <button type="button" class="small ghost-btn" (click)="editUser(user)">Editar</button>
-                <button type="button" class="small ghost-btn" (click)="updateStatus(user, 0)">Inactivar</button>
+                <button type="button" class="small danger-btn" (click)="updateStatus(user, 0)">Inactivar</button>
                 <button type="button" class="small" (click)="updateStatus(user, 1)">Activar</button>
               </div>
             </td>

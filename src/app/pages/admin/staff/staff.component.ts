@@ -288,6 +288,12 @@ export class AdminStaffComponent implements OnInit {
     return ['/owner/businesses', businessId, 'staff', id];
   }
 
+  staffDetailQueryParams(item: BusinessStaff): Record<string, string | number> | null {
+    if (!this.isSuperAdmin()) return null;
+    const businessId = item.businessId ?? this.filters.businessId;
+    return businessId ? { businessId } : null;
+  }
+
   private loadPermissionCatalog(): void {
     this.#staffService.getStaffPermissionCatalog().subscribe({
       next: (response) => {

@@ -70,7 +70,7 @@
           <span class="admin-badge">{{ service.approvalStatusName || service.approvalStatus || 'Pendiente' }}</span>
           @if (canEdit()) {
           <button type="button" class="small" (click)="editService(service)">Editar</button>
-          <button type="button" class="small ghost-btn" (click)="deleteService(service.id!)">Eliminar</button>
+          <button type="button" class="small danger-btn" (click)="deleteService(service.id!)">Eliminar</button>
           }
         </div>
       </article>

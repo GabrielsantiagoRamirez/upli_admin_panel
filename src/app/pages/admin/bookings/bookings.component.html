@@ -53,13 +53,15 @@
             <td>{{ value(booking, 'peopleNumber', 'numberOfPeople', 'quantity') }}</td>
             <td>{{ booking.status || '-' }}</td>
             <td>
+              <div class="admin-actions">
               <button type="button" class="small ghost-btn" (click)="showDetail(booking)">Detalle</button>
               @if (canEdit()) {
               <button type="button" class="small" (click)="updateStatus(booking, 'confirmed')">Confirmar</button>
-              <button type="button" class="small ghost-btn" (click)="updateStatus(booking, 'cancelled')">Cancelar</button>
+              <button type="button" class="small danger-btn" (click)="updateStatus(booking, 'cancelled')">Cancelar</button>
               } @else {
               <span class="admin-badge">Solo lectura</span>
               }
+              </div>
             </td>
           </tr>
           }

@@ -3,6 +3,7 @@
   grid-template-columns: 280px 1fr;
   min-height: 100dvh;
   background: var(--ciervo-bg);
+  align-items: start;
 }
 
 .sidebar {
@@ -11,12 +12,9 @@
   background: linear-gradient(180deg, #101010 0%, #090909 100%);
   position: sticky;
   top: 0;
-  height: 100dvh;
+  min-height: 100dvh;
   z-index: 30;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  overflow: visible;
 }
 
 .brand {
@@ -107,8 +105,9 @@
 
 .content {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   min-width: 0;
+  min-height: 100dvh;
 }
 
 .topbar {
@@ -162,6 +161,41 @@ h1 {
   overflow-x: hidden;
 }
 
+.admin-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem var(--ciervo-space-lg);
+  border-top: 1px solid var(--ciervo-border-gold);
+  background: rgba(5, 5, 5, 0.92);
+}
+
+.admin-footer span {
+  margin: 0;
+  color: var(--ciervo-text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.admin-footer .country-flags {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ciervo-text-primary);
+}
+
+.admin-footer .country-flags img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(245, 215, 122, 0.55);
+  background: #050505;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+}
+
 .sidebar-backdrop {
   display: none;
 }
@@ -182,6 +216,9 @@ h1 {
     transition: transform 0.22s ease-in-out;
     box-shadow: 18px 0 36px rgba(0, 0, 0, 0.42);
     height: 100dvh;
+    min-height: 100dvh;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .sidebar-open {
@@ -232,5 +269,10 @@ h1 {
 
   .content-area {
     padding: var(--ciervo-space-md);
+  }
+
+  .admin-footer {
+    justify-content: flex-start;
+    padding: 0.85rem var(--ciervo-space-md);
   }
 }

@@ -28,7 +28,7 @@
         <p>{{ review.text }}</p>
         <div class="actions">
           <button type="button" class="small" (click)="moderate(review.id, 'approved')">Aprobar</button>
-          <button type="button" class="small ghost-btn" (click)="moderate(review.id, 'rejected')">Rechazar</button>
+          <button type="button" class="small danger-btn" (click)="moderate(review.id, 'rejected')">Rechazar</button>
         </div>
       </article>
       }

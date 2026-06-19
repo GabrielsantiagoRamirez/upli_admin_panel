@@ -74,7 +74,7 @@ export class AdminStaffDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.id = this.#route.snapshot.paramMap.get('id') ?? '';
-    this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? '';
+    this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#route.snapshot.queryParamMap.get('businessId') ?? '';
     this.loadStaff();
   }
 
@@ -97,10 +97,19 @@ export class AdminStaffDetailComponent implements OnInit {
         };
       },
       error: (err) => {
-        this.loading.set(false);
-        this.error.set(this.#apiErrorService.getErrorMessage(err));
+        this.loadStaffFromBusiness(err);
       },
     });
+  }
+
+  staffName(): string {
+    const staff = this.staff();
+    return staff?.fullName || [staff?.name, staff?.lastName].filter(Boolean).join(' ') || staff?.email || '-';
+  }
+
+  businessLabel(): string {
+    const staff = this.staff();
+    return staff?.businessName || String(staff?.businessId ?? (this.businessId || '-'));
   }
 
   save(): void {
@@ -168,6 +177,41 @@ export class AdminStaffDetailComponent implements OnInit {
       return this.cleanPermissions(source.split(','));
     }
     return [];
+  }
+
+  private loadStaffFromBusiness(originalError: unknown): void {
+    if (!this.businessId) {
+      this.loading.set(false);
+      this.error.set(this.#apiErrorService.getErrorMessage(originalError));
+      return;
+    }
+
+    this.#staffService.getBusinessStaff(this.businessId).subscribe({
+      next: (response) => {
+        this.loading.set(false);
+        const data = response.value ?? response.data ?? [];
+        const items = Array.isArray(data) ? data as BusinessStaff[] : [];
+        const staff = items.find(item => String(item.id ?? item.userId ?? '') === String(this.id)) ?? null;
+        if (!staff) {
+          this.error.set('No se encontro el staff solicitado para este negocio.');
+          return;
+        }
+        this.staff.set(staff);
+        this.payload = {
+          fullName: staff.fullName ?? staff.name ?? '',
+          email: staff.email ?? '',
+          phone: staff.phone ?? '',
+          businessId: staff.businessId ?? this.businessId,
+          statusId: staff.statusId,
+          permissions: this.normalizePermissions(staff),
+          permissionsJson: JSON.stringify(this.normalizePermissions(staff)),
+        };
+      },
+      error: (err) => {
+        this.loading.set(false);
+        this.error.set(this.#apiErrorService.getErrorMessage(err || originalError));
+      },
+    });
   }
 
   private cleanPermissions(values: unknown[]): string[] {

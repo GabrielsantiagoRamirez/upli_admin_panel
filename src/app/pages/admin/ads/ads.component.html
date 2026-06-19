@@ -57,12 +57,12 @@
               <div class="admin-actions">
                 @if (isSuperAdmin()) {
                 <button type="button" class="small" (click)="approve(campaign)">Aprobar</button>
-                <button type="button" class="small ghost-btn" (click)="reject(campaign)">Rechazar</button>
+                <button type="button" class="small danger-btn" (click)="reject(campaign)">Rechazar</button>
                 } @else {
                 <button type="button" class="small" (click)="editCampaign(campaign)">Editar</button>
                 <button type="button" class="small ghost-btn" (click)="loadBanners(campaign)">Banners</button>
                 @if (canEdit()) {
-                <button type="button" class="small ghost-btn" (click)="deleteCampaign(campaign)">Eliminar</button>
+                <button type="button" class="small danger-btn" (click)="deleteCampaign(campaign)">Eliminar</button>
                 }
                 }
               </div>
@@ -104,7 +104,7 @@
             <td>{{ value(banner, 'placement') }}</td>
             <td>
               <button type="button" class="small" (click)="editBanner(banner)">Editar</button>
-              <button type="button" class="small ghost-btn" (click)="deleteBanner(banner)">Eliminar</button>
+              <button type="button" class="small danger-btn" (click)="deleteBanner(banner)">Eliminar</button>
             </td>
           </tr>
           }

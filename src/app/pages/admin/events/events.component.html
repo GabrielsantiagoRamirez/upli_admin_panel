@@ -62,7 +62,7 @@
           @if (canEdit()) {
           <button type="button" class="small" (click)="editEvent(event)">Editar</button>
           <button type="button" class="small" (click)="publishEvent(event?.id)">Publicar</button>
-          <button type="button" class="small ghost-btn" (click)="cancelEvent(event?.id)">Cancelar</button>
+          <button type="button" class="small danger-btn" (click)="cancelEvent(event?.id)">Cancelar</button>
           }
         </div>
       </article>
