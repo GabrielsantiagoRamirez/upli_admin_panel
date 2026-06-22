@@ -1,0 +1,58 @@
+<section class="delivery-page">
+  <header>
+    <div>
+      <p>DOMICILIOS</p>
+      <h1>Domiciliarios</h1>
+      <span>Solicitudes pendientes de aprobacion. Los aprobados y suspendidos se ocultan de esta cola.</span>
+    </div>
+    <button type="button" (click)="loadPerformance()">Rendimiento</button>
+  </header>
+
+  @if (loading()) { <div class="state">Cargando solicitudes...</div> }
+  @else if (error()) { <div class="state error">{{ error() }}</div> }
+  @else if (applications().length === 0) { <div class="state">No hay solicitudes pendientes de domiciliarios.</div> }
+  @else {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Usuario</th><th>Documento</th><th>Telefono</th><th>Vehiculo</th><th>Nacimiento</th><th>Estado</th><th>Solicitud</th><th>Acciones</th></tr></thead>
+        <tbody>
+          @for (item of applications(); track $index) {
+            <tr>
+              <td>{{ value(item, 'fullName', 'userName', 'name', 'userId') }}</td>
+              <td>{{ value(item, 'document', 'identityDocument', 'documentNumber') }}</td>
+              <td>{{ value(item, 'phone', 'phoneNumber') }}</td>
+              <td>{{ value(item, 'vehicle', 'vehicleType') }}</td>
+              <td>{{ value(item, 'birthDate') }}</td>
+              <td>{{ value(item, 'status', 'statusName') }}</td>
+              <td>{{ value(item, 'applicationDate', 'createdAt') }}</td>
+              <td class="actions">
+                <button type="button" (click)="open(item)">Detalle</button>
+                @if (isPending(item)) {
+                  <button type="button" (click)="act(item, 'approve')">Aprobar</button>
+                  <button type="button" class="danger" (click)="act(item, 'reject')">Rechazar</button>
+                  <button type="button" class="danger" (click)="act(item, 'suspend')">Suspender</button>
+                } @else {
+                  <span class="status-muted">Sin accion</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (detail()) {
+    <section class="detail">
+      <div><h2>Detalle domiciliario</h2><button type="button" (click)="detail.set(null)">Cerrar</button></div>
+      <pre>{{ detail() | json }}</pre>
+    </section>
+  }
+
+  @if (performance()) {
+    <section class="detail">
+      <div><h2>Rendimiento de domicilios</h2><button type="button" (click)="performance.set(null)">Cerrar</button></div>
+      <pre>{{ performance() | json }}</pre>
+    </section>
+  }
+</section>

@@ -1,0 +1,136 @@
+<section class="chat-page" aria-labelledby="chat-title">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">Comunicaciones</span>
+      <h1 id="chat-title">Chat</h1>
+      <p>Conversaciones operativas del negocio.</p>
+    </div>
+    <button type="button" class="secondary" (click)="loadConversations()">Actualizar</button>
+  </header>
+
+  @if (isSuperAdmin()) {
+    <form class="admin-filters" (ngSubmit)="loadConversations(1)">
+      <input name="businessId" [(ngModel)]="adminFilters.businessId" placeholder="ID negocio" />
+      <input name="userId" [(ngModel)]="adminFilters.userId" placeholder="ID usuario" />
+      <select name="status" [(ngModel)]="adminFilters.status">
+        <option value="">Todos los estados</option><option value="Open">Abierta</option><option value="Closed">Cerrada</option><option value="Archived">Archivada</option>
+      </select>
+      <select name="type" [(ngModel)]="adminFilters.type">
+        <option value="">Todos los tipos</option><option value="Business">Negocio</option><option value="Delivery">Domicilios</option><option value="Family">Familia</option><option value="Support">Soporte</option>
+      </select>
+      <button type="submit">Filtrar</button>
+    </form>
+  }
+
+  <div class="chat-layout">
+    <aside class="conversation-panel" aria-label="Conversaciones">
+      <div class="panel-heading">
+        <h2>Conversaciones</h2>
+        <span>Página {{ page() }} de {{ totalPages() }}</span>
+      </div>
+
+      @if (loadingConversations()) {
+        <div class="state">Cargando conversaciones...</div>
+      } @else if (conversationError()) {
+        <div class="state error">{{ conversationError() }}</div>
+      } @else if (conversations().length === 0) {
+        <div class="state">No hay conversaciones para este negocio.</div>
+      } @else {
+        <div class="conversation-list">
+          @for (conversation of conversations(); track conversation.id) {
+            <button
+              type="button"
+              class="conversation"
+              [class.selected]="selectedConversation()?.id === conversation.id"
+              (click)="selectConversation(conversation)"
+            >
+              <span class="conversation-topline">
+                <strong>{{ conversation.title }}</strong>
+                @if (conversation.unreadCount > 0) {
+                  <span class="unread">{{ conversation.unreadCount }}</span>
+                }
+              </span>
+              <span class="conversation-meta">{{ typeLabel(conversation.type) }} · {{ statusLabel(conversation.status) }}</span>
+              <time [attr.datetime]="conversation.lastMessageAt || null">
+                {{ conversation.lastMessageAt ? (conversation.lastMessageAt | date:'medium') : 'Sin fecha' }}
+              </time>
+            </button>
+          }
+        </div>
+      }
+
+      @if (totalPages() > 1) { <div class="pagination">
+        <button type="button" class="secondary" [disabled]="page() <= 1" (click)="loadConversations(page() - 1)">Anterior</button>
+        <button type="button" class="secondary" [disabled]="page() >= totalPages()" (click)="loadConversations(page() + 1)">Siguiente</button>
+      </div> }
+    </aside>
+
+    <section class="message-panel" aria-label="Mensajes">
+      @if (!selectedConversation()) {
+        <div class="state message-empty">Selecciona una conversación para ver sus mensajes.</div>
+      } @else {
+        <header class="message-heading">
+          <div>
+            <h2>{{ selectedConversation()?.title }}</h2>
+            <p>{{ typeLabel(selectedConversation()?.type) }} · {{ statusLabel(selectedConversation()?.status) }}</p>
+            @if (isSuperAdmin() && conversationDetail()) {
+              <p>{{ conversationDetail()?.participants?.length || 0 }} participantes</p>
+            }
+          </div>
+          <div class="actions">
+            @if (!isSuperAdmin()) {
+              <button type="button" class="secondary" (click)="markAsRead()">Marcar como leído</button>
+            }
+            @if ((canEdit() || isSuperAdmin()) && selectedConversation()?.status === 'Open') {
+              <button type="button" class="danger" (click)="closeConversation()">Cerrar conversación</button>
+            }
+          </div>
+        </header>
+
+        <div class="messages">
+          @if (loadingMessages()) {
+            <div class="state">Cargando mensajes...</div>
+          } @else if (messageError()) {
+            <div class="state error">{{ messageError() }}</div>
+          } @else if (messages().length === 0) {
+            <div class="state">Esta conversación todavía no tiene mensajes.</div>
+          } @else {
+            @for (message of messages(); track $index) {
+              @let receipt = bookingReceipt(message);
+              @if (receipt) {
+              <article class="booking-receipt">
+                <div class="receipt-title">Recibo de reserva <strong>{{ receipt.publicCode }}</strong></div>
+                <div class="receipt-grid"><span>Cliente: {{ receipt.client || '-' }}</span><span>Negocio: {{ receipt.business || '-' }}</span><span>Fecha: {{ receipt.bookingDate | date:'medium' }}</span><span>Tipo: {{ receipt.bookingType || '-' }}</span><span>Estado: {{ statusLabel(receipt.status) }}</span><span>Total: {{ receipt.total ?? '-' }} {{ receipt.currency || '' }}</span></div>
+              </article>
+              } @else {
+              <article class="message" [class.own]="message.isOwnMessage">
+                <div class="message-author">{{ roleLabel(message.senderRole) }} · Usuario {{ message.senderUserId }}</div>
+                @if (message.body) { <p>{{ message.body }}</p> }
+                @if (message.attachmentUrl) { <a [href]="message.attachmentUrl" target="_blank" rel="noopener">Ver archivo adjunto</a> }
+                <time [attr.datetime]="message.createdAt">{{ message.createdAt | date:'medium' }}</time>
+              </article>
+              }
+            }
+          }
+        </div>
+
+        @if (messageTotalPages() > 1) { <div class="message-pagination">
+          <button type="button" class="secondary" [disabled]="messagePage() <= 1" (click)="loadMessages(messagePage() - 1)">Mensajes anteriores</button>
+          <span>{{ messagePage() }} / {{ messageTotalPages() }}</span>
+          <button type="button" class="secondary" [disabled]="messagePage() >= messageTotalPages()" (click)="loadMessages(messagePage() + 1)">Mensajes siguientes</button>
+        </div> }
+
+        @if (canEdit() && !isSuperAdmin()) {
+          <form class="composer" (ngSubmit)="sendMessage()">
+            <label for="chat-message">Responder</label>
+            <div>
+              <input id="chat-message" name="chatMessage" [(ngModel)]="draftMessage" [disabled]="selectedConversation()?.status !== 'Open' || sending()" placeholder="Escribe un mensaje" />
+              <button type="submit" [disabled]="!draftMessage.trim() || selectedConversation()?.status !== 'Open' || sending()">{{ sending() ? 'Enviando...' : 'Enviar' }}</button>
+            </div>
+            @if (selectedConversation()?.status !== 'Open') { <small>Las conversaciones cerradas o archivadas no aceptan mensajes.</small> }
+          </form>
+        }
+      }
+    </section>
+  </div>
+</section>

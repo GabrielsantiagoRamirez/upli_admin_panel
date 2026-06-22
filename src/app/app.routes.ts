@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
-import { businessOwnerGuard, businessStaffGuard, superAdminGuard } from './core/admin-api/super-admin.guard';
+import { businessOwnerGuard, businessStaffGuard, staffPermissionGuard, superAdminGuard } from './core/admin-api/super-admin.guard';
 
 export const routes: Routes = [
   {
@@ -33,6 +33,13 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () =>
           import('./pages/admin/admin.component').then((m) => m.AdminComponent),
+      },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./pages/admin/notifications/notifications.component').then(
+            (m) => m.AdminNotificationsComponent
+          ),
       },
       {
         path: 'businesses',
@@ -190,6 +197,24 @@ export const routes: Routes = [
             (m) => m.AdminPaymentsComponent
           ),
       },
+      {
+        path: 'chat',
+        loadComponent: () => import('./pages/admin/chat/chat.component').then((m) => m.OwnerChatComponent),
+      },
+      {
+        path: 'delivery',
+        loadComponent: () => import('./pages/admin/delivery/delivery.component').then((m) => m.AdminDeliveryComponent),
+      },
+      {
+        path: 'non-financial',
+        loadComponent: () => import('./pages/admin/non-financial/non-financial.component').then((m) => m.NonFinancialComponent),
+      },
+      {
+        path: 'qr-scanner',
+        loadComponent: () => import('./pages/admin/qr-scanner/qr-scanner.component').then((m) => m.QrScannerComponent),
+      },
+      { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
+      { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
     ],
   },
   {
@@ -250,6 +275,29 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent),
       },
       {
+        path: 'businesses/:businessId/chat',
+        loadComponent: () => import('./pages/admin/chat/chat.component').then((m) => m.OwnerChatComponent),
+      },
+      {
+        path: 'businesses/:businessId/delivery',
+        loadComponent: () => import('./pages/admin/business-delivery/business-delivery.component').then((m) => m.BusinessDeliveryComponent),
+      },
+      {
+        path: 'businesses/:businessId/non-financial',
+        loadComponent: () => import('./pages/admin/non-financial/non-financial.component').then((m) => m.NonFinancialComponent),
+      },
+      {
+        path: 'businesses/:businessId/qr-scanner',
+        loadComponent: () => import('./pages/admin/qr-scanner/qr-scanner.component').then((m) => m.QrScannerComponent),
+      },
+      {
+        path: 'businesses/:businessId/notifications',
+        loadComponent: () =>
+          import('./pages/admin/notifications/notifications.component').then(
+            (m) => m.AdminNotificationsComponent
+          ),
+      },
+      {
         path: 'businesses/:businessId/ads',
         loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent),
       },
@@ -268,6 +316,8 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
         data: { resource: 'discounts' },
       },
+      { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
+      { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
     ],
   },
   {
@@ -280,10 +330,31 @@ export const routes: Routes = [
       ),
     children: [
       { path: '', loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent) },
+      {
+        path: 'notifications',
+        loadComponent: () =>
+          import('./pages/admin/notifications/notifications.component').then(
+            (m) => m.AdminNotificationsComponent
+          ),
+      },
       { path: 'services', loadComponent: () => import('./pages/admin/services/services.component').then((m) => m.AdminServicesComponent) },
       { path: 'events', loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent) },
       { path: 'bookings', loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent) },
       { path: 'payments', loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
+      {
+        path: 'chat',
+        canActivate: [staffPermissionGuard('chat.view', 'chat.edit')],
+        loadComponent: () => import('./pages/admin/chat/chat.component').then((m) => m.OwnerChatComponent),
+      },
+      { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
+      { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
+      { path: 'delivery', loadComponent: () => import('./pages/admin/business-delivery/business-delivery.component').then((m) => m.BusinessDeliveryComponent) },
+      { path: 'non-financial', loadComponent: () => import('./pages/admin/non-financial/non-financial.component').then((m) => m.NonFinancialComponent) },
+      {
+        path: 'qr-scanner',
+        canActivate: [staffPermissionGuard('qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate')],
+        loadComponent: () => import('./pages/admin/qr-scanner/qr-scanner.component').then((m) => m.QrScannerComponent),
+      },
       { path: 'ads', loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent) },
       { path: 'products', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'products' } },
       { path: 'promotions', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'promotions' } },

@@ -86,43 +86,11 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'appVersion' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
 
-    src/app/pages/admin/admin-layout/admin-layout.component.html:52:15:
-[37m      52 │       <span>{{ [32mappVersion[37m }}</span>
-         ╵                [32m~~~~~~~~~~[0m
-
-  Error occurs in the template of component AdminLayoutComponent.
-
-    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
-[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
-         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'environmentLabel' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/admin-layout/admin-layout.component.html:53:15:
-[37m      53 │       <span>{{ [32menvironmentLabel[37m }}</span>
-         ╵                [32m~~~~~~~~~~~~~~~~[0m
-
-  Error occurs in the template of component AdminLayoutComponent.
-
-    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
-[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
-         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'currentYear' does not exist on type 'AdminLayoutComponent'.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/admin-layout/admin-layout.component.html:54:15:
-[37m      54 │       <span>{{ [32mcurrentYear[37m }}</span>
-         ╵                [32m~~~~~~~~~~~[0m
-
-  Error occurs in the template of component AdminLayoutComponent.
-
-    src/app/pages/admin/admin-layout/admin-layout.component.ts:20:15:
-[37m      20 │   templateUrl: [32m'./admin-layout.component.html'[37m,
-         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
 [1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
@@ -132,20 +100,11 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
 
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
 [1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
@@ -155,22 +114,6 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
 [1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
 
     src/app/components/navbar/navbar.component.ts:10:24:
@@ -178,181 +121,11 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
 [1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
 
     src/app/components/navbar/navbar.component.ts:10:24:
 [37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
-
-[39m[22m
-[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/components/navbar/navbar.component.ts:10:24:
-[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
-         ╵                         [32m~~~~~~~~~~~~~~~~[0m
-
-[39m[22m
-[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:112:62:
-[37m      112 │ ...inessName || String(staff?.businessId ?? [32mthis.businessId || '-'[37m);
-          ╵                                             [32m~~~~~~~~~~~~~~~~~~~~~~[0m
-
-
-[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
-
-    src/app/pages/admin/staff-detail/staff-detail.component.ts:319:82:
-[37m      319 │ ...inessName || String(staff?.businessId ?? this.businessId [32m||[37m '-');
-          ╵                                                             [32m~~[0m
-
-  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
 
 [39m[22m
 [1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
@@ -397,3 +170,599 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./pages/admin/delivery/delivery.component"[0m
+
+    src/app/app.routes.ts:132:44:
+[37m      132 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './pages/admin/delivery/delivery.component' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:199:36:
+[37m      199 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./pages/admin/delivery/delivery.component"[0m
+
+    src/app/app.routes.ts:132:44:
+[37m      132 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './pages/admin/delivery/delivery.component' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:199:36:
+[37m      199 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCould not resolve "./pages/admin/delivery/delivery.component"[0m
+
+    src/app/app.routes.ts:132:44:
+[37m      132 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './pages/admin/delivery/delivery.component' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:199:36:
+[37m      199 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './pages/admin/delivery/delivery.component' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:199:36:
+[37m      199 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2307: Cannot find module './pages/admin/delivery/delivery.component' or its corresponding type declarations.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.routes.ts:199:36:
+[37m      199 │ ...=> import([32m'./pages/admin/delivery/delivery.component'[37m).then((m...
+          ╵              [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:200:15:
+[37m      200 │       if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return '/a...
+          ╵                [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:15:
+[37m      201 │       if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLin...
+          ╵                [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:32:
+[37m      201 │       if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLin...
+          ╵                                 [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:202:69:
+[37m      202 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:212:13:
+[37m      212 │     if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return `${pr...
+          ╵              [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:213:13:
+[37m      213 │     if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLink)...
+          ╵              [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:213:30:
+[37m      213 │     if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLink)...
+          ╵                               [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:214:67:
+[37m      214 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:222:82:
+[37m      222 │ ...tCardId], ['benefit', item.benefitId], ['reward', item.[32mrewardId[37m],
+          ╵                                                           [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:50:
+[37m      223 │ ...ouponId], ['booking', item.[32mbookingId[37m], ['ticket', item.ticketI...
+          ╵                               [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:78:
+[37m      223 │ ...', item.bookingId], ['ticket', item.[32mticketId[37m], ['qr', item.qrId],
+          ╵                                        [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:101:
+[37m      223 │ ...', item.bookingId], ['ticket', item.ticketId], ['qr', item.[32mqrId[37m],
+          ╵                                                               [32m~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:200:15:
+[37m      200 │       if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return '/a...
+          ╵                [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:15:
+[37m      201 │       if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLin...
+          ╵                [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:32:
+[37m      201 │       if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLin...
+          ╵                                 [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:202:69:
+[37m      202 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:212:13:
+[37m      212 │     if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return `${pr...
+          ╵              [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:213:13:
+[37m      213 │     if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLink)...
+          ╵              [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:213:30:
+[37m      213 │     if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLink)...
+          ╵                               [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:214:67:
+[37m      214 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:222:82:
+[37m      222 │ ...tCardId], ['benefit', item.benefitId], ['reward', item.[32mrewardId[37m],
+          ╵                                                           [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:50:
+[37m      223 │ ...ouponId], ['booking', item.[32mbookingId[37m], ['ticket', item.ticketI...
+          ╵                               [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:78:
+[37m      223 │ ...', item.bookingId], ['ticket', item.[32mticketId[37m], ['qr', item.qrId],
+          ╵                                        [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:101:
+[37m      223 │ ...', item.bookingId], ['ticket', item.ticketId], ['qr', item.[32mqrId[37m],
+          ╵                                                               [32m~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:200:15:
+[37m      200 │       if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return '/a...
+          ╵                [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:15:
+[37m      201 │       if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLin...
+          ╵                [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:201:32:
+[37m      201 │       if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLin...
+          ╵                                 [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:202:69:
+[37m      202 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:211:15:
+[37m      211 │       if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return '/s...
+          ╵                [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:212:15:
+[37m      212 │       if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLin...
+          ╵                [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:212:32:
+[37m      212 │       if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLin...
+          ╵                                 [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:213:69:
+[37m      213 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:223:13:
+[37m      223 │     if (item.[32mbookingId[37m || /bookings/.test(deepLink)) return `${pr...
+          ╵              [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:224:13:
+[37m      224 │     if (item.[32mticketId[37m || item.qrId || /tickets|qr/.test(deepLink)...
+          ╵              [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:224:30:
+[37m      224 │     if (item.ticketId || item.[32mqrId[37m || /tickets|qr/.test(deepLink)...
+          ╵                               [32m~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:225:67:
+[37m      225 │ ... || item.benefitId || item.[32mrewardId[37m || /coupons|gift|benefits|...
+          ╵                               [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'rewardId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'rewardId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:233:82:
+[37m      233 │ ...tCardId], ['benefit', item.benefitId], ['reward', item.[32mrewardId[37m],
+          ╵                                                           [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'bookingId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'bookingId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:234:50:
+[37m      234 │ ...ouponId], ['booking', item.[32mbookingId[37m], ['ticket', item.ticketI...
+          ╵                               [32m~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'ticketId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'ticketId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:234:78:
+[37m      234 │ ...', item.bookingId], ['ticket', item.[32mticketId[37m], ['qr', item.qrId],
+          ╵                                        [32m~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2339: Property 'qrId' does not exist on type 'NotificationItem | ActivityFeedItem'.
+  Property 'qrId' does not exist on type 'ActivityFeedItem'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/notifications/notifications.component.ts:234:101:
+[37m      234 │ ...', item.bookingId], ['ticket', item.ticketId], ['qr', item.[32mqrId[37m],
+          ╵                                                               [32m~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[31m×[39m Changes detected. Rebuilding... [31m[FAILED: Failed to read index HTML file "C:\Users\gabri\OneDrive\Escritorio\Ciervo Club\Front\Ciervo-front\src\index.html".][39m
+[1m[31mAn unhandled exception occurred: Failed to read index HTML file "C:\Users\gabri\OneDrive\Escritorio\Ciervo Club\Front\Ciervo-front\src\index.html".
+See "C:\Users\gabri\AppData\Local\Temp\ng-czT0Jf\angular-errors.log" for further details.[39m[22m

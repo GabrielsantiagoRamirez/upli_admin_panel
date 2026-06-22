@@ -1,0 +1,132 @@
+<section class="notifications-page">
+  <header class="page-header">
+    <div>
+      <p>NOTIFICACIONES</p>
+      <h1>Centro de actividad</h1>
+      <span>{{ unreadCount() }} sin leer · actividad y descubrimiento conectados a Cloud Run.</span>
+    </div>
+    <button type="button" (click)="markAllRead()" [disabled]="notifications().length === 0">Marcar todas leidas</button>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="activeTab() === 'center'" (click)="setTab('center')">Centro</button>
+    <button type="button" [class.active]="activeTab() === 'preferences'" (click)="setTab('preferences')">Preferencias</button>
+    <button type="button" [class.active]="activeTab() === 'activity'" (click)="setTab('activity')">Actividad</button>
+    @if (isSuperAdmin()) { <button type="button" [class.active]="activeTab() === 'dispatch'" (click)="setTab('dispatch')">Envio manual</button> }
+  </nav>
+
+  @if (loading()) { <div class="state">Procesando...</div> }
+  @if (error()) { <div class="state error">{{ error() }}</div> }
+
+  @if (activeTab() === 'center') {
+    <section class="panel">
+      @if (notifications().length === 0) {
+        <div class="state">No hay notificaciones para mostrar.</div>
+      } @else {
+        <div class="notification-list">
+          @for (item of notifications(); track item.id) {
+            <article class="notification" [class.unread]="!item.isRead">
+              <div class="notification-main">
+                <div class="line">
+                  <span class="badge">{{ item.category || 'General' }}</span>
+                  <span class="badge type">{{ item.type || '-' }}</span>
+                  @if (!item.isRead) { <span class="dot">Nuevo</span> }
+                </div>
+                <h2>{{ item.title || 'Sin titulo' }}</h2>
+                <p>{{ item.message || 'Sin mensaje adicional.' }}</p>
+                <small>{{ relatedResource(item) }}</small>
+                @if (item.deepLink) { <code>{{ item.deepLink }}</code> }
+              </div>
+              <div class="notification-actions">
+                <button type="button" class="secondary" (click)="openDeepLink(item)">Abrir</button>
+                @if (!item.isRead) { <button type="button" (click)="markRead(item)">Leida</button> }
+              </div>
+            </article>
+          }
+        </div>
+      }
+      @if (totalPages() > 1) {
+        <div class="pager"><button type="button" [disabled]="page() <= 1" (click)="loadNotifications(page()-1)">Anterior</button><span>{{ page() }} / {{ totalPages() }}</span><button type="button" [disabled]="page() >= totalPages()" (click)="loadNotifications(page()+1)">Siguiente</button></div>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'preferences') {
+    <section class="panel">
+      <div class="section-heading"><h2>Preferencias</h2><button type="button" (click)="savePreferences()">Guardar cambios</button></div>
+      @for (group of preferenceGroups(); track group.title) {
+        <section class="pref-group">
+          <h3>{{ group.title }}</h3>
+          <div class="pref-grid">
+            @for (pref of group.items; track pref.channel + pref.eventType) {
+              <button type="button" class="pref" [class.on]="pref.isEnabled" (click)="togglePreference(pref)">
+                <span>{{ pref.eventType }}</span>
+                <small>{{ pref.channel }} · {{ pref.category }}</small>
+              </button>
+            }
+          </div>
+        </section>
+      }
+      @if (ungroupedPreferences().length) {
+        <section class="pref-group">
+          <h3>Otros</h3>
+          <div class="pref-grid">
+            @for (pref of ungroupedPreferences(); track pref.channel + pref.eventType) {
+              <button type="button" class="pref" [class.on]="pref.isEnabled" (click)="togglePreference(pref)"><span>{{ pref.eventType }}</span><small>{{ pref.channel }} · {{ pref.category }}</small></button>
+            }
+          </div>
+        </section>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'activity') {
+    <section class="panel">
+      <form class="filters" (ngSubmit)="loadFeed(1)">
+        <input name="city" [(ngModel)]="filters.city" placeholder="Ciudad" />
+        <input name="countryCode" [(ngModel)]="filters.countryCode" placeholder="Pais" />
+        <input name="categoryId" [(ngModel)]="filters.categoryId" placeholder="Categoria ID" />
+        <input name="businessId" [(ngModel)]="filters.businessId" placeholder="Negocio ID" />
+        <input name="type" [(ngModel)]="filters.type" placeholder="Tipo" />
+        <input name="experienceMode" [(ngModel)]="filters.experienceMode" placeholder="Modo" />
+        <input name="kidId" [(ngModel)]="filters.kidId" placeholder="Kid ID" />
+        <button type="submit">Filtrar</button>
+      </form>
+      @if (feed().length === 0) {
+        <div class="state">Sin actividad para estos filtros.</div>
+      } @else {
+        <div class="feed-grid">
+          @for (item of feed(); track $index) {
+            <article class="feed-card">
+              <span class="badge">{{ item.category || 'Actividad' }}</span>
+              <h2>{{ item.title || item.type }}</h2>
+              <p>{{ item.message || item.businessName || 'Actividad reciente.' }}</p>
+              <small>{{ relatedResource(item) }}</small>
+              @if (item.deepLink) { <code>{{ item.deepLink }}</code> }
+              <button type="button" class="secondary" (click)="openDeepLink(item)">Abrir</button>
+            </article>
+          }
+        </div>
+      }
+      @if (feedTotalPages() > 1) {
+        <div class="pager"><button type="button" [disabled]="feedPage() <= 1" (click)="loadFeed(feedPage()-1)">Anterior</button><span>{{ feedPage() }} / {{ feedTotalPages() }}</span><button type="button" [disabled]="feedPage() >= feedTotalPages()" (click)="loadFeed(feedPage()+1)">Siguiente</button></div>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'dispatch' && isSuperAdmin()) {
+    <section class="panel dispatch">
+      <div class="section-heading"><h2>Envio manual Superadministrador</h2><span>Dueno/Personal reciben 403 en backend.</span></div>
+      <textarea [(ngModel)]="dispatchPayload" rows="8"></textarea>
+      <button type="button" (click)="dispatch()">Ejecutar envio</button>
+      @if (dispatchResult()) { <pre>{{ dispatchResult() | json }}</pre> }
+    </section>
+  }
+
+  @if (selected()) {
+    <section class="panel detail">
+      <div class="section-heading"><h2>Detalle sin ruta web</h2><button type="button" class="secondary" (click)="selected.set(null)">Cerrar</button></div>
+      <pre>{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

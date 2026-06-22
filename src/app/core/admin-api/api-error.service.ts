@@ -11,7 +11,7 @@ export class ApiErrorService {
       const payload = error.error as ApiErrorResponse | string | null;
       if (typeof payload === 'string' && payload) return payload;
       if (payload && typeof payload === 'object') {
-        return payload.message || payload.title || this.getFallbackMessage(error.status);
+        return payload.msg || payload.message || payload.title || this.getFallbackMessage(error.status);
       }
       return this.getFallbackMessage(error.status);
     }

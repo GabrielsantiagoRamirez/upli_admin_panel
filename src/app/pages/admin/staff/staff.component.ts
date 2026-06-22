@@ -31,13 +31,25 @@ export class AdminStaffComponent implements OnInit {
       { value: 'events.view', label: 'Ver' },
       { value: 'events.create', label: 'Crear' },
       { value: 'events.edit', label: 'Editar' },
+      { value: 'bookingOptions.view', label: 'Ver opciones de reserva' },
+      { value: 'bookingOptions.create', label: 'Crear opciones de reserva' },
+      { value: 'bookingOptions.edit', label: 'Editar opciones de reserva' },
+      { value: 'bookingOptions.delete', label: 'Eliminar opciones de reserva' },
     ] },
     { group: 'Reservas', items: [
       { value: 'bookings.view', label: 'Ver' },
+      { value: 'bookings.create', label: 'Crear' },
       { value: 'bookings.edit', label: 'Editar' },
+      { value: 'bookings.confirm', label: 'Confirmar' },
+      { value: 'bookings.attend', label: 'Marcar asistencia' },
+      { value: 'bookings.noShow', label: 'Marcar inasistencia' },
     ] },
     { group: 'Pagos', items: [
       { value: 'payments.view', label: 'Ver' },
+    ] },
+    { group: 'Chat', items: [
+      { value: 'chat.view', label: 'Ver' },
+      { value: 'chat.edit', label: 'Responder y cerrar' },
     ] },
     { group: 'Promociones', items: [
       { value: 'promotions.view', label: 'Ver' },
@@ -164,7 +176,7 @@ export class AdminStaffComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading.set(false);
-        this.#alertService.displaySuccess(this.selectedStaffId ? 'Staff actualizado.' : 'Staff creado/asociado.');
+        this.#alertService.displaySuccess(this.selectedStaffId ? 'Personal actualizado.' : 'Personal creado/asociado.');
         this.resetForm();
         this.loadStaff();
       },

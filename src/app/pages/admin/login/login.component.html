@@ -13,12 +13,23 @@
       <label>Email</label>
       <app-input placeHolder="Ingresa tu email" formControlName="email" />
 
-      <label>Contraseña</label>
-      <app-input
-        placeHolder="Ingresa tu contraseña"
-        formControlName="password"
-        type="password"
-      />
+      <label>Contrasena</label>
+      <div class="password-field">
+        <app-input
+          placeHolder="Ingresa tu contrasena"
+          formControlName="password"
+          [type]="showPassword ? 'text' : 'password'"
+        />
+        <button
+          type="button"
+          class="password-toggle"
+          [attr.aria-label]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+          [attr.title]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+          (click)="togglePasswordVisibility()"
+        >
+          <span class="eye-icon" [class.visible]="showPassword" aria-hidden="true"></span>
+        </button>
+      </div>
 
       <button [disabled]="form.invalid">Entrar al panel</button>
     </form>

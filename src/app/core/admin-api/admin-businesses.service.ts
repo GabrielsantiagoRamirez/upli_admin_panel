@@ -83,7 +83,7 @@ export class AdminBusinessesService {
   approveBusiness(id: number | string) {
     return this.#http.post<ApiResponse<AdminBusiness>>(
       buildApiUrl(`admin/approvals/businesses/${id}/approve`),
-      undefined
+      {}
     );
   }
 }

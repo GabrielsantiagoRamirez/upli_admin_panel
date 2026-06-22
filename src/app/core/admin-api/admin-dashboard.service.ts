@@ -30,6 +30,12 @@ export class AdminDashboardService {
     );
   }
 
+  getAdminReport(type: string) {
+    return this.#http.get<ApiResponse<Record<string, unknown>>>(
+      buildApiUrl(`admin/reports/${type}`)
+    );
+  }
+
   getActivity(businessId?: number | string, take = 10) {
     let params = this.withBusinessId(new HttpParams(), businessId);
     params = params.set('take', String(take));

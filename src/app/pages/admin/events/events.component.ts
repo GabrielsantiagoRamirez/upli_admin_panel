@@ -8,11 +8,14 @@ import { AlertService } from '../../../services/alert.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
+import { MediaItem } from '../../../core/admin-api/media.models';
+import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
 
 @Component({
   selector: 'app-admin-events',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MediaUploaderComponent, PrivateMediaDirective],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
 })
@@ -37,6 +40,7 @@ export class AdminEventsComponent implements OnInit {
   canEdit = () => !this.isStaff() || this.#sessionService.hasPermission('events.edit');
   selectedEventId = '';
   eventPayload: Record<string, unknown> = this.emptyPayload();
+  eventMedia: MediaItem | null = null;
 
   ngOnInit(): void {
     this.selectedBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#businessContext.activeBusinessId();
@@ -171,11 +175,21 @@ export class AdminEventsComponent implements OnInit {
       clubId: event['clubId'] ?? event['businessId'] ?? this.#businessContext.activeBusinessId(),
       businessId: event['businessId'] ?? event['clubId'] ?? this.#businessContext.activeBusinessId(),
     };
+    this.eventMedia = this.extractMedia(event);
   }
 
   resetForm(): void {
     this.selectedEventId = '';
     this.eventPayload = this.emptyPayload();
+    this.eventMedia = null;
+  }
+
+  mediaId(item: Record<string, unknown>): number | string | null { return this.extractMedia(item)?.id ?? null; }
+
+  private extractMedia(item: Record<string, unknown>): MediaItem | null {
+    const raw = (item['image'] ?? item['media']) as Record<string, unknown> | undefined;
+    const id = raw?.['id'] ?? item['mediaId'] ?? item['imageId'];
+    return id ? { id: id as string | number } : null;
   }
 
   publishEvent(eventId: number | string) {

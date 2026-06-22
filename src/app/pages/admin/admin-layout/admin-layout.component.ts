@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
+import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
 
 interface AdminMenuItem {
   label: string;
   path: string;
   icon: string;
   permission?: string;
+  anyPermission?: string[];
   requiresBusiness?: boolean;
 }
 
@@ -24,23 +26,32 @@ export class AdminLayoutComponent {
   #sessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
   #router = inject(Router);
+  #businesses = inject(AdminBusinessesService);
 
   sidebarOpen = false;
   currentUrl = signal(this.#router.url);
+  currentBusinessName = signal('');
+  #lastLoadedBusinessId = '';
   readonly currentYear = new Date().getFullYear();
   readonly appVersion = 'v1.0.0';
   readonly environmentLabel = 'Cloud Run';
 
   constructor() {
+    this.refreshBusinessLabel();
+    effect(() => {
+      const businessId = this.currentBusinessId();
+      if (businessId !== this.#lastLoadedBusinessId) this.refreshBusinessLabel();
+    });
     this.#router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe(event => this.currentUrl.set(event.urlAfterRedirects));
+      .subscribe(event => { this.currentUrl.set(event.urlAfterRedirects); this.refreshBusinessLabel(); });
   }
 
   menuItems = computed<AdminMenuItem[]>(() => {
     if (this.#sessionService.isSuperAdmin()) {
       return [
-        { label: 'Dashboard', path: '/admin/dashboard', icon: 'D' },
+        { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
+        { label: 'Notificaciones', path: '/admin/notifications', icon: 'N' },
         { label: 'Usuarios', path: '/admin/users', icon: 'U' },
         { label: 'Dueños de negocio', path: '/admin/business-owners', icon: 'O' },
         { label: 'Negocios', path: '/admin/businesses', icon: 'N' },
@@ -53,6 +64,11 @@ export class AdminLayoutComponent {
         { label: 'Ads', path: '/admin/ads', icon: 'R' },
         { label: 'Reservas', path: '/admin/bookings', icon: 'B' },
         { label: 'Pagos', path: '/admin/payments', icon: '$' },
+        { label: 'Chat', path: '/admin/chat', icon: 'C' },
+        { label: 'Mi perfil', path: '/admin/profile', icon: 'P' },
+        { label: 'Domiciliarios', path: '/admin/delivery', icon: 'D' },
+        { label: 'Escanear QR', path: '/admin/qr-scanner', icon: 'Q' },
+        { label: 'No financieros', path: '/admin/non-financial', icon: 'Q' },
         { label: 'Auditoría', path: '/admin/audit', icon: 'L' },
       ];
     }
@@ -60,14 +76,20 @@ export class AdminLayoutComponent {
     if (this.#sessionService.isBusinessOwner()) {
       const businessId = this.ownerBusinessId();
       return [
-        { label: 'Dashboard', path: '/owner/dashboard', icon: 'D' },
+        { label: 'Inicio', path: '/owner/dashboard', icon: 'D' },
+        { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true },
         { label: 'Mis negocios', path: '/owner/businesses', icon: 'N' },
         { label: 'Crear negocio', path: '/owner/businesses/new', icon: '+' },
-        { label: 'Staff', path: this.ownerPath(businessId, 'staff'), icon: 'T', requiresBusiness: true },
+        { label: 'Personal', path: this.ownerPath(businessId, 'staff'), icon: 'T', requiresBusiness: true },
         { label: 'Servicios', path: this.ownerPath(businessId, 'services'), icon: 'S', requiresBusiness: true },
         { label: 'Eventos', path: this.ownerPath(businessId, 'events'), icon: 'E', requiresBusiness: true },
         { label: 'Reservas', path: this.ownerPath(businessId, 'bookings'), icon: 'R', requiresBusiness: true },
         { label: 'Pagos', path: this.ownerPath(businessId, 'payments'), icon: '$', requiresBusiness: true },
+        { label: 'Chat', path: this.ownerPath(businessId, 'chat'), icon: 'C', requiresBusiness: true },
+        { label: 'Mi perfil', path: '/owner/profile', icon: 'P' },
+        { label: 'Domicilios', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true },
+        { label: 'Escanear QR', path: this.ownerPath(businessId, 'qr-scanner'), icon: 'Q', requiresBusiness: true },
+        { label: 'No financieros', path: this.ownerPath(businessId, 'non-financial'), icon: 'Q', requiresBusiness: true },
         { label: 'Promociones', path: this.ownerPath(businessId, 'promotions'), icon: 'M', requiresBusiness: true },
         { label: 'Descuentos', path: this.ownerPath(businessId, 'discounts'), icon: '%', requiresBusiness: true },
         { label: 'Productos', path: this.ownerPath(businessId, 'products'), icon: 'P', requiresBusiness: true },
@@ -78,16 +100,25 @@ export class AdminLayoutComponent {
     if (this.#sessionService.isBusinessStaff()) {
       const items: AdminMenuItem[] = [
         { label: 'Inicio', path: '/staff', icon: 'D' },
+        { label: 'Notificaciones', path: '/staff/notifications', icon: 'N' },
         { label: 'Servicios', path: '/staff/services', icon: 'S', permission: 'services.view' },
         { label: 'Eventos', path: '/staff/events', icon: 'E', permission: 'events.view' },
         { label: 'Reservas', path: '/staff/bookings', icon: 'R', permission: 'bookings.view' },
         { label: 'Pagos', path: '/staff/payments', icon: '$', permission: 'payments.view' },
+        { label: 'Chat', path: '/staff/chat', icon: 'C', anyPermission: ['chat.view', 'chat.edit'] },
+        { label: 'Mi perfil', path: '/staff/profile', icon: 'P' },
+        { label: 'Domicilios', path: '/staff/delivery', icon: 'D' },
+        { label: 'Escanear QR', path: '/staff/qr-scanner', icon: 'Q', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'] },
+        { label: 'No financieros', path: '/staff/non-financial', icon: 'Q' },
         { label: 'Promociones', path: '/staff/promotions', icon: 'M', permission: 'promotions.view' },
         { label: 'Descuentos', path: '/staff/discounts', icon: '%', permission: 'discounts.view' },
         { label: 'Productos', path: '/staff/products', icon: 'P', permission: 'products.view' },
         { label: 'Ads', path: '/staff/ads', icon: 'A', permission: 'ads.view' },
       ];
-      return items.filter(item => !item.permission || this.#sessionService.hasPermission(item.permission));
+      return items.filter(item =>
+        (!item.permission || this.#sessionService.hasPermission(item.permission)) &&
+        (!item.anyPermission || item.anyPermission.some(permission => this.#sessionService.hasPermission(permission)))
+      );
     }
 
     return [];
@@ -97,6 +128,19 @@ export class AdminLayoutComponent {
   hasNoStaffModules = () => this.#sessionService.isBusinessStaff() && this.menuItems().length <= 1;
   isBusinessOwner = () => this.#sessionService.isBusinessOwner();
   hasOwnerBusiness = () => !!this.ownerBusinessId();
+  currentBusinessId = () => this.#sessionService.isBusinessStaff() ? this.#sessionService.getBusinessId() : this.ownerBusinessId();
+  shouldShowBusinessContext = () => this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff();
+  roleLabel = () => this.#sessionService.isBusinessStaff() ? 'Personal' : this.#sessionService.isBusinessOwner() ? 'Dueno' : 'Superadministrador';
+  businessContextTitle = () => this.currentBusinessId()
+    ? `${this.currentBusinessName() || 'Negocio'} #${this.currentBusinessId()}`
+    : this.#sessionService.isBusinessStaff()
+      ? 'Personal sin negocio asignado'
+      : 'Selecciona un negocio';
+  businessContextMessage = () => this.currentBusinessId()
+    ? 'Todas las acciones operativas se aplican a este negocio.'
+    : this.#sessionService.isBusinessStaff()
+      ? 'Esta cuenta staff no puede operar hasta tener un negocio asignado.'
+      : 'Elige un negocio en Mis negocios para activar productos, servicios, eventos, reservas, staff y demas modulos.';
   isDisabled = (item: AdminMenuItem) => this.#sessionService.isBusinessOwner() && !!item.requiresBusiness && !this.hasOwnerBusiness();
 
   toggleSidebar() {
@@ -122,5 +166,16 @@ export class AdminLayoutComponent {
     return fromUrl && fromUrl !== 'new'
       ? fromUrl
       : this.#businessContext.activeBusinessId() || this.#sessionService.getBusinessId();
+  }
+
+  private refreshBusinessLabel(): void {
+    if (this.#sessionService.isSuperAdmin()) { this.currentBusinessName.set(''); return; }
+    const businessId = this.currentBusinessId();
+    this.#lastLoadedBusinessId = businessId;
+    if (!businessId) { this.currentBusinessName.set(''); return; }
+    this.#businesses.getBusinessById(businessId).subscribe({
+      next: response => { const business = response.value ?? response.data; this.currentBusinessName.set(String(business?.name ?? '')); },
+      error: () => this.currentBusinessName.set(''),
+    });
   }
 }

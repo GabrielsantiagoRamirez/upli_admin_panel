@@ -87,6 +87,66 @@ button {
   font-size: 1.12rem;
 }
 
+.password-field {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ciervo-gold);
+  box-shadow: none;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  border-color: var(--ciervo-border-gold);
+  background: rgba(228, 190, 91, 0.12);
+}
+
+.eye-icon {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 70% 70% 70% 70% / 95% 95% 95% 95%;
+}
+
+.eye-icon::before {
+  content: '';
+  position: absolute;
+  inset: 3px 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.eye-icon::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 5px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-32deg);
+  transform-origin: center;
+}
+
+.eye-icon.visible::after {
+  display: none;
+}
+
 :host ::ng-deep .auth-card app-input,
 :host ::ng-deep .auth-card .inputBox {
   display: block;
@@ -103,6 +163,10 @@ button {
   font-size: 1.22rem;
   line-height: 1.2;
   border-radius: 12px;
+}
+
+:host ::ng-deep .password-field .inputBox input {
+  padding-right: 4.25rem;
 }
 
 :host ::ng-deep .auth-card .inputPlaceholder {

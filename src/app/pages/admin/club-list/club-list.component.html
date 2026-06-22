@@ -271,6 +271,24 @@
     </fieldset>
 
     @if (selectedBusiness && isSuperAdmin()) {
+    @if (selectedBusinessId) {
+    <div class="form-section">
+      <h4>Media del negocio</h4>
+      <div class="editor-grid">
+        <app-media-uploader label="Logo" target="business-logo" [entityId]="selectedBusinessId" [media]="logoMedia" (mediaChange)="logoMedia = $event" />
+        <app-media-uploader label="Cover / portada" target="business-cover" [entityId]="selectedBusinessId" [media]="coverMedia" (mediaChange)="coverMedia = $event" />
+        <app-media-uploader label="Agregar a galeria" target="business-gallery" [entityId]="selectedBusinessId" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="addGalleryMedia($event)" />
+      </div>
+      @if (galleryMedia.length) {
+      <div class="editor-grid">
+        @for (image of galleryMedia; track image.id) {
+          <app-media-uploader label="Imagen de galeria" target="business-gallery" [entityId]="selectedBusinessId" [media]="image" [allowPrimary]="true" [allowOrder]="true" />
+        }
+      </div>
+      }
+    </div>
+    }
+
     <div class="form-section">
       <h4>Estado administrativo</h4>
       <div class="readonly-summary">
@@ -386,7 +404,7 @@
       </div>
       @if (!isSuperAdmin()) {
       <div class="business-actions owner-module-actions">
-        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'staff')">Staff</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'staff')">Personal</button>
         <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'services')">Servicios</button>
         <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'events')">Eventos</button>
         <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'bookings')">Reservas</button>

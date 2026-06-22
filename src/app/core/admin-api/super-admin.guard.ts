@@ -40,3 +40,17 @@ export const businessStaffGuard: CanActivateFn = () => {
   if (sessionService.isBusinessOwner()) return router.createUrlTree(['/owner/dashboard']);
   return router.createUrlTree(['/login']);
 };
+
+export const staffPermissionGuard = (...permissions: string[]): CanActivateFn => () => {
+  const sessionService = inject(AdminSessionService);
+  const router = inject(Router);
+
+  if (sessionService.isBusinessStaff() && permissions.some(permission => sessionService.hasPermission(permission))) {
+    return true;
+  }
+
+  if (sessionService.isBusinessStaff()) return router.createUrlTree(['/staff']);
+  if (sessionService.isSuperAdmin()) return router.createUrlTree(['/admin/dashboard']);
+  if (sessionService.isBusinessOwner()) return router.createUrlTree(['/owner/dashboard']);
+  return router.createUrlTree(['/login']);
+};

@@ -1,0 +1,192 @@
+<section class="nf-page">
+  <header class="page-header">
+    <div>
+      <p>MODULOS NO FINANCIEROS</p>
+      <h1>Operaciones avanzadas</h1>
+      <span>Conecta y prueba contratos reales del backend sin data inventada.</span>
+    </div>
+    <button type="button" class="secondary" (click)="loadDefault()" [disabled]="loading()">Actualizar</button>
+  </header>
+
+  <nav class="tabs" aria-label="Modulos">
+    @for (tab of tabs(); track tab.key) {
+      <button type="button" [class.active]="activeTab() === tab.key" (click)="setTab(tab.key)">{{ tab.label }}</button>
+    }
+  </nav>
+
+  <section class="workspace">
+    <aside class="controls">
+      @if (activeTab() === 'reports') {
+        <label>Tipo de reporte
+          <select [(ngModel)]="reportType">
+            <option value="overview">Resumen</option>
+            <option value="growth">Crecimiento</option>
+            <option value="events">Eventos</option>
+            <option value="bookings">Reservas</option>
+            <option value="businesses">Negocios</option>
+            <option value="delivery">Domicilios</option>
+            <option value="rewards">Recompensas</option>
+          </select>
+        </label>
+        <button type="button" (click)="execute('report')">Consultar reporte</button>
+      }
+
+      @if (activeTab() === 'kyc') {
+        @if (isSuperAdmin()) {
+          <label>KYC ID <input [(ngModel)]="userId" placeholder="1" /></label>
+          <label>Motivo <input [(ngModel)]="reason" placeholder="Motivo de rechazo" /></label>
+          <div class="button-row"><button type="button" (click)="execute('kyc.approve')">Aprobar</button><button type="button" class="danger" (click)="execute('kyc.reject')">Rechazar</button></div>
+        } @else {
+          <button type="button" (click)="setExample({ documentType: 'CC', documentNumber: '123456789', subjectRole: 'Client' })">Ejemplo KYC</button>
+          <button type="button" (click)="execute('kyc.submit')">Enviar KYC</button>
+        }
+      }
+
+      @if (activeTab() === 'fraud') {
+        <label>Usuario ID <input [(ngModel)]="userId" /></label>
+        <label>Alerta ID <input [(ngModel)]="alertId" /></label>
+        <label>Motivo <input [(ngModel)]="reason" /></label>
+        <button type="button" (click)="execute('fraud.score')">Ver score</button>
+        <button type="button" (click)="execute('fraud.resolve')">Resolver alerta</button>
+        <button type="button" class="danger" (click)="execute('fraud.block')">Bloquear riesgo</button>
+        <button type="button" (click)="execute('fraud.unblock')">Desbloquear</button>
+      }
+
+      @if (activeTab() === 'qr') {
+        <label>QR ID <input [(ngModel)]="qrId" /></label>
+        <button type="button" (click)="setExample({ type: 'Generic', referenceId: 'SMOKE', expiresAt: null })">Ejemplo generar</button>
+        <button type="button" (click)="execute('qr.generate')">Generar</button>
+        <button type="button" (click)="execute('qr.validate')">Validar</button>
+        <button type="button" (click)="execute('qr.redeem')">Redimir</button>
+        <button type="button" (click)="execute('qr.get')">Buscar por ID</button>
+      }
+
+      @if (activeTab() === 'events') {
+        <label>Evento ID <input [(ngModel)]="eventId" /></label>
+        <label>Ticket ID <input [(ngModel)]="ticketId" /></label>
+        <button type="button" (click)="setExample({ clientUserId: 9, holderName: 'Prueba' })">Ejemplo entrada</button>
+        <button type="button" (click)="execute('tickets.list')">Listar</button>
+        <button type="button" (click)="execute('tickets.create')">Crear</button>
+        <button type="button" (click)="execute('tickets.capacity')">Capacidad</button>
+        <button type="button" (click)="execute('tickets.validateQr')">Validar QR</button>
+        <button type="button" (click)="execute('tickets.checkin')">Registrar entrada</button>
+        <button type="button" class="danger" (click)="execute('tickets.cancel')">Cancelar</button>
+      }
+
+      @if (activeTab() === 'giftCards') {
+        <label>Tarjeta regalo ID <input [(ngModel)]="giftCardId" /></label>
+        <button type="button" (click)="setExample({ recipientUserId: 9, amount: 50000, message: 'Regalo Ciervo' })">Ejemplo tarjeta regalo</button>
+        <button type="button" (click)="execute('gift.create')">Crear</button>
+        <button type="button" (click)="execute('gift.detail')">Detalle</button>
+        <button type="button" (click)="execute('gift.resend')">Reenviar PIN</button>
+        <button type="button" (click)="execute('gift.validate')">Validar</button>
+        <button type="button" (click)="execute('gift.redeem')">Redimir</button>
+        <button type="button" (click)="execute('gift.history')">Historial</button>
+      }
+
+      @if (activeTab() === 'branches') {
+        <label>Negocio ID <input [(ngModel)]="businessId" /></label>
+        <button type="button" (click)="setExample({ name: 'Sucursal principal', address: 'Direccion', city: 'Bogota' })">Ejemplo sucursal</button>
+        <button type="button" (click)="execute('branch.create')">Crear sucursal</button>
+        <button type="button" (click)="execute('benefit.list')">Listar beneficios</button>
+        <button type="button" (click)="setExample({ title: 'Beneficio smoke', description: 'Descuento no financiero', value: '10%' })">Ejemplo beneficio</button>
+        <button type="button" (click)="execute('benefit.create')">Crear beneficio</button>
+      }
+
+      @if (activeTab() === 'rewards') {
+        <label>Recompensa ID <input [(ngModel)]="rewardId" /></label>
+        <button type="button" (click)="setExample({ name: 'Recompensa smoke', pointsCost: 100, stock: 10 })">Ejemplo recompensa</button>
+        <button type="button" (click)="execute('reward.create')">Crear</button>
+        <button type="button" (click)="execute('reward.update')">Editar</button>
+        <button type="button" class="danger" (click)="execute('reward.delete')">Eliminar</button>
+        <button type="button" (click)="execute('reward.redeem')">Redimir</button>
+        <button type="button" (click)="execute('reward.points')">Puntos</button>
+        <button type="button" (click)="execute('reward.addPoints')">Sumar puntos</button>
+        <button type="button" (click)="execute('reward.history')">Historial</button>
+      }
+
+      @if (activeTab() === 'coupons') {
+        <label>Cupon ID <input [(ngModel)]="couponId" /></label>
+        <button type="button" (click)="setExample({ code: 'SMOKE10', title: 'Smoke 10', discountValue: 10 })">Ejemplo cupon</button>
+        <button type="button" (click)="execute('coupon.create')">Crear</button>
+        <button type="button" (click)="execute('coupon.redeem')">Redimir</button>
+      }
+
+      @if (activeTab() === 'adsAnalytics') {
+        <label>Anuncio ID <input [(ngModel)]="adId" /></label>
+        <label>Negocio ID <input [(ngModel)]="businessId" /></label>
+        <button type="button" (click)="execute('ads.ad')">Campaña</button>
+        <button type="button" (click)="execute('ads.business')">Negocio</button>
+        @if (isSuperAdmin()) { <button type="button" (click)="execute('ads.admin')">Global</button> }
+      }
+
+      @if (activeTab() === 'notifications') {
+        <label>Notificacion ID <input [(ngModel)]="notificationId" /></label>
+        <button type="button" (click)="setExample({ emailEnabled: true, pushEnabled: true, smsEnabled: false })">Ejemplo preferencias</button>
+        <button type="button" (click)="execute('notifications.preferences')">Preferencias</button>
+        <button type="button" (click)="execute('notifications.save')">Guardar preferencias</button>
+        @if (isSuperAdmin()) {
+          <button type="button" (click)="execute('notifications.list')">Centro</button>
+          <button type="button" (click)="execute('notifications.read')">Marcar leida</button>
+          <button type="button" (click)="execute('notifications.readAll')">Marcar todas leidas</button>
+          <button type="button" (click)="execute('notifications.templates')">Plantillas admin</button>
+          <button type="button" (click)="setExample({ key: 'QR_REDEEMED', subject: 'QR redimido', body: 'Tu QR fue redimido correctamente.' })">Ejemplo plantilla</button>
+          <button type="button" (click)="execute('notifications.templateCreate')">Crear plantilla</button>
+        }
+      }
+
+      @if (activeTab() === 'transport') {
+        <button type="button" (click)="setExample({ alias: 'Tarjeta smoke', city: 'Bogota' })">Ejemplo tarjeta</button>
+        <button type="button" (click)="execute('transport.create')">Crear tarjeta</button>
+        <button type="button" (click)="execute('transport.validate')">Validar pasaje</button>
+        <button type="button" (click)="execute('transport.discounts')">Descuentos</button>
+      }
+
+      @if (activeTab() === 'moderation') {
+        <label>Item ID <input [(ngModel)]="moderationItemId" /></label>
+        <label>Motivo <input [(ngModel)]="reason" /></label>
+        <button type="button" (click)="execute('moderation.approve')">Aprobar</button>
+        <button type="button" class="danger" (click)="execute('moderation.reject')">Rechazar</button>
+      }
+
+      <label class="payload">Payload JSON
+        <textarea [(ngModel)]="jsonPayload" rows="10"></textarea>
+      </label>
+
+      <div class="chat-tools">
+        <label>Conversacion <input [(ngModel)]="conversationId" /></label>
+        <label>Busqueda <input [(ngModel)]="query" /></label>
+        <button type="button" (click)="execute('chat.search')">Buscar chat</button>
+        @if (isSuperAdmin()) {
+          <label>Mensaje ID <input [(ngModel)]="messageId" /></label>
+          <button type="button" (click)="execute('chat.moderate')">Moderar mensaje</button>
+        }
+      </div>
+    </aside>
+
+    <main class="results">
+      @if (loading()) { <div class="state">Consultando backend...</div> }
+      @if (error()) { <div class="state error">{{ error() }}</div> }
+
+      @if (items().length > 0) {
+        <div class="table-wrap">
+          <table>
+            <thead><tr>@for (key of keys(items()[0]); track key) { <th>{{ key }}</th> }</tr></thead>
+            <tbody>
+              @for (item of items(); track $index) {
+                <tr>@for (key of keys(items()[0]); track key) { <td>{{ valueText(item[key]) }}</td> }</tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else if (!loading() && !error()) {
+        <div class="state">Sin registros para mostrar.</div>
+      }
+
+      <section class="raw">
+        <h2>Respuesta backend</h2>
+        <pre>{{ result() | json }}</pre>
+      </section>
+    </main>
+  </section>
+</section>

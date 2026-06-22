@@ -1,6 +1,6 @@
 <section class="module-page">
   <header class="admin-card">
-    <p class="module-kicker">EVENTS</p>
+    <p class="module-kicker">EVENTOS</p>
     <h1>Eventos</h1>
     <p>Panel para publicaciones, control y calendarizacion de eventos.</p>
   </header>
@@ -9,7 +9,7 @@
     <h3>Eventos por negocio</h3>
     @if (isSuperAdmin()) {
     <div class="filters">
-      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
+      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="Negocio ID" />
       <button type="button" (click)="loadEvents()">Cargar eventos</button>
     </div>
     } @else {
@@ -30,6 +30,8 @@
       <input type="text" [(ngModel)]="eventPayload['description']" placeholder="Descripcion" />
       <input type="datetime-local" [(ngModel)]="eventPayload['startDate']" />
       <input type="datetime-local" [(ngModel)]="eventPayload['endDate']" />
+      <app-media-uploader label="Imagen del evento" target="event" [entityId]="selectedEventId" [media]="eventMedia" (mediaChange)="eventMedia = $event" />
+      @if (!selectedEventId) { <small>Guarda el evento para habilitar la subida de imagen.</small> }
       <div class="actions">
         <button type="button" (click)="saveEvent()">
           {{ selectedEventId ? 'Guardar cambios' : 'Crear evento' }}
@@ -53,6 +55,7 @@
       @for (event of events(); track event?.id ?? $index) {
       <article class="event-item">
         <div>
+          @if (mediaId(event)) { <img [appPrivateMedia]="mediaId(event)" alt="Imagen del evento" class="media-thumbnail" /> }
           <h4>{{ event?.title || ('Evento #' + (event?.id || $index)) }}</h4>
           <p>{{ event?.description || '-' }}</p>
           <small>{{ event?.startDate || event?.startsAt || '-' }} - {{ event?.endDate || event?.endsAt || '-' }}</small>

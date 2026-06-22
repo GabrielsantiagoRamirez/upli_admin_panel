@@ -41,13 +41,35 @@ export class AdminStaffDetailComponent implements OnInit {
       { value: 'events.view', label: 'Ver' },
       { value: 'events.create', label: 'Crear' },
       { value: 'events.edit', label: 'Editar' },
+      { value: 'bookingOptions.view', label: 'Ver opciones de reserva' },
+      { value: 'bookingOptions.create', label: 'Crear opciones de reserva' },
+      { value: 'bookingOptions.edit', label: 'Editar opciones de reserva' },
+      { value: 'bookingOptions.delete', label: 'Eliminar opciones de reserva' },
     ] },
     { group: 'Reservas', items: [
       { value: 'bookings.view', label: 'Ver' },
+      { value: 'bookings.create', label: 'Crear' },
       { value: 'bookings.edit', label: 'Editar' },
+      { value: 'bookings.confirm', label: 'Confirmar' },
+      { value: 'bookings.attend', label: 'Marcar asistencia' },
+      { value: 'bookings.noShow', label: 'Marcar inasistencia' },
     ] },
     { group: 'Pagos', items: [
       { value: 'payments.view', label: 'Ver' },
+    ] },
+    { group: 'Chat', items: [
+      { value: 'chat.view', label: 'Ver' },
+      { value: 'chat.edit', label: 'Responder y cerrar' },
+    ] },
+    { group: 'Operacion QR / Scanner', items: [
+      { value: 'qr.scan', label: 'Escanear QR' },
+      { value: 'qr.validate', label: 'Validar QR' },
+      { value: 'qr.redeem', label: 'Redimir QR' },
+      { value: 'events.checkin', label: 'Registrar entrada eventos' },
+      { value: 'tickets.validate', label: 'Validar tickets' },
+      { value: 'benefits.redeem', label: 'Redimir beneficios' },
+      { value: 'giftcards.redeem', label: 'Redimir gift cards' },
+      { value: 'bookings.validate', label: 'Validar reservas' },
     ] },
     { group: 'Promociones', items: [
       { value: 'promotions.view', label: 'Ver' },
@@ -127,7 +149,7 @@ export class AdminStaffDetailComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.loading.set(false);
-        this.#alertService.displaySuccess('Staff actualizado.');
+        this.#alertService.displaySuccess('Personal actualizado.');
         this.loadStaff();
       },
       error: (err) => {

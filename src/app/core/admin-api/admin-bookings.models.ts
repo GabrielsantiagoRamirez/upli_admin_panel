@@ -1,9 +1,37 @@
+export type BookingStatus = 'Pending' | 'Confirmed' | 'Rejected' | 'Cancelled' | 'Attended' | 'NoShow';
+export type BookingType = 'General' | 'Ticket' | 'Table' | 'Box' | 'Service' | 'SpecialService';
+export type BookingOptionType = 'General' | 'Ticket' | 'Table' | 'Box' | 'SpecialService';
+
 export interface AdminBooking {
-  id?: number | string;
-  status?: string | number;
+  id: number | string;
+  publicCode: string;
+  clientUserId?: number;
+  clientName?: string;
+  businessId: number;
+  businessName?: string;
+  conversationId?: number | null;
+  eventId?: number | null;
+  eventBookingOptionId?: number | null;
+  serviceId?: number | null;
+  promotionId?: number | null;
+  bookingType: BookingType;
+  bookingDate: string;
+  peopleCount: number;
+  notes?: string | null;
+  totalAmount?: number | null;
+  currency: string;
+  status: BookingStatus;
   [key: string]: unknown;
 }
 
-export interface UpdateBookingStatusRequest {
-  [key: string]: unknown;
+export interface BookingFilters { code?: string; client?: string; phone?: string; status?: string; date?: string; }
+export interface BookingStateRequest { reason?: string; }
+export interface CreateBookingRequest {
+  clientUserId: number; conversationId?: number | null; eventId?: number | null;
+  eventBookingOptionId?: number | null; serviceId?: number | null; promotionId?: number | null;
+  paymentIntentId?: number | null; bookingType: BookingType; bookingDate: string;
+  peopleCount: number; notes?: string | null; totalAmount?: number | null; currency: string;
 }
+export interface ResolvedClient { userId?: number; clientUserId?: number; name?: string; fullName?: string; email?: string; phone?: string; ciervoCode?: string; [key: string]: unknown; }
+export interface BookingOption { id?: number; eventId?: number; type: BookingOptionType; name: string; capacity: number; availableQuantity: number; price: number; currency: string; startsAt?: string | null; endsAt?: string | null; isActive: boolean; }
+export type CreateBookingOptionRequest = Omit<BookingOption, 'id' | 'eventId'>;

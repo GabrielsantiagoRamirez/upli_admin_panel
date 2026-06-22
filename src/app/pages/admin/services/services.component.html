@@ -1,6 +1,6 @@
 <section class="module-page">
   <header class="admin-card">
-    <p class="module-kicker">SERVICES</p>
+    <p class="module-kicker">SERVICIOS</p>
     <h1>Servicios</h1>
     <p>Configuracion y control del catalogo de servicios premium.</p>
   </header>
@@ -9,7 +9,7 @@
     <h3>Servicios por negocio</h3>
     @if (isSuperAdmin()) {
     <div class="filters">
-      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="businessId" />
+      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="Negocio ID" />
       <button type="button" (click)="loadServices()">Cargar servicios</button>
     </div>
     } @else {

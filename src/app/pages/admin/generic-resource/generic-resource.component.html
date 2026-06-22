@@ -22,26 +22,26 @@
       <input type="text" [(ngModel)]="payload['name']" placeholder="Nombre producto" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
       <label class="field-stack">
-        <span>Categoría de producto *</span>
+        <span>Categoria de producto *</span>
         <select [(ngModel)]="payload['productCategoryId']" [disabled]="productCategoryLoading() || productCategories().length === 0">
-          <option [ngValue]="null">Seleccionar categoría</option>
+          <option [ngValue]="null">Seleccionar categoria</option>
           @for (category of productCategories(); track category.id) {
           <option [ngValue]="category.id">{{ category.name }}</option>
           }
         </select>
       </label>
-      @if (productCategoryLoading()) {
-      <small class="admin-empty-state">Cargando categorías de producto...</small>
-      } @else if (productCategoryError()) {
-      <small class="admin-empty-state">{{ productCategoryError() }}</small>
-      } @else if (productLegacyCategory()) {
-      <small class="admin-empty-state">Categoría legacy: {{ productLegacyCategory() }}</small>
+      <small class="admin-empty-state">{{ productCategoryHint() }}</small>
+      @if (productLegacyCategory()) {
+      <small class="admin-empty-state">Categoria legacy: {{ productLegacyCategory() }}</small>
       }
       <input type="number" [(ngModel)]="payload['price']" placeholder="Precio" />
       <input type="text" [(ngModel)]="payload['currency']" placeholder="Moneda" />
       <input type="number" [(ngModel)]="payload['stockQuantity']" placeholder="Stock" />
       <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAvailable']" /><span>Disponible</span></label>
       <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAgeRestricted']" /><span>Restriccion edad</span></label>
+      <app-media-uploader label="Imagen principal del producto" target="product" [entityId]="selectedItemId" [media]="selectedMedia" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="selectedMedia = $event" />
+      <app-media-uploader label="Agregar a galeria" target="product-gallery" [entityId]="selectedItemId" [allowPrimary]="true" [allowOrder]="true" />
+      @if (!selectedItemId) { <small>Guarda el producto para habilitar sus imagenes.</small> }
       } @else if (resource() === 'promotions') {
       <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo promocion" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
@@ -50,6 +50,8 @@
       <input type="date" [(ngModel)]="payload['startsAt']" />
       <input type="date" [(ngModel)]="payload['endsAt']" />
       <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isHighlighted']" /><span>Destacada</span></label>
+      <app-media-uploader label="Imagen de la promocion" target="promotion" [entityId]="selectedItemId" [media]="selectedMedia" (mediaChange)="selectedMedia = $event" />
+      @if (!selectedItemId) { <small>Guarda la promocion para habilitar la subida de imagen.</small> }
       } @else if (resource() === 'discounts') {
       <input type="text" [(ngModel)]="payload['title']" placeholder="Titulo descuento" />
       <input type="text" [(ngModel)]="payload['description']" placeholder="Descripcion" />
@@ -100,6 +102,7 @@
                 {{ badgeLabel(value(item, column.keys), column.type) }}
               </span>
               } @else {
+              @if ($first && mediaId(item)) { <img [appPrivateMedia]="mediaId(item)" alt="Imagen" style="width:56px;height:42px;object-fit:cover;border-radius:6px;margin-right:.4rem" /> }
               {{ value(item, column.keys) }}
               }
             </td>

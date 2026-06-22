@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { buildApiUrl } from '../../../core/admin-api/api-url.util';
@@ -12,7 +14,11 @@ import { AlertService } from '../../../services/alert.service';
 import { AdminCatalogService } from '../../../core/admin-api/admin-catalog.service';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
 import { ProductCategoryService } from '../../../services/product-category.service';
+import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
+import { MediaItem } from '../../../core/admin-api/media.models';
 import { ProductCategory } from '../../../interfaces/product-category';
+import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
+import { AdminDeliveryService } from '../../../core/admin-api/admin-delivery.service';
 
 type ResourceKind = 'approvals' | 'products' | 'promotions' | 'discounts';
 
@@ -88,7 +94,7 @@ const CONFIG: Record<ResourceKind, ResourceConfig> = {
 @Component({
   selector: 'app-admin-generic-resource',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, MediaUploaderComponent, PrivateMediaDirective],
   templateUrl: './generic-resource.component.html',
   styleUrl: './generic-resource.component.scss',
 })
@@ -102,6 +108,7 @@ export class AdminGenericResourceComponent implements OnInit {
   #catalogService = inject(AdminCatalogService);
   #businessesService = inject(AdminBusinessesService);
   #productCategoryService = inject(ProductCategoryService);
+  #deliveryService = inject(AdminDeliveryService);
 
   loading = signal(false);
   error = signal('');
@@ -111,8 +118,10 @@ export class AdminGenericResourceComponent implements OnInit {
   productCategories = signal<ProductCategory[]>([]);
   productCategoryLoading = signal(false);
   productCategoryError = signal('');
+  activeBusinessCategoryId = signal<number | null>(null);
   selectedItemId = '';
   payload: Record<string, unknown> = {};
+  selectedMedia: MediaItem | null = null;
 
   resource = computed(() => (this.#route.snapshot.data['resource'] ?? 'products') as ResourceKind);
   config = computed(() => CONFIG[this.resource()]);
@@ -125,7 +134,7 @@ export class AdminGenericResourceComponent implements OnInit {
   };
   canCreate = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.create`);
   canEdit = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.edit`);
-  approvalTabs = ['businesses', 'services', 'events', 'products', 'promotions', 'discounts', 'ads'];
+  approvalTabs = ['businesses', 'services', 'events', 'products', 'promotions', 'discounts', 'ads', 'delivery'];
 
   ngOnInit(): void {
     const routeBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? '';
@@ -171,7 +180,7 @@ export class AdminGenericResourceComponent implements OnInit {
   }
 
   currentApprovalItems(): Record<string, unknown>[] {
-    return this.pending()[this.activeTab()] ?? [];
+    return (this.pending()[this.activeTab()] ?? []).filter(item => this.isPendingApproval(item));
   }
 
   approve(item: Record<string, unknown>): void {
@@ -226,6 +235,7 @@ export class AdminGenericResourceComponent implements OnInit {
   }
 
   save(): void {
+    if (this.resource() === 'products' && !this.ensureProductCategorySelected()) return;
     if (this.selectedItemId) {
       this.update();
       return;
@@ -291,8 +301,11 @@ export class AdminGenericResourceComponent implements OnInit {
       statusId: item['statusId'] ?? 1,
       isActive: item['isActive'] ?? true,
     };
+    this.selectedMedia = this.extractMedia(item);
     this.loadProductCategoriesForActiveBusiness();
   }
+
+  mediaId(item: Record<string, unknown>): number | string | null { return this.extractMedia(item)?.id ?? null; }
 
   resetForm(): void {
     this.selectedItemId = '';
@@ -317,7 +330,16 @@ export class AdminGenericResourceComponent implements OnInit {
       statusId: 1,
       isActive: true,
     };
+    this.selectedMedia = null;
     this.loadProductCategoriesForActiveBusiness();
+  }
+
+  productCategoryHint(): string {
+    if (this.productCategoryLoading()) return 'Cargando subcategorias del negocio...';
+    if (this.productCategoryError()) return this.productCategoryError();
+    if (!this.activeBusinessCategoryId()) return 'Selecciona un negocio con categoria principal para cargar subcategorias.';
+    if (this.productCategories().length === 0) return `No hay subcategorias configuradas para la categoria principal #${this.activeBusinessCategoryId()}. Backend debe sembrar al menos "Otro".`;
+    return 'Selecciona la subcategoria real que enviara el producto al backend.';
   }
 
   productLegacyCategory(): string {
@@ -335,13 +357,14 @@ export class AdminGenericResourceComponent implements OnInit {
     this.error.set('');
     this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/approvals/pending')).subscribe({
       next: (response) => {
-        this.loading.set(false);
         if (response.status === false || response.success === false) {
+          this.loading.set(false);
           this.error.set(response.message ?? response.msg ?? 'No hay datos para mostrar.');
           return;
         }
         const value = (response.value ?? response.data ?? {}) as Record<string, unknown>;
-        this.pending.set(Object.fromEntries(this.approvalTabs.map(tab => [tab, Array.isArray(value[tab]) ? value[tab] : []])) as Record<string, Record<string, unknown>[]>);
+        const pending = Object.fromEntries(this.approvalTabs.map(tab => [tab, Array.isArray(value[tab]) ? (value[tab] as Record<string, unknown>[]).filter(item => this.isPendingApproval(item)) : []])) as Record<string, Record<string, unknown>[]>;
+        this.loadApprovalFallbacks(pending);
       },
       error: (err) => {
         this.loading.set(false);
@@ -353,6 +376,30 @@ export class AdminGenericResourceComponent implements OnInit {
   private runApprovalAction(type: string, id: string | number, action: 'approve' | 'reject' | 'suspend', reason?: string): void {
     this.loading.set(true);
     const body = reason ? { reason } : {};
+    if (type === 'delivery') {
+      const request$ = action === 'approve'
+        ? this.#deliveryService.approve(id)
+        : action === 'reject'
+          ? this.#deliveryService.reject(id)
+          : this.#deliveryService.suspend(id);
+      request$.subscribe({
+        next: (response) => {
+          this.loading.set(false);
+          if (response.status === false || response.success === false) {
+            this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo completar la accion.');
+            return;
+          }
+          this.#alertService.displaySuccess('Accion registrada por el backend.');
+          this.pending.update(current => ({ ...current, delivery: (current['delivery'] ?? []).filter(item => String(this.itemId(item)) !== String(id)) }));
+          this.load();
+        },
+        error: (err) => {
+          this.loading.set(false);
+          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+        },
+      });
+      return;
+    }
     this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/approvals/${type}/${id}/${action}`), body).subscribe({
       next: (response) => {
         this.loading.set(false);
@@ -361,6 +408,7 @@ export class AdminGenericResourceComponent implements OnInit {
           return;
         }
         this.#alertService.displaySuccess('Accion registrada por el backend.');
+        this.pending.update(current => ({ ...current, [type]: (current[type] ?? []).filter(item => String(this.itemId(item)) !== String(id)) }));
         this.load();
       },
       error: (err) => {
@@ -465,6 +513,41 @@ export class AdminGenericResourceComponent implements OnInit {
     return (item['id'] ?? item['campaignId']) as string | number;
   }
 
+  private loadApprovalFallbacks(pending: Record<string, Record<string, unknown>[]>): void {
+    const fallbackTabs = ['services', 'events', 'products', 'promotions', 'discounts', 'ads'];
+    const requests = Object.fromEntries(fallbackTabs.map(tab => [
+      tab,
+      this.#http.get<ApiResponse<unknown>>(buildApiUrl(`admin/${tab}`)).pipe(catchError(() => of(null))),
+    ]));
+
+    forkJoin({
+      lists: forkJoin(requests),
+      delivery: this.#deliveryService.getApplications().pipe(catchError(() => of(null))),
+    }).subscribe({
+      next: ({ lists, delivery }) => {
+        for (const tab of fallbackTabs) {
+          if ((pending[tab] ?? []).length > 0) continue;
+          pending[tab] = this.extractArray((lists as Record<string, ApiResponse<unknown> | null>)[tab]).filter(item => this.isPendingApproval(item));
+        }
+        const deliveryValue = delivery ? (delivery.value ?? delivery.data) : null;
+        pending['delivery'] = this.extractArray({ value: deliveryValue }).filter(item => String(item['status'] ?? item['statusName'] ?? '').toLowerCase() === 'pendingapproval');
+        this.pending.set(pending);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.pending.set(pending);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  private isPendingApproval(item: Record<string, unknown>): boolean {
+    const approval = item['approvalStatus'] ?? item['approvalStatusName'] ?? item['status'] ?? item['statusName'];
+    if (approval === undefined || approval === null || approval === '') return true;
+    const normalized = String(approval).toLowerCase();
+    return approval === 1 || normalized === '1' || normalized === 'pendingapproval' || normalized.includes('pendiente');
+  }
+
   private loadProductCategoriesForActiveBusiness(): void {
     if (this.resource() !== 'products' || this.isSuperAdmin()) return;
     const businessId = this.#businessContext.activeBusinessId();
@@ -472,10 +555,12 @@ export class AdminGenericResourceComponent implements OnInit {
 
     this.productCategoryLoading.set(true);
     this.productCategoryError.set('');
+    this.activeBusinessCategoryId.set(null);
     this.#businessesService.getBusinessById(businessId).subscribe({
       next: (response) => {
         const business = (response.value ?? response.data ?? response) as Record<string, unknown>;
-        const businessCategoryId = this.numericOrNull(business['category'] ?? business['businessCategoryId'] ?? business['categoryId']);
+        const businessCategoryId = this.businessCategoryId(business);
+        this.activeBusinessCategoryId.set(businessCategoryId);
         if (!businessCategoryId) {
           this.productCategoryLoading.set(false);
           this.productCategories.set([]);
@@ -486,6 +571,9 @@ export class AdminGenericResourceComponent implements OnInit {
           next: (categories) => {
             this.productCategoryLoading.set(false);
             this.productCategories.set(categories);
+            if (!categories.length) {
+              this.productCategoryError.set(`La categoria principal #${businessCategoryId} no tiene subcategorias sembradas.`);
+            }
           },
           error: (err) => {
             this.productCategoryLoading.set(false);
@@ -508,6 +596,36 @@ export class AdminGenericResourceComponent implements OnInit {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
   }
 
+  private ensureProductCategorySelected(): boolean {
+    if (this.productCategoryLoading()) {
+      this.#alertService.displayError('Espera a que terminen de cargar las subcategorias.');
+      return false;
+    }
+    if (this.productCategories().length === 0) {
+      this.#alertService.displayError(this.productCategoryHint());
+      return false;
+    }
+    const productCategoryId = this.numericOrNull(this.payload['productCategoryId']);
+    if (!productCategoryId) {
+      this.#alertService.displayError('Selecciona una subcategoria de producto.');
+      return false;
+    }
+    const exists = this.productCategories().some(category => Number(category.id) === productCategoryId);
+    if (!exists) {
+      this.#alertService.displayError('La subcategoria seleccionada no pertenece al catalogo del negocio.');
+      return false;
+    }
+    return true;
+  }
+
+  private businessCategoryId(business: Record<string, unknown>): number | null {
+    const category = business['category'] ?? business['businessCategory'];
+    const nestedId = category && typeof category === 'object'
+      ? (category as Record<string, unknown>)['id'] ?? (category as Record<string, unknown>)['categoryId']
+      : category;
+    return this.numericOrNull(business['businessCategoryId'] ?? business['categoryId'] ?? nestedId);
+  }
+
   private extractArray(response: ApiResponse<unknown> | null): Record<string, unknown>[] {
     const data = response?.value ?? response?.data ?? [];
     if (Array.isArray(data)) return data as Record<string, unknown>[];
@@ -515,5 +633,11 @@ export class AdminGenericResourceComponent implements OnInit {
       return (data as { items: Record<string, unknown>[] }).items;
     }
     return [];
+  }
+
+  private extractMedia(item: Record<string, unknown>): MediaItem | null {
+    const raw = (item['image'] ?? item['media']) as Record<string, unknown> | undefined;
+    const id = raw?.['id'] ?? item['mediaId'] ?? item['imageId'];
+    return id ? { id: id as string | number } : null;
   }
 }

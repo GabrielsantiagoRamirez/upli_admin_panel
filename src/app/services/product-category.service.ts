@@ -23,8 +23,20 @@ export class ProductCategoryService {
       ? response
       : response.value ?? response.data ?? [];
 
-    return value
+    const items = Array.isArray(value)
+      ? value
+      : value && typeof value === 'object' && Array.isArray((value as { items?: ProductCategory[] }).items)
+        ? (value as { items: ProductCategory[] }).items
+        : [];
+
+    return items
       .filter((item): item is ProductCategory => Boolean(item?.id))
-      .filter((item) => item.active !== false);
+      .filter((item) => item.active !== false)
+      .sort((left, right) => {
+        const leftOther = left.code === 'otro' || left.name?.toLowerCase() === 'otro';
+        const rightOther = right.code === 'otro' || right.name?.toLowerCase() === 'otro';
+        if (leftOther !== rightOther) return leftOther ? 1 : -1;
+        return left.name.localeCompare(right.name, 'es');
+      });
   }
 }

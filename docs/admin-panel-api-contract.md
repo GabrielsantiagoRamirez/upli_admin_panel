@@ -1094,3 +1094,34 @@ No existen todavia como listos:
 - Tratar `status=false` como error funcional aunque el HTTP sea `200`.
 - Tratar `401` como sesion expirada o token ausente.
 - Tratar `403` como negocio no autorizado.
+## Chat de negocios
+
+El dueño puede consultar y operar todas las conversaciones asociadas a sus negocios. El Staff
+solo puede operar conversaciones del `businessId` incluido en su sesion y segun sus permisos:
+
+| Permiso | Operacion autorizada |
+| --- | --- |
+| `chat.view` | Listar y consultar conversaciones y mensajes |
+| `chat.edit` | Enviar mensajes y cerrar conversaciones |
+
+Rutas disponibles:
+
+```text
+GET  /api/businesses/{businessId}/chat/conversations?page=1&pageSize=30
+GET  /api/businesses/{businessId}/chat/conversations/{conversationId}/messages?page=1&pageSize=50
+POST /api/businesses/{businessId}/chat/conversations/{conversationId}/messages
+POST /api/businesses/{businessId}/chat/conversations/{conversationId}/read
+POST /api/businesses/{businessId}/chat/conversations/{conversationId}/close
+```
+
+Reglas obligatorias de autorizacion del backend:
+
+1. Resolver la identidad, rol, `businessId` y permisos desde el token; nunca aceptar esos datos
+   como prueba de autorizacion desde el body o headers personalizados.
+2. Para Staff, comprobar que el `businessId` de la ruta coincide con el negocio asignado en la
+   relacion activa de Staff. Tambien comprobar que la conversacion pertenece a ese negocio.
+3. Exigir `chat.view` para consultar y `chat.edit` para responder o cerrar.
+4. Para Dueño, comprobar que es propietario del negocio de la ruta antes de dar acceso completo.
+5. Responder `403 Forbidden` ante negocio ajeno o permiso insuficiente y `404 Not Found` cuando
+   la conversacion no exista. No devolver datos parciales de conversaciones no autorizadas.
+6. Registrar en auditoria respuestas y cierres con usuario, negocio, conversacion y fecha.

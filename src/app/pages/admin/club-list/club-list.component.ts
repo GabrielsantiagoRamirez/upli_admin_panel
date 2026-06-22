@@ -17,6 +17,8 @@ import { BusinessPayload } from '../../../core/admin-api/admin-business.models';
 import { LOCATIONS } from '../../../shared/data/locations/locations.data';
 import { CountryLocation } from '../../../shared/data/locations/locations.models';
 import { BusinessCategoryService } from '../../../services/business-category.service';
+import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
+import { MediaItem } from '../../../core/admin-api/media.models';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -44,7 +46,7 @@ interface GeocodeResult {
 
 @Component({
   selector: 'app-club-list',
-  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent],
   templateUrl: './club-list.component.html',
   styleUrl: './club-list.component.scss'
 })
@@ -72,6 +74,9 @@ export class ClubListComponent implements OnInit {
   selectedBusinessId = '';
   selectedBusiness?: Club;
   selectedDocumentFile?: File;
+  logoMedia: MediaItem | null = null;
+  coverMedia: MediaItem | null = null;
+  galleryMedia: MediaItem[] = [];
   submitted = false;
   citySearch = '';
   filterCitySearch = '';
@@ -351,6 +356,11 @@ export class ClubListComponent implements OnInit {
       this.#businessContext.setSelectedBusinessId(this.selectedBusinessId);
     }
     this.selectedDocumentFile = undefined;
+    const source = club as unknown as Record<string, unknown>;
+    this.logoMedia = this.toMedia(source['logo'] ?? source['logoMedia'], source['logoId'], source['logoUrl']);
+    this.coverMedia = this.toMedia(source['cover'] ?? source['coverMedia'], source['coverId'], source['coverUrl']);
+    const gallery = source['gallery'] ?? source['media'];
+    this.galleryMedia = Array.isArray(gallery) ? gallery.map(item => this.toMedia(item)).filter((item): item is MediaItem => !!item) : [];
     this.submitted = false;
     this.businessPayload = {
       id: normalized.id,
@@ -388,6 +398,9 @@ export class ClubListComponent implements OnInit {
     this.mapMessage = '';
     this.syncMapFromPayload();
     this.selectedDocumentFile = undefined;
+    this.logoMedia = null;
+    this.coverMedia = null;
+    this.galleryMedia = [];
     this.submitted = false;
   }
 
@@ -569,6 +582,17 @@ export class ClubListComponent implements OnInit {
   private isBusinessPayloadValid(): boolean {
     return ['name', 'address', 'country', 'state', 'city', 'statusId']
       .every(field => this.isFieldValid(field as BusinessField));
+  }
+
+  addGalleryMedia(item: MediaItem | null): void {
+    if (!item) return;
+    this.galleryMedia = [...this.galleryMedia.filter(current => current.id !== item.id), item];
+  }
+
+  private toMedia(value: unknown, fallbackId?: unknown, fallbackUrl?: unknown): MediaItem | null {
+    const raw = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+    const id = raw['id'] ?? fallbackId;
+    return id ? { id: id as string | number, isPrimary: raw['isPrimary'] === true, order: Number(raw['order'] ?? 0) } : null;
   }
 
   private isFieldValid(field: BusinessField): boolean {

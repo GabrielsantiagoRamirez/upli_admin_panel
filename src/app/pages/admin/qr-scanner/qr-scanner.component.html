@@ -1,0 +1,117 @@
+<section class="scanner-page">
+  <header class="page-header">
+    <div>
+      <p>PERSONAL / DUENO</p>
+      <h1>Escanear QR</h1>
+      <span>Valida y redime reservas, entradas, tarjetas regalo, cupones, recompensas y beneficios.</span>
+    </div>
+    <button type="button" class="secondary" (click)="loadHistory()">Historial</button>
+  </header>
+
+  @if (!hasScannerPermission()) {
+    <section class="state error">Sin permiso: tu cuenta de personal no tiene permisos de lector QR.</section>
+  }
+
+  <section class="scanner-grid">
+    <article class="panel camera-panel">
+      <div class="panel-heading">
+        <h2>Camara</h2>
+        <span>{{ canUseCamera ? 'Disponible' : 'Entrada manual' }}</span>
+      </div>
+      <div class="video-box" [class.active]="cameraActive()">
+        <video #video muted playsinline></video>
+        @if (!cameraActive()) { <div class="video-placeholder">QR</div> }
+      </div>
+      @if (cameraError()) { <p class="inline-error">{{ cameraError() }}</p> }
+      <div class="button-row">
+        <button type="button" (click)="startCamera()" [disabled]="cameraActive() || !hasScannerPermission()">Activar camara</button>
+        <button type="button" class="secondary" (click)="stopCamera()" [disabled]="!cameraActive()">Detener</button>
+      </div>
+    </article>
+
+    <article class="panel manual-panel">
+      <div class="panel-heading">
+        <h2>Entrada manual</h2>
+        <span>Codigo, token o publicCode</span>
+      </div>
+      <label>Codigo QR
+        <textarea [(ngModel)]="code" rows="5" placeholder="Pega aqui el token/publicCode del QR"></textarea>
+      </label>
+      <label>Modo de redencion
+        <select [(ngModel)]="mode">
+          <option value="qr">QR universal</option>
+          <option value="eventCheckin">Registro de entrada a evento</option>
+          <option value="ticketValidate">Validar entrada de evento</option>
+        </select>
+      </label>
+      @if (mode !== 'qr') {
+        <label>Evento ID
+          <input [(ngModel)]="eventId" placeholder="123" />
+        </label>
+      }
+      <div class="button-row">
+        <button type="button" (click)="validateManual()" [disabled]="loading() || !hasScannerPermission()">Validar</button>
+        <button type="button" class="redeem" (click)="redeem()" [disabled]="loading() || !canRedeem()">Redimir / registrar entrada</button>
+      </div>
+    </article>
+  </section>
+
+  @if (loading()) { <section class="state">Consultando backend...</section> }
+  @if (error()) { <section class="state error">{{ error() }}</section> }
+
+  <section class="result-grid">
+    <article class="panel result" [class.ok]="status() === 'Active'" [class.warn]="status() === 'Expired' || status() === 'Already used' || status() === 'Used'" [class.bad]="status() === 'Invalid' || status() === 'Cancelled' || status() === 'No permission'">
+      <div class="panel-heading">
+        <h2>Resultado</h2>
+        <span class="status-pill">{{ statusLabel() }}</span>
+      </div>
+      @if (validation()) {
+        <dl>
+          <div><dt>Tipo</dt><dd>{{ field('type', 'qrType', 'ownerType') }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ field('status', 'qrStatus', 'state') }}</dd></div>
+          <div><dt>Recurso</dt><dd>{{ field('title', 'name', 'resourceName', 'ownerName') }}</dd></div>
+          <div><dt>Dueno / cliente</dt><dd>{{ field('ownerName', 'clientName', 'holderName', 'userName') }}</dd></div>
+          <div><dt>Expiracion</dt><dd>{{ field('expiresAt', 'expirationDate', 'expiresOn') }}</dd></div>
+          <div><dt>Puede redimir</dt><dd>{{ canRedeem() ? 'Si' : 'No' }}</dd></div>
+        </dl>
+      } @else {
+        <div class="empty">Escanea o pega un codigo para validar.</div>
+      }
+    </article>
+
+    <article class="panel raw">
+      <div class="panel-heading">
+        <h2>Respuesta cruda</h2>
+        <span>validacion / redencion</span>
+      </div>
+      <pre>{{ { validate: validation(), redeem: redeemResult() } | json }}</pre>
+    </article>
+  </section>
+
+  <section class="panel history">
+    <div class="panel-heading">
+      <h2>Ultimos escaneos</h2>
+      <span>{{ scans().length }} registros</span>
+    </div>
+    @if (!scans().length) {
+      <div class="empty">Sin historial disponible o endpoint no expuesto para este perfil.</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Recurso</th><th>Personal</th></tr></thead>
+          <tbody>
+            @for (scan of scans(); track $index) {
+              <tr>
+                <td>{{ scanValue(scan, 'scannedAt', 'createdAt') }}</td>
+                <td>{{ scanValue(scan, 'qrType', 'type') }}</td>
+                <td>{{ scanValue(scan, 'result', 'status') }}</td>
+                <td>{{ scanValue(scan, 'resourceName', 'title', 'ownerId') }}</td>
+                <td>{{ scanValue(scan, 'staffName', 'staffId', 'staffUserId') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

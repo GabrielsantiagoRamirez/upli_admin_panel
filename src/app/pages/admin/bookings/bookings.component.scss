@@ -57,6 +57,10 @@ td {
   background: transparent;
   color: var(--ciervo-gold-soft);
 }
+.form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.8rem; margin:1rem 0; }
+.form-grid label { display:grid; gap:.35rem; }
+.form-grid .wide { grid-column:1/-1; }
+.link-btn { width:auto; padding:0; background:transparent; color:var(--ciervo-gold-soft); text-decoration:underline; }
 
 @media (max-width: 640px) {
   .filters input,

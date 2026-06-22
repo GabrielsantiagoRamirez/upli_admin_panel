@@ -163,14 +163,14 @@ export class AdminUsersComponent implements OnInit {
     const roleId = Number(user.roleId);
     const businessRoleId = Number(user.businessRoleId ?? user.rolId);
     const accountKind = String(user.accountKind ?? '');
-    if (roleId === this.platformAdminRoleId || accountKind === 'PlatformAdmin') return 'SuperAdmin';
+    if (roleId === this.platformAdminRoleId || accountKind === 'PlatformAdmin') return 'Superadministrador';
     if (
       accountKind === 'BusinessOwner' ||
       accountKind === 'BusinessUser' ||
       roleId === this.businessOwnerRoleId ||
       businessRoleId === this.businessOwnerRoleId
     ) return 'Dueño';
-    if (accountKind === 'BusinessStaff' || roleId === this.businessStaffRoleId || businessRoleId === this.businessStaffRoleId) return 'Staff';
+    if (accountKind === 'BusinessStaff' || roleId === this.businessStaffRoleId || businessRoleId === this.businessStaffRoleId) return 'Personal';
     return 'Usuario';
   }
 

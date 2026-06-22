@@ -1,32 +1,28 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { ApiResponse } from './api-response.models';
-import {
-  AdminBooking,
-  UpdateBookingStatusRequest,
-} from './admin-bookings.models';
+import { AdminBooking, BookingFilters, BookingOption, BookingStateRequest, CreateBookingOptionRequest, CreateBookingRequest, ResolvedClient } from './admin-bookings.models';
 import { buildApiUrl } from './api-url.util';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AdminBookingsService {
   #http = inject(HttpClient);
 
-  getGlobalBookings() {
-    return this.#http.get<ApiResponse<AdminBooking[]>>(buildApiUrl('admin/bookings'));
+  getBookings(businessId: number | string, filters: BookingFilters = {}) {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== '') params = params.set(key, value); });
+    return this.#http.get<ApiResponse<AdminBooking[]>>(buildApiUrl(`businesses/${businessId}/bookings`), { params });
   }
-
-  getBookingsByBusiness(businessId: number | string) {
-    return this.#http.get<ApiResponse<AdminBooking[]>>(
-      buildApiUrl(`bookings/by-business/${businessId}`)
-    );
+  getByCode(publicCode: string) { return this.#http.get<ApiResponse<AdminBooking>>(buildApiUrl(`bookings/by-code/${encodeURIComponent(publicCode.trim())}`)); }
+  resolveClient(businessId: number | string, ciervoCode: string) {
+    return this.#http.get<ApiResponse<ResolvedClient>>(buildApiUrl(`businesses/${businessId}/clients/resolve`), { params: { ciervoCode } });
   }
-
-  updateBookingStatus(id: number | string, payload: UpdateBookingStatusRequest) {
-    return this.#http.put<ApiResponse<AdminBooking>>(
-      buildApiUrl(`bookings/${id}/status`),
-      payload
-    );
+  create(businessId: number | string, payload: CreateBookingRequest) { return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings`), payload); }
+  transition(businessId: number | string, bookingId: number | string, action: 'confirm'|'reject'|'cancel'|'attend'|'no-show', payload: BookingStateRequest = {}) {
+    return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings/${bookingId}/${action}`), payload);
+  }
+  getBookingOptions(eventId: number | string) { return this.#http.get<ApiResponse<BookingOption[]>>(buildApiUrl(`events/${eventId}/booking-options`)); }
+  createBookingOption(businessId: number | string, eventId: number | string, payload: CreateBookingOptionRequest) {
+    return this.#http.post<ApiResponse<BookingOption>>(buildApiUrl(`businesses/${businessId}/events/${eventId}/booking-options`), payload);
   }
 }

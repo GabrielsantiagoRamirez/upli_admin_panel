@@ -62,6 +62,35 @@
     <div class="admin-empty-state">{{ error() }}</div>
   </section>
   }
+  <section class="admin-card">
+    <div class="section-heading">
+      <div>
+        <h3>Reportes ejecutivos</h3>
+        <p>KPIs conectados a /api/admin/reports/*.</p>
+      </div>
+      <button type="button" (click)="loadDashboardData()">Actualizar</button>
+    </div>
+    @if (executiveReports().length === 0) {
+      <div class="admin-empty-state">Sin reportes disponibles actualmente.</div>
+    } @else {
+      <div class="reports-grid">
+        @for (report of executiveReports(); track report.type) {
+          <article class="report-card">
+            <h4>{{ reportTitle(report.type) }}</h4>
+            @if (reportEntries(report.data).length === 0) {
+              <div class="admin-empty-state compact">Sin datos.</div>
+            } @else {
+              <dl>
+                @for (entry of reportEntries(report.data); track entry[0]) {
+                  <div><dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd></div>
+                }
+              </dl>
+            }
+          </article>
+        }
+      </div>
+    }
+  </section>
   <section class="extra-grid">
     <article class="admin-card">
       <h3>Últimos dueños registrados</h3>
@@ -76,7 +105,7 @@
       }
     </article>
     <article class="admin-card">
-      <h3>Staff creado por dueños</h3>
+      <h3>Personal creado por duenos</h3>
       @if (recentStaff().length === 0) {
       <div class="admin-empty-state">Sin datos actualmente.</div>
       } @else {

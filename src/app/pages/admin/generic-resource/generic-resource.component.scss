@@ -34,6 +34,15 @@
   font-weight: 600;
 }
 
+.media-contract-note {
+  display: block;
+  border: 1px dashed var(--ciervo-border-gold);
+  border-radius: var(--ciervo-radius-sm);
+  background: rgba(212, 175, 55, 0.06);
+  color: var(--ciervo-gold-soft);
+  padding: 0.7rem 0.85rem;
+}
+
 .badge-visible,
 .badge-active,
 .badge-approval-2 {

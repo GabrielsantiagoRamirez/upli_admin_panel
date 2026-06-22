@@ -27,9 +27,9 @@
     <p class="sidebar-message">Selecciona un negocio para activar los modulos operativos.</p>
     }
     @if (hasNoStaffBusiness()) {
-    <p class="sidebar-message">Tu sesion no tiene negocio asignado. Contacta al dueño.</p>
+    <p class="sidebar-message">Tu sesion no tiene negocio asignado. Contacta al dueno.</p>
     } @else if (hasNoStaffModules()) {
-    <p class="sidebar-message">No tienes modulos asignados. Solicita permisos al dueño del negocio.</p>
+    <p class="sidebar-message">No tienes modulos asignados. Solicita permisos al dueno del negocio.</p>
     }
   </aside>
 
@@ -40,10 +40,27 @@
         <div>
           <span class="eyebrow">CIERVO</span>
           <h1>Administracion premium</h1>
+          @if (currentBusinessId()) {
+          <p class="business-context">Negocio activo: {{ currentBusinessName() || 'Negocio' }} #{{ currentBusinessId() }}</p>
+          }
         </div>
       </div>
       <button class="logout-btn" type="button" (click)="logout()">Cerrar sesion</button>
     </header>
+
+    @if (shouldShowBusinessContext()) {
+    <section class="business-context-bar" [class.missing]="!currentBusinessId()">
+      <div>
+        <span>{{ roleLabel() }}</span>
+        <strong>{{ businessContextTitle() }}</strong>
+      </div>
+      <p>{{ businessContextMessage() }}</p>
+      @if (isBusinessOwner()) {
+      <a routerLink="/owner/businesses">Cambiar negocio</a>
+      }
+    </section>
+    }
+
     <main class="content-area">
       <router-outlet />
     </main>

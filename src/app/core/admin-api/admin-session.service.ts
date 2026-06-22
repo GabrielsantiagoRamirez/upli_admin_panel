@@ -80,13 +80,13 @@ export class AdminSessionService {
   isSuperAdmin(): boolean {
     const session = this.getSession();
     const accountKind = String(session?.accountKind ?? '').toLowerCase();
-    return accountKind === 'platformadmin';
+    return accountKind === 'platformadmin' || accountKind === 'superadmin' || String(session?.roleName ?? session?.role ?? '').toLowerCase() === 'superadmin';
   }
 
   isBusinessOwner(): boolean {
     const session = this.getSession();
     const accountKind = String(session?.accountKind ?? '').toLowerCase();
-    return accountKind === 'businessowner' && Number(session?.businessRoleId) === 1;
+    return (accountKind === 'businessowner' || accountKind === 'owner') && Number(session?.businessRoleId ?? session?.roleId) === 1;
   }
 
   isBusinessStaff(): boolean {

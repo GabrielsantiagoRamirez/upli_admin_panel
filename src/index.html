@@ -1,15 +1,94 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Client</title>
+  <title>CIERVO</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Bares, restaurantes, discotecas y clubes de todo el mundo. Encuentra el lugar perfecto para tu próxima salida.">
+  <meta name="description" content="Bares, restaurantes, discotecas y clubes de todo el mundo. Encuentra el lugar perfecto para tu proxima salida.">
   <link rel="icon" type="image/x-icon" href="logo.png">
+  <link rel="preload" as="image" href="/logo.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    html,
+    body {
+      background: #000;
+    }
+
+    .initial-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 45%, rgba(212, 175, 55, 0.16), transparent 30rem), #000;
+      color: #f5d77a;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .initial-splash__inner {
+      display: grid;
+      justify-items: center;
+      gap: 0.85rem;
+      width: min(520px, calc(100vw - 2rem));
+    }
+
+    .initial-splash__logo {
+      width: min(340px, 72vw);
+      aspect-ratio: 1;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 0 46px rgba(212, 175, 55, 0.2), 0 0 110px rgba(212, 175, 55, 0.12);
+      animation: initial-logo-pulse 1.8s ease-in-out infinite;
+    }
+
+    .initial-splash__logo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+
+    .initial-splash__line {
+      width: min(260px, 58vw);
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #d4af37, #f5d77a, #d4af37, transparent);
+      animation: initial-line-glow 1.6s ease-in-out infinite;
+    }
+
+    .initial-splash p {
+      margin: 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    @keyframes initial-logo-pulse {
+      0%, 100% { transform: scale(0.985); filter: brightness(0.94); }
+      50% { transform: scale(1.015); filter: brightness(1.08); }
+    }
+
+    @keyframes initial-line-glow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+  </style>
 </head>
 <body>
-  <app-root></app-root>
+  <app-root>
+    <div class="initial-splash" role="status" aria-label="Cargando CIERVO">
+      <div class="initial-splash__inner">
+        <div class="initial-splash__logo">
+          <img src="/logo.png" alt="CIERVO">
+        </div>
+        <span class="initial-splash__line" aria-hidden="true"></span>
+        <p>Cargando CIERVO</p>
+      </div>
+    </div>
+  </app-root>
 </body>
 </html>

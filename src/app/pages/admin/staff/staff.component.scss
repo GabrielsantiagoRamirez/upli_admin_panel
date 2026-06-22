@@ -77,13 +77,16 @@
 }
 
 .permission-chip {
-  min-height: 38px;
-  border-radius: 999px;
+  min-height: 36px;
+  border-radius: 8px;
   border: 1px solid rgba(240, 200, 84, 0.42);
   background: transparent;
   color: var(--ciervo-text-muted);
-  padding: 0 0.9rem;
+  padding: 0.45rem 0.85rem;
   font-weight: 700;
+  flex: 0 0 auto;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .permission-chip.selected {
@@ -98,7 +101,7 @@
 }
 
 .selected-permissions span {
-  border-radius: 999px;
+  border-radius: 7px;
   background: rgba(240, 200, 84, 0.12);
   color: var(--ciervo-gold-soft);
   padding: 0.25rem 0.65rem;

@@ -1,10 +1,10 @@
 <section class="module-page">
   <header class="admin-card">
-    <p class="module-kicker">STAFF</p>
-    <h1>Personal/Staff</h1>
+    <p class="module-kicker">PERSONAL</p>
+    <h1>Personal</h1>
     <p>
       @if (isSuperAdmin()) {
-      Consulta el personal creado por los dueños. La creacion y edicion de staff pertenece al Dueño.
+      Consulta el personal creado por los duenos. La creacion y edicion de personal pertenece al dueno.
       } @else {
       Gestiona el personal asociado a tu negocio y sus permisos basicos.
       }
@@ -33,7 +33,7 @@
 
   @if (canManageStaff()) {
   <section class="admin-card">
-    <h3>{{ selectedStaffId ? 'Editar staff' : 'Crear/asociar staff' }}</h3>
+    <h3>{{ selectedStaffId ? 'Editar personal' : 'Crear/asociar personal' }}</h3>
     <div class="admin-form-grid">
       <input type="text" [(ngModel)]="payload.fullName" placeholder="Nombre completo" />
       <input type="email" [(ngModel)]="payload.email" placeholder="Email" />
@@ -87,7 +87,7 @@
 
   <section class="admin-card">
     @if (loading()) {
-    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando staff...</p></div>
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando personal...</p></div>
     } @else if (error()) {
     <div class="admin-empty-state">{{ error() }}</div>
     } @else if (staff().length === 0) {

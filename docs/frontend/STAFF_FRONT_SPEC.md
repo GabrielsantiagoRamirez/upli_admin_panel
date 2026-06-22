@@ -16,6 +16,7 @@ Las rutas deben construirse con el `businessId` del login.
 /staff/discounts
 /staff/products
 /staff/ads
+/staff/chat
 ```
 
 ## Modulos visibles
@@ -31,6 +32,7 @@ promotions.view    -> mostrar Promociones
 discounts.view     -> mostrar Descuentos
 products.view      -> mostrar Productos
 ads.view           -> mostrar Ads
+chat.view/chat.edit -> mostrar Chat
 ```
 
 Si el Staff no tiene ningun permiso visible, mostrar:

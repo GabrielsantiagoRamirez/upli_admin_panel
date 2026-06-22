@@ -32,6 +32,7 @@ export class AdminComponent implements OnInit {
   recentStaff = signal<unknown[]>([]);
   businessesWithoutOwner = signal<unknown[]>([]);
   recentAuditLogs = signal<unknown[]>([]);
+  executiveReports = signal<Array<{ type: string; data: Record<string, unknown> | null }>>([]);
 
   metrics = computed(() => {
     const summary = this.summary();
@@ -43,7 +44,7 @@ export class AdminComponent implements OnInit {
         ['Negocios pendientes', this.metricNumber('pendingBusinesses', 'businessesPending', 'negociosPendientes')],
         ['Dueños creados', this.metricNumber('totalOwners', 'ownersTotal', 'totalDuenos')],
         ['Dueños activos', this.metricNumber('activeOwners', 'ownersActive', 'duenosActivos')],
-        ['Staff creado', this.metricNumber('totalStaff', 'staffTotal', 'totalStaff')],
+        ['Personal creado', this.metricNumber('totalStaff', 'staffTotal', 'totalStaff')],
         ['Usuarios clientes', this.metricNumber('totalClients', 'clientsTotal', 'totalUsers', 'totalUsuarios')],
         ['Negocios sin dueño', this.metricNumber('businessesWithoutOwnerCount') || this.businessesWithoutOwner().length],
       ];
@@ -57,10 +58,10 @@ export class AdminComponent implements OnInit {
   businessId = () => this.#sessionService.getBusinessId();
   permissions = () => this.#sessionService.getPermissions();
   dashboardTitle = () => this.isSuperAdmin()
-    ? 'Dashboard Administrativo'
+    ? 'Panel administrativo'
     : this.isBusinessOwner()
-      ? 'Dashboard del dueño'
-      : 'Inicio Staff';
+      ? 'Panel del dueno'
+      : 'Inicio del personal';
   dashboardDescription = () => this.isSuperAdmin()
     ? 'Vista general del estado operacional y comercial de la plataforma.'
     : this.isBusinessOwner()
@@ -130,30 +131,31 @@ export class AdminComponent implements OnInit {
   }
 
   private loadSuperAdminDashboard(): void {
-    this.#dashboardService
-      .getSuperAdminSummary()
-      .pipe(
-        catchError((err) => {
-          const status = Number(err?.status ?? 0);
-          if (status === 404) {
-            this.error.set('Sin actividad reciente.');
-          } else {
-            this.error.set(this.#apiErrorService.getErrorMessage(err));
-          }
-          return of(null);
-        }),
-        finalize(() => this.loading.set(false))
-      )
-      .subscribe((response) => {
-        const data = (this.extractData(response as ApiResponse<unknown> | null) as Record<string, unknown>) ?? {};
-        this.summary.set(data);
-        this.recentOwners.set(this.toArray(data['recentOwners'] ?? data['latestOwners']));
-        this.recentStaff.set(this.toArray(data['staffCreatedByOwners'] ?? data['recentStaff'] ?? data['latestStaff']));
-        this.businessesWithoutOwner.set(this.toArray(data['businessesWithoutOwner']));
-        this.recentAuditLogs.set(this.toArray(data['recentAuditLogs'] ?? data['latestAuditLogs'] ?? data['auditLogs']));
-        if (!response && !this.error()) {
-          this.summary.set({});
-        }
+    const reportTypes = ['overview', 'growth', 'events', 'bookings', 'businesses', 'delivery', 'rewards'];
+    forkJoin({
+      legacy: this.#dashboardService.getSuperAdminSummary().pipe(catchError(() => of(null))),
+      reports: forkJoin(
+        Object.fromEntries(reportTypes.map(type => [
+          type,
+          this.#dashboardService.getAdminReport(type).pipe(catchError(() => of(null))),
+        ]))
+      ),
+    })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe(({ legacy, reports }) => {
+        const legacyData = (this.extractData(legacy as ApiResponse<unknown> | null) as Record<string, unknown>) ?? {};
+        const normalizedReports = reportTypes.map(type => ({
+          type,
+          data: (this.extractData((reports as Record<string, ApiResponse<unknown> | null>)[type]) as Record<string, unknown>) ?? null,
+        }));
+        const overview = normalizedReports.find(report => report.type === 'overview')?.data ?? {};
+        this.executiveReports.set(normalizedReports);
+        this.summary.set({ ...legacyData, ...overview });
+        this.recentOwners.set(this.toArray(legacyData['recentOwners'] ?? legacyData['latestOwners']));
+        this.recentStaff.set(this.toArray(legacyData['staffCreatedByOwners'] ?? legacyData['recentStaff'] ?? legacyData['latestStaff']));
+        this.businessesWithoutOwner.set(this.toArray(legacyData['businessesWithoutOwner']));
+        this.recentAuditLogs.set(this.toArray(legacyData['recentAuditLogs'] ?? legacyData['latestAuditLogs'] ?? legacyData['auditLogs']));
+        if (!Object.keys(this.summary() ?? {}).length) this.error.set('Sin metricas ejecutivas disponibles actualmente.');
       });
   }
 
@@ -184,6 +186,24 @@ export class AdminComponent implements OnInit {
 
   private toArray(value: unknown): unknown[] {
     return Array.isArray(value) ? value : [];
+  }
+
+  reportTitle(type: string): string {
+    const labels: Record<string, string> = {
+      overview: 'Resumen',
+      growth: 'Crecimiento',
+      events: 'Eventos',
+      bookings: 'Reservas',
+      businesses: 'Negocios',
+      delivery: 'Domicilios',
+      rewards: 'Recompensas',
+    };
+    return labels[type] ?? type;
+  }
+
+  reportEntries(report: Record<string, unknown> | null): Array<[string, unknown]> {
+    if (!report) return [];
+    return Object.entries(report).filter(([, value]) => typeof value !== 'object' || value === null).slice(0, 8);
   }
 }
 

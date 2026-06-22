@@ -114,6 +114,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 25;
   padding: var(--ciervo-space-md) var(--ciervo-space-lg);
   border-bottom: 1px solid var(--ciervo-border-gold);
   background: rgba(5, 5, 5, 0.92);
@@ -159,6 +162,82 @@ h1 {
   padding: var(--ciervo-space-lg);
   min-width: 0;
   overflow-x: hidden;
+}
+
+.business-context {
+  margin: 0.2rem 0 0;
+  color: var(--ciervo-gold-soft);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.business-context-bar {
+  position: sticky;
+  top: 75px;
+  z-index: 24;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem var(--ciervo-space-lg);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.26);
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.16), rgba(12, 12, 10, 0.96));
+  color: var(--ciervo-text-primary);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.24);
+}
+
+.business-context-bar div {
+  display: grid;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.business-context-bar span {
+  color: var(--ciervo-gold);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.business-context-bar strong {
+  overflow: hidden;
+  color: var(--ciervo-gold-soft);
+  font-size: 0.98rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.business-context-bar p {
+  flex: 1;
+  margin: 0;
+  color: var(--ciervo-text-muted);
+  font-size: 0.86rem;
+}
+
+.business-context-bar a {
+  flex: 0 0 auto;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ciervo-border-gold);
+  border-radius: var(--ciervo-radius-sm);
+  color: #050505;
+  background: var(--ciervo-gold);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.business-context-bar.missing {
+  border-color: rgba(185, 38, 38, 0.48);
+  background: linear-gradient(90deg, rgba(158, 39, 39, 0.22), rgba(12, 12, 10, 0.96));
+}
+
+.business-context-bar.missing strong,
+.business-context-bar.missing span {
+  color: #ffcf70;
 }
 
 .admin-footer {
@@ -250,6 +329,14 @@ h1 {
     gap: 0.75rem;
     align-items: flex-start;
     flex-wrap: wrap;
+  }
+
+  .business-context-bar {
+    position: static;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.75rem var(--ciervo-space-md);
   }
 
   .topbar-left {
