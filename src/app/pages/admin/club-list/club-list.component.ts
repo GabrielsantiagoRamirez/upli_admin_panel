@@ -19,6 +19,7 @@ import { CountryLocation } from '../../../shared/data/locations/locations.models
 import { BusinessCategoryService } from '../../../services/business-category.service';
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
+import { AdminMembershipsService } from '../../../core/admin-api/admin-memberships.service';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -61,6 +62,7 @@ export class ClubListComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #businessCategoryService = inject(BusinessCategoryService);
   #storageService = inject(StorageService);
+  #membershipsService = inject(AdminMembershipsService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #router = inject(Router);
@@ -71,6 +73,7 @@ export class ClubListComponent implements OnInit {
   private storageBasePathImages = 'clubs/images/';
   loading = signal<boolean>(false);
   error = signal<string>('');
+  businessLimit = signal<number | null>(null);
   selectedBusinessId = '';
   selectedBusiness?: Club;
   selectedDocumentFile?: File;
@@ -115,10 +118,10 @@ export class ClubListComponent implements OnInit {
 
   isSuperAdmin = () => this.#adminSessionService.isSuperAdmin();
   isBusinessAdmin = () => this.#adminSessionService.isBusinessAdmin();
-  canCreateBusinesses = () => this.isBusinessAdmin() && this.clubList().length < 3;
+  canCreateBusinesses = () => this.isBusinessAdmin() && (this.businessLimit() === null || this.clubList().length < Number(this.businessLimit()));
   canEditBusinesses = () => this.isBusinessAdmin();
   canUseGlobalManagement = () => this.isSuperAdmin();
-  hasReachedBusinessLimit = () => this.isBusinessAdmin() && this.clubList().length >= 3 && !this.selectedBusinessId;
+  hasReachedBusinessLimit = () => this.isBusinessAdmin() && this.businessLimit() !== null && this.clubList().length >= Number(this.businessLimit()) && !this.selectedBusinessId;
   pageTitle = () => this.isSuperAdmin() ? 'Negocios registrados' : 'Mis comercios';
   selectedCountry = () => this.countries.find(country => country.name === this.businessPayload.country);
   availableStates = () => this.selectedCountry()?.states ?? [];
@@ -131,6 +134,7 @@ export class ClubListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadBusinessCategories();
+    this.loadBusinessLimit();
     this.getBusinesses();
   }
 
@@ -266,7 +270,7 @@ export class ClubListComponent implements OnInit {
       return;
     }
     if (!this.selectedBusinessId && this.hasReachedBusinessLimit()) {
-      this.#alertService.displayError('Ya alcanzaste el limite de 3 comercios.');
+      this.#alertService.displayError(`Ya alcanzaste el limite de ${this.businessLimit()} comercios de tu plan.`);
       return;
     }
     if (!this.isBusinessPayloadValid()) {
@@ -829,6 +833,18 @@ export class ClubListComponent implements OnInit {
         this.error.set(msg);
         this.#alertService.displayError(msg);
       }
+    });
+  }
+
+  private loadBusinessLimit(): void {
+    if (!this.isBusinessAdmin()) return;
+    this.#membershipsService.getMyLimits().subscribe({
+      next: response => {
+        const limits = (response.value ?? response.data ?? {}) as Record<string, unknown>;
+        const limit = this.toNullableNumber(limits['businesses.max'] ?? limits['businessesMax'] ?? limits['businesses']);
+        this.businessLimit.set(limit);
+      },
+      error: () => this.businessLimit.set(null),
     });
   }
 }

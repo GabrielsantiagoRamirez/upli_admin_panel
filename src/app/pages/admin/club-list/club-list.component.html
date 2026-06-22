@@ -8,7 +8,7 @@
         @if (isSuperAdmin()) {
         Revision, aprobacion y activacion de comercios creados por los dueños.
         } @else {
-        Crea y administra tus comercios. Puedes tener hasta 3 comercios.
+        Crea y administra tus comercios. Puedes tener hasta {{ businessLimit() ?? 'el limite de tu plan' }} comercios.
         }
       </small>
     </div>
@@ -85,7 +85,7 @@
         @if (isSuperAdmin()) {
         Vista de solo lectura. SuperAdmin solo aprueba, rechaza, activa o inactiva.
         } @else if (hasReachedBusinessLimit()) {
-        Ya alcanzaste el limite de 3 comercios.
+        Ya alcanzaste el limite de {{ businessLimit() ?? 'tu plan' }} comercios.
         } @else {
         Completa la informacion del comercio para enviarlo a revision.
         }

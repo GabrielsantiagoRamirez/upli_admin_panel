@@ -12,5 +12,6 @@ export interface ApiErrorResponse {
   msg?: string;
   title?: string;
   message?: string;
+  value?: unknown;
   errors?: Record<string, string[]>;
 }

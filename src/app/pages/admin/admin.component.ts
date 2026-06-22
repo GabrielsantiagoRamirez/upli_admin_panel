@@ -7,6 +7,8 @@ import { ApiErrorService } from '../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../core/admin-api/admin-session.service';
+import { AdminMembershipsService } from '../../core/admin-api/admin-memberships.service';
+import { OwnerMembership } from '../../core/admin-api/admin-memberships.models';
 
 @Component({
   selector: 'app-admin',
@@ -20,6 +22,7 @@ export class AdminComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #businessContext = inject(BusinessContextService);
   #sessionService = inject(AdminSessionService);
+  #membershipsService = inject(AdminMembershipsService);
 
   loading = signal<boolean>(false);
   error = signal<string>('');
@@ -33,6 +36,9 @@ export class AdminComponent implements OnInit {
   businessesWithoutOwner = signal<unknown[]>([]);
   recentAuditLogs = signal<unknown[]>([]);
   executiveReports = signal<Array<{ type: string; data: Record<string, unknown> | null }>>([]);
+  membership = signal<OwnerMembership | null>(null);
+  membershipUsage = signal<Record<string, unknown>>({});
+  membershipLimits = signal<Record<string, unknown>>({});
 
   metrics = computed(() => {
     const summary = this.summary();
@@ -100,14 +106,20 @@ export class AdminComponent implements OnInit {
       activity: this.#dashboardService.getActivity(this.#businessContext.activeBusinessId(), 10).pipe(catchError(() => of(null))),
       events: this.#dashboardService.getEvents(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
       vakupli: this.#dashboardService.getVakupli(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
+      membership: this.#membershipsService.getMyMembership().pipe(catchError(() => of(null))),
+      membershipUsage: this.#membershipsService.getMyUsage().pipe(catchError(() => of(null))),
+      membershipLimits: this.#membershipsService.getMyLimits().pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ summary, activity, events, vakupli }) => {
+        next: ({ summary, activity, events, vakupli, membership, membershipUsage, membershipLimits }) => {
           this.summary.set((this.extractData(summary) as Record<string, unknown>) ?? null);
           this.activity.set((this.extractData(activity) as unknown[]) ?? []);
           this.events.set((this.extractData(events) as unknown[]) ?? []);
           this.vakupli.set((this.extractData(vakupli) as unknown[]) ?? []);
+          this.membership.set((this.extractData(membership) as OwnerMembership) ?? null);
+          this.membershipUsage.set((this.extractData(membershipUsage) as Record<string, unknown>) ?? {});
+          this.membershipLimits.set((this.extractData(membershipLimits) as Record<string, unknown>) ?? {});
 
           const hasAnyData =
             !!this.summary() ||
@@ -204,6 +216,44 @@ export class AdminComponent implements OnInit {
   reportEntries(report: Record<string, unknown> | null): Array<[string, unknown]> {
     if (!report) return [];
     return Object.entries(report).filter(([, value]) => typeof value !== 'object' || value === null).slice(0, 8);
+  }
+
+  membershipPlanLabel(): string {
+    const membership = this.membership();
+    return String(membership?.planName ?? membership?.planCode ?? membership?.overridePlanCode ?? 'Free');
+  }
+
+  membershipUsageRows(): Array<{ key: string; label: string; current: number; limit: number | null; percent: number }> {
+    const usage = this.membershipUsage();
+    const limits = this.membershipLimits();
+    const keys = Array.from(new Set([...Object.keys(usage), ...Object.keys(limits)]));
+    return keys.map(key => {
+      const current = this.toNumber(usage[key]) ?? 0;
+      const limit = this.toNumber(limits[key]);
+      return { key, label: this.membershipLabel(key), current, limit, percent: limit ? Math.round((current / limit) * 100) : 0 };
+    }).filter(row => row.limit !== null).sort((a, b) => b.percent - a.percent).slice(0, 5);
+  }
+
+  private toNumber(value: unknown): number | null {
+    if (value === undefined || value === null || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  private membershipLabel(key: string): string {
+    const labels: Record<string, string> = {
+      'businesses.max': 'Negocios',
+      'services.active': 'Servicios',
+      'products.active': 'Productos',
+      'events.active': 'Eventos',
+      'promotions.active': 'Promociones',
+      'discounts.active': 'Descuentos',
+      'staff.max': 'Personal',
+      'ads.active': 'Campanas',
+      'bookings.monthly': 'Reservas',
+      'reservations.monthly': 'Reservas',
+    };
+    return labels[key] ?? key.replace(/[._-]+/g, ' ');
   }
 }
 

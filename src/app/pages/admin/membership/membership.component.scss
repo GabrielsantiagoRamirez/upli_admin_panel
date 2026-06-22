@@ -1,0 +1,81 @@
+.membership-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.hero-card,
+.section-heading,
+.plan-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.summary-grid,
+.plans-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.usage-grid {
+  display: grid;
+  gap: .75rem;
+}
+
+.usage-item {
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  padding: .85rem;
+}
+
+.usage-item > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: .65rem;
+}
+
+.usage-item.warning {
+  border-color: #f59e0b;
+}
+
+.usage-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .12);
+}
+
+.usage-bar span {
+  display: block;
+  height: 100%;
+  background: #22c55e;
+}
+
+.usage-item.warning .usage-bar span {
+  background: #f59e0b;
+}
+
+.plan-option {
+  display: grid;
+  gap: .75rem;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.plan-option.current {
+  border-color: #22c55e;
+}
+
+.limit-list {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+pre {
+  overflow: auto;
+  white-space: pre-wrap;
+}

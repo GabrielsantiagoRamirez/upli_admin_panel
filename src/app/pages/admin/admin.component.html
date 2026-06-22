@@ -142,6 +142,30 @@
     </article>
   </section>
   } @else if (isBusinessOwner()) {
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Plan actual</h3>
+      <p><strong>{{ membershipPlanLabel() }}</strong></p>
+      <small>Gestiona limites, uso y cambio de plan desde Mi membresia.</small>
+    </article>
+    <article class="admin-card">
+      <h3>Uso del plan</h3>
+      @if (membershipUsageRows().length === 0) {
+      <div class="admin-empty-state">Sin datos de uso disponibles.</div>
+      } @else {
+      <ul>
+        @for (row of membershipUsageRows(); track row.key) {
+        <li><strong>{{ row.label }}</strong>: {{ row.current }} de {{ row.limit }} <small>({{ row.percent }}%)</small></li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Sugerencia</h3>
+      <p>Mejora tu plan para ampliar negocios, staff, eventos, promociones y campanas cuando llegues al limite.</p>
+    </article>
+  </section>
+
   <section class="admin-card">
     <h3>Actividad reciente</h3>
     @if (activity().length === 0) {

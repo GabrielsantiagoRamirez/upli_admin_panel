@@ -52,6 +52,7 @@ export class AdminLayoutComponent {
       return [
         { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
         { label: 'Notificaciones', path: '/admin/notifications', icon: 'N' },
+        { label: 'Membresias', path: '/admin/memberships', icon: 'M' },
         { label: 'Usuarios', path: '/admin/users', icon: 'U' },
         { label: 'Dueños de negocio', path: '/admin/business-owners', icon: 'O' },
         { label: 'Negocios', path: '/admin/businesses', icon: 'N' },
@@ -77,6 +78,7 @@ export class AdminLayoutComponent {
       const businessId = this.ownerBusinessId();
       return [
         { label: 'Inicio', path: '/owner/dashboard', icon: 'D' },
+        { label: 'Mi membresia', path: '/owner/membership', icon: 'M' },
         { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true },
         { label: 'Mis negocios', path: '/owner/businesses', icon: 'N' },
         { label: 'Crear negocio', path: '/owner/businesses/new', icon: '+' },

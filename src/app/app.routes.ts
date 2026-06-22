@@ -42,6 +42,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'memberships',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/memberships-admin/memberships-admin.component').then(
+            (m) => m.AdminMembershipsComponent
+          ),
+      },
+      {
         path: 'businesses',
         loadComponent: () =>
           import('./pages/admin/club-list/club-list.component').then(
@@ -215,6 +223,7 @@ export const routes: Routes = [
       },
       { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
       { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
+      { path: 'membership', loadComponent: () => import('./pages/admin/membership/membership.component').then(m => m.OwnerMembershipComponent) },
     ],
   },
   {
