@@ -3,8 +3,6 @@
     <app-loading [message]="loadingMessage()" [estimate]="loadingEstimate()" />
 </div>
 }
-<app-header *ngIf="showHeader && !isAdminRoute" class="hidden sm:block"></app-header>
-
 
 <main>
     @let notifyAction = notify();
@@ -18,26 +16,3 @@
         <router-outlet />
     </div>
 </main>
-<div class="whatsapp-tab" [class.open]="chatOpen" *ngIf="showFooter">
-    <div class="icon-container" (click)="toggleChat()">
-        <img src="images/icon.svg" alt="WhatsApp" />
-    </div>
-
-    <div class="chat-window" *ngIf="chatOpen" (click)="$event.stopPropagation()">
-        <div class="chat-header">
-            <span>Atención al cliente</span>
-            <button class="close-btn" (click)="toggleChat()">&times;</button>
-        </div>
-        <div class="chat-body">
-            <div class="message bot">Hola 😊 ¿En qué podemos ayudarte?</div>
-            <div class="message user" *ngIf="userMessage">{{ userMessage }}</div>
-        </div>
-        <form class="chat-input" (submit)="sendMessage($event)">
-            <input type="text" [(ngModel)]="inputMessage" name="message" placeholder="Escribe tu mensaje..." required />
-            <button type="submit">Enviar</button>
-        </form>
-    </div>
-</div>
-  
-  
-<app-footer *ngIf="showFooter"></app-footer>

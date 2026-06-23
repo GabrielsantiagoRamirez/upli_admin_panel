@@ -1,8 +1,9 @@
 <section class="page">
-  <header class="page-header"><div><p>OPERACION</p><h1>Domicilios</h1><span>Gestiona pedidos y domiciliarios del negocio.</span></div><button type="button" class="secondary" (click)="loadOrders(); loadAvailable()">Actualizar</button></header>
+  <header class="page-header"><div><p>OPERACION</p><h1>Pedidos</h1><span>Gestiona pedidos de domicilio del negocio.</span></div><button type="button" class="secondary" (click)="loadOrders(); loadAvailable()">Actualizar</button></header>
 
-  <section class="card">
+  @if (canManage()) { <section class="card">
     <h2>Crear pedido</h2>
+    @if (available().length === 0) { <div class="state error">No hay domiciliarios activos o disponibles para asignar en este momento.</div> }
     <form class="order-form" (ngSubmit)="createOrder()">
       <label>Usuario cliente *<input type="number" min="1" name="clientUserId" [(ngModel)]="form.clientUserId" required /></label>
       <label>Referencia<input name="reference" [(ngModel)]="form.reference" placeholder="PEDIDO-001" /></label>
@@ -14,15 +15,22 @@
       <label class="wide">Notas<textarea name="notes" [(ngModel)]="form.notes" rows="2"></textarea></label>
       <button type="submit" [disabled]="saving() || !form.clientUserId || !form.deliveryAddress.trim()">{{ saving() ? 'Creando...' : 'Crear pedido' }}</button>
     </form>
-  </section>
+  </section> }
 
   <div class="workspace">
     <section class="card orders">
       <div class="heading"><h2>Pedidos</h2><span>Pagina {{ page() }} de {{ totalPages() }}</span></div>
+      <div class="filters">
+        <input [(ngModel)]="filters.search" placeholder="Buscar referencia, cliente o telefono" />
+        <input type="date" [(ngModel)]="filters.date" />
+        <select [(ngModel)]="filters.status"><option value="">Todos</option>@for (status of orderStatuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }</select>
+        <button type="button" class="secondary" (click)="loadOrders(1)">Filtrar</button>
+      </div>
+      <div class="tabs"><button type="button" class="secondary" [class.active]="filters.status === ''" (click)="setStatusFilter('')">Todos</button>@for (status of orderStatuses; track status) { <button type="button" class="secondary" [class.active]="filters.status === status" (click)="setStatusFilter(status)">{{ statusLabel(status) }}</button> }</div>
       @if (loading()) { <div class="state">Cargando pedidos...</div> }
       @else if (error()) { <div class="state error">{{ error() }}</div> }
       @else if (!orders().length) { <div class="state">No hay pedidos.</div> }
-      @else { <div class="order-list">@for (order of orders(); track order.id) { <button type="button" class="order-row" [class.selected]="selected()?.id === order.id" (click)="selectOrder(order)"><span><strong>#{{ order.id }}</strong> {{ order.reference || 'Sin referencia' }}</span><span class="status">{{ statusLabel(order.status) }}</span><small>{{ order.deliveryAddress }}</small><small>{{ order.createdAt | date:'short' }}</small></button> }</div> }
+      @else { <div class="order-list">@for (order of orders(); track order.id) { <button type="button" class="order-row" [class.selected]="selected()?.id === order.id" (click)="selectOrder(order)"><span><strong>{{ order.reference || ('#' + order.id) }}</strong> {{ order.customerName || order.clientName || order.clientUserId }}</span><span class="status">{{ statusLabel(order.status) }}</span><small>{{ phone(order) }} - {{ order.deliveryAddress }}</small><small>{{ order.totalAmount | currency:'COP':'symbol-narrow':'1.0-0' }} - {{ order.createdAt | date:'short' }}</small></button> }</div> }
       <div class="pagination"><button class="secondary" [disabled]="page() <= 1" (click)="loadOrders(page()-1)">Anterior</button><button class="secondary" [disabled]="page() >= totalPages()" (click)="loadOrders(page()+1)">Siguiente</button></div>
     </section>
 
@@ -31,12 +39,26 @@
       @else if (detailLoading()) { <div class="state">Cargando detalle...</div> }
       @else { @let order = selected()!;
         <div class="heading"><h2>Pedido #{{ order.id }}</h2><span class="status large">{{ statusLabel(order.status) }}</span></div>
-        <dl><div><dt>Cliente</dt><dd>{{ order.clientUserId }}</dd></div><div><dt>Total</dt><dd>{{ order.totalAmount | currency:'COP':'symbol-narrow':'1.0-0' }}</dd></div><div><dt>Recogida</dt><dd>{{ order.pickupAddress || '-' }}</dd></div><div><dt>Entrega</dt><dd>{{ order.deliveryAddress }}</dd></div><div><dt>Notas</dt><dd>{{ order.notes || '-' }}</dd></div><div><dt>Conversacion</dt><dd>{{ order.conversationId || '-' }}</dd></div></dl>
+        <dl><div><dt>Referencia</dt><dd>{{ order.reference || '-' }}</dd></div><div><dt>Cliente</dt><dd>{{ order.customerName || order.clientName || order.clientUserId }}</dd></div><div><dt>Telefono</dt><dd>{{ phone(order) }}</dd></div><div><dt>Total</dt><dd>{{ order.totalAmount | currency:'COP':'symbol-narrow':'1.0-0' }}</dd></div><div><dt>Recogida</dt><dd>{{ order.pickupAddress || '-' }}</dd></div><div><dt>Entrega</dt><dd>{{ order.deliveryAddress }}</dd></div><div><dt>Notas</dt><dd>{{ order.notes || '-' }}</dd></div><div><dt>Domiciliario</dt><dd>{{ order.deliveryName || order.deliveryProfileId || '-' }}</dd></div><div><dt>Conversacion</dt><dd>{{ order.conversationId || '-' }}</dd></div></dl>
+        @if (order.items?.length) {
+          <section class="items-box"><h3>Productos</h3>@for (item of order.items; track $index) { <div><span>{{ itemLabel(item) }} <small>x{{ itemQty(item) }}</small></span><strong>{{ itemTotalPrice(item) | currency:'COP':'symbol-narrow':'1.0-0' }}</strong></div><small>Unitario {{ itemUnitPrice(item) | currency:'COP':'symbol-narrow':'1.0-0' }}</small> }</section>
+        }
+        @if (canManage() && !isReadOnlyStatus(order.status)) {
+        <div class="status-actions">
+          <label>Notas de estado<input [(ngModel)]="statusNotes" placeholder="Pedido aceptado por cocina" /></label>
+          @if (order.status === 'pending') { <button type="button" class="secondary" (click)="updateStatus('accepted')" [disabled]="saving()">Aceptar</button><button type="button" class="secondary" (click)="updateStatus('rejected')" [disabled]="saving()">Rechazar</button> }
+          @if (order.status === 'accepted') { <button type="button" class="secondary" (click)="updateStatus('preparing')" [disabled]="saving()">Marcar en preparacion</button> }
+          @if (order.status === 'preparing') { <button type="button" class="secondary" (click)="updateStatus('ready_for_pickup')" [disabled]="saving()">Marcar listo</button> }
+          @if (order.status === 'ready_for_pickup') { <button type="button" class="secondary" (click)="updateStatus('picked_up')" [disabled]="saving()">Confirmar recogida manual</button> }
+          @if (order.status === 'picked_up') { <button type="button" class="secondary" (click)="updateStatus('delivered')" [disabled]="saving()">Marcar entregado</button> }
+          <button type="button" class="secondary" (click)="updateStatus('cancelled')" [disabled]="saving()">Cancelar</button>
+        </div>
+        }
         @if (order.pickupPin) { <div class="pin"><span>PIN de recogida</span><strong>{{ order.pickupPin }}</strong><small>Comparte este PIN solo para confirmar la recogida.</small></div> }
-        @if (order.status === 'PendingAssignment') {
+        @if (canManage() && (order.status === 'PendingAssignment' || order.status === 'ready_for_pickup')) {
           <form class="action-box" (ngSubmit)="assign()"><label>Domiciliario disponible<select name="deliveryProfileId" [(ngModel)]="selectedDeliveryProfileId" required><option [ngValue]="null">Seleccionar</option>@for (item of available(); track profileId(item)) { <option [ngValue]="profileId(item)">{{ profileName(item) }} - {{ item.vehicleType || item.vehicle || 'Vehiculo sin registrar' }}</option> }</select></label><button type="submit" [disabled]="!selectedDeliveryProfileId || saving()">Asignar domiciliario</button></form>
         }
-        @if (order.status === 'Assigned' || order.status === 'Accepted' || order.status === 'ArrivedAtBusiness') {
+        @if (canManage() && (order.status === 'Assigned' || order.status === 'Accepted' || order.status === 'assigned' || order.status === 'ArrivedAtBusiness')) {
           <form class="action-box" (ngSubmit)="confirmPickup()"><label>Confirmar PIN de recogida<input name="pickupPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" [(ngModel)]="pickupPin" placeholder="123456" required /></label><button type="submit" [disabled]="saving() || !pickupPin.match('^[0-9]{6}$')">Confirmar recogida</button></form>
         }
         @if (order.conversationId) { <button type="button" (click)="openChat()">Abrir chat asociado</button> }

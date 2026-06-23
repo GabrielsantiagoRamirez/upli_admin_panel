@@ -37,6 +37,9 @@
     <header class="topbar">
       <div class="topbar-left">
         <button class="menu-btn" type="button" (click)="toggleSidebar()">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</button>
+        @if (currentBusinessId()) {
+        <img class="active-business-logo" [appPrivateMedia]="currentBusinessLogoId()" mediaFallback="/logo.png" alt="Logo negocio activo" />
+        }
         <div>
           <span class="eyebrow">CIERVO</span>
           <h1>Administracion premium</h1>

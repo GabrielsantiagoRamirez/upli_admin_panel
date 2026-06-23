@@ -1,0 +1,67 @@
+<section class="auth-shell">
+  <form class="auth-card" (ngSubmit)="register()">
+    <div class="brand-head">
+      <img src="/logo.png" alt="CIERVO logo" />
+      <div>
+        <p class="brand">CIERVO</p>
+        <h2>Registrar comercio</h2>
+        <span>Cuenta de dueño + comercio en revisión</span>
+      </div>
+    </div>
+
+    <p class="subtitle">Crea tu cuenta de dueño. Podrás iniciar sesión de inmediato y completar los datos del comercio desde el panel.</p>
+
+    <div class="form-grid">
+      <label>Nombre del dueño<input name="name" [(ngModel)]="payload.name" autocomplete="given-name" required /></label>
+      <label>Apellido<input name="lastname" [(ngModel)]="payload.lastname" autocomplete="family-name" /></label>
+      <label>Email<input type="email" name="email" [(ngModel)]="payload.email" autocomplete="email" required /></label>
+      <label>Contraseña<input type="password" name="password" [(ngModel)]="payload.password" autocomplete="new-password" required /></label>
+      <label>Teléfono<input name="phone" [(ngModel)]="payload.phone" autocomplete="tel" /></label>
+      <label>Nombre comercial<input name="businessName" [(ngModel)]="payload.businessName" required /></label>
+      <label class="wide">Descripción del negocio<input name="businessDescription" [(ngModel)]="payload.businessDescription" /></label>
+      <label>Categoría
+        <select name="businessCategory" [(ngModel)]="payload.businessCategory">
+          <option [ngValue]="null">Seleccionar categoría</option>
+          @for (category of categories(); track category.id) {
+          <option [ngValue]="category.id">{{ category.name }}</option>
+          }
+        </select>
+      </label>
+      <label>Teléfono del comercio<input name="businessPhone" [(ngModel)]="payload.businessPhone" autocomplete="tel" /></label>
+      <label>País
+        <select name="countryCode" [(ngModel)]="payload.countryCode" (ngModelChange)="onCountryChange()">
+          @for (country of countries; track country.code) {
+          <option [value]="country.code">{{ country.name }}</option>
+          }
+        </select>
+      </label>
+      <label>{{ stateLabel() }}
+        <input name="stateSearch" [(ngModel)]="stateSearch" (ngModelChange)="onStateChange()" [attr.list]="'states-list'" placeholder="Buscar y seleccionar" required />
+        <datalist id="states-list">
+          @for (state of selectedCountry()?.states || []; track state.code || state.name) {
+          <option [value]="state.name"></option>
+          }
+        </datalist>
+      </label>
+      <label>{{ cityLabel() }}
+        <input name="citySearch" [(ngModel)]="citySearch" (ngModelChange)="onCityChange()" [attr.list]="'cities-list'" placeholder="Buscar y seleccionar" required [disabled]="!selectedState()" />
+        <datalist id="cities-list">
+          @for (city of selectedState()?.cities || []; track city) {
+          <option [value]="city"></option>
+          }
+        </datalist>
+      </label>
+      <label class="wide">Dirección puntual<input name="addressLine" [(ngModel)]="payload.addressLine" (blur)="geocodeAddress()" placeholder="Calle 85 # 12-34, local 2" /></label>
+      <div class="location-row wide">
+        <button type="button" class="ghost-btn" (click)="geocodeAddress()" [disabled]="geocoding() || !payload.addressLine || !selectedCity()">
+          {{ geocoding() ? 'Buscando ubicación...' : 'Detectar ubicación' }}
+        </button>
+        @if (geocodeMessage()) { <small>{{ geocodeMessage() }}</small> }
+        @if (locationError()) { <small class="field-error">{{ locationError() }}</small> }
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="loading()">{{ loading() ? 'Creando cuenta...' : 'Crear cuenta de dueño' }}</button>
+    <a routerLink="/login">Ya tengo una cuenta</a>
+  </form>
+</section>

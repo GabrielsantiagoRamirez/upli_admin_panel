@@ -87,7 +87,7 @@
         } @else if (hasReachedBusinessLimit()) {
         Ya alcanzaste el limite de {{ businessLimit() ?? 'tu plan' }} comercios.
         } @else {
-        Completa la informacion del comercio para enviarlo a revision.
+        Completa la informacion actual del comercio para enviarlo a revision.
         }
       </small>
     </div>
@@ -110,6 +110,10 @@
             <input type="text" [(ngModel)]="businessPayload.name" placeholder="Nombre" [class.invalid]="showFieldError('name')" />
             @if (showFieldError('name')) { <small class="field-error">El nombre es obligatorio.</small> }
           </div>
+          <div class="filter-group">
+            <label>Razon social</label>
+            <input type="text" [(ngModel)]="businessPayload.legalName" placeholder="Nombre legal o razon social" />
+          </div>
           <div class="filter-group wide-field">
             <label>Descripcion</label>
             <textarea [(ngModel)]="businessPayload.description" placeholder="Describe el comercio"></textarea>
@@ -117,7 +121,7 @@
           <div class="filter-group">
             <label>Categoria</label>
             <select [(ngModel)]="businessPayload.category">
-              <option [ngValue]="undefined">Sin categoria</option>
+              <option [ngValue]="undefined">Seleccionar categoria</option>
               @for (item of categories(); track item.id) {
               <option [ngValue]="item.id">{{ item.name }}</option>
               }
@@ -268,6 +272,74 @@
           </div>
         </div>
       </div>
+
+      @if (!selectedBusinessId && isBusinessAdmin()) {
+      <div class="form-section">
+        <h4>Cuenta bancaria</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Banco</label>
+            <input type="text" [(ngModel)]="businessPayload.bankName" placeholder="Bancolombia, Banco de Chile..." />
+          </div>
+          <div class="filter-group">
+            <label>Tipo cuenta</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountType" placeholder="Ahorros, corriente..." />
+          </div>
+          <div class="filter-group">
+            <label>Numero cuenta</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountNumber" />
+          </div>
+          <div class="filter-group">
+            <label>Titular</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountHolder" />
+          </div>
+          <div class="filter-group">
+            <label>Documento titular</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountHolderDocument" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Servicios</h4>
+        <div class="service-grid">
+          <label><input type="checkbox" [(ngModel)]="businessPayload.marketplace" /> Marketplace</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.delivery" /> Delivery</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.advertising" /> Publicidad</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.giftCard" /> Gift Card</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.pinPayment" /> Pago por PIN</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.miPayment" /> Pago por Mi</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.events" /> Eventos</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.internationalCharges" /> Cobros internacionales</label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Seguridad</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>PIN administrador</label>
+            <input type="password" [(ngModel)]="businessPayload.adminPin" />
+          </div>
+          <div class="filter-group">
+            <label>PIN supervisor</label>
+            <input type="password" [(ngModel)]="businessPayload.supervisorPin" />
+          </div>
+          <div class="filter-group">
+            <label>PIN cajero</label>
+            <input type="password" [(ngModel)]="businessPayload.cashierPin" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" [(ngModel)]="businessPayload.twoFactorEnabled" />
+            <span>2FA</span>
+          </label>
+          <div class="filter-group wide-field">
+            <label>Dispositivos permitidos</label>
+            <input type="text" [(ngModel)]="businessPayload.allowedDevices" placeholder="POS-CAJA-1, POS-BARRA" />
+          </div>
+        </div>
+      </div>
+      }
     </fieldset>
 
     @if (selectedBusiness && isSuperAdmin()) {
@@ -301,7 +373,7 @@
     <div class="business-actions editor-actions">
       @if (canEditBusinesses()) {
       <button type="button" (click)="saveBusiness()" [disabled]="loading() || hasReachedBusinessLimit()">
-        {{ selectedBusinessId ? 'Guardar cambios' : 'Crear comercio' }}
+        {{ selectedBusinessId ? 'Guardar cambios' : 'Crear registro' }}
       </button>
       <button type="button" class="ghost-btn" (click)="resetBusinessForm()">Limpiar</button>
       }

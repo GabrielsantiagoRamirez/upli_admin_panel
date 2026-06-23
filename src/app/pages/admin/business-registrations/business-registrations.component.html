@@ -1,0 +1,58 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">COMERCIOS</p>
+    <h1>Solicitudes de comercios</h1>
+    <p>Revision operativa de comercios registrados por duenos activos.</p>
+  </header>
+
+  <section class="admin-card">
+    <button type="button" (click)="load()">Actualizar</button>
+    @if (loading()) { <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (items().length === 0) { <div class="admin-empty-state">Sin solicitudes.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Ciervo ID</th><th>Comercio</th><th>Estado</th><th>Operacion</th><th>Pagos</th><th>Acciones</th></tr></thead>
+        <tbody>
+          @for (item of items(); track idOf(item)) {
+          <tr>
+            <td>{{ item.ciervoId || '-' }}</td>
+            <td>{{ item['commercialName'] || item['businessName'] || item.businessId || '-' }}</td>
+            <td><span class="admin-badge">{{ item.statusName || '-' }}</span></td>
+            <td>{{ item.canOperate ? 'Si' : 'No' }}</td>
+            <td>{{ item.canReceivePayments ? 'Si' : 'No' }}</td>
+            <td><button type="button" class="small" (click)="open(item)">Detalle</button></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  @if (selected()) {
+  <section class="admin-card detail">
+    <div class="section-heading"><div><h2>{{ selected()?.ciervoId || selected()?.businessId }}</h2><p>{{ selected()?.statusName }}</p></div><button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button></div>
+    <dl>
+      <div><dt>Verification</dt><dd>{{ selected()?.verificationLevel || '-' }}</dd></div>
+      <div><dt>Wallet</dt><dd>{{ selected()?.walletStatus || '-' }}</dd></div>
+      <div><dt>Puede operar</dt><dd>{{ selected()?.canOperate ? 'Si' : 'No' }}</dd></div>
+      <div><dt>Puede publicar</dt><dd>{{ selected()?.canPublish ? 'Si' : 'No' }}</dd></div>
+      <div><dt>Puede recibir pagos</dt><dd>{{ selected()?.canReceivePayments ? 'Si' : 'No' }}</dd></div>
+      <div><dt>Siguiente paso</dt><dd>{{ selected()?.nextStep || '-' }}</dd></div>
+      <div><dt>Notas revision</dt><dd>{{ selected()?.reviewNotes || '-' }}</dd></div>
+    </dl>
+    <div class="missing"><strong>Campos faltantes</strong>@for (field of selected()?.missingFields || []; track field) { <span>{{ field }}</span> }</div>
+    <div class="missing"><strong>Documentos faltantes</strong>@for (doc of selected()?.missingDocuments || []; track doc) { <span>{{ doc }}</span> }</div>
+    <label>Motivo / notas de revision<textarea rows="3" [(ngModel)]="reviewNotes"></textarea></label>
+    <div class="admin-actions">
+      <button type="button" (click)="act('approve')">Aprobar</button>
+      <button type="button" class="ghost-btn" (click)="act('requestChanges')">Solicitar cambios</button>
+      <button type="button" class="danger-btn" (click)="act('reject')">Rechazar</button>
+      <button type="button" class="danger-btn" (click)="act('suspend')">Suspender</button>
+    </div>
+    <pre class="admin-json">{{ selected() | json }}</pre>
+  </section>
+  }
+</section>

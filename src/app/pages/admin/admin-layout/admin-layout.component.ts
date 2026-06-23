@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
 
 interface AdminMenuItem {
   label: string;
@@ -18,7 +19,7 @@ interface AdminMenuItem {
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [CommonModule, RouterOutlet, RouterLink, RouterLinkActive, PrivateMediaDirective],
   templateUrl: './admin-layout.component.html',
   styleUrl: './admin-layout.component.scss',
 })
@@ -31,6 +32,7 @@ export class AdminLayoutComponent {
   sidebarOpen = false;
   currentUrl = signal(this.#router.url);
   currentBusinessName = signal('');
+  currentBusinessLogoId = signal<number | string | null>(null);
   #lastLoadedBusinessId = '';
   readonly currentYear = new Date().getFullYear();
   readonly appVersion = 'v1.0.0';
@@ -45,6 +47,12 @@ export class AdminLayoutComponent {
     this.#router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe(event => { this.currentUrl.set(event.urlAfterRedirects); this.refreshBusinessLabel(); });
+    window.addEventListener('ciervo-business-logo-updated', ((event: Event) => {
+      const detail = (event as CustomEvent<{ businessId?: string; mediaId?: number | string | null }>).detail;
+      if (!detail?.businessId || detail.businessId === this.currentBusinessId()) {
+        this.currentBusinessLogoId.set(detail?.mediaId ?? null);
+      }
+    }) as EventListener);
   }
 
   menuItems = computed<AdminMenuItem[]>(() => {
@@ -54,7 +62,7 @@ export class AdminLayoutComponent {
         { label: 'Notificaciones', path: '/admin/notifications', icon: 'N' },
         { label: 'Membresias', path: '/admin/memberships', icon: 'M' },
         { label: 'Usuarios', path: '/admin/users', icon: 'U' },
-        { label: 'Dueños de negocio', path: '/admin/business-owners', icon: 'O' },
+        { label: 'Solicitudes comercios', path: '/admin/business-registrations', icon: 'R' },
         { label: 'Negocios', path: '/admin/businesses', icon: 'N' },
         { label: 'Aprobaciones', path: '/admin/approvals', icon: 'A' },
         { label: 'Servicios', path: '/admin/services', icon: 'S' },
@@ -89,7 +97,7 @@ export class AdminLayoutComponent {
         { label: 'Pagos', path: this.ownerPath(businessId, 'payments'), icon: '$', requiresBusiness: true },
         { label: 'Chat', path: this.ownerPath(businessId, 'chat'), icon: 'C', requiresBusiness: true },
         { label: 'Mi perfil', path: '/owner/profile', icon: 'P' },
-        { label: 'Domicilios', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true },
+        { label: 'Pedidos', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true },
         { label: 'Escanear QR', path: this.ownerPath(businessId, 'qr-scanner'), icon: 'Q', requiresBusiness: true },
         { label: 'No financieros', path: this.ownerPath(businessId, 'non-financial'), icon: 'Q', requiresBusiness: true },
         { label: 'Promociones', path: this.ownerPath(businessId, 'promotions'), icon: 'M', requiresBusiness: true },
@@ -109,7 +117,7 @@ export class AdminLayoutComponent {
         { label: 'Pagos', path: '/staff/payments', icon: '$', permission: 'payments.view' },
         { label: 'Chat', path: '/staff/chat', icon: 'C', anyPermission: ['chat.view', 'chat.edit'] },
         { label: 'Mi perfil', path: '/staff/profile', icon: 'P' },
-        { label: 'Domicilios', path: '/staff/delivery', icon: 'D' },
+        { label: 'Pedidos', path: '/staff/delivery', icon: 'D', anyPermission: ['orders.view', 'delivery.view', 'products.view'] },
         { label: 'Escanear QR', path: '/staff/qr-scanner', icon: 'Q', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'] },
         { label: 'No financieros', path: '/staff/non-financial', icon: 'Q' },
         { label: 'Promociones', path: '/staff/promotions', icon: 'M', permission: 'promotions.view' },
@@ -176,8 +184,18 @@ export class AdminLayoutComponent {
     this.#lastLoadedBusinessId = businessId;
     if (!businessId) { this.currentBusinessName.set(''); return; }
     this.#businesses.getBusinessById(businessId).subscribe({
-      next: response => { const business = response.value ?? response.data; this.currentBusinessName.set(String(business?.name ?? '')); },
-      error: () => this.currentBusinessName.set(''),
+      next: response => {
+        const business = (response.value ?? response.data ?? {}) as Record<string, unknown>;
+        this.currentBusinessName.set(String(business['name'] ?? ''));
+        this.currentBusinessLogoId.set(this.logoIdFromBusiness(business));
+      },
+      error: () => { this.currentBusinessName.set(''); this.currentBusinessLogoId.set(null); },
     });
+  }
+
+  private logoIdFromBusiness(business: Record<string, unknown>): number | string | null {
+    const logo = business['logo'] ?? business['logoMedia'];
+    const raw = logo && typeof logo === 'object' ? logo as Record<string, unknown> : {};
+    return (raw['id'] ?? business['logoId'] ?? null) as number | string | null;
   }
 }

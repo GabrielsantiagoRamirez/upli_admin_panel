@@ -17,6 +17,14 @@ export class BusinessCategoryService {
   private readonly http = inject(HttpClient);
   private readonly fallbackCategories: BusinessCategory[] = [
     { id: 1, code: 'bar', name: 'Bar', active: true },
+    { id: 101, code: 'hoteles', name: 'Hoteles', active: true },
+    { id: 102, code: 'restaurantes', name: 'Restaurantes', active: true },
+    { id: 103, code: 'bares', name: 'Bares', active: true },
+    { id: 104, code: 'discotecas', name: 'Discotecas', active: true },
+    { id: 105, code: 'licorerias', name: 'Licorerias', active: true },
+    { id: 106, code: 'farmacias', name: 'Farmacias', active: true },
+    { id: 107, code: 'turismo', name: 'Turismo', active: true },
+    { id: 108, code: 'transporte', name: 'Transporte', active: true },
   ];
 
   readonly categories = signal<BusinessCategory[]>(this.fallbackCategories);
@@ -41,7 +49,7 @@ export class BusinessCategoryService {
       ? response
       : response.value ?? response.data ?? [];
 
-    const activeCategories = categories.filter((category) => category.active);
+    const activeCategories = categories.filter((category) => category.active !== false);
     return activeCategories.length ? activeCategories : this.fallbackCategories;
   }
 }

@@ -1,7 +1,5 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { FooterComponent } from './components/footer/footer.component';
-import { HeaderComponent } from './components/header/header.component';
 import { LoadingComponent } from './components/loading/loading.component';
 import { UserService } from './services/user.service';
 import { AlertService } from './services/alert.service';
@@ -18,8 +16,6 @@ import { DOCUMENT } from '@angular/common';
   standalone: true,
   imports: [
     RouterOutlet,
-    FooterComponent,
-    HeaderComponent,
     LoadingComponent,
     CommonModule,
     FormsModule
@@ -88,8 +84,13 @@ export class AppComponent {
   }
 
   private updateChrome(url: string) {
-    this.isAdminRoute = url.includes('/admin') || url.includes('/owner') || url.includes('/staff') || url.includes('/login');
-    const isAdminLogin = url.includes('/login');
+    this.isAdminRoute =
+      url.includes('/admin') ||
+      url.includes('/owner') ||
+      url.includes('/staff') ||
+      url.includes('/login') ||
+      url.includes('/register-business');
+    const isAdminLogin = url.includes('/login') || url.includes('/register-business');
     this.#document.body.classList.toggle('ciervo-admin-route', this.isAdminRoute);
     this.#document.body.classList.toggle('ciervo-admin-login-route', isAdminLogin);
     this.showHeader = !this.isAdminRoute;

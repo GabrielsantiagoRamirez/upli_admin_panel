@@ -53,7 +53,10 @@ const CONFIG: Record<ResourceKind, ResourceConfig> = {
       { label: 'Nombre', keys: ['name', 'title'] },
       { label: 'Categoria', keys: ['productCategoryName', 'productCategory', 'categoryName', 'category'] },
       { label: 'Precio', keys: ['price', 'basePrice'] },
-      { label: 'Stock', keys: ['stockQuantity', 'stock', 'inventory'] },
+      { label: 'Disponible', keys: ['isAvailable', 'available'], type: 'visibility' },
+      { label: 'Domicilio', keys: ['allowsDelivery'] },
+      { label: 'Recoger', keys: ['allowsPickup'] },
+      { label: 'Preparacion', keys: ['preparationTimeMinutes'] },
       { label: 'Estado', keys: ['statusId', 'status', 'isActive'], type: 'status' },
       { label: 'Aprobacion', keys: ['approvalStatus'], type: 'approval' },
       { label: 'Visible', keys: ['isVisibleToClient'], type: 'visibility' },
@@ -290,6 +293,10 @@ export class AdminGenericResourceComponent implements OnInit {
       currency: item['currency'] ?? 'COP',
       stockQuantity: item['stockQuantity'] ?? item['stock'] ?? item['inventory'] ?? 0,
       isAvailable: item['isAvailable'] ?? item['available'] ?? true,
+      allowsDelivery: item['allowsDelivery'] ?? false,
+      allowsPickup: item['allowsPickup'] ?? true,
+      preparationTimeMinutes: item['preparationTimeMinutes'] ?? 0,
+      imageUrl: item['imageUrl'] ?? '',
       isAgeRestricted: item['isAgeRestricted'] ?? false,
       promotionType: item['promotionType'] ?? item['type'] ?? '',
       discountType: item['discountType'] ?? item['type'] ?? '',
@@ -319,6 +326,10 @@ export class AdminGenericResourceComponent implements OnInit {
       currency: 'COP',
       stockQuantity: 0,
       isAvailable: true,
+      allowsDelivery: false,
+      allowsPickup: true,
+      preparationTimeMinutes: 0,
+      imageUrl: '',
       isAgeRestricted: false,
       promotionType: '',
       discountType: '',
@@ -454,9 +465,15 @@ export class AdminGenericResourceComponent implements OnInit {
       const productPayload: Record<string, unknown> = {
         ...common,
         name: this.payload['name'],
+        description: this.payload['description'],
         price: Number(this.payload['price'] ?? 0),
         stockQuantity: Number(this.payload['stockQuantity'] ?? 0),
+        isAvailable: this.payload['isAvailable'] === true,
+        allowsDelivery: this.payload['allowsDelivery'] === true,
+        allowsPickup: this.payload['allowsPickup'] === true,
+        preparationTimeMinutes: Number(this.payload['preparationTimeMinutes'] ?? 0),
       };
+      if (this.payload['imageUrl']) productPayload['imageUrl'] = this.payload['imageUrl'];
       if (productCategoryId) {
         productPayload['productCategoryId'] = productCategoryId;
         delete productPayload['category'];

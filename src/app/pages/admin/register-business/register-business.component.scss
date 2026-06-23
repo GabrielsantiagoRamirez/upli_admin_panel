@@ -1,0 +1,162 @@
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  padding: 28px 18px 42px;
+  background:
+    radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.12), transparent 34%),
+    #080808;
+  color: #f6f0df;
+}
+
+.auth-card {
+  display: grid;
+  gap: 20px;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 14px;
+  background: #121212;
+  padding: clamp(22px, 4vw, 34px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.38);
+}
+
+.brand-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.brand-head img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  background: #050505;
+}
+
+.brand {
+  margin: 0;
+  color: #d4af37;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+h2 {
+  margin: 2px 0;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1;
+}
+
+.brand-head span,
+.subtitle {
+  color: #aaa59b;
+}
+
+.subtitle {
+  max-width: 620px;
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 7px;
+  color: #f6f0df;
+  font-weight: 800;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+input,
+select {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-radius: 10px;
+  background: #080808;
+  color: #f6f0df;
+  padding: 13px 14px;
+  font: inherit;
+  outline: none;
+}
+
+input:focus,
+select:focus {
+  border-color: #f0cf68;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+button {
+  justify-self: center;
+  min-width: min(100%, 280px);
+  border: 0;
+  border-radius: 10px;
+  background: #f0cf68;
+  color: #080808;
+  padding: 13px 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+a {
+  color: #f0cf68;
+  text-align: center;
+  font-weight: 800;
+}
+
+.location-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.location-row small {
+  flex: 1 1 280px;
+  color: #aaa59b;
+  line-height: 1.35;
+}
+
+.location-row .field-error {
+  color: #fca5a5;
+}
+
+@media (max-width: 640px) {
+  .auth-shell {
+    padding: 18px 12px;
+  }
+
+  .auth-card {
+    border-radius: 12px;
+  }
+
+  .brand-head {
+    align-items: flex-start;
+  }
+
+  .brand-head img {
+    width: 50px;
+    height: 50px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -19,14 +19,34 @@
         @for (booking of bookings(); track booking.id) { <tr>
           <td><button class="link-btn" (click)="showDetail(booking)">{{ booking.publicCode }}</button></td><td>{{ booking.clientName || booking.clientUserId }}</td><td>{{ booking.businessName || booking.businessId }}</td>
           <td>{{ booking.bookingDate | date:'medium' }}</td><td>{{ bookingTypeLabel(booking.bookingType) }}</td><td>{{ booking.peopleCount }}</td><td>{{ booking.totalAmount ?? '-' }} {{ booking.currency }}</td><td><span class="admin-badge">{{ statusLabel(booking.status) }}</span></td><td>{{ booking.conversationId || '-' }}</td>
-          <td><div class="admin-actions">@for (action of actions(booking.status); track action) { <button type="button" class="small" [class.danger-btn]="action === 'reject' || action === 'cancel' || action === 'no-show'" (click)="transition(booking, action)">{{ actionLabel(action) }}</button> }</div></td>
+          <td><div class="admin-actions">
+            @for (action of actions(booking.status); track action) { <button type="button" class="small" [class.danger-btn]="action === 'reject' || action === 'cancel' || action === 'no-show'" (click)="transition(booking, action)">{{ actionLabel(action) }}</button> }
+            @if (canEdit()) {
+              <button type="button" class="small" (click)="setDirectStatus(booking, 'confirmed')">Confirmar</button>
+              <button type="button" class="small danger-btn" (click)="setDirectStatus(booking, 'rejected')">Rechazar</button>
+              <button type="button" class="small danger-btn" (click)="setDirectStatus(booking, 'cancelled')">Cancelar</button>
+              <button type="button" class="small" (click)="setDirectStatus(booking, 'completed')">Completar</button>
+            }
+          </div></td>
         </tr> }
       </tbody></table></div>
       <label>Motivo opcional para la siguiente transicion<input [(ngModel)]="reason" placeholder="Motivo" /></label>
     } @else if (!loading() && !error()) { <div class="admin-empty-state">No hay reservas para mostrar.</div> }
   </section>
 
-  @if (canCreate()) { <section class="admin-card"><h3>Crear reserva</h3>
+  @if (canCreate()) { <section class="admin-card"><h3>Crear reserva directa</h3>
+    <div class="filters"><button type="button" (click)="loadReservableOptions()">Actualizar opciones reservables</button></div>
+    <div class="form-grid">
+      <label>Opcion reservable<select [(ngModel)]="directPayload.reservableOptionId"><option [ngValue]="0">Seleccionar opcion</option>@for (option of reservableOptions(); track option.id) { <option [ngValue]="option.id">{{ option.name || option.title || option.id }}</option> }</select></label>
+      <label>Fecha<input type="date" [(ngModel)]="directPayload.date" /></label>
+      <label>Hora<input type="time" [(ngModel)]="directPayload.time" /></label>
+      <label>Personas<input type="number" min="1" [(ngModel)]="directPayload.peopleCount" /></label>
+      <label class="wide">Notas<input [(ngModel)]="directPayload.notes" /></label>
+    </div>
+    <button (click)="createDirectReservation()" [disabled]="loading() || !directPayload.reservableOptionId || !directPayload.date || !directPayload.time">Crear reserva directa</button>
+  </section>
+
+  <section class="admin-card"><h3>Crear reserva interna legacy</h3>
     <div class="filters"><input [(ngModel)]="ciervoCode" placeholder="Codigo Ciervo del cliente" /><button (click)="resolveClient()">Resolver cliente</button>@if (resolvedClient()) { <span class="admin-badge">{{ resolvedClient()?.name || resolvedClient()?.fullName || resolvedClient()?.email }}</span> }</div>
     <div class="form-grid">
       <label>Cliente ID<input type="number" [(ngModel)]="createPayload.clientUserId" /></label><label>Conversacion ID<input type="number" [(ngModel)]="createPayload.conversationId" /></label>

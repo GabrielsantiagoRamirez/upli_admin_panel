@@ -29,8 +29,10 @@ body.ciervo-admin-route app-layout {
 }
 
 body.ciervo-admin-login-route {
-    height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 ::-webkit-scrollbar {

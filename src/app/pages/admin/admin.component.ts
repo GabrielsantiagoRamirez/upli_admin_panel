@@ -9,11 +9,14 @@ import { BusinessContextService } from '../../core/admin-api/business-context.se
 import { AdminSessionService } from '../../core/admin-api/admin-session.service';
 import { AdminMembershipsService } from '../../core/admin-api/admin-memberships.service';
 import { OwnerMembership } from '../../core/admin-api/admin-memberships.models';
+import { BusinessRegistrationStatusComponent } from './business-registration-status/business-registration-status.component';
+import { BusinessRegistrationStatusResponse } from '../../core/admin-api/business-registration.models';
+import { BusinessRegistrationService } from '../../core/admin-api/business-registration.service';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, BusinessRegistrationStatusComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss'
 })
@@ -23,6 +26,7 @@ export class AdminComponent implements OnInit {
   #businessContext = inject(BusinessContextService);
   #sessionService = inject(AdminSessionService);
   #membershipsService = inject(AdminMembershipsService);
+  #businessRegistration = inject(BusinessRegistrationService);
 
   loading = signal<boolean>(false);
   error = signal<string>('');
@@ -39,6 +43,7 @@ export class AdminComponent implements OnInit {
   membership = signal<OwnerMembership | null>(null);
   membershipUsage = signal<Record<string, unknown>>({});
   membershipLimits = signal<Record<string, unknown>>({});
+  businessRegistration = signal<BusinessRegistrationStatusResponse | null>(null);
 
   metrics = computed(() => {
     const summary = this.summary();
@@ -102,6 +107,7 @@ export class AdminComponent implements OnInit {
     }
 
     forkJoin({
+      registration: this.#businessRegistration.getMine().pipe(catchError(() => of(null))),
       summary: this.#dashboardService.getSummary(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
       activity: this.#dashboardService.getActivity(this.#businessContext.activeBusinessId(), 10).pipe(catchError(() => of(null))),
       events: this.#dashboardService.getEvents(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
@@ -112,7 +118,16 @@ export class AdminComponent implements OnInit {
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ summary, activity, events, vakupli, membership, membershipUsage, membershipLimits }) => {
+        next: ({ registration, summary, activity, events, vakupli, membership, membershipUsage, membershipLimits }) => {
+          const registrationData = this.extractData(registration as ApiResponse<unknown> | null) as BusinessRegistrationStatusResponse | null;
+          this.businessRegistration.set(registrationData);
+          if (registrationData && String(registrationData.statusName ?? '').toLowerCase() !== 'active') {
+            this.summary.set(null);
+            this.activity.set([]);
+            this.events.set([]);
+            this.vakupli.set([]);
+            return;
+          }
           this.summary.set((this.extractData(summary) as Record<string, unknown>) ?? null);
           this.activity.set((this.extractData(activity) as unknown[]) ?? []);
           this.events.set((this.extractData(events) as unknown[]) ?? []);
@@ -169,6 +184,10 @@ export class AdminComponent implements OnInit {
         this.recentAuditLogs.set(this.toArray(legacyData['recentAuditLogs'] ?? legacyData['latestAuditLogs'] ?? legacyData['auditLogs']));
         if (!Object.keys(this.summary() ?? {}).length) this.error.set('Sin metricas ejecutivas disponibles actualmente.');
       });
+  }
+
+  reloadBusinessRegistration(): void {
+    this.loadDashboardData();
   }
 
   private metricNumber(...keys: string[]): number {

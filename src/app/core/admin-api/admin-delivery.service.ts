@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
@@ -29,20 +29,26 @@ export class AdminDeliveryService {
     return this.#http.get<ApiResponse<DeliveryProfile[]>>(buildApiUrl(`businesses/${businessId}/delivery/available`));
   }
   createOrder(businessId: string | number, request: CreateDeliveryOrderRequest) {
-    return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/orders`), request);
+    return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders`), request);
   }
-  getOrders(businessId: string | number, page = 1, pageSize = 50) {
-    const params = { page, pageSize };
-    return this.#http.get<ApiResponse<PaginatedDeliveryOrders | DeliveryOrder[]>>(buildApiUrl(`businesses/${businessId}/orders`), { params });
+  getOrders(businessId: string | number, page = 1, pageSize = 50, filters: { status?: string; date?: string; search?: string } = {}) {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') params = params.set(key, value);
+    });
+    return this.#http.get<ApiResponse<PaginatedDeliveryOrders | DeliveryOrder[]>>(buildApiUrl(`businesses/${businessId}/delivery-orders`), { params });
   }
   getOrder(businessId: string | number, orderId: string | number) {
-    return this.#http.get<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/orders/${orderId}`));
+    return this.#http.get<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}`));
+  }
+  updateOrderStatus(businessId: string | number, orderId: string | number, status: string, notes?: string) {
+    return this.#http.put<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/status`), { status, notes: notes || null });
   }
   assignDelivery(businessId: string | number, orderId: string | number, deliveryProfileId: number) {
-    return this.#http.post<ApiResponse<AssignDeliveryResponse>>(buildApiUrl(`businesses/${businessId}/orders/${orderId}/assign-delivery`), { deliveryProfileId });
+    return this.#http.post<ApiResponse<AssignDeliveryResponse>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/assign-delivery`), { deliveryProfileId });
   }
   confirmPickupPin(businessId: string | number, orderId: string | number, pin: string) {
-    return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/orders/${orderId}/confirm-pickup-pin`), { pin });
+    return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/confirm-pickup-pin`), { pin });
   }
   rateOrder(orderId: string | number, rating: number, comment?: string) {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`delivery/orders/${orderId}/rate`), { rating, comment });

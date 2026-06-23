@@ -37,7 +37,11 @@
       <input type="number" [(ngModel)]="payload['price']" placeholder="Precio" />
       <input type="text" [(ngModel)]="payload['currency']" placeholder="Moneda" />
       <input type="number" [(ngModel)]="payload['stockQuantity']" placeholder="Stock" />
+      <input type="url" [(ngModel)]="payload['imageUrl']" placeholder="URL de imagen existente" />
+      <input type="number" min="0" [(ngModel)]="payload['preparationTimeMinutes']" placeholder="Tiempo preparacion en minutos" />
       <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAvailable']" /><span>Disponible</span></label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['allowsDelivery']" /><span>Permite domicilio</span></label>
+      <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['allowsPickup']" /><span>Permite recoger en tienda</span></label>
       <label class="inline-check"><input type="checkbox" [(ngModel)]="payload['isAgeRestricted']" /><span>Restriccion edad</span></label>
       <app-media-uploader label="Imagen principal del producto" target="product" [entityId]="selectedItemId" [media]="selectedMedia" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="selectedMedia = $event" />
       <app-media-uploader label="Agregar a galeria" target="product-gallery" [entityId]="selectedItemId" [allowPrimary]="true" [allowOrder]="true" />

@@ -5,9 +5,22 @@ import { businessOwnerGuard, businessStaffGuard, staffPermissionGuard, superAdmi
 
 export const routes: Routes = [
   {
+    path: '',
+    redirectTo: '/login',
+    pathMatch: 'full',
+  },
+  {
     path: 'login',
     loadComponent: () =>
       import('./pages/admin/login/login.component').then((m) => m.LoginComponent),
+    data: { showFooter: false },
+  },
+  {
+    path: 'register-business',
+    loadComponent: () =>
+      import('./pages/admin/register-business/register-business.component').then(
+        (m) => m.RegisterBusinessComponent
+      ),
     data: { showFooter: false },
   },
   {
@@ -70,6 +83,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/user-detail/user-detail.component').then(
             (m) => m.AdminUserDetailComponent
+          ),
+      },
+      {
+        path: 'business-registrations',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/business-registrations/business-registrations.component').then(
+            (m) => m.AdminBusinessRegistrationsComponent
           ),
       },
       {

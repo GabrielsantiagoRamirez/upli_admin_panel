@@ -20,9 +20,29 @@ import { BusinessCategoryService } from '../../../services/business-category.ser
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
 import { AdminMembershipsService } from '../../../core/admin-api/admin-memberships.service';
+import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
+  legalName?: string;
+  bankName?: string;
+  bankAccountType?: string;
+  bankAccountNumber?: string;
+  bankAccountHolder?: string;
+  bankAccountHolderDocument?: string;
+  marketplace?: boolean;
+  delivery?: boolean;
+  advertising?: boolean;
+  giftCard?: boolean;
+  pinPayment?: boolean;
+  miPayment?: boolean;
+  events?: boolean;
+  internationalCharges?: boolean;
+  adminPin?: string;
+  supervisorPin?: string;
+  cashierPin?: string;
+  twoFactorEnabled?: boolean;
+  allowedDevices?: string;
 }
 
 type BusinessField = keyof BusinessForm;
@@ -63,6 +83,7 @@ export class ClubListComponent implements OnInit {
   #businessCategoryService = inject(BusinessCategoryService);
   #storageService = inject(StorageService);
   #membershipsService = inject(AdminMembershipsService);
+  #businessRegistrationService = inject(BusinessRegistrationService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #router = inject(Router);
@@ -289,6 +310,25 @@ export class ClubListComponent implements OnInit {
   createBusiness() {
     if (!this.canCreateBusinesses()) return;
     this.loading.set(true);
+    if (this.isBusinessAdmin()) {
+      this.#businessRegistrationService.createRegistration(this.buildRegistrationPayload()).subscribe({
+        next: (response) => {
+          this.loading.set(false);
+          if (response.status === false || response.success === false) {
+            this.#alertService.displayError(response.msg ?? response.message ?? 'No se pudo crear el registro.');
+            return;
+          }
+          this.#alertService.displaySuccess('Registro creado. Completa documentos y envialo a revision desde el panel.');
+          this.resetBusinessForm();
+          this.getBusinesses();
+        },
+        error: (ex) => {
+          this.loading.set(false);
+          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+        }
+      });
+      return;
+    }
     this.#adminBusinessesService.createBusiness(this.buildBusinessPayload()).subscribe({
       next: (response) => {
         const created = this.extractData(response) as Club | null;
@@ -382,6 +422,7 @@ export class ClubListComponent implements OnInit {
       category: this.toNullableNumber(normalized.category) ?? undefined,
       identityDocument: normalized.identityDocument ?? '',
       statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
+      legalName: String(this.getValue(source, 'legalName', 'businessLegalName', 'razonSocial') ?? ''),
     };
     this.scheduleDays = this.createDefaultSchedule();
     this.mapSearch = normalized.address ?? '';
@@ -621,6 +662,91 @@ export class ClubListComponent implements OnInit {
       category: undefined,
       identityDocument: '',
       statusId: StatusEnum.Created,
+      legalName: '',
+      bankName: '',
+      bankAccountType: '',
+      bankAccountNumber: '',
+      bankAccountHolder: '',
+      bankAccountHolderDocument: '',
+      marketplace: true,
+      delivery: false,
+      advertising: false,
+      giftCard: false,
+      pinPayment: false,
+      miPayment: false,
+      events: false,
+      internationalCharges: false,
+      adminPin: '',
+      supervisorPin: '',
+      cashierPin: '',
+      twoFactorEnabled: false,
+      allowedDevices: '',
+    };
+  }
+
+  private buildRegistrationPayload() {
+    const selectedCountry = this.countries.find(country => country.name === this.businessPayload.country);
+    const countryCode = selectedCountry?.code ?? (this.businessPayload.country === 'Chile' ? 'CL' : 'CO');
+    const isChile = countryCode === 'CL';
+    const selectedState = this.selectedState();
+    const cityCode = this.codeFrom(this.businessPayload.city);
+    return {
+      nombreComercial: this.businessPayload.name.trim(),
+      razonSocial: String(this.businessPayload.legalName ?? '').trim(),
+      businessDescription: this.businessPayload.description?.trim(),
+      descripcionNegocio: this.businessPayload.description?.trim(),
+      categoriaId: this.toNullableNumber(this.businessPayload.category),
+      direccion: this.businessPayload.address.trim(),
+      ciudad: this.businessPayload.city,
+      pais: countryCode,
+      countryCode,
+      countryName: selectedCountry?.name ?? this.businessPayload.country,
+      addressLine: this.businessPayload.address.trim(),
+      contacto: String(this.businessPayload.bankAccountHolder || '').trim() || undefined,
+      emailContacto: undefined,
+      telefonoContacto: this.businessPayload.phone?.trim() || this.businessPayload.whatsapp?.trim(),
+      latitude: this.toNullableNumber(this.businessPayload.latitude),
+      longitude: this.toNullableNumber(this.businessPayload.longitude),
+      ...(isChile
+        ? {
+          regionCode: selectedState?.code,
+          regionName: selectedState?.name,
+          communeCode: cityCode,
+          communeName: this.businessPayload.city,
+        }
+        : {
+          departmentCode: selectedState?.code,
+          departmentName: selectedState?.name,
+          cityCode,
+          cityName: this.businessPayload.city,
+        }),
+      bankAccount: {
+        banco: String(this.businessPayload.bankName ?? '').trim(),
+        tipoCuenta: String(this.businessPayload.bankAccountType ?? '').trim(),
+        numeroCuenta: String(this.businessPayload.bankAccountNumber ?? '').trim(),
+        titular: String(this.businessPayload.bankAccountHolder ?? '').trim(),
+        documentoTitular: String(this.businessPayload.bankAccountHolderDocument ?? '').trim(),
+      },
+      services: {
+        marketplace: this.businessPayload.marketplace === true,
+        delivery: this.businessPayload.delivery === true,
+        publicidad: this.businessPayload.advertising === true,
+        giftCard: this.businessPayload.giftCard === true,
+        pagoPorPin: this.businessPayload.pinPayment === true,
+        pagoPorMi: this.businessPayload.miPayment === true,
+        eventos: this.businessPayload.events === true,
+        cobrosInternacionales: this.businessPayload.internationalCharges === true,
+      },
+      security: {
+        pinAdministrador: String(this.businessPayload.adminPin ?? '').trim(),
+        pinSupervisor: String(this.businessPayload.supervisorPin ?? '').trim(),
+        pinCajero: String(this.businessPayload.cashierPin ?? '').trim(),
+        twoFactorEnabled: this.businessPayload.twoFactorEnabled === true,
+        dispositivosPermitidos: String(this.businessPayload.allowedDevices ?? '')
+          .split(',')
+          .map(item => item.trim())
+          .filter(Boolean),
+      },
     };
   }
 
@@ -834,6 +960,11 @@ export class ClubListComponent implements OnInit {
         this.#alertService.displayError(msg);
       }
     });
+  }
+
+  private codeFrom(value: string): string | undefined {
+    const code = this.normalizeSearch(value).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    return code || undefined;
   }
 
   private loadBusinessLimit(): void {

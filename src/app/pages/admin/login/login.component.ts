@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { InputComponent } from '../../../components/input/input.component';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../services/alert.service';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
@@ -11,7 +11,7 @@ import { AdminSession } from '../../../core/admin-api/admin-auth.models';
 
 @Component({
   selector: 'app-login',
-  imports: [InputComponent, ReactiveFormsModule],
+  imports: [InputComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })

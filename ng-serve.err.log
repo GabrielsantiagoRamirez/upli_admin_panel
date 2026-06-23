@@ -37,3 +37,1094 @@ Please consider reporting any issues you encounter here: https://github.com/angu
          ╵                         [32m~~~~~~~~~~~~~~~~[0m
 
 [39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: BusinessRegistrationStatusComponent is not used within the template of AdminComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin.component.ts:19:26:
+[37m      19 │   imports: [CommonModule, [32mBusinessRegistrationStatusComponent[37m],
+         ╵                           [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS2345: Argument of type '{ fullName: string; email: string; password: string; phone: string; businessName: string; country: string; city: string; }' is not assignable to parameter of type 'BusinessOwnerRequestPayload'.
+  Property 'name' is missing in type '{ fullName: string; email: string; password: string; phone: string; businessName: string; country: string; city: string; }' but required in type 'BusinessOwnerRequestPayload'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.ts:39:37:
+[37m      39 │     this.#service.createOwnerRequest([32mthis.payload[37m).subscribe({
+         ╵                                      [32m~~~~~~~~~~~~[0m
+
+  'name' is declared here.
+
+    src/app/core/admin-api/business-registration.models.ts:30:2:
+[37m      30 │   [32mname[37m: string;
+         ╵   [32m~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'fullName' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; ... 4 more ...; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:15:73:
+[37m      15 │ ...llName" [(ngModel)]="payload[32m.fullNam[37me" autocomplete="name" requ...
+         ╵                                [32m~~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:13:15:
+[37m      13 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'fullName' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; ... 4 more ...; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:15:73:
+[37m      15 │ ...llName" [(ngModel)]="payload[32m.fullNam[37me" autocomplete="name" requ...
+         ╵                                [32m~~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:13:15:
+[37m      13 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'country' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; ... 4 more ...; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:20:61:
+[37m      20 │ ...ountry" [(ngModel)]="payload[32m.countr[37my"><option>Colombia</option>...
+         ╵                                [32m~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:13:15:
+[37m      13 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'country' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; ... 4 more ...; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:20:61:
+[37m      20 │ ...ountry" [(ngModel)]="payload[32m.countr[37my"><option>Colombia</option>...
+         ╵                                [32m~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:13:15:
+[37m      13 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: FooterComponent is not used within the template of AppComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.component.ts:21:4:
+[37m      21 │     [32mFooterComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: HeaderComponent is not used within the template of AppComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.component.ts:22:4:
+[37m      22 │     [32mHeaderComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: FooterComponent is not used within the template of AppComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.component.ts:21:4:
+[37m      21 │     [32mFooterComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: HeaderComponent is not used within the template of AppComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/app.component.ts:22:4:
+[37m      22 │     [32mHeaderComponent[37m,
+         ╵     [32m~~~~~~~~~~~~~~~[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: RouterLinkActive is not used within the template of NavbarComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/components/navbar/navbar.component.ts:10:24:
+[37m      10 │   imports: [RouterLink, [32mRouterLinkActive[37m, CommonModule],
+         ╵                         [32m~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  Global built-in functions are deprecated and will be removed in Dart Sass 3.0.0.
+  Use color.adjust instead.
+  
+  More info and automated migrator: [4mhttps://sass-lang.com/d/import[0m
+
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mDeprecation[0m [1m[35m[plugin angular-sass][0m
+
+    src/app/app.component.scss:119:38:
+[37m      119 │                     background-color: [32m[37mdarken(#d62836, 10%);
+          ╵                                       [32m^[0m
+
+
+  darken() is deprecated. Suggestions:
+  
+  color.scale($color, $lightness: -20.0787401575%)
+  color.adjust($color, $lightness: -10%)
+  
+  More info: [4mhttps://sass-lang.com/d/color-functions[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessAddress' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:24:99:
+[37m      24 │ ...ss" [(ngModel)]="payload[32m.businessAddres[37ms" (blur)="geocodeAddres...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessAddress' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:24:99:
+[37m      24 │ ...ss" [(ngModel)]="payload[32m.businessAddres[37ms" (blur)="geocodeAddres...
+         ╵                            [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'city' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:26:59:
+[37m      26 │ ...e="city" [(ngModel)]="payload.[32mcity[37m" (blur)="geocodeAddress()" /...
+         ╵                                  [32m~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'city' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:26:59:
+[37m      26 │ ...e="city" [(ngModel)]="payload.[32mcity[37m" (blur)="geocodeAddress()" /...
+         ╵                                  [32m~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'businessAddress' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:28:111:
+[37m      28 │ ...abled]="geocoding() || !payload.[32mbusinessAddress[37m || !payload.city">
+         ╵                                    [32m~~~~~~~~~~~~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'city' does not exist on type '{ name: string; lastname: string; email: string; password: string; phone: string; businessName: string; businessDescription: string; businessCategory: number | null; businessPhone: string; addressLine: string; countryCode: string; latitude: number | null; longitude: number | null; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/register-business/register-business.component.html:28:139:
+[37m      28 │ ...abled]="geocoding() || !payload.businessAddress || !payload.[32mcity[37m">
+         ╵                                                                [32m~~~~[0m
+
+  Error occurs in the template of component RegisterBusinessComponent.
+
+    src/app/pages/admin/register-business/register-business.component.ts:15:15:
+[37m      15 │   templateUrl: [32m'./register-business.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'documentUrl' does not exist on type '{ documentType: string; url: string; fileName: string; notes: string; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.html:44:62:
+[37m      44 │ ...cumento<input [(ngModel)]="documentPayload.[32mdocumentUrl[37m" /></label>
+         ╵                                               [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component BusinessRegistrationStatusComponent.
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:14:15:
+[37m      14 │   templateUrl: [32m'./business-registration-status.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mNG9: Property 'documentUrl' does not exist on type '{ documentType: string; url: string; fileName: string; notes: string; }'.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.html:44:62:
+[37m      44 │ ...cumento<input [(ngModel)]="documentPayload.[32mdocumentUrl[37m" /></label>
+         ╵                                               [32m~~~~~~~~~~~[0m
+
+  Error occurs in the template of component BusinessRegistrationStatusComponent.
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:14:15:
+[37m      14 │   templateUrl: [32m'./business-registration-status.component.html'[37m,
+         ╵                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[33m[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mTS-998113: PrivateMediaDirective is not used within the template of AdminLayoutComponent[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/admin-layout/admin-layout.component.ts:22:70:
+[37m      22 │ ...outerOutlet, RouterLink, RouterLinkActive, [32mPrivateMediaDirective[37m],
+         ╵                                               [32m~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:347:35:
+[37m      347 │ ... regionCode: state?.code ?? [32mthis.text('regionCode') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:348:35:
+[37m      348 │ ... regionName: state?.name ?? [32mthis.text('regionName') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:349:44:
+[37m      349 │ ...de: this.codeFrom(city) ?? [32mthis.text('communeCode') || undefined[37m,
+          ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:354:37:
+[37m      354 │ ...entCode: state?.code ?? [32mthis.text('departmentCode') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:355:37:
+[37m      355 │ ...entName: state?.name ?? [32mthis.text('departmentName') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:356:39:
+[37m      356 │ ...yCode: this.codeFrom(city) ?? [32mthis.text('cityCode') || undefined[37m,
+          ╵                                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:730:67:
+[37m      730 │ ... regionCode: state?.code ?? this.text('regionCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:731:67:
+[37m      731 │ ... regionName: state?.name ?? this.text('regionName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:732:77:
+[37m      732 │ ...de: this.codeFrom(city) ?? this.text('communeCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:737:71:
+[37m      737 │ ...entCode: state?.code ?? this.text('departmentCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:738:71:
+[37m      738 │ ...entName: state?.name ?? this.text('departmentName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:739:67:
+[37m      739 │ ...yCode: this.codeFrom(city) ?? this.text('cityCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:328:67:
+[37m      328 │ ... regionCode: state?.code ?? this.text('regionCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:329:67:
+[37m      329 │ ... regionName: state?.name ?? this.text('regionName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:330:77:
+[37m      330 │ ...de: this.codeFrom(city) ?? this.text('communeCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:335:71:
+[37m      335 │ ...entCode: state?.code ?? this.text('departmentCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:336:71:
+[37m      336 │ ...entName: state?.name ?? this.text('departmentName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:337:67:
+[37m      337 │ ...yCode: this.codeFrom(city) ?? this.text('cityCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:347:35:
+[37m      347 │ ... regionCode: state?.code ?? [32mthis.text('regionCode') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:348:35:
+[37m      348 │ ... regionName: state?.name ?? [32mthis.text('regionName') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:349:44:
+[37m      349 │ ...de: this.codeFrom(city) ?? [32mthis.text('communeCode') || undefined[37m,
+          ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:354:37:
+[37m      354 │ ...entCode: state?.code ?? [32mthis.text('departmentCode') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:355:37:
+[37m      355 │ ...entName: state?.name ?? [32mthis.text('departmentName') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:356:39:
+[37m      356 │ ...yCode: this.codeFrom(city) ?? [32mthis.text('cityCode') || undefined[37m,
+          ╵                                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:328:67:
+[37m      328 │ ... regionCode: state?.code ?? this.text('regionCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:329:67:
+[37m      329 │ ... regionName: state?.name ?? this.text('regionName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:330:77:
+[37m      330 │ ...de: this.codeFrom(city) ?? this.text('communeCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:335:71:
+[37m      335 │ ...entCode: state?.code ?? this.text('departmentCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:336:71:
+[37m      336 │ ...entName: state?.name ?? this.text('departmentName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:337:67:
+[37m      337 │ ...yCode: this.codeFrom(city) ?? this.text('cityCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:347:35:
+[37m      347 │ ... regionCode: state?.code ?? [32mthis.text('regionCode') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:348:35:
+[37m      348 │ ... regionName: state?.name ?? [32mthis.text('regionName') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:349:44:
+[37m      349 │ ...de: this.codeFrom(city) ?? [32mthis.text('communeCode') || undefined[37m,
+          ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:354:37:
+[37m      354 │ ...entCode: state?.code ?? [32mthis.text('departmentCode') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:355:37:
+[37m      355 │ ...entName: state?.name ?? [32mthis.text('departmentName') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:356:39:
+[37m      356 │ ...yCode: this.codeFrom(city) ?? [32mthis.text('cityCode') || undefined[37m,
+          ╵                                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:328:67:
+[37m      328 │ ... regionCode: state?.code ?? this.text('regionCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:329:67:
+[37m      329 │ ... regionName: state?.name ?? this.text('regionName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:330:77:
+[37m      330 │ ...de: this.codeFrom(city) ?? this.text('communeCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:335:71:
+[37m      335 │ ...entCode: state?.code ?? this.text('departmentCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:336:71:
+[37m      336 │ ...entName: state?.name ?? this.text('departmentName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:337:67:
+[37m      337 │ ...yCode: this.codeFrom(city) ?? this.text('cityCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:347:35:
+[37m      347 │ ... regionCode: state?.code ?? [32mthis.text('regionCode') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:348:35:
+[37m      348 │ ... regionName: state?.name ?? [32mthis.text('regionName') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:349:44:
+[37m      349 │ ...de: this.codeFrom(city) ?? [32mthis.text('communeCode') || undefined[37m,
+          ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:354:37:
+[37m      354 │ ...entCode: state?.code ?? [32mthis.text('departmentCode') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:355:37:
+[37m      355 │ ...entName: state?.name ?? [32mthis.text('departmentName') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:356:39:
+[37m      356 │ ...yCode: this.codeFrom(city) ?? [32mthis.text('cityCode') || undefined[37m,
+          ╵                                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
+[1m[31m[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:328:67:
+[37m      328 │ ... regionCode: state?.code ?? this.text('regionCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:329:67:
+[37m      329 │ ... regionName: state?.name ?? this.text('regionName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:330:77:
+[37m      330 │ ...de: this.codeFrom(city) ?? this.text('communeCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:335:71:
+[37m      335 │ ...entCode: state?.code ?? this.text('departmentCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:336:71:
+[37m      336 │ ...entName: state?.name ?? this.text('departmentName') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mCannot use "||" with "??" without parentheses[0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:337:67:
+[37m      337 │ ...yCode: this.codeFrom(city) ?? this.text('cityCode') [32m||[37m undefined,
+          ╵                                                        [32m~~[0m
+
+  Expressions of the form "x ?? y || z" are not allowed in JavaScript. You must disambiguate between "(x ?? y) || z" and "x ?? (y || z)" by adding parentheses.
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:347:35:
+[37m      347 │ ... regionCode: state?.code ?? [32mthis.text('regionCode') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:348:35:
+[37m      348 │ ... regionName: state?.name ?? [32mthis.text('regionName') || undefined[37m,
+          ╵                                [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:349:44:
+[37m      349 │ ...de: this.codeFrom(city) ?? [32mthis.text('communeCode') || undefined[37m,
+          ╵                               [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:354:37:
+[37m      354 │ ...entCode: state?.code ?? [32mthis.text('departmentCode') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:355:37:
+[37m      355 │ ...entName: state?.name ?? [32mthis.text('departmentName') || undefined[37m,
+          ╵                            [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+
+[31mX [41;31m[[41;97mERROR[41;31m][0m [1mTS5076: '||' and '??' operations cannot be mixed without parentheses.[0m [1m[35m[plugin angular-compiler][0m
+
+    src/app/pages/admin/business-registration-status/business-registration-status.component.ts:356:39:
+[37m      356 │ ...yCode: this.codeFrom(city) ?? [32mthis.text('cityCode') || undefined[37m,
+          ╵                                  [32m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+
+[39m[22m
