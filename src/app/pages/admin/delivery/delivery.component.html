@@ -55,4 +55,65 @@
       <pre>{{ performance() | json }}</pre>
     </section>
   }
+
+  <section class="settlement-review">
+    <div class="section-heading">
+      <div>
+        <p>LIQUIDACIONES</p>
+        <h2>Cuentas de liquidacion de domiciliarios</h2>
+        <span>Solo domiciliarios aprobados, online y con cuenta verificada pueden tomar pedidos.</span>
+      </div>
+      <button type="button" (click)="loadSettlementAccounts()">Actualizar</button>
+    </div>
+
+    <div class="tabs">
+      <button type="button" [class.active]="accountStatus() === 'Pending'" (click)="setAccountStatus('Pending')">Pendientes</button>
+      <button type="button" [class.active]="accountStatus() === 'Approved'" (click)="setAccountStatus('Approved')">Aprobadas</button>
+      <button type="button" [class.active]="accountStatus() === 'Rejected'" (click)="setAccountStatus('Rejected')">Rechazadas</button>
+    </div>
+
+    @if (accountsLoading()) { <div class="state">Cargando cuentas...</div> }
+    @else if (accountsError()) { <div class="state error">{{ accountsError() }}</div> }
+    @else if (settlementAccounts().length === 0) { <div class="state">No hay cuentas en estado {{ accountStatus() }}.</div> }
+    @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Domiciliario</th><th>Banco</th><th>Tipo</th><th>Cuenta</th><th>Documento</th><th>Billetera / telefono</th><th>Estado</th><th>Fecha</th><th>Acciones</th></tr></thead>
+          <tbody>
+            @for (item of settlementAccounts(); track accountId(item) ?? $index) {
+              <tr>
+                <td>{{ accountValue(item, 'deliveryName', 'courierName', 'fullName', 'deliveryProfileId') }}</td>
+                <td>{{ accountValue(item, 'bank', 'bankName') }}</td>
+                <td>{{ accountValue(item, 'accountType') }}</td>
+                <td>{{ accountValue(item, 'maskedAccountNumber', 'accountNumberMasked') }}</td>
+                <td>{{ accountValue(item, 'maskedDocument', 'documentMasked') }}</td>
+                <td>{{ accountValue(item, 'maskedPhone', 'phoneMasked', 'maskedNequi', 'maskedDaviplata', 'maskedMercadoPago') }}</td>
+                <td>{{ accountValue(item, 'verificationStatus', 'status') }}</td>
+                <td>{{ accountValue(item, 'submittedAt', 'createdAt', 'updatedAt') }}</td>
+                <td class="actions">
+                  @if (accountStatus() === 'Pending') {
+                    <button type="button" (click)="approveAccount(item)">Aprobar</button>
+                    <button type="button" class="danger" (click)="startRejectAccount(item)">Rechazar</button>
+                  } @else {
+                    <span class="status-muted">Sin accion</span>
+                  }
+                </td>
+              </tr>
+              @if (rejectAccountId() === accountId(item)) {
+                <tr class="reject-row">
+                  <td colspan="9">
+                    <form class="reject-form" (ngSubmit)="rejectAccount(item)">
+                      <label>Motivo de rechazo<input name="rejectReason" [(ngModel)]="rejectReason" required /></label>
+                      <button type="submit" class="danger" [disabled]="!rejectReason.trim()">Confirmar rechazo</button>
+                      <button type="button" (click)="cancelRejectAccount()">Cancelar</button>
+                    </form>
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
 </section>

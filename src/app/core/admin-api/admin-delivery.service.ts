@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
-import { AssignDeliveryResponse, CreateDeliveryOrderRequest, DeliveryOrder, DeliveryProfile, PaginatedDeliveryOrders } from './admin-delivery.models';
+import { AssignDeliveryResponse, BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliverySettlementAccountReview, PaginatedDeliveryOrders, SettlementAccountStatus } from './admin-delivery.models';
 
 export type DeliveryRecord = Record<string, unknown>;
 
@@ -28,6 +28,9 @@ export class AdminDeliveryService {
   getAvailable(businessId: string | number) {
     return this.#http.get<ApiResponse<DeliveryProfile[]>>(buildApiUrl(`businesses/${businessId}/delivery/available`));
   }
+  getAvailability(businessId: string | number) {
+    return this.#http.get<ApiResponse<DeliveryAvailability>>(buildApiUrl(`businesses/${businessId}/delivery/availability`));
+  }
   createOrder(businessId: string | number, request: CreateDeliveryOrderRequest) {
     return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders`), request);
   }
@@ -47,6 +50,12 @@ export class AdminDeliveryService {
   assignDelivery(businessId: string | number, orderId: string | number, deliveryProfileId: number) {
     return this.#http.post<ApiResponse<AssignDeliveryResponse>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/assign-delivery`), { deliveryProfileId });
   }
+  saveBusinessSettlementAccount(businessId: string | number, request: BusinessSettlementAccountRequest) {
+    return this.#http.put<ApiResponse<BusinessSettlementAccount>>(buildApiUrl(`businesses/${businessId}/settlement-account`), request);
+  }
+  getBusinessSettlements(businessId: string | number) {
+    return this.#http.get<ApiResponse<BusinessDeliverySettlement[]>>(buildApiUrl(`businesses/${businessId}/delivery-settlements`));
+  }
   confirmPickupPin(businessId: string | number, orderId: string | number, pin: string) {
     return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/confirm-pickup-pin`), { pin });
   }
@@ -61,6 +70,16 @@ export class AdminDeliveryService {
   }
   adminPerformance() {
     return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/delivery/performance'));
+  }
+  getDeliverySettlementAccounts(status: SettlementAccountStatus = 'Pending') {
+    const params = new HttpParams().set('status', status);
+    return this.#http.get<ApiResponse<DeliverySettlementAccountReview[]>>(buildApiUrl('admin/delivery/settlement-accounts'), { params });
+  }
+  approveDeliverySettlementAccount(accountId: string | number) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/delivery/settlement-accounts/${accountId}/approve`), {});
+  }
+  rejectDeliverySettlementAccount(accountId: string | number, reason: string) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/delivery/settlement-accounts/${accountId}/reject`), { reason });
   }
   orderTracking(orderId: string | number) {
     return this.#http.get<ApiResponse<unknown>>(buildApiUrl(`delivery/orders/${orderId}/tracking`));

@@ -1,13 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { AdminDeliveryService, DeliveryRecord } from '../../../core/admin-api/admin-delivery.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
+import { DeliverySettlementAccountReview, SettlementAccountStatus } from '../../../core/admin-api/admin-delivery.models';
 
 @Component({
   selector: 'app-admin-delivery',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   templateUrl: './delivery.component.html',
   styleUrl: './delivery.component.scss',
 })
@@ -17,13 +19,20 @@ export class AdminDeliveryComponent implements OnInit {
   #alerts = inject(AlertService);
 
   applications = signal<DeliveryRecord[]>([]);
+  settlementAccounts = signal<DeliverySettlementAccountReview[]>([]);
   detail = signal<DeliveryRecord | null>(null);
   performance = signal<unknown>(null);
   loading = signal(false);
+  accountsLoading = signal(false);
   error = signal('');
+  accountsError = signal('');
+  accountStatus = signal<SettlementAccountStatus>('Pending');
+  rejectAccountId = signal<number | null>(null);
+  rejectReason = '';
 
   ngOnInit(): void {
     this.load();
+    this.loadSettlementAccounts();
   }
 
   load(): void {
@@ -85,9 +94,84 @@ export class AdminDeliveryComponent implements OnInit {
     });
   }
 
+  loadSettlementAccounts(): void {
+    this.accountsLoading.set(true);
+    this.accountsError.set('');
+    this.#service.getDeliverySettlementAccounts(this.accountStatus()).subscribe({
+      next: response => {
+        this.accountsLoading.set(false);
+        if (response.status === false) {
+          this.accountsError.set(response.msg ?? 'No se pudieron cargar las cuentas de liquidacion.');
+          return;
+        }
+        this.settlementAccounts.set(this.extractAccounts(response.value ?? response.data));
+      },
+      error: error => {
+        this.accountsLoading.set(false);
+        this.accountsError.set(this.#errors.getErrorMessage(error));
+      },
+    });
+  }
+
+  setAccountStatus(status: SettlementAccountStatus): void {
+    this.accountStatus.set(status);
+    this.rejectAccountId.set(null);
+    this.rejectReason = '';
+    this.loadSettlementAccounts();
+  }
+
+  approveAccount(item: DeliverySettlementAccountReview): void {
+    const id = this.accountId(item);
+    if (!id || !confirm('Aprobar cuenta de liquidacion del domiciliario.')) return;
+    this.#service.approveDeliverySettlementAccount(id).subscribe({
+      next: response => {
+        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo aprobar la cuenta.');
+        this.#alerts.displaySuccess(response.msg ?? 'Cuenta aprobada.');
+        this.loadSettlementAccounts();
+      },
+      error: error => this.#alerts.displayError(this.#errors.getErrorMessage(error)),
+    });
+  }
+
+  startRejectAccount(item: DeliverySettlementAccountReview): void {
+    const id = this.accountId(item);
+    if (!id) return;
+    this.rejectAccountId.set(id);
+    this.rejectReason = '';
+  }
+
+  cancelRejectAccount(): void {
+    this.rejectAccountId.set(null);
+    this.rejectReason = '';
+  }
+
+  rejectAccount(item: DeliverySettlementAccountReview): void {
+    const id = this.accountId(item);
+    const reason = this.rejectReason.trim();
+    if (!id || !reason) return;
+    this.#service.rejectDeliverySettlementAccount(id, reason).subscribe({
+      next: response => {
+        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo rechazar la cuenta.');
+        this.#alerts.displaySuccess(response.msg ?? 'Cuenta rechazada. Se creo la conversacion de soporte/PQR.');
+        this.cancelRejectAccount();
+        this.loadSettlementAccounts();
+      },
+      error: error => this.#alerts.displayError(this.#errors.getErrorMessage(error)),
+    });
+  }
+
   value(item: DeliveryRecord | null, ...keys: string[]): unknown {
     if (!item) return '-';
     return keys.map(key => item[key]).find(value => value !== undefined && value !== null && value !== '') ?? '-';
+  }
+
+  accountValue(item: DeliverySettlementAccountReview | null, ...keys: string[]): unknown {
+    if (!item) return '-';
+    return keys.map(key => item[key]).find(value => value !== undefined && value !== null && value !== '') ?? '-';
+  }
+
+  accountId(item: DeliverySettlementAccountReview): number | null {
+    return Number(this.accountValue(item, 'id', 'accountId')) || null;
   }
 
   isPending(item: DeliveryRecord): boolean {
@@ -98,6 +182,14 @@ export class AdminDeliveryComponent implements OnInit {
     if (Array.isArray(value)) return value;
     if (value && typeof value === 'object' && Array.isArray((value as DeliveryRecord)['items'])) {
       return (value as { items: DeliveryRecord[] }).items;
+    }
+    return [];
+  }
+
+  private extractAccounts(value: unknown): DeliverySettlementAccountReview[] {
+    if (Array.isArray(value)) return value as DeliverySettlementAccountReview[];
+    if (value && typeof value === 'object' && Array.isArray((value as DeliveryRecord)['items'])) {
+      return (value as { items: DeliverySettlementAccountReview[] }).items;
     }
     return [];
   }

@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminDeliveryService } from '../../../core/admin-api/admin-delivery.service';
-import { CreateDeliveryOrderRequest, DeliveryOrder, DeliveryProfile } from '../../../core/admin-api/admin-delivery.models';
+import { BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile } from '../../../core/admin-api/admin-delivery.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
@@ -15,20 +15,22 @@ export class BusinessDeliveryComponent implements OnInit {
   #service = inject(AdminDeliveryService); #errors = inject(ApiErrorService); #context = inject(BusinessContextService);
   #session = inject(AdminSessionService); #route = inject(ActivatedRoute); #router = inject(Router); #alerts = inject(AlertService);
   orders = signal<DeliveryOrder[]>([]); available = signal<DeliveryProfile[]>([]); selected = signal<DeliveryOrder | null>(null);
+  availability = signal<DeliveryAvailability | null>(null); settlements = signal<BusinessDeliverySettlement[]>([]);
   advancedResult = signal<unknown>(null);
-  loading = signal(false); detailLoading = signal(false); saving = signal(false); error = signal('');
+  loading = signal(false); detailLoading = signal(false); saving = signal(false); settlementsLoading = signal(false); error = signal('');
   page = signal(1); totalPages = signal(1); businessId = ''; selectedDeliveryProfileId: number | null = null; pickupPin = '';
   filters = { status: '', date: '', search: '' };
+  settlementForm: BusinessSettlementAccountRequest = { bank: '', accountType: '', accountNumber: '', accountHolder: '', documentNumber: '' };
   statusNotes = '';
   rating = 5; ratingComment = '';
   form: CreateDeliveryOrderRequest = { clientUserId: 0, reference: '', pickupAddress: '', deliveryAddress: '', notes: '', totalAmount: null, latitude: null, longitude: null };
-  readonly orderStatuses = ['pending', 'accepted', 'preparing', 'ready_for_pickup', 'assigned', 'picked_up', 'delivered', 'cancelled', 'rejected'];
+  readonly orderStatuses = ['pending_business_approval', 'pending_courier_acceptance', 'courier_assigned', 'accepted_by_courier', 'delivered', 'rejected_by_business', 'courier_not_found', 'cancelled'];
 
   ngOnInit(): void {
     this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
     if (!this.businessId) { this.error.set('Selecciona un negocio para consultar domicilios.'); return; }
     if (!this.canView()) { this.error.set('No tienes permiso para ver pedidos.'); return; }
-    this.#context.setSelectedBusinessId(this.businessId); this.loadOrders(); this.loadAvailable();
+    this.#context.setSelectedBusinessId(this.businessId); this.loadOrders(); this.loadAvailability(); this.loadSettlements();
   }
   loadOrders(page = this.page()): void {
     if (!this.canView()) { this.error.set('No tienes permiso para ver pedidos.'); return; }
@@ -39,6 +41,25 @@ export class BusinessDeliveryComponent implements OnInit {
     });
   }
   loadAvailable(): void { this.#service.getAvailable(this.businessId).subscribe({ next: r => { if (r.status !== false) this.available.set((r.value ?? r.data ?? []) as DeliveryProfile[]); }, error: () => this.available.set([]) }); }
+  loadAvailability(): void {
+    this.#service.getAvailability(this.businessId).subscribe({
+      next: r => {
+        if (r.status === false) return;
+        const value = (r.value ?? r.data ?? null) as DeliveryAvailability | null;
+        this.availability.set(value);
+        const account = value?.settlementAccount;
+        if (account) this.patchSettlementForm(account);
+      },
+      error: () => this.availability.set(null),
+    });
+  }
+  loadSettlements(): void {
+    this.settlementsLoading.set(true);
+    this.#service.getBusinessSettlements(this.businessId).pipe(finalize(() => this.settlementsLoading.set(false))).subscribe({
+      next: r => { if (r.status !== false) this.settlements.set((r.value ?? r.data ?? []) as BusinessDeliverySettlement[]); },
+      error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
+    });
+  }
   selectOrder(order: DeliveryOrder): void {
     this.detailLoading.set(true); this.selectedDeliveryProfileId = order.deliveryProfileId ?? null; this.pickupPin = '';
     this.#service.getOrder(this.businessId, order.id).pipe(finalize(() => this.detailLoading.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo cargar el pedido.'); this.selected.set((r.value ?? r.data ?? order) as DeliveryOrder); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
@@ -56,6 +77,18 @@ export class BusinessDeliveryComponent implements OnInit {
     this.saving.set(true);
     this.#service.updateOrderStatus(this.businessId, order.id, status, this.statusNotes.trim()).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo actualizar el estado.'); this.selected.set((r.value ?? r.data ?? { ...order, status }) as DeliveryOrder); this.#alerts.displaySuccess('Estado del pedido actualizado.'); this.loadOrders(); },
+      error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
+    });
+  }
+  businessDecision(approved: boolean): void {
+    const order = this.selected(); if (!this.canManage() || !order) return;
+    this.updateStatus(approved ? 'accepted' : 'rejected');
+  }
+  saveSettlementAccount(): void {
+    if (!this.canManage() || !this.settlementForm.bank.trim() || !this.settlementForm.accountNumber.trim() || !this.settlementForm.accountHolder.trim() || !this.settlementForm.documentNumber.trim()) return;
+    this.saving.set(true);
+    this.#service.saveBusinessSettlementAccount(this.businessId, this.cleanSettlementAccount()).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo guardar la cuenta.'); const account = (r.value ?? r.data ?? this.settlementForm) as BusinessSettlementAccount; this.patchSettlementForm(account); this.availability.update(value => ({ ...(value ?? {}), settlementAccount: account })); this.#alerts.displaySuccess(r.msg ?? 'Cuenta de liquidacion guardada.'); },
       error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
     });
   }
@@ -99,6 +132,18 @@ export class BusinessDeliveryComponent implements OnInit {
   statusLabel(status?: string | null): string {
     return ({
       PendingAssignment: 'Pendiente de asignacion',
+      PendingBusinessApproval: 'Pendiente aprobacion negocio',
+      RejectedByBusiness: 'Rechazado por negocio',
+      PendingCourierAcceptance: 'Buscando domiciliario',
+      CourierAssigned: 'Domiciliario asignado',
+      AcceptedByCourier: 'Aceptado por domiciliario',
+      CourierNotFound: 'Sin domiciliario',
+      pending_business_approval: 'Pendiente aprobacion negocio',
+      rejected_by_business: 'Rechazado por negocio',
+      pending_courier_acceptance: 'Buscando domiciliario',
+      courier_assigned: 'Domiciliario asignado',
+      accepted_by_courier: 'Aceptado por domiciliario',
+      courier_not_found: 'Sin domiciliario',
       Assigned: 'Asignado',
       Accepted: 'Aceptado',
       ArrivedAtBusiness: 'En el negocio',
@@ -123,10 +168,33 @@ export class BusinessDeliveryComponent implements OnInit {
   itemUnitPrice(item: Record<string, unknown>): number { return Number(item['unitPrice'] ?? item['price'] ?? 0); }
   itemTotalPrice(item: Record<string, unknown>): number { return Number(item['totalPrice'] ?? item['total'] ?? this.itemUnitPrice(item) * this.itemQty(item)); }
   phone(order: DeliveryOrder): string { return String(order.customerPhone ?? order.clientPhone ?? order.phone ?? '-'); }
+  money(order: DeliveryOrder, ...keys: string[]): number { for (const key of keys) { const value = order[key]; if (value !== undefined && value !== null && value !== '') return Number(value); } return 0; }
+  settlementMoney(item: BusinessDeliverySettlement, ...keys: string[]): number { for (const key of keys) { const value = item[key]; if (value !== undefined && value !== null && value !== '') return Number(value); } return 0; }
+  currencyCode(value?: string | null): string { return value || 'COP'; }
+  isBusinessApproval(status?: string | null): boolean { return ['pending_business_approval', 'PendingBusinessApproval', 'pending'].includes(String(status ?? '')); }
+  isCourierSearch(status?: string | null): boolean { return ['pending_courier_acceptance', 'PendingCourierAcceptance'].includes(String(status ?? '')); }
+  hasCourier(status?: string | null): boolean { return ['courier_assigned', 'CourierAssigned', 'accepted_by_courier', 'AcceptedByCourier', 'Assigned', 'Accepted', 'assigned'].includes(String(status ?? '')); }
+  courierLabel(order: DeliveryOrder): string { return String(order.courierName ?? order.deliveryName ?? order.deliveryProfileId ?? '-'); }
+  accountVerification(): string { const account = this.availability()?.settlementAccount; return String(account?.verificationStatus ?? account?.status ?? 'Pendiente'); }
+  availabilityCount(): number | null {
+    const value = this.availability();
+    const count = value?.availableCouriers ?? value?.['eligibleCouriers'] ?? value?.['availableDeliveryProfiles'];
+    return count === undefined || count === null || count === '' ? null : Number(count);
+  }
   canView(): boolean { return !this.#session.isBusinessStaff() || ['orders.view', 'delivery.view', 'products.view'].some(permission => this.#session.hasPermission(permission)); }
   canManage(): boolean { return !this.#session.isBusinessStaff() || ['orders.manage', 'delivery.manage', 'products.edit'].some(permission => this.#session.hasPermission(permission)); }
   setStatusFilter(status: string): void { this.filters.status = status; this.loadOrders(1); }
   isReadOnlyStatus(status?: string | null): boolean { return ['delivered', 'cancelled', 'rejected'].includes(String(status ?? '').toLowerCase()); }
   private cleanRequest(): CreateDeliveryOrderRequest { const optionalText = (value: string | null | undefined) => value?.trim() || null; return { ...this.form, clientUserId: Number(this.form.clientUserId), deliveryAddress: this.form.deliveryAddress.trim(), reference: optionalText(this.form.reference), pickupAddress: optionalText(this.form.pickupAddress), notes: optionalText(this.form.notes), totalAmount: this.form.totalAmount === null ? null : Number(this.form.totalAmount), latitude: this.form.latitude === null ? null : Number(this.form.latitude), longitude: this.form.longitude === null ? null : Number(this.form.longitude) }; }
+  private cleanSettlementAccount(): BusinessSettlementAccountRequest { return { bank: this.settlementForm.bank.trim(), accountType: this.settlementForm.accountType.trim(), accountNumber: this.settlementForm.accountNumber.trim(), accountHolder: this.settlementForm.accountHolder.trim(), documentNumber: this.settlementForm.documentNumber.trim() }; }
+  private patchSettlementForm(account: BusinessSettlementAccount): void {
+    this.settlementForm = {
+      bank: String(account.bank ?? account.bankName ?? ''),
+      accountType: String(account.accountType ?? ''),
+      accountNumber: String(account.accountNumber ?? ''),
+      accountHolder: String(account.accountHolder ?? account.holderName ?? ''),
+      documentNumber: String(account.documentNumber ?? account.nit ?? ''),
+    };
+  }
   private resetForm(): void { this.form = { clientUserId: 0, reference: '', pickupAddress: '', deliveryAddress: '', notes: '', totalAmount: null, latitude: null, longitude: null }; }
 }
