@@ -45,6 +45,8 @@
           <div><dt>Notas</dt><dd>{{ order.notes || '-' }}</dd></div>
           <div><dt>Domiciliario</dt><dd>{{ courierLabel(order) }}</dd></div>
           <div><dt>Distancia</dt><dd>{{ order.distanceKm || '-' }} km</dd></div>
+          <div><dt>Estado pago</dt><dd>{{ order['paymentStatus'] || '-' }}</dd></div>
+          <div><dt>Menor (kids)</dt><dd>{{ order['childProfileId'] || '-' }}</dd></div>
         </dl>
         @if (order.items?.length) {
           <section class="items-box"><h3>Productos</h3>@for (item of order.items; track $index) { <div><span>{{ itemLabel(item) }} <small>x{{ itemQty(item) }}</small></span><strong>{{ itemTotalPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</strong></div><small>Unitario {{ itemUnitPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</small> }</section>
@@ -61,6 +63,14 @@
           <form class="action-box" (ngSubmit)="confirmPickup()"><label>Confirmar PIN de recogida<input name="pickupPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" [(ngModel)]="pickupPin" placeholder="123456" required /></label><button type="submit" [disabled]="saving() || !pickupPin.match('^[0-9]{6}$')">Confirmar recogida</button></form>
         }
         @if (order.conversationId) { <button type="button" (click)="openChat()">Abrir chat asociado</button> }
+        @if (canManage() && isCourierSearch(order.status)) {
+          <div class="status-actions">
+            <button type="button" class="secondary" (click)="autoAssignSelected()" [disabled]="saving()">Asignar domiciliario automaticamente</button>
+          </div>
+        }
+        @if (returns().length) {
+          <section class="items-box"><h3>Devoluciones</h3>@for (ret of returns(); track ret.id ?? $index) { <div><span>{{ ret.reason || 'Devolucion' }}</span><strong>{{ ret.amount ?? '-' }} {{ ret.currency || currencyCode(order.currency) }}</strong><small>{{ ret.status || '-' }} - {{ ret.createdAt | date:'short' }}</small></div> }</section>
+        }
       }
     </section>
   </div>

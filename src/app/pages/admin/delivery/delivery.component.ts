@@ -175,7 +175,9 @@ export class AdminDeliveryComponent implements OnInit {
   }
 
   isPending(item: DeliveryRecord): boolean {
-    return String(this.value(item, 'status', 'statusName')).toLowerCase() === 'pendingapproval';
+    const status = String(this.value(item, 'status', 'statusName')).toLowerCase().replace(/[_\s-]/g, '');
+    if (['approved', 'rejected', 'suspended', 'active'].some(value => status.includes(value))) return false;
+    return status.includes('pending') || status === 'submitted' || status === 'review';
   }
 
   private extractItems(value: unknown): DeliveryRecord[] {

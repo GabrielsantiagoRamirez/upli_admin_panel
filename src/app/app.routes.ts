@@ -348,6 +348,7 @@ export const routes: Routes = [
       },
       { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
       { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
+      { path: 'membership', loadComponent: () => import('./pages/admin/membership/membership.component').then(m => m.OwnerMembershipComponent) },
     ],
   },
   {

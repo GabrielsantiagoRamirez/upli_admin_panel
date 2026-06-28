@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminDeliveryService } from '../../../core/admin-api/admin-delivery.service';
-import { BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile } from '../../../core/admin-api/admin-delivery.models';
+import { BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn } from '../../../core/admin-api/admin-delivery.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
@@ -16,6 +16,7 @@ export class BusinessDeliveryComponent implements OnInit {
   #session = inject(AdminSessionService); #route = inject(ActivatedRoute); #router = inject(Router); #alerts = inject(AlertService);
   orders = signal<DeliveryOrder[]>([]); available = signal<DeliveryProfile[]>([]); selected = signal<DeliveryOrder | null>(null);
   availability = signal<DeliveryAvailability | null>(null); settlements = signal<BusinessDeliverySettlement[]>([]);
+  returns = signal<DeliveryReturn[]>([]);
   advancedResult = signal<unknown>(null);
   loading = signal(false); detailLoading = signal(false); saving = signal(false); settlementsLoading = signal(false); error = signal('');
   page = signal(1); totalPages = signal(1); businessId = ''; selectedDeliveryProfileId: number | null = null; pickupPin = '';
@@ -24,7 +25,7 @@ export class BusinessDeliveryComponent implements OnInit {
   statusNotes = '';
   rating = 5; ratingComment = '';
   form: CreateDeliveryOrderRequest = { clientUserId: 0, reference: '', pickupAddress: '', deliveryAddress: '', notes: '', totalAmount: null, latitude: null, longitude: null };
-  readonly orderStatuses = ['pending_business_approval', 'pending_courier_acceptance', 'courier_assigned', 'accepted_by_courier', 'delivered', 'rejected_by_business', 'courier_not_found', 'cancelled'];
+  readonly orderStatuses = ['pending_business_approval', 'business_accepted', 'pending_courier_acceptance', 'courier_assigned', 'accepted_by_courier', 'arrived_at_business', 'picked_up', 'on_the_way', 'arrived_at_customer', 'delivered', 'rejected_by_business', 'courier_not_found', 'cancelled'];
 
   ngOnInit(): void {
     this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
@@ -61,8 +62,29 @@ export class BusinessDeliveryComponent implements OnInit {
     });
   }
   selectOrder(order: DeliveryOrder): void {
-    this.detailLoading.set(true); this.selectedDeliveryProfileId = order.deliveryProfileId ?? null; this.pickupPin = '';
-    this.#service.getOrder(this.businessId, order.id).pipe(finalize(() => this.detailLoading.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo cargar el pedido.'); this.selected.set((r.value ?? r.data ?? order) as DeliveryOrder); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
+    this.detailLoading.set(true); this.selectedDeliveryProfileId = order.deliveryProfileId ?? null; this.pickupPin = ''; this.returns.set([]);
+    this.#service.getOrder(this.businessId, order.id).pipe(finalize(() => this.detailLoading.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo cargar el pedido.'); this.selected.set((r.value ?? r.data ?? order) as DeliveryOrder); this.loadReturns(order.id); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
+  }
+  loadReturns(orderId: number): void {
+    this.#service.getOrderReturns(orderId).subscribe({
+      next: r => { if (r.status !== false) this.returns.set((r.value ?? r.data ?? []) as DeliveryReturn[]); },
+      error: () => this.returns.set([]),
+    });
+  }
+  autoAssignSelected(): void {
+    const order = this.selected(); if (!this.canManage() || !order) return;
+    this.saving.set(true);
+    this.#service.autoAssign(this.businessId, order.id).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: r => {
+        if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo asignar automaticamente.');
+        const result = r.value ?? r.data;
+        const updated = (result?.order ?? result) as DeliveryOrder;
+        this.selected.set({ ...order, ...updated, pickupPin: result?.pickupPin ?? order.pickupPin });
+        this.#alerts.displaySuccess('Asignacion automatica iniciada.');
+        this.loadOrders();
+      },
+      error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
+    });
   }
   createOrder(): void {
     if (!this.canManage() || !this.form.clientUserId || !this.form.deliveryAddress.trim()) return;
@@ -82,7 +104,7 @@ export class BusinessDeliveryComponent implements OnInit {
   }
   businessDecision(approved: boolean): void {
     const order = this.selected(); if (!this.canManage() || !order) return;
-    this.updateStatus(approved ? 'accepted' : 'rejected');
+    this.updateStatus(approved ? 'business_accepted' : 'rejected_by_business');
   }
   saveSettlementAccount(): void {
     if (!this.canManage() || !this.settlementForm.bank.trim() || !this.settlementForm.accountNumber.trim() || !this.settlementForm.accountHolder.trim() || !this.settlementForm.documentNumber.trim()) return;
@@ -126,7 +148,15 @@ export class BusinessDeliveryComponent implements OnInit {
       error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
     });
   }
-  openChat(): void { const conversationId = this.selected()?.conversationId; if (conversationId) this.#router.navigate(['/owner/businesses', this.businessId, 'chat'], { queryParams: { conversationId } }); }
+  openChat(): void {
+    const conversationId = this.selected()?.conversationId;
+    if (!conversationId) return;
+    if (this.#session.isBusinessStaff()) {
+      this.#router.navigate(['/staff/chat'], { queryParams: { conversationId } });
+      return;
+    }
+    this.#router.navigate(['/owner/businesses', this.businessId, 'chat'], { queryParams: { conversationId } });
+  }
   profileId(item: DeliveryProfile): number | null { return Number(item.deliveryProfileId ?? item.id) || null; }
   profileName(item: DeliveryProfile): string { return String(item.fullName ?? item.name ?? `Perfil ${this.profileId(item) ?? '-'}`); }
   statusLabel(status?: string | null): string {
@@ -154,7 +184,10 @@ export class BusinessDeliveryComponent implements OnInit {
       Cancelled: 'Cancelado',
       pending: 'Pendiente',
       accepted: 'Aceptado',
-      preparing: 'En preparacion',
+      business_accepted: 'Aceptado por negocio',
+      arrived_at_business: 'En el negocio',
+      on_the_way: 'En camino',
+      arrived_at_customer: 'En destino',
       ready_for_pickup: 'Listo para recoger',
       assigned: 'Asignado',
       picked_up: 'Recogido',

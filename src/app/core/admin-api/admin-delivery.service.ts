@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
-import { AssignDeliveryResponse, BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliverySettlementAccountReview, PaginatedDeliveryOrders, SettlementAccountStatus } from './admin-delivery.models';
+import { AssignDeliveryResponse, BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn, DeliverySettlementAccountReview, PaginatedDeliveryOrders, SettlementAccountStatus } from './admin-delivery.models';
 
 export type DeliveryRecord = Record<string, unknown>;
 
@@ -49,6 +49,12 @@ export class AdminDeliveryService {
   }
   assignDelivery(businessId: string | number, orderId: string | number, deliveryProfileId: number) {
     return this.#http.post<ApiResponse<AssignDeliveryResponse>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/assign-delivery`), { deliveryProfileId });
+  }
+  autoAssign(businessId: string | number, orderId: string | number) {
+    return this.#http.post<ApiResponse<AssignDeliveryResponse>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/auto-assign`), {});
+  }
+  getOrderReturns(orderId: string | number) {
+    return this.#http.get<ApiResponse<DeliveryReturn[]>>(buildApiUrl(`delivery/orders/${orderId}/returns`));
   }
   saveBusinessSettlementAccount(businessId: string | number, request: BusinessSettlementAccountRequest) {
     return this.#http.put<ApiResponse<BusinessSettlementAccount>>(buildApiUrl(`businesses/${businessId}/settlement-account`), request);

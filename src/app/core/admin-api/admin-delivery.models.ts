@@ -139,8 +139,6 @@ export interface BusinessDeliverySettlement {
   [key: string]: unknown;
 }
 
-export type SettlementAccountStatus = 'Pending' | 'Approved' | 'Rejected';
-
 export interface DeliverySettlementAccountReview {
   id?: number;
   accountId?: number;
@@ -165,5 +163,18 @@ export interface DeliverySettlementAccountReview {
   createdAt?: string | null;
   updatedAt?: string | null;
   submittedAt?: string | null;
+  [key: string]: unknown;
+}
+
+export type SettlementAccountStatus = 'Pending' | 'Approved' | 'Rejected';
+
+export interface DeliveryReturn {
+  id?: number;
+  orderId?: number;
+  status?: string;
+  reason?: string;
+  amount?: number;
+  currency?: string;
+  createdAt?: string;
   [key: string]: unknown;
 }

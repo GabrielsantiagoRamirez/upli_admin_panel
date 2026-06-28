@@ -36,6 +36,11 @@ export class AdminAuditDetailComponent implements OnInit {
     this.#auditService.getLogById(this.id).subscribe({
       next: (response) => {
         this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.error.set(response.msg ?? response.message ?? 'No se pudo cargar el registro.');
+          this.log.set(null);
+          return;
+        }
         this.log.set((response.value ?? response.data ?? null) as AuditLog | null);
       },
       error: (err) => {

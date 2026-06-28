@@ -40,6 +40,11 @@ export class AdminAuditComponent implements OnInit {
     this.#auditService.getLogs(this.filters).subscribe({
       next: (response) => {
         this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.error.set(response.msg ?? response.message ?? 'No se pudieron cargar los registros de auditoria.');
+          this.logs.set([]);
+          return;
+        }
         this.logs.set(this.extractArray(response));
       },
       error: (err) => {

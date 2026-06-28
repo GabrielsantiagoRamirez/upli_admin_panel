@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
+import { PinPaymentResponse } from '../../../core/admin-api/admin-payments.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ModuleRecord, NonFinancialModulesService } from '../../../core/admin-api/non-financial-modules.service';
@@ -34,6 +36,7 @@ declare global {
 })
 export class QrScannerComponent implements OnInit, OnDestroy {
   #api = inject(NonFinancialModulesService);
+  #payments = inject(AdminPaymentsService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #session = inject(AdminSessionService);
@@ -48,11 +51,14 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   error = signal('');
   validation = signal<ModuleRecord | null>(null);
   redeemResult = signal<ModuleRecord | null>(null);
+  pinResult = signal<PinPaymentResponse | null>(null);
   scans = signal<ModuleRecord[]>([]);
 
   code = '';
   eventId = '';
-  mode: 'qr' | 'eventCheckin' | 'ticketValidate' = 'qr';
+  pinAmount = 0;
+  pinTerminal = 'POS-001';
+  mode: 'qr' | 'eventCheckin' | 'ticketValidate' | 'ciervoPin' = 'qr';
   lastPayload: ModuleRecord | null = null;
 
   #stream: MediaStream | null = null;
@@ -64,7 +70,8 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   isSuperAdmin = () => this.#session.isSuperAdmin();
   isOwner = () => this.#session.isBusinessOwner();
   isStaff = () => this.#session.isBusinessStaff();
-  hasScannerPermission = () => !this.isStaff() || ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate'].some(permission => this.#session.hasPermission(permission));
+  hasScannerPermission = () => !this.isStaff() || ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'payments.pin', 'payments.capture'].some(permission => this.#session.hasPermission(permission));
+  canCapturePin = () => !this.isStaff() || this.#session.hasPermission('payments.pin') || this.#session.hasPermission('payments.capture') || this.#session.hasPermission('payments.manage');
   currentBusinessId = () => this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
 
   ngOnInit(): void {
@@ -110,10 +117,44 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   validateManual(): void {
     const value = this.code.trim();
     if (!value) {
-      this.error.set('Pega o escanea un codigo QR.');
+      this.error.set(this.mode === 'ciervoPin' ? 'Ingresa el PIN CIERVO de 6 digitos.' : 'Pega o escanea un codigo QR.');
       return;
     }
+    if (this.mode === 'ciervoPin') return this.capturePin(value);
     this.validateCode(value);
+  }
+
+  capturePin(pin: string): void {
+    const businessId = Number(this.currentBusinessId());
+    const amount = Number(this.pinAmount);
+    if (!businessId || !/^\d{6}$/.test(pin) || amount <= 0) {
+      this.error.set('Negocio, PIN de 6 digitos y monto son obligatorios.');
+      return;
+    }
+    if (!this.canCapturePin()) {
+      this.error.set('Sin permiso para capturar pagos con PIN CIERVO.');
+      return;
+    }
+    this.loading.set(true);
+    this.error.set('');
+    this.pinResult.set(null);
+    this.#payments.capturePinPayment({
+      businessId,
+      pin,
+      amount,
+      terminal: this.pinTerminal.trim() || 'POS-001',
+      idempotencyKey: `pin-capture-${businessId}-${pin}-${Date.now()}`,
+    }).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: response => {
+        if (response.status === false || response.success === false) {
+          this.error.set(response.msg ?? response.message ?? 'No se pudo capturar el PIN.');
+          return;
+        }
+        this.pinResult.set((response.value ?? response.data ?? {}) as PinPaymentResponse);
+        this.#alerts.displaySuccess(response.msg ?? 'Pago con PIN capturado.');
+      },
+      error: error => this.error.set(this.#errors.getErrorMessage(error)),
+    });
   }
 
   redeem(): void {
