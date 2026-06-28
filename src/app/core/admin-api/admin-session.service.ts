@@ -79,20 +79,35 @@ export class AdminSessionService {
 
   isSuperAdmin(): boolean {
     const session = this.getSession();
-    const accountKind = String(session?.accountKind ?? '').toLowerCase();
-    return accountKind === 'platformadmin' || accountKind === 'superadmin' || String(session?.roleName ?? session?.role ?? '').toLowerCase() === 'superadmin';
+    if (!session) return false;
+    const accountKind = String(session.accountKind ?? '').toLowerCase();
+    return accountKind === 'platformadmin' || accountKind === 'superadmin'
+      || String(session.roleName ?? session.role ?? '').toLowerCase() === 'superadmin'
+      || Number(session.roleId) === 3;
   }
 
-  isBusinessOwner(): boolean {
+  isClient(): boolean {
     const session = this.getSession();
-    const accountKind = String(session?.accountKind ?? '').toLowerCase();
-    return (accountKind === 'businessowner' || accountKind === 'owner') && Number(session?.businessRoleId ?? session?.roleId) === 1;
+    if (!session) return false;
+    const accountKind = String(session.accountKind ?? '').toLowerCase();
+    return accountKind === 'client' || Number(session.roleId) === 1;
   }
 
   isBusinessStaff(): boolean {
     const session = this.getSession();
-    const accountKind = String(session?.accountKind ?? '').toLowerCase();
-    return accountKind === 'businessstaff' && Number(session?.businessRoleId) === 2;
+    if (!session || this.isSuperAdmin() || this.isClient()) return false;
+    const accountKind = String(session.accountKind ?? '').toLowerCase();
+    const businessRoleId = Number(session.businessRoleId ?? 0);
+    return accountKind === 'businessstaff' || businessRoleId === 2;
+  }
+
+  isBusinessOwner(): boolean {
+    const session = this.getSession();
+    if (!session || this.isSuperAdmin() || this.isClient() || this.isBusinessStaff()) return false;
+    const accountKind = String(session.accountKind ?? '').toLowerCase();
+    const businessRoleId = Number(session.businessRoleId ?? 0);
+    return accountKind === 'businessowner' || accountKind === 'owner' || businessRoleId === 1
+      || (Number(session.roleId) === 2 && accountKind.includes('business'));
   }
 
   isBusinessAdmin(): boolean {

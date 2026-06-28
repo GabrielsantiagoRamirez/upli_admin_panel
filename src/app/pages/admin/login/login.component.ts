@@ -59,6 +59,11 @@ export class LoginComponent {
 
   finishLogin() {
     this.#alertService.loadingStatus();
+    if (!this.#sessionService.canAccessAdminPanel()) {
+      this.#sessionService.clearSession();
+      this.#alertService.displayError('Esta cuenta no tiene acceso al panel administrativo.');
+      return;
+    }
     if (this.#sessionService.isSuperAdmin()) {
       this.#router.navigate(['/admin/dashboard']);
       return;
@@ -71,7 +76,8 @@ export class LoginComponent {
       this.#router.navigate(['/staff']);
       return;
     }
-    this.#router.navigate(['/login']);
+    this.#sessionService.clearSession();
+    this.#alertService.displayError('Rol no reconocido para el panel.');
   }
 
 }
