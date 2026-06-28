@@ -20,13 +20,14 @@
         <option value="1">Activo</option>
         <option value="0">Inactivo</option>
       </select>
-      <select [(ngModel)]="filters.country">
-        <option value="">Todos los paises</option>
-        @for (country of countries; track country.name) {
-        <option [value]="country.name">{{ country.name }}</option>
-        }
-      </select>
-      <input type="text" [(ngModel)]="filters.city" placeholder="Ciudad / comuna" />
+      <app-location-selector
+        [country]="filterLocation.country"
+        [state]="filterLocation.state"
+        [city]="filterLocation.city"
+        [filterMode]="true"
+        [layout]="'inline'"
+        (locationChange)="onFilterLocationChange($event)"
+      />
       <button type="button" (click)="loadUsers()">Filtrar</button>
     </div>
   </section>
@@ -41,29 +42,12 @@
       <input type="text" [(ngModel)]="payload.phone" placeholder="Telefono" />
       <input type="password" [(ngModel)]="payload.password" placeholder="Contraseña" />
 
-      <select [(ngModel)]="payload.country" (ngModelChange)="onCountryChange()">
-        <option value="">Pais</option>
-        @for (country of countries; track country.name) {
-        <option [value]="country.name">{{ country.name }}</option>
-        }
-      </select>
-      <select [(ngModel)]="payload.state" (ngModelChange)="onStateChange()" [disabled]="!payload.country">
-        <option value="">Departamento / Region</option>
-        @for (state of availableStates(); track state.name) {
-        <option [value]="state.name">{{ state.name }}</option>
-        }
-      </select>
-      @if (payload.state) {
-      <input type="text" [(ngModel)]="citySearch" placeholder="Filtrar ciudad / comuna" />
-      <select [(ngModel)]="payload.city">
-        <option value="">Ciudad / Comuna</option>
-        @for (city of filteredCities(); track city) {
-        <option [value]="city">{{ city }}</option>
-        }
-      </select>
-      } @else {
-      <small class="admin-empty-state">Selecciona primero un departamento/region.</small>
-      }
+      <app-location-selector
+        [country]="ownerLocation.country"
+        [state]="ownerLocation.state"
+        [city]="ownerLocation.city"
+        (locationChange)="onOwnerLocationChange($event)"
+      />
 
       <select [(ngModel)]="payload.statusId">
         <option [ngValue]="1">Activo</option>

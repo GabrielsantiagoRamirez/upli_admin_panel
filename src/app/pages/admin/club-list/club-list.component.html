@@ -21,38 +21,13 @@
       <label>Buscar comercio</label>
       <input type="text" placeholder="Nombre, ciudad, documento o ID..." [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
     </div>
-    <div class="filter-group">
-      <label>Pais</label>
-      <select [(ngModel)]="filters.country" (ngModelChange)="onFilterCountryChange()">
-        <option value="">Todos</option>
-        @for (country of countries; track country.name) {
-        <option [value]="country.name">{{ country.name }}</option>
-        }
-      </select>
-    </div>
-    <div class="filter-group">
-      <label>Departamento / Region</label>
-      <select [(ngModel)]="filters.state" (ngModelChange)="onFilterStateChange()" [disabled]="!filters.country">
-        <option value="">Todos</option>
-        @for (state of filterStates(); track state.name) {
-        <option [value]="state.name">{{ state.name }}</option>
-        }
-      </select>
-    </div>
-    <div class="filter-group">
-      <label>Ciudad / Comuna</label>
-      @if (filters.state) {
-      <input type="text" placeholder="Filtrar ciudad o comuna" [(ngModel)]="filterCitySearch" />
-      <select [(ngModel)]="filters.city" (ngModelChange)="applyFilters()" [disabled]="!filters.state">
-        <option value="">Todas</option>
-        @for (city of filteredFilterCities(); track city) {
-        <option [value]="city">{{ city }}</option>
-        }
-      </select>
-      } @else {
-      <small class="help-text">Selecciona primero un departamento/region.</small>
-      }
-    </div>
+    <app-location-selector
+      [country]="filterLocation.country"
+      [state]="filterLocation.state"
+      [city]="filterLocation.city"
+      [filterMode]="true"
+      (locationChange)="onFilterLocationChange($event)"
+    />
     <div class="filter-group">
       <label>Categoria</label>
       <select [(ngModel)]="filters.category" (ngModelChange)="applyFilters()">
@@ -174,41 +149,16 @@
       <div class="form-section">
         <h4>Ubicacion</h4>
         <div class="editor-grid">
-          <div class="filter-group">
-            <label>Pais *</label>
-            <select [(ngModel)]="businessPayload.country" (ngModelChange)="onCountryChange()" [class.invalid]="showFieldError('country')">
-              <option value="">Seleccionar</option>
-              @for (country of countries; track country.name) {
-              <option [value]="country.name">{{ country.name }}</option>
-              }
-            </select>
-            @if (showFieldError('country')) { <small class="field-error">Selecciona el pais.</small> }
-          </div>
-          <div class="filter-group">
-            <label>Departamento / Region *</label>
-            <select [(ngModel)]="businessPayload.state" (ngModelChange)="onStateChange()" [disabled]="!businessPayload.country" [class.invalid]="showFieldError('state')">
-              <option value="">Seleccionar</option>
-              @for (state of availableStates(); track state.name) {
-              <option [value]="state.name">{{ state.name }}</option>
-              }
-            </select>
-            @if (showFieldError('state')) { <small class="field-error">Selecciona departamento o region.</small> }
-          </div>
-          <div class="filter-group">
-            <label>Ciudad / Municipio / Comuna *</label>
-            @if (businessPayload.state) {
-            <input type="text" placeholder="Filtrar ciudad, municipio o comuna" [(ngModel)]="citySearch" />
-            <select [(ngModel)]="businessPayload.city" (ngModelChange)="onCityChange()" [class.invalid]="showFieldError('city')">
-              <option value="">Seleccionar</option>
-              @for (city of filteredAvailableCities(); track city) {
-              <option [value]="city">{{ city }}</option>
-              }
-            </select>
-            } @else {
-            <small class="help-text">Selecciona primero un departamento/region.</small>
-            }
-            @if (showFieldError('city')) { <small class="field-error">Selecciona ciudad o comuna.</small> }
-          </div>
+          <app-location-selector
+            class="wide-field"
+            [country]="businessLocation.country"
+            [state]="businessLocation.state"
+            [city]="businessLocation.city"
+            [invalidCountry]="showLocationFieldError('country')"
+            [invalidState]="showLocationFieldError('state')"
+            [invalidCity]="showLocationFieldError('city')"
+            (locationChange)="onBusinessLocationChange($event)"
+          />
           <div class="filter-group wide-field">
             <label>Direccion *</label>
             <input type="text" [(ngModel)]="businessPayload.address" placeholder="Calle 1 # 2-3" [class.invalid]="showFieldError('address')" />

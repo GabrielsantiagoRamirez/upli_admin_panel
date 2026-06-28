@@ -7,13 +7,14 @@ import { BusinessRegistrationStatusResponse } from '../../../core/admin-api/busi
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { AlertService } from '../../../services/alert.service';
 import { BusinessCategoryService } from '../../../services/business-category.service';
-import { LOCATIONS } from '../../../shared/data/locations/locations.data';
-import { CountryLocation, StateLocation } from '../../../shared/data/locations/locations.models';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 @Component({
   selector: 'app-business-registration-status',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LocationSelectorComponent],
   templateUrl: './business-registration-status.component.html',
   styleUrl: './business-registration-status.component.scss',
 })
@@ -26,6 +27,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   #alerts = inject(AlertService);
   #errors = inject(ApiErrorService);
   #sanitizer = inject(DomSanitizer);
+  #locationCatalog = inject(LocationCatalogService);
 
   step = signal(1);
   readonly categories = this.#categoryService.categories;
@@ -33,7 +35,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   mapLoading = signal(false);
   mapMessage = signal('');
   mapEmbedUrl = signal<SafeResourceUrl | null>(null);
-  readonly countries: CountryLocation[] = LOCATIONS;
+  location: LocationFields = { country: 'CO', state: '', city: '' };
   documentPayload = { documentType: '', url: '', fileName: '', notes: '' };
   form: Record<string, unknown> = {
     pais: 'CO',
@@ -85,6 +87,13 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     const registration = this.registration;
     if (!registration) return;
     this.form = { ...this.form, ...this.registrationToForm(registration) };
+    this.location = this.#locationCatalog.fromApiRecord({
+      countryCode: String(this.form['pais'] ?? this.form['countryCode'] ?? ''),
+      country: String(this.form['countryName'] ?? ''),
+      state: String(this.form['regionName'] ?? this.form['departmentName'] ?? this.form['state'] ?? ''),
+      city: String(this.form['communeName'] ?? this.form['cityName'] ?? this.form['ciudad'] ?? this.form['city'] ?? ''),
+    });
+    if (!this.location.country) this.location.country = 'CO';
     this.refreshMapFromCoordinates();
   }
 
@@ -208,12 +217,14 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     const services = (registration['services'] ?? {}) as Record<string, unknown>;
     const security = (registration['security'] ?? {}) as Record<string, unknown>;
     const devices = security['dispositivosPermitidos'] ?? security['allowedDevices'];
-    const countryCode = String(registration['pais'] ?? registration['countryCode'] ?? registration['country'] ?? 'CO');
-    const country = this.countries.find(item => item.code === countryCode);
+    const countryCode = this.#locationCatalog.getCountryCode(
+      String(registration['pais'] ?? registration['countryCode'] ?? registration['country'] ?? 'CO')
+    ) || 'CO';
     const savedStateName = String(
       registration['departmentName'] ??
       registration['stateName'] ??
       registration['regionName'] ??
+      registration['state'] ??
       ''
     );
     const savedCityName = String(
@@ -223,19 +234,14 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
       registration['city'] ??
       ''
     );
-    const state = this.findState(country, savedStateName);
-    const city = this.findCity(state, savedCityName);
+    const location: LocationFields = {
+      country: countryCode,
+      state: this.#locationCatalog.getState(countryCode, savedStateName)?.name ?? savedStateName,
+      city: this.#locationCatalog.getCity(countryCode, savedStateName, savedCityName) || savedCityName,
+    };
+    const locationApi = this.#locationCatalog.toRegistrationApi(location);
     return {
-      pais: countryCode,
-      countryName: country?.name ?? registration['countryName'] ?? '',
-      departmentCode: countryCode === 'CO' ? state?.code ?? registration['departmentCode'] ?? '' : '',
-      departmentName: countryCode === 'CO' ? state?.name ?? savedStateName : '',
-      cityCode: countryCode === 'CO' ? this.codeFrom(city || savedCityName) ?? registration['cityCode'] ?? '' : '',
-      cityName: countryCode === 'CO' ? city || savedCityName : '',
-      regionCode: countryCode === 'CL' ? state?.code ?? registration['regionCode'] ?? '' : '',
-      regionName: countryCode === 'CL' ? state?.name ?? savedStateName : '',
-      communeCode: countryCode === 'CL' ? this.codeFrom(city || savedCityName) ?? registration['communeCode'] ?? '' : '',
-      communeName: countryCode === 'CL' ? city || savedCityName : '',
+      ...locationApi,
       nombreComercial: registration['nombreComercial'] ?? registration['businessName'] ?? registration['commercialName'] ?? '',
       razonSocial: registration['razonSocial'] ?? registration['legalName'] ?? '',
       businessDescription: registration['businessDescription'] ?? registration['description'] ?? '',
@@ -268,79 +274,45 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     };
   }
 
-  selectedCountry(): CountryLocation | undefined {
-    return this.countries.find(country => country.code === this.text('pais'));
+  onLocationChange(next: LocationFields): void {
+    this.location = next;
+    Object.assign(this.form, this.#locationCatalog.toRegistrationApi(next));
+    this.form['latitude'] = null;
+    this.form['longitude'] = null;
+    this.mapEmbedUrl.set(null);
+    this.mapMessage.set('');
   }
 
-  selectedState(): StateLocation | undefined {
-    const key = this.text(this.isChile() ? 'regionName' : 'departmentName');
-    return this.findState(this.selectedCountry(), key);
+  selectedCountry() {
+    return this.#locationCatalog.getCountry(this.location.country);
+  }
+
+  selectedState() {
+    return this.#locationCatalog.getState(this.location.country, this.location.state);
   }
 
   selectedCityName(): string {
-    const key = this.text(this.isChile() ? 'communeName' : 'cityName');
-    return this.findCity(this.selectedState(), key) || key;
+    return this.#locationCatalog.getCity(this.location.country, this.location.state, this.location.city) || this.location.city;
   }
 
   onCountryChange(): void {
-    this.form['countryName'] = this.selectedCountry()?.name ?? '';
-    this.form['departmentCode'] = '';
-    this.form['departmentName'] = '';
-    this.form['cityCode'] = '';
-    this.form['cityName'] = '';
-    this.form['regionCode'] = '';
-    this.form['regionName'] = '';
-    this.form['communeCode'] = '';
-    this.form['communeName'] = '';
-    this.form['ciudad'] = '';
-    this.form['latitude'] = null;
-    this.form['longitude'] = null;
-    this.mapEmbedUrl.set(null);
-    this.mapMessage.set('');
+    this.onLocationChange(this.#locationCatalog.resetDependentFields('country', this.location));
   }
 
   onStateChange(): void {
-    const state = this.selectedState();
-    if (this.isChile()) {
-      this.form['regionCode'] = state?.code ?? '';
-      this.form['regionName'] = state?.name ?? this.text('regionName');
-      this.form['communeCode'] = '';
-      this.form['communeName'] = '';
-    } else {
-      this.form['departmentCode'] = state?.code ?? '';
-      this.form['departmentName'] = state?.name ?? this.text('departmentName');
-      this.form['cityCode'] = '';
-      this.form['cityName'] = '';
-    }
-    this.form['ciudad'] = '';
-    this.form['latitude'] = null;
-    this.form['longitude'] = null;
-    this.mapEmbedUrl.set(null);
-    this.mapMessage.set('');
+    this.onLocationChange(this.#locationCatalog.resetDependentFields('state', this.location));
   }
 
   onCityChange(): void {
-    const city = this.selectedCityName();
-    if (this.isChile()) {
-      this.form['communeCode'] = this.codeFrom(city) ?? '';
-      this.form['communeName'] = city;
-    } else {
-      this.form['cityCode'] = this.codeFrom(city) ?? '';
-      this.form['cityName'] = city;
-    }
-    this.form['ciudad'] = city;
-    this.form['latitude'] = null;
-    this.form['longitude'] = null;
-    this.mapEmbedUrl.set(null);
-    this.mapMessage.set('');
+    this.onLocationChange({ ...this.location });
   }
 
   stateLabel(): string {
-    return this.isChile() ? 'Región' : 'Departamento';
+    return this.#locationCatalog.getStateLabel(this.location.country);
   }
 
   cityLabel(): string {
-    return this.isChile() ? 'Comuna / ciudad' : 'Municipio / ciudad';
+    return this.#locationCatalog.getCityLabel(this.location.country);
   }
 
   async searchAddressOnMap(showErrors = true): Promise<void> {
@@ -363,7 +335,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
         format: 'jsonv2',
         q: query,
         limit: '1',
-        countrycodes: this.text('pais').toLowerCase(),
+        countrycodes: this.location.country.toLowerCase(),
       });
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
         headers: { Accept: 'application/json' },
@@ -435,45 +407,10 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   }
 
   private isChile(): boolean {
-    return this.text('pais') === 'CL';
+    return this.location.country === 'CL';
   }
 
   private normalizedLocationPayload(): Record<string, string | undefined> {
-    const country = this.selectedCountry();
-    const state = this.selectedState();
-    const city = this.selectedCityName();
-    if (this.isChile()) {
-      return {
-        regionCode: (state?.code ?? this.text('regionCode')) || undefined,
-        regionName: (state?.name ?? this.text('regionName')) || undefined,
-        communeCode: (this.codeFrom(city) ?? this.text('communeCode')) || undefined,
-        communeName: city || undefined,
-      };
-    }
-    return {
-      departmentCode: (state?.code ?? this.text('departmentCode')) || undefined,
-      departmentName: (state?.name ?? this.text('departmentName')) || undefined,
-      cityCode: (this.codeFrom(city) ?? this.text('cityCode')) || undefined,
-      cityName: city || undefined,
-    };
-  }
-
-  private findState(country: CountryLocation | undefined, value: string): StateLocation | undefined {
-    const search = this.normalize(value);
-    return country?.states.find(state => this.normalize(state.name) === search || this.normalize(state.code ?? '') === search);
-  }
-
-  private findCity(state: StateLocation | undefined, value: string): string {
-    const search = this.normalize(value);
-    return state?.cities.find(city => this.normalize(city) === search) ?? '';
-  }
-
-  private normalize(value: string): string {
-    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  }
-
-  private codeFrom(value: string): string | undefined {
-    const code = this.normalize(value).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    return code || undefined;
+    return this.#locationCatalog.toRegistrationApi(this.location);
   }
 }

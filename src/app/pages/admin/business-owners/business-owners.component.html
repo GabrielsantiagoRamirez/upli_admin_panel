@@ -20,6 +20,14 @@
         <option value="1">Activo</option>
         <option value="0">Inactivo</option>
       </select>
+      <app-location-selector
+        [country]="filterLocation.country"
+        [state]="filterLocation.state"
+        [city]="filterLocation.city"
+        [filterMode]="true"
+        [layout]="'inline'"
+        (locationChange)="onFilterLocationChange($event)"
+      />
       <button type="button" (click)="loadOwners()">Filtrar</button>
     </div>
   </section>

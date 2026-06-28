@@ -9,13 +9,14 @@ import { BusinessOwner, BusinessOwnerPayload } from '../../../core/admin-api/adm
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
-import { LOCATIONS } from '../../../shared/data/locations/locations.data';
-import { CountryLocation } from '../../../shared/data/locations/locations.models';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 @Component({
   selector: 'app-admin-business-owners',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, LocationSelectorComponent],
   templateUrl: './business-owners.component.html',
   styleUrl: './business-owners.component.scss',
 })
@@ -28,6 +29,7 @@ export class AdminBusinessOwnersComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #alertService = inject(AlertService);
   #route = inject(ActivatedRoute);
+  #locationCatalog = inject(LocationCatalogService);
 
   loading = signal(false);
   error = signal('');
@@ -37,9 +39,7 @@ export class AdminBusinessOwnersComponent implements OnInit {
   selectedOwnerId = '';
   assignBusinessId = '';
   assignUserId = '';
-  citySearch = '';
-
-  readonly countries: CountryLocation[] = LOCATIONS;
+  filterLocation: LocationFields = { country: '', state: '', city: '' };
 
   filters = {
     query: '',
@@ -48,11 +48,6 @@ export class AdminBusinessOwnersComponent implements OnInit {
   };
 
   payload: BusinessOwnerPayload = this.emptyPayload();
-  selectedCountry = () => this.countries.find(country => country.name === this.payload.country);
-  availableStates = () => this.selectedCountry()?.states ?? [];
-  selectedState = () => this.availableStates().find(state => state.name === this.payload.state);
-  availableCities = () => this.selectedState()?.cities ?? [];
-  filteredCities = () => this.filterCityList(this.availableCities(), this.citySearch);
 
   ngOnInit(): void {
     const businessId = this.#route.snapshot.queryParamMap.get('businessId') ?? '';
@@ -69,7 +64,13 @@ export class AdminBusinessOwnersComponent implements OnInit {
   loadOwners(): void {
     this.loading.set(true);
     this.error.set('');
-    this.#ownersService.getOwners(this.filters).subscribe({
+    const apiFilters = {
+      ...this.filters,
+      country: this.filterLocation.country ? this.#locationCatalog.getCountryName(this.filterLocation.country) : '',
+      state: this.filterLocation.state,
+      city: this.filterLocation.city,
+    };
+    this.#ownersService.getOwners(apiFilters).subscribe({
       next: (response) => {
         this.loading.set(false);
         this.owners.set(this.extractArray(response));
@@ -79,6 +80,10 @@ export class AdminBusinessOwnersComponent implements OnInit {
         this.error.set(this.#apiErrorService.getErrorMessage(err));
       },
     });
+  }
+
+  onFilterLocationChange(next: LocationFields): void {
+    this.filterLocation = next;
   }
 
   saveOwner(): void {
@@ -199,22 +204,10 @@ export class AdminBusinessOwnersComponent implements OnInit {
   resetForm(): void {
     this.selectedOwnerId = '';
     this.payload = this.emptyPayload();
-    this.citySearch = '';
   }
 
   ownerName(owner: BusinessOwner): string {
     return owner.fullName || [owner.name, owner.lastName].filter(Boolean).join(' ') || owner.email || '-';
-  }
-
-  onCountryChange(): void {
-    this.payload.state = '';
-    this.payload.city = '';
-    this.citySearch = '';
-  }
-
-  onStateChange(): void {
-    this.payload.city = '';
-    this.citySearch = '';
   }
 
   private loadBusinesses(): void {

@@ -6,19 +6,28 @@
   </header>
 
   <section class="admin-card">
+    <h3>Filtros</h3>
+    <app-location-selector
+      [country]="filterLocation.country"
+      [state]="filterLocation.state"
+      [city]="filterLocation.city"
+      [filterMode]="true"
+      (locationChange)="onFilterLocationChange($event)"
+    />
     <button type="button" (click)="load()">Actualizar</button>
     @if (loading()) { <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div> }
     @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
-    @else if (items().length === 0) { <div class="admin-empty-state">Sin solicitudes.</div> }
+    @else if (filteredItems().length === 0) { <div class="admin-empty-state">Sin solicitudes.</div> }
     @else {
     <div class="admin-table-wrap">
       <table class="admin-table">
-        <thead><tr><th>Ciervo ID</th><th>Comercio</th><th>Estado</th><th>Operacion</th><th>Pagos</th><th>Acciones</th></tr></thead>
+        <thead><tr><th>Ciervo ID</th><th>Comercio</th><th>Ubicación</th><th>Estado</th><th>Operacion</th><th>Pagos</th><th>Acciones</th></tr></thead>
         <tbody>
-          @for (item of items(); track idOf(item)) {
+          @for (item of filteredItems(); track idOf(item)) {
           <tr>
             <td>{{ item.ciervoId || '-' }}</td>
             <td>{{ item['commercialName'] || item['businessName'] || item.businessId || '-' }}</td>
+            <td>{{ item.countryCode || item['pais'] || '-' }} / {{ item['regionName'] || item['departmentName'] || '-' }} / {{ item['communeName'] || item['cityName'] || item.city || '-' }}</td>
             <td><span class="admin-badge">{{ item.statusName || '-' }}</span></td>
             <td>{{ item.canOperate ? 'Si' : 'No' }}</td>
             <td>{{ item.canReceivePayments ? 'Si' : 'No' }}</td>

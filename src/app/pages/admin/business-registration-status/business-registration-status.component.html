@@ -129,36 +129,14 @@
       <p>Selecciona ubicación desde catálogo y escribe solo la dirección puntual.</p>
     </div>
     <div class="form-grid">
-      <label>País
-        <select [(ngModel)]="form['pais']" (ngModelChange)="onCountryChange()">
-          <option value="CO">Colombia</option>
-          <option value="CL">Chile</option>
-        </select>
-      </label>
-      <label>{{ stateLabel() }}
-        @if (form['pais'] === 'CL') {
-        <input [(ngModel)]="form['regionName']" (ngModelChange)="onStateChange()" list="registration-states" placeholder="Buscar y seleccionar" />
-        } @else {
-        <input [(ngModel)]="form['departmentName']" (ngModelChange)="onStateChange()" list="registration-states" placeholder="Buscar y seleccionar" />
-        }
-        <datalist id="registration-states">
-          @for (state of selectedCountry()?.states || []; track state.code || state.name) {
-          <option [value]="state.name"></option>
-          }
-        </datalist>
-      </label>
-      <label>{{ cityLabel() }}
-        @if (form['pais'] === 'CL') {
-        <input [(ngModel)]="form['communeName']" (ngModelChange)="onCityChange()" list="registration-cities" placeholder="Buscar y seleccionar" [disabled]="!selectedState()" />
-        } @else {
-        <input [(ngModel)]="form['cityName']" (ngModelChange)="onCityChange()" list="registration-cities" placeholder="Buscar y seleccionar" [disabled]="!selectedState()" />
-        }
-        <datalist id="registration-cities">
-          @for (city of selectedState()?.cities || []; track city) {
-          <option [value]="city"></option>
-          }
-        </datalist>
-      </label>
+      <div class="wide">
+        <app-location-selector
+          [country]="location.country"
+          [state]="location.state"
+          [city]="location.city"
+          (locationChange)="onLocationChange($event)"
+        />
+      </div>
       <label class="wide">Dirección puntual<input [(ngModel)]="form['direccion']" placeholder="Calle 85 # 12-34, local 2" /></label>
       <div class="map-panel wide">
         <div class="map-copy">

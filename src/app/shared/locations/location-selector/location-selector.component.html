@@ -1,0 +1,69 @@
+<div class="location-selector" [class.location-selector--inline]="layout === 'inline'">
+  <div class="location-field">
+    <label>País@if (!filterMode) { *}</label>
+    <select
+      [ngModel]="country"
+      (ngModelChange)="onCountryChange($event)"
+      [disabled]="disabled"
+      [class.invalid]="invalidCountry"
+    >
+      @if (filterMode) {
+      <option value="">Todos</option>
+      } @else {
+      <option value="">Seleccionar</option>
+      }
+      @for (item of countries; track item.code) {
+      <option [value]="item.code">{{ item.name }}</option>
+      }
+    </select>
+    @if (invalidCountry) { <small class="field-error">Selecciona el país.</small> }
+  </div>
+
+  <div class="location-field">
+    <label>{{ stateLabel() }}@if (!filterMode) { *}</label>
+    <select
+      [ngModel]="state"
+      (ngModelChange)="onStateChange($event)"
+      [disabled]="disabled || !country"
+      [class.invalid]="invalidState"
+    >
+      @if (filterMode) {
+      <option value="">Todos</option>
+      } @else {
+      <option value="">{{ catalog.getStatePlaceholder(country) }}</option>
+      }
+      @for (item of states(); track item.code || item.name) {
+      <option [value]="item.name">{{ item.name }}</option>
+      }
+    </select>
+    @if (invalidState) { <small class="field-error">Selecciona {{ stateLabel() | lowercase }}.</small> }
+  </div>
+
+  <div class="location-field">
+    <label>{{ cityLabel() }}@if (!filterMode) { *}</label>
+    @if (state) {
+    <select
+      [ngModel]="city"
+      (ngModelChange)="onCityChange($event)"
+      [disabled]="disabled || !state"
+      [class.invalid]="invalidCity"
+    >
+      @if (filterMode) {
+      <option value="">Todas</option>
+      } @else {
+      <option value="">{{ catalog.getCityPlaceholder(country) }}</option>
+      }
+      @for (item of cities(); track item) {
+      <option [value]="item">{{ item }}</option>
+      }
+    </select>
+    } @else if (!filterMode) {
+    <small class="help-text">Selecciona primero {{ stateLabel() | lowercase }}.</small>
+    } @else {
+    <select disabled>
+      <option value="">Todas</option>
+    </select>
+    }
+    @if (invalidCity) { <small class="field-error">Selecciona {{ cityLabel() | lowercase }}.</small> }
+  </div>
+</div>

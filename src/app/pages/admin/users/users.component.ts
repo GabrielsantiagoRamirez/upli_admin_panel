@@ -9,13 +9,14 @@ import { BusinessOwnerPayload } from '../../../core/admin-api/admin-business-own
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
-import { LOCATIONS } from '../../../shared/data/locations/locations.data';
-import { CountryLocation } from '../../../shared/data/locations/locations.models';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, LocationSelectorComponent],
   templateUrl: './users.component.html',
   styleUrl: './users.component.scss',
 })
@@ -28,29 +29,23 @@ export class AdminUsersComponent implements OnInit {
   #ownersService = inject(AdminBusinessOwnersService);
   #apiErrorService = inject(ApiErrorService);
   #alertService = inject(AlertService);
+  #locationCatalog = inject(LocationCatalogService);
 
   loading = signal(false);
   error = signal('');
   users = signal<AdminUser[]>([]);
   selectedUserId = '';
-  citySearch = '';
 
-  readonly countries: CountryLocation[] = LOCATIONS;
+  filterLocation: LocationFields = { country: '', state: '', city: '' };
+  ownerLocation: LocationFields = { country: '', state: '', city: '' };
 
   filters = {
     query: '',
     roleId: '',
     statusId: '',
-    country: '',
-    city: '',
   };
 
   payload: AdminUserPayload = this.emptyPayload();
-  selectedCountry = () => this.countries.find(country => country.name === this.payload.country);
-  availableStates = () => this.selectedCountry()?.states ?? [];
-  selectedState = () => this.availableStates().find(state => state.name === this.payload.state);
-  availableCities = () => this.selectedState()?.cities ?? [];
-  filteredCities = () => this.filterCityList(this.availableCities(), this.citySearch);
 
   ngOnInit(): void {
     this.loadUsers();
@@ -59,7 +54,13 @@ export class AdminUsersComponent implements OnInit {
   loadUsers(): void {
     this.loading.set(true);
     this.error.set('');
-    this.#usersService.getUsers(this.filters).subscribe({
+    const apiFilters = {
+      ...this.filters,
+      country: this.filterLocation.country ? this.#locationCatalog.getCountryName(this.filterLocation.country) : '',
+      state: this.filterLocation.state,
+      city: this.filterLocation.city,
+    };
+    this.#usersService.getUsers(apiFilters).subscribe({
       next: (response) => {
         this.loading.set(false);
         this.users.set(this.extractArray(response));
@@ -115,6 +116,8 @@ export class AdminUsersComponent implements OnInit {
     const fullName = user.fullName ?? [user.name, user.lastName ?? user.lastname].filter(Boolean).join(' ');
     const fallbackParts = String(fullName ?? '').trim().split(/\s+/);
     const fallbackLastName = fallbackParts.length > 1 ? fallbackParts.slice(1).join(' ') : '';
+    this.ownerLocation = this.#locationCatalog.fromApiRecord(user);
+    const apiLocation = this.#locationCatalog.toBusinessApi(this.ownerLocation);
     this.payload = {
       fullName,
       name: user.name ?? fallbackParts[0] ?? '',
@@ -126,9 +129,9 @@ export class AdminUsersComponent implements OnInit {
       roleId: user.roleId,
       accountKind: user.accountKind,
       statusId: user.statusId,
-      country: user.country,
-      state: user.state,
-      city: user.city,
+      country: apiLocation.country,
+      state: apiLocation.state,
+      city: apiLocation.city,
     };
   }
 
@@ -152,7 +155,19 @@ export class AdminUsersComponent implements OnInit {
   resetForm(): void {
     this.selectedUserId = '';
     this.payload = this.emptyPayload();
-    this.citySearch = '';
+    this.ownerLocation = this.#locationCatalog.emptyLocation();
+  }
+
+  onFilterLocationChange(next: LocationFields): void {
+    this.filterLocation = next;
+  }
+
+  onOwnerLocationChange(next: LocationFields): void {
+    this.ownerLocation = next;
+    const apiLocation = this.#locationCatalog.toBusinessApi(next);
+    this.payload.country = apiLocation.country;
+    this.payload.state = apiLocation.state;
+    this.payload.city = apiLocation.city;
   }
 
   userName(user: AdminUser): string {
@@ -172,17 +187,6 @@ export class AdminUsersComponent implements OnInit {
     ) return 'Dueño';
     if (accountKind === 'BusinessStaff' || roleId === this.businessStaffRoleId || businessRoleId === this.businessStaffRoleId) return 'Personal';
     return 'Usuario';
-  }
-
-  onCountryChange(): void {
-    this.payload.state = '';
-    this.payload.city = '';
-    this.citySearch = '';
-  }
-
-  onStateChange(): void {
-    this.payload.city = '';
-    this.citySearch = '';
   }
 
   private emptyPayload(): AdminUserPayload {
@@ -209,6 +213,7 @@ export class AdminUsersComponent implements OnInit {
     const lastName = String(this.payload.lastName ?? this.payload.lastname ?? '').trim();
     const fullName = [name, lastName].filter(Boolean).join(' ');
     const document = String(this.payload.identityDocument ?? this.payload.document ?? '').trim();
+    const apiLocation = this.#locationCatalog.toBusinessApi(this.ownerLocation);
 
     return {
       ...this.payload,
@@ -218,34 +223,20 @@ export class AdminUsersComponent implements OnInit {
       lastname: lastName,
       identityDocument: document,
       document,
-      rolId: this.businessOwnerRoleId,
-      roleId: this.businessOwnerRoleId,
-      accountKind: 'BusinessOwner',
-      statusId: 1,
+      country: apiLocation.country,
+      state: apiLocation.state,
+      city: apiLocation.city,
     };
   }
 
-  private filterCityList(cities: string[], search: string): string[] {
-    const value = this.normalizeSearch(search);
-    if (!value) return cities;
-    return cities.filter(city => this.normalizeSearch(city).includes(value));
-  }
-
-  private normalizeSearch(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .trim();
-  }
-
-  private extractArray(response: ApiResponse<unknown> | null): AdminUser[] {
-    const data = response?.value ?? response?.data ?? [];
-    if (Array.isArray(data)) return data as AdminUser[];
-    if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)) {
-      return (data as { items: AdminUser[] }).items;
+  private extractArray(response: ApiResponse<AdminUser[]> | AdminUser[] | null | undefined): AdminUser[] {
+    if (!response) return [];
+    if (Array.isArray(response)) return response;
+    const value = response.value ?? response.data;
+    if (Array.isArray(value)) return value;
+    if (value && typeof value === 'object' && Array.isArray((value as { items?: AdminUser[] }).items)) {
+      return (value as { items: AdminUser[] }).items;
     }
     return [];
   }
 }
-

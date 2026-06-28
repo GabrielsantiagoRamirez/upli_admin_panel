@@ -5,20 +5,22 @@ import { Router, RouterLink } from '@angular/router';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { AlertService } from '../../../services/alert.service';
-import { LOCATIONS } from '../../../shared/data/locations/locations.data';
-import { CountryLocation, StateLocation } from '../../../shared/data/locations/locations.models';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 import { BusinessCategoryService } from '../../../services/business-category.service';
 
 @Component({
   selector: 'app-register-business',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, LocationSelectorComponent],
   templateUrl: './register-business.component.html',
   styleUrl: './register-business.component.scss',
 })
 export class RegisterBusinessComponent implements OnInit {
   #service = inject(BusinessRegistrationService);
   #categoryService = inject(BusinessCategoryService);
+  #locationCatalog = inject(LocationCatalogService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #router = inject(Router);
@@ -27,10 +29,10 @@ export class RegisterBusinessComponent implements OnInit {
   geocoding = signal(false);
   geocodeMessage = signal('');
   locationError = signal('');
-  readonly countries = LOCATIONS;
   readonly categories = this.#categoryService.categories;
-  stateSearch = '';
-  citySearch = '';
+
+  location: LocationFields = { country: 'CO', state: '', city: '' };
+
   payload = {
     name: '',
     lastname: '',
@@ -42,7 +44,6 @@ export class RegisterBusinessComponent implements OnInit {
     businessCategory: null as number | null,
     businessPhone: '',
     addressLine: '',
-    countryCode: 'CO',
     latitude: null as number | null,
     longitude: null as number | null,
   };
@@ -56,15 +57,17 @@ export class RegisterBusinessComponent implements OnInit {
       this.#alerts.displayError('Completa nombre, correo, contraseña y nombre comercial.');
       return;
     }
-    if (!this.selectedState() || !this.selectedCity()) {
-      this.locationError.set(this.payload.countryCode === 'CL' ? 'Selecciona región y comuna.' : 'Selecciona departamento y municipio.');
+    if (!this.#locationCatalog.isComplete(this.location)) {
+      this.locationError.set(
+        this.location.country === 'CL' ? 'Selecciona región y comuna.' : 'Selecciona departamento y municipio.'
+      );
       return;
     }
     if (!this.payload.addressLine.trim()) {
       this.locationError.set('Escribe la dirección puntual del comercio.');
       return;
     }
-    if (this.payload.addressLine.trim() && this.selectedCity() && (this.payload.latitude === null || this.payload.longitude === null)) {
+    if (this.payload.addressLine.trim() && (this.payload.latitude === null || this.payload.longitude === null)) {
       await this.geocodeAddress();
     }
     this.loading.set(true);
@@ -87,23 +90,22 @@ export class RegisterBusinessComponent implements OnInit {
 
   async geocodeAddress(): Promise<void> {
     const address = this.payload.addressLine.trim();
-    const city = this.selectedCity();
-    if (!address || !city) {
+    if (!address || !this.location.city) {
       this.geocodeMessage.set('Completa dirección y selecciona ciudad/comuna para calcular la ubicación.');
       return;
     }
 
     this.geocoding.set(true);
     this.geocodeMessage.set('Buscando ubicación...');
-    const country = this.selectedCountry()?.name ?? (this.payload.countryCode === 'CL' ? 'Chile' : 'Colombia');
-    const query = [address, city, this.selectedState()?.name, country].filter(Boolean).join(', ');
+    const countryName = this.#locationCatalog.getCountryName(this.location.country);
+    const query = [address, this.location.city, this.location.state, countryName].filter(Boolean).join(', ');
 
     try {
       const params = new URLSearchParams({
         format: 'jsonv2',
         q: query,
         limit: '1',
-        countrycodes: this.payload.countryCode.toLowerCase(),
+        countrycodes: this.location.country.toLowerCase(),
       });
       const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
         headers: { Accept: 'application/json' },
@@ -128,12 +130,15 @@ export class RegisterBusinessComponent implements OnInit {
     }
   }
 
+  onLocationChange(next: LocationFields): void {
+    this.location = next;
+    this.payload.latitude = null;
+    this.payload.longitude = null;
+    this.geocodeMessage.set('');
+    this.locationError.set('');
+  }
+
   private ownerRequest() {
-    const country = this.selectedCountry();
-    const state = this.selectedState();
-    const city = this.selectedCity();
-    const cityCode = this.codeFrom(city);
-    const isChile = this.payload.countryCode === 'CL';
     return {
       name: this.payload.name.trim(),
       lastname: this.payload.lastname.trim() || undefined,
@@ -145,80 +150,10 @@ export class RegisterBusinessComponent implements OnInit {
       businessCategory: this.payload.businessCategory || undefined,
       businessPhone: this.payload.businessPhone.trim() || this.payload.phone.trim() || undefined,
       businessAddress: this.payload.addressLine.trim() || undefined,
-      city: city || undefined,
-      countryCode: this.payload.countryCode,
-      countryName: country?.name,
       addressLine: this.payload.addressLine.trim(),
-      ...(isChile
-        ? {
-          regionCode: state?.code,
-          regionName: state?.name,
-          communeCode: cityCode,
-          communeName: city,
-        }
-        : {
-          departmentCode: state?.code,
-          departmentName: state?.name,
-          cityCode,
-          cityName: city,
-        }),
+      ...this.#locationCatalog.toRegistrationApi(this.location),
       latitude: this.payload.latitude ?? undefined,
       longitude: this.payload.longitude ?? undefined,
     };
-  }
-
-  selectedCountry(): CountryLocation | undefined {
-    return this.countries.find(country => country.code === this.payload.countryCode);
-  }
-
-  selectedState(): StateLocation | undefined {
-    const search = this.normalize(this.stateSearch);
-    return this.selectedCountry()?.states.find(state => this.normalize(state.name) === search || this.normalize(state.code ?? '') === search);
-  }
-
-  selectedCity(): string {
-    const search = this.normalize(this.citySearch);
-    return this.selectedState()?.cities.find(city => this.normalize(city) === search) ?? '';
-  }
-
-  onCountryChange(): void {
-    this.stateSearch = '';
-    this.citySearch = '';
-    this.payload.latitude = null;
-    this.payload.longitude = null;
-    this.geocodeMessage.set('');
-    this.locationError.set('');
-  }
-
-  onStateChange(): void {
-    this.citySearch = '';
-    this.payload.latitude = null;
-    this.payload.longitude = null;
-    this.geocodeMessage.set('');
-    this.locationError.set('');
-  }
-
-  onCityChange(): void {
-    this.payload.latitude = null;
-    this.payload.longitude = null;
-    this.geocodeMessage.set('');
-    this.locationError.set('');
-  }
-
-  stateLabel(): string {
-    return this.payload.countryCode === 'CL' ? 'Región' : 'Departamento';
-  }
-
-  cityLabel(): string {
-    return this.payload.countryCode === 'CL' ? 'Comuna / ciudad' : 'Municipio / ciudad';
-  }
-
-  private normalize(value: string): string {
-    return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  }
-
-  private codeFrom(value: string): string | undefined {
-    const code = this.normalize(value).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-    return code || undefined;
   }
 }

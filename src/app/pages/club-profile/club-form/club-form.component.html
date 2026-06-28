@@ -46,15 +46,11 @@
         <span class="inputPlaceholder">Longitud</span>
     </div>
     <div class="inputBox">
-        <input type="text" formControlName="country">
-        <span class="inputPlaceholder">Pais</span>
-    </div>
-    <div class="inputBox">
-        <input type="text" formControlName="state">
-        <span class="inputPlaceholder">Departamento/Estado</span>
-    </div>
-    <div class="inputBox">
-        <input type="text" formControlName="city">
-        <span class="inputPlaceholder">Ciudad/Municipio</span>
+        <app-location-selector
+            [country]="location.country"
+            [state]="location.state"
+            [city]="location.city"
+            (locationChange)="onLocationChange($event)"
+        />
     </div>
 </form>

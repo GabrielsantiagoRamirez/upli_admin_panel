@@ -5,11 +5,14 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessRegistrationStatusResponse } from '../../../core/admin-api/business-registration.models';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { AlertService } from '../../../services/alert.service';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 @Component({
   selector: 'app-admin-business-registrations',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, LocationSelectorComponent],
   templateUrl: './business-registrations.component.html',
   styleUrl: './business-registrations.component.scss',
 })
@@ -17,10 +20,13 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
   #service = inject(BusinessRegistrationService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
+  #locationCatalog = inject(LocationCatalogService);
 
   loading = signal(false);
   error = signal('');
   items = signal<BusinessRegistrationStatusResponse[]>([]);
+  filteredItems = signal<BusinessRegistrationStatusResponse[]>([]);
+  filterLocation: LocationFields = { country: '', state: '', city: '' };
   selected = signal<BusinessRegistrationStatusResponse | null>(null);
   reviewNotes = '';
 
@@ -40,6 +46,7 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
         }
         const value = response.value ?? response.data ?? [];
         this.items.set(Array.isArray(value) ? value : []);
+        this.applyFilters();
       },
       error: error => {
         this.loading.set(false);
@@ -102,5 +109,26 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
 
   idOf(item: BusinessRegistrationStatusResponse): string | number | null {
     return item.id ?? item.businessId ?? null;
+  }
+
+  onFilterLocationChange(next: LocationFields): void {
+    this.filterLocation = next;
+    this.applyFilters();
+  }
+
+  private applyFilters(): void {
+    this.filteredItems.set(
+      this.items().filter(item => {
+        const countryCode = this.#locationCatalog.getCountryCode(
+          String(item['pais'] ?? item.countryCode ?? item.country ?? '')
+        );
+        const state = String(item['regionName'] ?? item['departmentName'] ?? item['state'] ?? '');
+        const city = String(item['communeName'] ?? item['cityName'] ?? item.city ?? item['ciudad'] ?? '');
+        const matchesCountry = !this.filterLocation.country || countryCode === this.filterLocation.country;
+        const matchesState = !this.filterLocation.state || state === this.filterLocation.state;
+        const matchesCity = !this.filterLocation.city || city === this.filterLocation.city;
+        return matchesCountry && matchesState && matchesCity;
+      })
+    );
   }
 }

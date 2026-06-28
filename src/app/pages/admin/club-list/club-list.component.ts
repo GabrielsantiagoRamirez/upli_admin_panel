@@ -14,8 +14,9 @@ import { AdminSessionService } from '../../../core/admin-api/admin-session.servi
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { BusinessPayload } from '../../../core/admin-api/admin-business.models';
-import { LOCATIONS } from '../../../shared/data/locations/locations.data';
-import { CountryLocation } from '../../../shared/data/locations/locations.models';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 import { BusinessCategoryService } from '../../../services/business-category.service';
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
@@ -67,7 +68,7 @@ interface GeocodeResult {
 
 @Component({
   selector: 'app-club-list',
-  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent, LocationSelectorComponent],
   templateUrl: './club-list.component.html',
   styleUrl: './club-list.component.scss'
 })
@@ -84,6 +85,7 @@ export class ClubListComponent implements OnInit {
   #storageService = inject(StorageService);
   #membershipsService = inject(AdminMembershipsService);
   #businessRegistrationService = inject(BusinessRegistrationService);
+  #locationCatalog = inject(LocationCatalogService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #router = inject(Router);
@@ -124,18 +126,16 @@ export class ClubListComponent implements OnInit {
 
   scheduleDays: Record<string, ScheduleDayValue> = this.createDefaultSchedule();
 
+  filterLocation: LocationFields = { country: '', state: '', city: '' };
+  businessLocation: LocationFields = { country: '', state: '', city: '' };
+
   filters = {
     query: '',
-    country: '',
-    state: '',
-    city: '',
     category: 0,
     statusId: -1,
   };
 
   businessPayload: BusinessForm = this.getEmptyBusinessForm();
-
-  readonly countries: CountryLocation[] = LOCATIONS;
 
   isSuperAdmin = () => this.#adminSessionService.isSuperAdmin();
   isBusinessAdmin = () => this.#adminSessionService.isBusinessAdmin();
@@ -144,14 +144,6 @@ export class ClubListComponent implements OnInit {
   canUseGlobalManagement = () => this.isSuperAdmin();
   hasReachedBusinessLimit = () => this.isBusinessAdmin() && this.businessLimit() !== null && this.clubList().length >= Number(this.businessLimit()) && !this.selectedBusinessId;
   pageTitle = () => this.isSuperAdmin() ? 'Negocios registrados' : 'Mis comercios';
-  selectedCountry = () => this.countries.find(country => country.name === this.businessPayload.country);
-  availableStates = () => this.selectedCountry()?.states ?? [];
-  selectedState = () => this.availableStates().find(state => state.name === this.businessPayload.state);
-  availableCities = () => this.selectedState()?.cities ?? [];
-  filterStates = () => this.countries.find(country => country.name === this.filters.country)?.states ?? [];
-  filterCities = () => this.filterStates().find(state => state.name === this.filters.state)?.cities ?? [];
-  filteredAvailableCities = () => this.filterCityList(this.availableCities(), this.citySearch);
-  filteredFilterCities = () => this.filterCityList(this.filterCities(), this.filterCitySearch);
 
   ngOnInit(): void {
     this.loadBusinessCategories();
@@ -209,9 +201,10 @@ export class ClubListComponent implements OnInit {
           || club.city?.toLowerCase().includes(query)
           || club.state?.toLowerCase().includes(query)
           || club.id?.toString().toLowerCase().includes(query);
-        const matchesCountry = !this.filters.country || club.country === this.filters.country;
-        const matchesState = !this.filters.state || club.state === this.filters.state;
-        const matchesCity = !this.filters.city || club.city === this.filters.city;
+        const matchesCountry = !this.filterLocation.country
+          || this.#locationCatalog.getCountryCode(club.country) === this.filterLocation.country;
+        const matchesState = !this.filterLocation.state || club.state === this.filterLocation.state;
+        const matchesCity = !this.filterLocation.city || club.city === this.filterLocation.city;
         const matchesCategory = this.filters.category === 0 || club.category === Number(this.filters.category);
         const matchesStatus = this.filters.statusId === -1 || club.statusId === Number(this.filters.statusId);
 
@@ -220,34 +213,30 @@ export class ClubListComponent implements OnInit {
     );
   }
 
-  onFilterCountryChange(): void {
-    this.filters.state = '';
-    this.filters.city = '';
-    this.filterCitySearch = '';
+  onFilterLocationChange(next: LocationFields): void {
+    this.filterLocation = next;
     this.applyFilters();
   }
 
-  onFilterStateChange(): void {
-    this.filters.city = '';
-    this.filterCitySearch = '';
-    this.applyFilters();
+  onBusinessLocationChange(next: LocationFields): void {
+    this.businessLocation = next;
+    const apiLocation = this.#locationCatalog.toBusinessApi(next);
+    this.businessPayload.country = apiLocation.country;
+    this.businessPayload.state = apiLocation.state;
+    this.businessPayload.city = apiLocation.city;
+    this.centerMapFromLocation();
   }
 
   onCountryChange(): void {
-    this.businessPayload.state = '';
-    this.businessPayload.city = '';
-    this.citySearch = '';
-    this.centerMapFromLocation();
+    this.onBusinessLocationChange(this.#locationCatalog.resetDependentFields('country', this.businessLocation));
   }
 
   onStateChange(): void {
-    this.businessPayload.city = '';
-    this.citySearch = '';
-    this.centerMapFromLocation();
+    this.onBusinessLocationChange(this.#locationCatalog.resetDependentFields('state', this.businessLocation));
   }
 
   onCityChange(): void {
-    this.centerMapFromLocation();
+    this.onBusinessLocationChange({ ...this.businessLocation });
   }
 
   updateClubStatus(club: Club, statusId = StatusEnum.Enabled) {
@@ -424,6 +413,7 @@ export class ClubListComponent implements OnInit {
       statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
       legalName: String(this.getValue(source, 'legalName', 'businessLegalName', 'razonSocial') ?? ''),
     };
+    this.businessLocation = this.#locationCatalog.fromApiRecord(normalized);
     this.scheduleDays = this.createDefaultSchedule();
     this.mapSearch = normalized.address ?? '';
     this.syncMapFromPayload();
@@ -438,6 +428,7 @@ export class ClubListComponent implements OnInit {
     this.selectedBusinessId = '';
     this.selectedBusiness = undefined;
     this.businessPayload = this.getEmptyBusinessForm();
+    this.businessLocation = this.#locationCatalog.emptyLocation();
     this.scheduleDays = this.createDefaultSchedule();
     this.mapSearch = '';
     this.mapMessage = '';
@@ -490,7 +481,16 @@ export class ClubListComponent implements OnInit {
   }
 
   showFieldError(field: BusinessField): boolean {
-    return this.submitted && !this.isFieldValid(field);
+    if (!this.submitted) return false;
+    if (field === 'country' || field === 'state' || field === 'city') {
+      return this.showLocationFieldError(field);
+    }
+    return !this.isFieldValid(field);
+  }
+
+  showLocationFieldError(field: 'country' | 'state' | 'city'): boolean {
+    if (!this.submitted) return false;
+    return !String(this.businessLocation[field] ?? '').trim();
   }
 
   toggleScheduleDay(dayKey: string): void {
@@ -606,6 +606,7 @@ export class ClubListComponent implements OnInit {
 
   private buildBusinessPayload(): BusinessPayload {
     this.syncScheduleString();
+    const location = this.#locationCatalog.toBusinessApi(this.businessLocation);
     return {
       name: this.businessPayload.name.trim(),
       description: this.businessPayload.description?.trim(),
@@ -615,9 +616,9 @@ export class ClubListComponent implements OnInit {
       address: this.businessPayload.address.trim(),
       latitude: this.toNullableNumber(this.businessPayload.latitude),
       longitude: this.toNullableNumber(this.businessPayload.longitude),
-      country: this.businessPayload.country,
-      state: this.businessPayload.state,
-      city: this.businessPayload.city,
+      country: location.country,
+      state: location.state,
+      city: location.city,
       category: this.toNullableNumber(this.businessPayload.category) ?? undefined,
       identityDocument: this.businessPayload.identityDocument?.trim(),
       statusId: Number(this.businessPayload.statusId),
@@ -625,8 +626,10 @@ export class ClubListComponent implements OnInit {
   }
 
   private isBusinessPayloadValid(): boolean {
-    return ['name', 'address', 'country', 'state', 'city', 'statusId']
-      .every(field => this.isFieldValid(field as BusinessField));
+    return this.isFieldValid('name')
+      && this.isFieldValid('address')
+      && this.#locationCatalog.isComplete(this.businessLocation)
+      && this.isFieldValid('statusId');
   }
 
   addGalleryMedia(item: MediaItem | null): void {
@@ -685,11 +688,6 @@ export class ClubListComponent implements OnInit {
   }
 
   private buildRegistrationPayload() {
-    const selectedCountry = this.countries.find(country => country.name === this.businessPayload.country);
-    const countryCode = selectedCountry?.code ?? (this.businessPayload.country === 'Chile' ? 'CL' : 'CO');
-    const isChile = countryCode === 'CL';
-    const selectedState = this.selectedState();
-    const cityCode = this.codeFrom(this.businessPayload.city);
     return {
       nombreComercial: this.businessPayload.name.trim(),
       razonSocial: String(this.businessPayload.legalName ?? '').trim(),
@@ -697,29 +695,13 @@ export class ClubListComponent implements OnInit {
       descripcionNegocio: this.businessPayload.description?.trim(),
       categoriaId: this.toNullableNumber(this.businessPayload.category),
       direccion: this.businessPayload.address.trim(),
-      ciudad: this.businessPayload.city,
-      pais: countryCode,
-      countryCode,
-      countryName: selectedCountry?.name ?? this.businessPayload.country,
+      ...this.#locationCatalog.toRegistrationApi(this.businessLocation),
       addressLine: this.businessPayload.address.trim(),
       contacto: String(this.businessPayload.bankAccountHolder || '').trim() || undefined,
       emailContacto: undefined,
       telefonoContacto: this.businessPayload.phone?.trim() || this.businessPayload.whatsapp?.trim(),
       latitude: this.toNullableNumber(this.businessPayload.latitude),
       longitude: this.toNullableNumber(this.businessPayload.longitude),
-      ...(isChile
-        ? {
-          regionCode: selectedState?.code,
-          regionName: selectedState?.name,
-          communeCode: cityCode,
-          communeName: this.businessPayload.city,
-        }
-        : {
-          departmentCode: selectedState?.code,
-          departmentName: selectedState?.name,
-          cityCode,
-          cityName: this.businessPayload.city,
-        }),
       bankAccount: {
         banco: String(this.businessPayload.bankName ?? '').trim(),
         tipoCuenta: String(this.businessPayload.bankAccountType ?? '').trim(),
@@ -801,10 +783,10 @@ export class ClubListComponent implements OnInit {
 
   private centerMapFromLocation(): void {
     const coordinatesByCountry: Record<string, { lat: number; lng: number }> = {
-      Colombia: { lat: 4.711, lng: -74.0721 },
-      Chile: { lat: -33.4489, lng: -70.6693 },
+      CO: { lat: 4.711, lng: -74.0721 },
+      CL: { lat: -33.4489, lng: -70.6693 },
     };
-    const center = coordinatesByCountry[this.businessPayload.country] ?? this.mapCenter;
+    const center = coordinatesByCountry[this.businessLocation.country] ?? this.mapCenter;
     this.mapCenter = center;
     if (!this.businessPayload.latitude || !this.businessPayload.longitude) this.setCoordinates(center.lat, center.lng);
   }

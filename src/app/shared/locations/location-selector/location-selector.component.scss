@@ -1,0 +1,38 @@
+.location-selector {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.location-selector--inline {
+  grid-template-columns: 1fr;
+}
+
+.location-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.location-field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.location-field select {
+  width: 100%;
+}
+
+.location-field select.invalid {
+  border-color: #c62828;
+}
+
+.field-error {
+  color: #c62828;
+  font-size: 0.75rem;
+}
+
+.help-text {
+  color: #666;
+  font-size: 0.75rem;
+}
