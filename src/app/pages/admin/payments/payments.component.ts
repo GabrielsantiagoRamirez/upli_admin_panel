@@ -3,6 +3,8 @@ import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
+import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
+import { PaymentTransactionRow, WalletTransactionRow } from '../../../core/admin-api/admin-financial.models';
 import {
   AdminWalletCard,
   ExchangeRateRow,
@@ -24,7 +26,7 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
 
-type SuperAdminTab = 'payments' | 'summary' | 'webhooks' | 'exchange-rates' | 'wallet';
+type SuperAdminTab = 'payments' | 'summary' | 'webhooks' | 'exchange-rates' | 'wallet' | 'transactions' | 'wallet-movements';
 type BusinessTab = 'payments' | 'summary';
 
 @Component({
@@ -36,6 +38,7 @@ type BusinessTab = 'payments' | 'summary';
 })
 export class AdminPaymentsComponent implements OnInit, OnDestroy {
   #paymentsService = inject(AdminPaymentsService);
+  #financialService = inject(AdminFinancialService);
   #sessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
   #apiErrorService = inject(ApiErrorService);
@@ -50,6 +53,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
   items = signal<PaymentIntent[]>([]);
   webhookEvents = signal<PaymentWebhookEvent[]>([]);
   walletCards = signal<AdminWalletCard[]>([]);
+  walletMovements = signal<WalletTransactionRow[]>([]);
+  paymentTransactions = signal<PaymentTransactionRow[]>([]);
   summary = signal<PaymentSummary | null>(null);
   exchangeRates = signal<ExchangeRatesResponse | null>(null);
   selectedIntent = signal<PaymentIntent | null>(null);
@@ -264,6 +269,10 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     let request$;
     if (tab === 'wallet') {
       request$ = this.#paymentsService.getAdminWalletCards(this.filters);
+    } else if (tab === 'wallet-movements') {
+      request$ = this.#financialService.getWalletTransactions(this.filters);
+    } else if (tab === 'transactions') {
+      request$ = this.#financialService.getPaymentTransactions(this.filters);
     } else if (tab === 'summary') {
       request$ = this.#paymentsService.getAdminPaymentsSummary(this.filters);
     } else if (tab === 'webhooks') {
@@ -315,6 +324,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
       this.error.set(response.message ?? response.msg ?? 'No hay datos para mostrar.');
       this.items.set([]);
       this.walletCards.set([]);
+      this.walletMovements.set([]);
+      this.paymentTransactions.set([]);
       this.webhookEvents.set([]);
       this.summary.set(null);
       this.exchangeRates.set(null);
@@ -323,6 +334,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
 
     if (tab === 'wallet') {
       this.walletCards.set(this.extractWalletCards(response));
+      this.walletMovements.set([]);
+      this.paymentTransactions.set([]);
       this.items.set([]);
       this.webhookEvents.set([]);
       this.summary.set(null);
@@ -331,10 +344,36 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (tab === 'wallet-movements') {
+      this.walletMovements.set(this.extractGenericRows<WalletTransactionRow>(response));
+      this.walletCards.set([]);
+      this.paymentTransactions.set([]);
+      this.items.set([]);
+      this.webhookEvents.set([]);
+      this.summary.set(null);
+      this.exchangeRates.set(null);
+      this.totalPages.set(this.extractTotalPages(response));
+      return;
+    }
+
+    if (tab === 'transactions') {
+      this.paymentTransactions.set(this.extractGenericRows<PaymentTransactionRow>(response));
+      this.walletCards.set([]);
+      this.walletMovements.set([]);
+      this.items.set([]);
+      this.webhookEvents.set([]);
+      this.summary.set(null);
+      this.exchangeRates.set(null);
+      this.totalPages.set(this.extractTotalPages(response));
+      return;
+    }
+
     if (tab === 'summary') {
       this.summary.set((response.value ?? response.data ?? null) as PaymentSummary | null);
       this.items.set([]);
       this.walletCards.set([]);
+      this.walletMovements.set([]);
+      this.paymentTransactions.set([]);
       this.webhookEvents.set([]);
       this.exchangeRates.set(null);
       return;
@@ -354,6 +393,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
       this.exchangeRates.set((response.value ?? response.data ?? null) as ExchangeRatesResponse | null);
       this.items.set([]);
       this.walletCards.set([]);
+      this.walletMovements.set([]);
+      this.paymentTransactions.set([]);
       this.webhookEvents.set([]);
       this.summary.set(null);
       this.totalPages.set(1);
@@ -401,6 +442,15 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     if (Array.isArray(data)) return data as PaymentWebhookEvent[];
     if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)) {
       return (data as { items: PaymentWebhookEvent[] }).items;
+    }
+    return [];
+  }
+
+  private extractGenericRows<T>(response: ApiResponse<unknown>): T[] {
+    const data = response.value ?? response.data ?? [];
+    if (Array.isArray(data)) return data as T[];
+    if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)) {
+      return (data as { items: T[] }).items;
     }
     return [];
   }

@@ -1,0 +1,78 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">CHAT</p>
+    <h1>Botones Chat Ciervo</h1>
+    <p>Matriz de funciones mobile. Chat Pay MVP = solo wallet; MP para recargar.</p>
+  </header>
+
+  @if (loading()) {
+    <section class="admin-card"><div class="admin-loader"></div></section>
+  } @else if (error()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    <section class="admin-card">
+      <h3>Matriz esperada producción</h3>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Código</th><th>Nombre</th><th>Estado</th><th>Activo prod.</th><th>Mobile</th><th>Endpoint</th><th>Notas</th></tr>
+          </thead>
+          <tbody>
+            @for (key of matrixKeys; track key) {
+              @let btn = findButton(key);
+              <tr>
+                <td>{{ key }}</td>
+                <td>{{ btn?.label || '-' }}</td>
+                <td><span class="admin-badge" [ngClass]="statusClass(btn)">{{ productionState(btn) }}</span></td>
+                <td>{{ activeForProduction(btn) }}</td>
+                <td>{{ btn?.showOnMobile ? 'Sí' : 'No' }}</td>
+                <td>{{ btn?.endpoint || '-' }}</td>
+                <td>{{ btn?.disabledMessage || btn?.notes || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h3>ProductionReady ({{ activeButtons().length }})</h3>
+      <div class="chip-list">
+        @for (btn of activeButtons(); track btn.buttonKey) {
+          <span class="admin-badge status-ready">{{ btn.buttonKey }} — {{ btn.label }}</span>
+        }
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h3>DisabledWithMessage ({{ disabledMessageButtons().length }})</h3>
+      @if (!disabledMessageButtons().length) {
+        <div class="admin-empty-state compact">Ninguno.</div>
+      } @else {
+        <ul>
+          @for (btn of disabledMessageButtons(); track btn.buttonKey) {
+            <li>{{ btn.label }}: {{ btn.disabledMessage }}</li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h3>No activos (RequiresProvider / NotIncludedInMvp / HiddenForMvp)</h3>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Código</th><th>Estado</th><th>Mensaje</th></tr></thead>
+          <tbody>
+            @for (btn of inactiveButtons(); track btn.buttonKey) {
+              <tr>
+                <td>{{ btn.buttonKey }}</td>
+                <td><span class="admin-badge" [ngClass]="statusClass(btn)">{{ btn.productionStatus ?? btn.availability }}</span></td>
+                <td>{{ btn.disabledMessage || btn.notes || '-' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

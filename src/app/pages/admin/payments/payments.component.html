@@ -21,7 +21,9 @@
           <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'summary'" (click)="setSuperTab('summary')">Resumen</button>
           <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'webhooks'" (click)="setSuperTab('webhooks')">Webhooks</button>
           <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'exchange-rates'" (click)="setSuperTab('exchange-rates')">Tasas FX</button>
-          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'wallet'" (click)="setSuperTab('wallet')">Wallet</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'transactions'" (click)="setSuperTab('transactions')">Transacciones MP</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'wallet-movements'" (click)="setSuperTab('wallet-movements')">Movimientos wallet</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'wallet'" (click)="setSuperTab('wallet')">Tarjetas wallet</button>
         </div>
       } @else {
         <div class="tab-row">
@@ -30,7 +32,7 @@
         </div>
       }
 
-      @if ((isSuperAdmin() && superTab() !== 'wallet' && superTab() !== 'exchange-rates') || (!isSuperAdmin() && businessTab() !== 'summary')) {
+      @if ((isSuperAdmin() && superTab() !== 'wallet' && superTab() !== 'wallet-movements' && superTab() !== 'transactions' && superTab() !== 'exchange-rates') || (!isSuperAdmin() && businessTab() !== 'summary')) {
         <div class="filters filters-grid">
           <select [(ngModel)]="filters.status">
             <option value="">Estado (todos)</option>
@@ -65,7 +67,62 @@
         <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
       } @else if (error()) {
         <div class="admin-empty-state">{{ error() }}</div>
-      } @else if (isSuperAdmin() && superTab() === 'wallet') {
+      } @else if (isSuperAdmin() && superTab() === 'wallet-movements') {
+      @if (!walletMovements().length) {
+        <div class="admin-empty-state">No hay movimientos wallet.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Usuario</th><th>Tipo</th><th>Dirección</th><th>Monto</th><th>Saldo antes</th><th>Saldo después</th><th>Moneda</th><th>Ref.</th><th>Fecha</th></tr>
+            </thead>
+            <tbody>
+              @for (row of walletMovements(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>{{ row.userId ?? row.walletCardId }}</td>
+                  <td>{{ row.typeName ?? row.type }}</td>
+                  <td>{{ row.directionName ?? row.direction }}</td>
+                  <td>{{ row.amount }}</td>
+                  <td>{{ row.balanceBefore }}</td>
+                  <td>{{ row.balanceAfter }}</td>
+                  <td>{{ row.currency }}</td>
+                  <td>{{ row.referenceType ?? row.idempotencyKey }}</td>
+                  <td>{{ row.createdAt }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (isSuperAdmin() && superTab() === 'transactions') {
+      @if (!paymentTransactions().length) {
+        <div class="admin-empty-state">No hay transacciones MP.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Intent</th><th>Usuario</th><th>Monto</th><th>Moneda</th><th>Estado</th><th>Provider ID</th><th>Error</th><th>Fecha</th></tr>
+            </thead>
+            <tbody>
+              @for (row of paymentTransactions(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>{{ row.paymentIntentId }}</td>
+                  <td>{{ row.userId }}</td>
+                  <td>{{ row.amount }}</td>
+                  <td>{{ row.currency }}</td>
+                  <td>{{ row.status }}</td>
+                  <td>{{ row.providerTransactionId || '-' }}</td>
+                  <td>{{ row.errorMessage || '-' }}</td>
+                  <td>{{ row.createdAt }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (isSuperAdmin() && superTab() === 'wallet') {
         @if (!walletCards().length) {
           <div class="admin-empty-state">No hay tarjetas wallet.</div>
         } @else {

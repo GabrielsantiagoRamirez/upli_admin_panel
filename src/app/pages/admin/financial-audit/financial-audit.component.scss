@@ -1,0 +1,32 @@
+:host { display: block; }
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.pager {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.5rem 1rem;
+}
+
+.metadata-block {
+  background: #f8f8f8;
+  padding: 1rem;
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 320px;
+  font-size: 0.85rem;
+}
+
+.detail-panel { margin-top: 1rem; }

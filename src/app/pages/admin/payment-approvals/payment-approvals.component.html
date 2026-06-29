@@ -1,0 +1,70 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">APROBACIONES</p>
+    <h1>Aprobaciones de pago</h1>
+    <p>Solicitudes de aprobación/tutor (PaymentApproval) — auditoría global SuperAdmin.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="filters-grid">
+      <select [(ngModel)]="filters.status">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+      <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+      <button type="button" (click)="load(1)">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="admin-loader"></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin aprobaciones de pago.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>ID</th><th>Solicitante</th><th>Tutor/Aprobador</th><th>Monto</th><th>Estado</th><th>Programada</th><th>Recibo</th><th>Chat</th><th>Fecha</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.id) {
+              <tr>
+                <td>{{ row.id }}</td>
+                <td>{{ row.requesterUserId ?? '-' }}</td>
+                <td>{{ row.guardianUserId ?? '-' }}</td>
+                <td>{{ row.amount }} {{ row.currency }}</td>
+                <td><span class="admin-badge">{{ row.statusName ?? row.status }}</span></td>
+                <td>{{ row.scheduledAt ?? '-' }}</td>
+                <td>{{ row.paymentReceiptId ?? '-' }}</td>
+                <td>{{ row.chatConversationId ?? '-' }}</td>
+                <td>{{ row.createdAt ?? '-' }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card">
+      <div class="section-heading">
+        <h3>Aprobación #{{ selected()?.id }}</h3>
+        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+      </div>
+      @if (detailLoading()) { <div class="admin-loader"></div> }
+      <pre>{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

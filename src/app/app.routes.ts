@@ -227,6 +227,62 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'financial-audit',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/financial-audit/financial-audit.component').then(
+            (m) => m.FinancialAuditComponent
+          ),
+      },
+      {
+        path: 'receipts',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/admin-receipts/admin-receipts.component').then(
+            (m) => m.AdminReceiptsComponent
+          ),
+      },
+      {
+        path: 'financial-history',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/admin-financial-history/admin-financial-history.component').then(
+            (m) => m.AdminFinancialHistoryComponent
+          ),
+      },
+      {
+        path: 'pay-for-me',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/pay-for-me/pay-for-me.component').then(
+            (m) => m.PayForMeComponent
+          ),
+      },
+      {
+        path: 'delivery-config',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/delivery-config/delivery-config.component').then(
+            (m) => m.DeliveryConfigComponent
+          ),
+      },
+      {
+        path: 'chat-buttons',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/chat-buttons/chat-buttons.component').then(
+            (m) => m.ChatButtonsComponent
+          ),
+      },
+      {
+        path: 'payment-approvals',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/payment-approvals/payment-approvals.component').then(
+            (m) => m.PaymentApprovalsComponent
+          ),
+      },
+      {
         path: 'chat',
         loadComponent: () => import('./pages/admin/chat/chat.component').then((m) => m.OwnerChatComponent),
       },

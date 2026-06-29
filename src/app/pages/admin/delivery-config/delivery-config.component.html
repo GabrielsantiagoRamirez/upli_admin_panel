@@ -1,0 +1,75 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">DELIVERY</p>
+    <h1>Configuración delivery por país</h1>
+    <p>Tarifas, comisión CIERVO y multiplicadores para CO, CL y MX.</p>
+  </header>
+
+  @if (loading()) {
+    <section class="admin-card"><div class="admin-loader"></div><p>Cargando...</p></section>
+  } @else if (error()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    <section class="admin-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>País</th>
+              <th>Moneda</th>
+              <th>Base</th>
+              <th>Km incl.</th>
+              <th>$/km</th>
+              <th>Comisión %</th>
+              <th>Radio km</th>
+              <th>Punta</th>
+              <th>Lluvia</th>
+              <th>Festivo</th>
+              <th>Activo</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cfg of configs(); track cfg.countryCode) {
+              <tr>
+                <td>{{ countryLabel(cfg.countryCode) }} ({{ cfg.countryCode }})</td>
+                <td>{{ cfg.currencyCode || '-' }}</td>
+                <td>{{ cfg.baseFee ?? '-' }}</td>
+                <td>{{ cfg.includedKm ?? '-' }}</td>
+                <td>{{ cfg.pricePerKm ?? '-' }}</td>
+                <td>{{ cfg.platformCommissionPercent ?? '-' }}</td>
+                <td>{{ cfg.maxSearchRadiusKm ?? '-' }}</td>
+                <td>{{ cfg.peakHourMultiplier ?? '-' }}</td>
+                <td>{{ cfg.rainMultiplier ?? '-' }}</td>
+                <td>{{ cfg.holidayMultiplier ?? '-' }}</td>
+                <td>{{ cfg.isActive ? 'Sí' : 'No' }}</td>
+                <td><button type="button" class="ghost-btn" (click)="edit(cfg)">Editar</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    @if (selected()) {
+      <section class="admin-card form-panel">
+        <h3>Editar {{ countryLabel(editForm().countryCode) }}</h3>
+        <div class="form-grid">
+          <label>Tarifa base<input type="number" min="0" [ngModel]="editForm().baseFee" (ngModelChange)="patchField('baseFee', $event)" /></label>
+          <label>Km incluidos<input type="number" min="0" step="0.01" [ngModel]="editForm().includedKm" (ngModelChange)="patchField('includedKm', $event)" /></label>
+          <label>Valor km adicional<input type="number" min="0" step="0.01" [ngModel]="editForm().pricePerKm" (ngModelChange)="patchField('pricePerKm', $event)" /></label>
+          <label>Comisión CIERVO %<input type="number" min="0" max="100" step="0.01" [ngModel]="editForm().platformCommissionPercent" (ngModelChange)="patchField('platformCommissionPercent', $event)" /></label>
+          <label>Radio máximo (km)<input type="number" min="0.01" step="0.01" [ngModel]="editForm().maxSearchRadiusKm" (ngModelChange)="patchField('maxSearchRadiusKm', $event)" /></label>
+          <label>Multiplicador hora punta<input type="number" min="1" step="0.01" [ngModel]="editForm().peakHourMultiplier" (ngModelChange)="patchField('peakHourMultiplier', $event)" /></label>
+          <label>Multiplicador lluvia<input type="number" min="1" step="0.01" [ngModel]="editForm().rainMultiplier" (ngModelChange)="patchField('rainMultiplier', $event)" /></label>
+          <label>Multiplicador festivo<input type="number" min="1" step="0.01" [ngModel]="editForm().holidayMultiplier" (ngModelChange)="patchField('holidayMultiplier', $event)" /></label>
+          <label class="checkbox-row"><input type="checkbox" [ngModel]="editForm().isActive" (ngModelChange)="patchField('isActive', $event)" /> Activo</label>
+        </div>
+        <div class="actions">
+          <button type="button" (click)="save()" [disabled]="saving()">Guardar</button>
+          <button type="button" class="ghost-btn" (click)="cancelEdit()" [disabled]="saving()">Cancelar</button>
+        </div>
+      </section>
+    }
+  }
+</section>

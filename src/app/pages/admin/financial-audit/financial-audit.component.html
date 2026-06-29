@@ -1,0 +1,114 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">FINANZAS</p>
+    <h1>Auditoría financiera</h1>
+    <p>Trazabilidad de pagos, wallet, delivery, regalos, aprobaciones y comisiones.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-row">
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'all'" (click)="setPreset('all')">Todos</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'gifts'" (click)="setPreset('gifts')">Regalos</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'pay_for_me'" (click)="setPreset('pay_for_me')">Paga por mí</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'wallet'" (click)="setPreset('wallet')">Wallet</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'delivery'" (click)="setPreset('delivery')">Delivery</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'approvals'" (click)="setPreset('approvals')">Aprobaciones</button>
+    </div>
+
+    <div class="filters-grid">
+      <select [(ngModel)]="filters.eventType">
+        @for (opt of eventTypes; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+      <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+      <input type="text" [(ngModel)]="filters.paymentIntentId" placeholder="PaymentIntent ID" />
+      <input type="text" [(ngModel)]="filters.reference" placeholder="Referencia" />
+      <input type="date" [(ngModel)]="filters.fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" />
+      <button type="button" (click)="load(1)">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando movimientos...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!logs().length) {
+      <div class="admin-empty-state">Sin eventos para los filtros seleccionados.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Negocio</th>
+              <th>Monto</th>
+              <th>Moneda</th>
+              <th>PaymentIntent</th>
+              <th>Recibo</th>
+              <th>Ref.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs(); track log.id) {
+              <tr>
+                <td>{{ log.createdAt || '-' }}</td>
+                <td><span class="admin-badge">{{ log.eventType || '-' }}</span></td>
+                <td>{{ field(log, 'sourceUserId', 'actorUserId') }}</td>
+                <td>{{ field(log, 'targetUserId') }}</td>
+                <td>{{ field(log, 'businessId') }}</td>
+                <td>{{ field(log, 'amount', 'grossAmount') }}</td>
+                <td>{{ log.currency || '-' }}</td>
+                <td>{{ field(log, 'paymentIntentId') }}</td>
+                <td>{{ field(log, 'paymentReceiptId') }}</td>
+                <td>{{ field(log, 'reference', 'idempotencyKey') }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(log)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page! <= 1" (click)="load(filters.page! - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page! >= totalPages()" (click)="load(filters.page! + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-heading">
+        <h3>Evento #{{ selected()?.id }} — {{ selected()?.eventType }}</h3>
+        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+      </div>
+      <div class="detail-grid">
+        <p><strong>Fecha:</strong> {{ selected()?.createdAt || '-' }}</p>
+        <p><strong>Actor:</strong> {{ field(selected()!, 'actorUserId') }}</p>
+        <p><strong>Origen:</strong> {{ field(selected()!, 'sourceUserId') }}</p>
+        <p><strong>Destino:</strong> {{ field(selected()!, 'targetUserId') }}</p>
+        <p><strong>Negocio:</strong> {{ field(selected()!, 'businessId') }}</p>
+        <p><strong>Monto:</strong> {{ field(selected()!, 'amount', 'grossAmount') }} {{ selected()?.currency || '' }}</p>
+        <p><strong>Comisión:</strong> {{ field(selected()!, 'commissionAmount') }}</p>
+        <p><strong>Propina:</strong> {{ field(selected()!, 'tipAmount') }}</p>
+        <p><strong>Neto:</strong> {{ field(selected()!, 'netAmount') }}</p>
+        <p><strong>Estado:</strong> {{ field(selected()!, 'status') }}</p>
+        <p><strong>PaymentIntent:</strong> {{ field(selected()!, 'paymentIntentId') }}</p>
+        <p><strong>Recibo:</strong> {{ field(selected()!, 'paymentReceiptId') }}</p>
+        <p><strong>DeliveryOrder:</strong> {{ field(selected()!, 'deliveryOrderId') }}</p>
+        <p><strong>Conversación:</strong> {{ field(selected()!, 'conversationId') }}</p>
+        <p><strong>PaymentRequest:</strong> {{ field(selected()!, 'paymentRequestId') }}</p>
+        <p><strong>WalletTx:</strong> {{ field(selected()!, 'walletTransactionId') }}</p>
+      </div>
+      <h4>Metadata</h4>
+      <pre class="metadata-block">{{ metadataText(selected()!) }}</pre>
+    </section>
+  }
+</section>

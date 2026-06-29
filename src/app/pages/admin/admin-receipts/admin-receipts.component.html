@@ -1,0 +1,65 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">RECIBOS</p>
+    <h1>Recibos globales</h1>
+    <p>Comprobantes de pagos wallet, delivery, chat y membresías.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="filters-grid">
+      <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+      <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+      <input type="text" [(ngModel)]="filters.paymentIntentId" placeholder="PaymentIntent ID" />
+      <button type="button" (click)="load(1)">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="admin-loader"></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin recibos.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>Fecha</th><th>Número</th><th>Usuario</th><th>Negocio</th><th>Monto</th><th>Moneda</th><th>Intent</th><th>Descripción</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.id) {
+              <tr>
+                <td>{{ row.createdAt || '-' }}</td>
+                <td>{{ row.receiptNumber || row.id }}</td>
+                <td>{{ row.userId ?? '-' }}</td>
+                <td>{{ row.businessId ?? '-' }}</td>
+                <td>{{ row.amount ?? '-' }}</td>
+                <td>{{ row.currency || '-' }}</td>
+                <td>{{ row.paymentIntentId ?? '-' }}</td>
+                <td>{{ row.description || '-' }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card">
+      <div class="section-heading">
+        <h3>Recibo #{{ selected()?.id }}</h3>
+        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+      </div>
+      @if (detailLoading()) { <div class="admin-loader"></div> }
+      <pre>{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

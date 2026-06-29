@@ -1,0 +1,142 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
+import {
+  FINANCIAL_EVENT_TYPES,
+  FinancialAuditFilters,
+  FinancialAuditLog,
+} from '../../../core/admin-api/admin-financial.models';
+import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { ApiResponse } from '../../../core/admin-api/api-response.models';
+
+type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals';
+
+@Component({
+  selector: 'app-financial-audit',
+  standalone: true,
+  imports: [CommonModule, FormsModule],
+  templateUrl: './financial-audit.component.html',
+  styleUrl: './financial-audit.component.scss',
+})
+export class FinancialAuditComponent implements OnInit {
+  #api = inject(AdminFinancialService);
+  #errors = inject(ApiErrorService);
+
+  loading = signal(false);
+  error = signal('');
+  logs = signal<FinancialAuditLog[]>([]);
+  selected = signal<FinancialAuditLog | null>(null);
+  totalPages = signal(1);
+  preset = signal<AuditPreset>('all');
+  eventTypes = FINANCIAL_EVENT_TYPES;
+
+  filters: FinancialAuditFilters = {
+    page: 1,
+    pageSize: 20,
+    eventType: '',
+    userId: '',
+    businessId: '',
+    paymentIntentId: '',
+    reference: '',
+    fromDate: '',
+    toDate: '',
+  };
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  setPreset(preset: AuditPreset): void {
+    this.preset.set(preset);
+    this.filters.page = 1;
+    this.filters.eventType = this.presetEventType(preset);
+    this.load();
+  }
+
+  load(page = this.filters.page): void {
+    this.filters.page = page;
+    this.loading.set(true);
+    this.error.set('');
+    this.#api.getFinancialAuditLogs(this.filters).subscribe({
+      next: response => {
+        this.loading.set(false);
+        if (response.status === false || response.success === false) {
+          this.error.set(response.msg ?? response.message ?? 'No se pudo cargar la auditoría financiera.');
+          this.logs.set([]);
+          return;
+        }
+        this.logs.set(this.extractItems(response));
+        this.totalPages.set(this.extractTotalPages(response));
+      },
+      error: err => {
+        this.loading.set(false);
+        this.error.set(this.#errors.getErrorMessage(err));
+      },
+    });
+  }
+
+  openDetail(log: FinancialAuditLog): void {
+    this.selected.set(log);
+  }
+
+  closeDetail(): void {
+    this.selected.set(null);
+  }
+
+  metadataText(log: FinancialAuditLog): string {
+    const raw = log.metadataJson;
+    if (!raw) return '-';
+    if (typeof raw === 'string') {
+      try {
+        return JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        return raw;
+      }
+    }
+    return JSON.stringify(raw, null, 2);
+  }
+
+  field(log: FinancialAuditLog, ...keys: string[]): unknown {
+    for (const key of keys) {
+      const value = log[key];
+      if (value !== undefined && value !== null && value !== '') return value;
+    }
+    return '-';
+  }
+
+  private presetEventType(preset: AuditPreset): string {
+    switch (preset) {
+      case 'gifts':
+        return 'chat_gift_sent';
+      case 'pay_for_me':
+        return 'pay_for_me';
+      case 'wallet':
+        return 'wallet_recharge_succeeded';
+      case 'delivery':
+        return 'delivery_payment';
+      case 'approvals':
+        return 'payment_approval_created';
+      default:
+        return '';
+    }
+  }
+
+  private extractItems(response: ApiResponse<unknown>): FinancialAuditLog[] {
+    const data = response.value ?? response.data;
+    if (Array.isArray(data)) return data as FinancialAuditLog[];
+    if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)) {
+      return (data as { items: FinancialAuditLog[] }).items;
+    }
+    return [];
+  }
+
+  private extractTotalPages(response: ApiResponse<unknown>): number {
+    const data = response.value ?? response.data;
+    if (data && typeof data === 'object' && !Array.isArray(data)) {
+      const pages = Number((data as { totalPages?: number }).totalPages ?? 1);
+      return pages > 0 ? pages : 1;
+    }
+    return 1;
+  }
+}

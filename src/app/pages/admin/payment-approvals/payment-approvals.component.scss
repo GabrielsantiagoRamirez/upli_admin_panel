@@ -1,0 +1,3 @@
+:host { display: block; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+.pager { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
