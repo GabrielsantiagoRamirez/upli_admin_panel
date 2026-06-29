@@ -157,6 +157,40 @@ export interface PinPaymentResponse {
   [key: string]: unknown;
 }
 
+export interface NfcValidateRequest {
+  businessId: number;
+  token: string;
+}
+
+export interface NfcValidateResponse {
+  valid?: boolean;
+  reason?: string;
+  sessionId?: string | null;
+  amount?: number | null;
+  currency?: string | null;
+  expiresAt?: string | null;
+}
+
+export interface NfcChargeRequest {
+  idempotencyKey: string;
+  businessId: number;
+  token?: string;
+  physicalCardUid?: string;
+  amount: number;
+  currency: string;
+  terminal?: string;
+  deviceInfo?: string;
+}
+
+export interface NfcChargeResponse {
+  paymentId?: number | string;
+  receipt?: Record<string, unknown>;
+  amount?: number;
+  currency?: string;
+  deliveryOrderStatus?: string;
+  [key: string]: unknown;
+}
+
 export interface PaymentListFilters {
   page?: number;
   pageSize?: number;

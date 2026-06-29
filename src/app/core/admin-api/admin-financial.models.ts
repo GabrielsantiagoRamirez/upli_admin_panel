@@ -235,6 +235,7 @@ export interface AdminListFilters {
 export const FINANCIAL_EVENT_TYPES = [
   { value: '', label: 'Todos' },
   { value: 'wallet_transfer', label: 'Transferencia wallet' },
+  { value: 'ciervo_nfc_charged', label: 'Cobro NFC CIERVO' },
   { value: 'wallet_recharge_succeeded', label: 'Recarga wallet' },
   { value: 'wallet_recharge', label: 'Recarga wallet (alt)' },
   { value: 'pay_for_me', label: 'Paga por mí' },

@@ -5,6 +5,10 @@ import { buildApiUrl } from './api-url.util';
 import {
   AdminWalletCard,
   ExchangeRatesResponse,
+  NfcChargeRequest,
+  NfcChargeResponse,
+  NfcValidateRequest,
+  NfcValidateResponse,
   PayWithPinRequest,
   PaymentConfig,
   PaymentIntent,
@@ -116,6 +120,14 @@ export class AdminPaymentsService {
 
   capturePinPayment(request: PayWithPinRequest) {
     return this.#http.post<ApiResponse<PinPaymentResponse>>(buildApiUrl('payments/pin'), request);
+  }
+
+  validateNfcSession(request: NfcValidateRequest) {
+    return this.#http.post<ApiResponse<NfcValidateResponse>>(buildApiUrl('wallet/nfc/validate'), request);
+  }
+
+  chargeNfc(request: NfcChargeRequest) {
+    return this.#http.post<ApiResponse<NfcChargeResponse>>(buildApiUrl('wallet/nfc/charge'), request);
   }
 
   private toParams(filters: Record<string, string | number | undefined>): HttpParams {

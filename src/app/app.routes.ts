@@ -377,6 +377,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/qr-scanner/qr-scanner.component').then((m) => m.QrScannerComponent),
       },
       {
+        path: 'businesses/:businessId/nfc-charge',
+        loadComponent: () => import('./pages/admin/nfc-charge/nfc-charge.component').then((m) => m.NfcChargeComponent),
+      },
+      {
         path: 'businesses/:businessId/notifications',
         loadComponent: () =>
           import('./pages/admin/notifications/notifications.component').then(
@@ -441,6 +445,11 @@ export const routes: Routes = [
         path: 'qr-scanner',
         canActivate: [staffPermissionGuard('qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate')],
         loadComponent: () => import('./pages/admin/qr-scanner/qr-scanner.component').then((m) => m.QrScannerComponent),
+      },
+      {
+        path: 'nfc-charge',
+        canActivate: [staffPermissionGuard('payments.view', 'payments.pin', 'payments.capture', 'payments.manage')],
+        loadComponent: () => import('./pages/admin/nfc-charge/nfc-charge.component').then((m) => m.NfcChargeComponent),
       },
       { path: 'ads', loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent) },
       { path: 'products', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'products' } },
