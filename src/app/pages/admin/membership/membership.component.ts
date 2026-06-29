@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { forkJoin, of } from 'rxjs';
-import { catchError, finalize } from 'rxjs/operators';
+import { forkJoin, interval, of, Subscription } from 'rxjs';
+import { catchError, finalize, switchMap, takeWhile } from 'rxjs/operators';
 import { AdminMembershipsService } from '../../../core/admin-api/admin-memberships.service';
 import { MembershipPlan, OwnerMembership } from '../../../core/admin-api/admin-memberships.models';
+import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
+import { PaymentIntent } from '../../../core/admin-api/admin-payments.models';
+import { paymentStatusClass, paymentStatusLabel } from '../../../core/admin-api/payment-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
 
@@ -15,13 +18,14 @@ import { AlertService } from '../../../services/alert.service';
   templateUrl: './membership.component.html',
   styleUrl: './membership.component.scss',
 })
-export class OwnerMembershipComponent implements OnInit {
+export class OwnerMembershipComponent implements OnInit, OnDestroy {
   #memberships = inject(AdminMembershipsService);
+  #payments = inject(AdminPaymentsService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
 
   loading = signal(false);
-  saving = signal(false);
+  checkoutLoading = signal(false);
   error = signal('');
   membership = signal<OwnerMembership | null>(null);
   limits = signal<Record<string, unknown>>({});
@@ -30,6 +34,12 @@ export class OwnerMembershipComponent implements OnInit {
   plans = signal<MembershipPlan[]>([]);
   invoices = signal<unknown[]>([]);
   payments = signal<unknown[]>([]);
+  pendingCheckout = signal<PaymentIntent | null>(null);
+
+  paymentStatusLabel = paymentStatusLabel;
+  paymentStatusClass = paymentStatusClass;
+
+  #pollSub?: Subscription;
 
   usageRows = computed(() => this.buildUsageRows());
   nearLimitRows = computed(() => this.usageRows().filter(row => this.nearLimit(row)));
@@ -37,6 +47,10 @@ export class OwnerMembershipComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    this.#pollSub?.unsubscribe();
   }
 
   load(): void {
@@ -47,7 +61,7 @@ export class OwnerMembershipComponent implements OnInit {
       limits: this.#memberships.getMyLimits().pipe(catchError(() => of(null))),
       usage: this.#memberships.getMyUsage().pipe(catchError(() => of(null))),
       features: this.#memberships.getMyFeatures().pipe(catchError(() => of(null))),
-      plans: this.#memberships.getPlans().pipe(catchError(() => of(null))),
+      plans: this.#memberships.getPublicPlans('business').pipe(catchError(() => of(null))),
       invoices: this.#memberships.getInvoices().pipe(catchError(() => of(null))),
       payments: this.#memberships.getPayments().pipe(catchError(() => of(null))),
     })
@@ -57,28 +71,53 @@ export class OwnerMembershipComponent implements OnInit {
         this.limits.set(this.asRecord(limits?.value ?? limits?.data ?? this.membership()?.limits));
         this.usage.set(this.asRecord(usage?.value ?? usage?.data ?? this.membership()?.usage));
         this.features.set((features?.value ?? features?.data ?? this.membership()?.features ?? {}) as Record<string, unknown> | string[]);
-        this.plans.set(this.extractArray(plans?.value ?? plans?.data) as MembershipPlan[]);
+        const allPlans = this.extractArray(plans?.value ?? plans?.data) as MembershipPlan[];
+        this.plans.set(allPlans.filter(plan => String(plan.audience ?? 'business').toLowerCase() === 'business'));
         this.invoices.set(this.extractArray(invoices?.value ?? invoices?.data));
         this.payments.set(this.extractArray(payments?.value ?? payments?.data));
-        if (!this.membership()) this.error.set('No fue posible cargar tu membresia actual.');
+        if (!this.membership()) this.error.set('No fue posible cargar tu membresía actual.');
       });
   }
 
-  changePlan(plan: MembershipPlan): void {
-    const code = this.planCode(plan);
-    if (!code || code === this.currentPlanCode()) return;
-    if (!confirm(`Cambiar al plan ${this.planName(plan)}. El cobro recurrente aun no esta activo.`)) return;
-    this.saving.set(true);
-    this.#memberships.changePlan(code)
-      .pipe(finalize(() => this.saving.set(false)))
+  subscribeToPlan(plan: MembershipPlan): void {
+    const planId = this.planNumericId(plan);
+    if (!planId) {
+      this.#alerts.displayError('Plan sin ID válido.');
+      return;
+    }
+    if (this.isCurrentPlan(plan)) return;
+    if (plan.requiresCustomQuote) {
+      this.#alerts.displayError('Este plan requiere cotización enterprise. Contacta soporte.');
+      return;
+    }
+    if (plan.supportsCheckout === false) {
+      this.#alerts.displayError('Este plan no admite checkout en línea.');
+      return;
+    }
+
+    this.checkoutLoading.set(true);
+    this.#memberships
+      .createSubscribeIntent({
+        membershipPlanId: planId,
+        idempotencyKey: crypto.randomUUID(),
+      })
+      .pipe(finalize(() => this.checkoutLoading.set(false)))
       .subscribe({
         next: response => {
           if (response.status === false || response.success === false) {
-            this.#alerts.displayError(response.msg ?? response.message ?? 'No se pudo cambiar el plan.');
+            this.#alerts.displayError(response.msg ?? response.message ?? 'No se pudo iniciar el checkout.');
             return;
           }
-          this.#alerts.displaySuccess('Plan actualizado.');
-          this.load();
+          const data = (response.value ?? response.data ?? {}) as Record<string, unknown>;
+          const checkoutUrl = String(data['checkoutUrl'] ?? '');
+          const paymentIntentId = Number(data['paymentIntentId'] ?? 0);
+          if (!checkoutUrl) {
+            this.#alerts.displayError('El backend no devolvió checkoutUrl.');
+            return;
+          }
+          window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+          if (paymentIntentId) this.startPolling(paymentIntentId);
+          this.#alerts.displaySuccess('Checkout abierto. Te avisaremos cuando se confirme el pago.');
         },
         error: error => this.#alerts.displayError(this.#errors.getErrorMessage(error)),
       });
@@ -95,6 +134,39 @@ export class OwnerMembershipComponent implements OnInit {
 
   planName(plan: MembershipPlan): string {
     return String(plan.name ?? plan.code ?? plan.planId ?? 'Plan');
+  }
+
+  planNumericId(plan: MembershipPlan): number | null {
+    const raw = plan.id ?? plan.planId;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  }
+
+  isCurrentPlan(plan: MembershipPlan): boolean {
+    return this.planCode(plan) === this.currentPlanCode();
+  }
+
+  planPriceLabel(plan: MembershipPlan): string {
+    const usd = plan.priceUsd;
+    const local = plan.estimatedLocalPrice;
+    const localCurrency = plan.estimatedLocalCurrency ?? plan.billingCurrency ?? '';
+    if (usd !== undefined && usd !== null) {
+      const localPart =
+        local !== undefined && local !== null && localCurrency
+          ? ` · estimado ${local} ${localCurrency}`
+          : '';
+      return `USD ${usd}${localPart}`;
+    }
+    return '-';
+  }
+
+  planBenefits(plan: MembershipPlan): string[] {
+    return Array.isArray(plan.benefits) ? plan.benefits : [];
+  }
+
+  planLimitsEntries(plan: MembershipPlan): Array<{ key: string; value: unknown }> {
+    if (!plan.limits || typeof plan.limits !== 'object') return [];
+    return Object.entries(plan.limits).map(([key, value]) => ({ key, value }));
   }
 
   membershipPlanLabel(): string {
@@ -122,6 +194,39 @@ export class OwnerMembershipComponent implements OnInit {
     if (typeof value === 'boolean') return value ? 'Incluido' : 'No incluido';
     if (typeof value === 'object') return JSON.stringify(value);
     return String(value);
+  }
+
+  private startPolling(paymentIntentId: number): void {
+    this.#pollSub?.unsubscribe();
+    let attempts = 0;
+    this.#pollSub = interval(3000)
+      .pipe(
+        switchMap(() => {
+          attempts += 1;
+          if (attempts > 40) return of(null);
+          return this.#payments.getPaymentIntent(paymentIntentId).pipe(catchError(() => of(null)));
+        }),
+        takeWhile(response => {
+          if (attempts > 40) return false;
+          if (!response) return true;
+          const intent = (response.value ?? response.data ?? null) as PaymentIntent | null;
+          if (!intent) return true;
+          this.pendingCheckout.set(intent);
+          const status = String(intent.status ?? '').toLowerCase();
+          if (status === 'approved') {
+            this.pendingCheckout.set(null);
+            this.#alerts.displaySuccess('Pago aprobado. Membresía actualizada.');
+            this.load();
+            return false;
+          }
+          if (['rejected', 'cancelled', 'expired'].includes(status)) {
+            this.#alerts.displayError(`Pago ${paymentStatusLabel(status)}.`);
+            return false;
+          }
+          return true;
+        }, true)
+      )
+      .subscribe();
   }
 
   private buildUsageRows(): Array<{ key: string; label: string; current: number; limit: number | null }> {
@@ -173,8 +278,8 @@ export class OwnerMembershipComponent implements OnInit {
       'staff.max': 'Personal',
       'reservations.monthly': 'Reservas del mes',
       'bookings.monthly': 'Reservas del mes',
-      'images.max': 'Imagenes',
-      'ads.active': 'Campanas',
+      'images.max': 'Imágenes',
+      'ads.active': 'Campañas',
       'giftcards.active': 'Gift cards',
       'rewards.active': 'Recompensas',
       'coupons.active': 'Cupones',

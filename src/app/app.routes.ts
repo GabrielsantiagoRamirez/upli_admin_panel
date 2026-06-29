@@ -371,7 +371,7 @@ export const routes: Routes = [
       { path: 'services', loadComponent: () => import('./pages/admin/services/services.component').then((m) => m.AdminServicesComponent) },
       { path: 'events', loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent) },
       { path: 'bookings', loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent) },
-      { path: 'payments', loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
+      { path: 'payments', canActivate: [staffPermissionGuard('payments.view')], loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
       {
         path: 'chat',
         canActivate: [staffPermissionGuard('chat.view', 'chat.edit')],

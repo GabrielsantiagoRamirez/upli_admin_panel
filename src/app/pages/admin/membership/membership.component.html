@@ -1,121 +1,163 @@
 <section class="membership-page">
   <header class="admin-card hero-card">
     <div>
-      <p class="module-kicker">MEMBRESIA</p>
-      <h1>Mi membresia</h1>
-      <p>Consulta tu plan, uso actual, limites y beneficios disponibles.</p>
+      <p class="module-kicker">MEMBRESÍA</p>
+      <h1>Mi membresía</h1>
+      <p>Plan business, uso, límites y checkout según precios del backend.</p>
     </div>
     <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
   </header>
 
+  @if (pendingCheckout()) {
+    <section class="admin-card checkout-banner">
+      <p>
+        Seguimiento de pago #{{ pendingCheckout()?.paymentIntentId ?? pendingCheckout()?.id }} —
+        <span class="admin-badge" [ngClass]="paymentStatusClass(pendingCheckout()?.status)">
+          {{ paymentStatusLabel(pendingCheckout()?.status) }}
+        </span>
+      </p>
+    </section>
+  }
+
   @if (loading()) {
-  <section class="admin-card loading-state">
-    <div class="admin-loader"></div>
-    <p>Cargando membresia...</p>
-  </section>
+    <section class="admin-card loading-state">
+      <div class="admin-loader"></div>
+      <p>Cargando membresía...</p>
+    </section>
   } @else if (error()) {
-  <section class="admin-card admin-empty-state">{{ error() }}</section>
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
   } @else {
-  <section class="summary-grid">
-    <article class="admin-card plan-card">
-      <span class="admin-badge">{{ membership()?.status || 'Activa' }}</span>
-      <h2>{{ membershipPlanLabel() }}</h2>
-      <p>Inicio: {{ dateText(membership()?.startedAt || membership()?.startDate) }}</p>
-      <p>Vence: {{ dateText(membership()?.expiresAt || membership()?.endDate || membership()?.trialEndsAt) }}</p>
-      @if (membership()?.overridePlanCode) {
-      <small>Override activo: {{ membership()?.overridePlanCode }}</small>
-      }
-    </article>
-
-    <article class="admin-card">
-      <h3>Recursos cerca del limite</h3>
-      @if (nearLimitRows().length === 0) {
-      <div class="admin-empty-state compact">Sin alertas de consumo.</div>
-      } @else {
-      <ul class="limit-list">
-        @for (row of nearLimitRows(); track row.key) {
-        <li>{{ row.label }}: {{ row.current }} de {{ row.limit }}</li>
+    <section class="summary-grid">
+      <article class="admin-card plan-card">
+        <span class="admin-badge">{{ membership()?.status || 'Activa' }}</span>
+        <h2>{{ membershipPlanLabel() }}</h2>
+        <p>Inicio: {{ dateText(membership()?.startedAt || membership()?.startDate) }}</p>
+        <p>Vence: {{ dateText(membership()?.expiresAt || membership()?.endDate || membership()?.trialEndsAt) }}</p>
+        @if (membership()?.overridePlanCode) {
+          <small>Override activo: {{ membership()?.overridePlanCode }}</small>
         }
-      </ul>
-      }
-    </article>
-  </section>
+      </article>
 
-  <section class="admin-card">
-    <div class="section-heading">
-      <div>
-        <h3>Uso del plan</h3>
-        <p>Consumo calculado sobre todos tus negocios.</p>
-      </div>
-    </div>
-    @if (usageRows().length === 0) {
-    <div class="admin-empty-state">Sin datos de uso disponibles.</div>
-    } @else {
-    <div class="usage-grid">
-      @for (row of usageRows(); track row.key) {
-      <article class="usage-item" [class.warning]="nearLimit(row)">
+      <article class="admin-card">
+        <h3>Recursos cerca del límite</h3>
+        @if (nearLimitRows().length === 0) {
+          <div class="admin-empty-state compact">Sin alertas de consumo.</div>
+        } @else {
+          <ul class="limit-list">
+            @for (row of nearLimitRows(); track row.key) {
+              <li>{{ row.label }}: {{ row.current }} de {{ row.limit }}</li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-heading">
         <div>
-          <strong>{{ row.label }}</strong>
-          <span>{{ row.current }} de {{ row.limit === null ? 'sin limite' : row.limit }}</span>
+          <h3>Uso del plan</h3>
+          <p>Consumo calculado sobre todos tus negocios.</p>
         </div>
-        <div class="usage-bar"><span [style.width.%]="percent(row)"></span></div>
-      </article>
-      }
-    </div>
-    }
-  </section>
-
-  <section class="admin-card">
-    <h3>Features habilitadas</h3>
-    @if (featureRows().length === 0) {
-    <div class="admin-empty-state">Sin features configuradas para mostrar.</div>
-    } @else {
-    <div class="chip-list">
-      @for (feature of featureRows(); track feature.key) {
-      <span class="admin-badge">{{ feature.key }}: {{ valueText(feature.value) }}</span>
-      }
-    </div>
-    }
-  </section>
-
-  <section class="admin-card">
-    <div class="section-heading">
-      <div>
-        <h3>Comparador de planes</h3>
-        <p>El checkout recurrente se activara cuando Mercado Pago suscripciones este listo.</p>
       </div>
-    </div>
-    <div class="plans-grid">
-      @for (plan of plans(); track planCode(plan)) {
-      <article class="plan-option" [class.current]="planCode(plan) === currentPlanCode()">
-        <h4>{{ planName(plan) }}</h4>
-        <p>{{ plan.description || 'Plan empresarial Ciervo Club.' }}</p>
-        <small>{{ plan.currency || 'COP' }} {{ plan.price || 0 }} / {{ plan.billingPeriod || 'periodo' }}</small>
-        <button type="button" (click)="changePlan(plan)" [disabled]="saving() || planCode(plan) === currentPlanCode()">
-          {{ planCode(plan) === currentPlanCode() ? 'Plan actual' : 'Cambiar plan' }}
-        </button>
-      </article>
+      @if (usageRows().length === 0) {
+        <div class="admin-empty-state">Sin datos de uso disponibles.</div>
+      } @else {
+        <div class="usage-grid">
+          @for (row of usageRows(); track row.key) {
+            <article class="usage-item" [class.warning]="nearLimit(row)">
+              <div>
+                <strong>{{ row.label }}</strong>
+                <span>{{ row.current }} de {{ row.limit === null ? 'sin límite' : row.limit }}</span>
+              </div>
+              <div class="usage-bar"><span [style.width.%]="percent(row)"></span></div>
+            </article>
+          }
+        </div>
       }
-    </div>
-  </section>
+    </section>
 
-  <section class="summary-grid">
-    <article class="admin-card">
-      <h3>Facturas</h3>
-      @if (invoices().length === 0) {
-      <div class="admin-empty-state">La facturacion recurrente estara disponible cuando se active Mercado Pago suscripciones.</div>
+    <section class="admin-card">
+      <h3>Features habilitadas</h3>
+      @if (featureRows().length === 0) {
+        <div class="admin-empty-state">Sin features configuradas.</div>
       } @else {
-      <pre>{{ invoices() | json }}</pre>
+        <div class="chip-list">
+          @for (feature of featureRows(); track feature.key) {
+            <span class="admin-badge">{{ feature.key }}: {{ valueText(feature.value) }}</span>
+          }
+        </div>
       }
-    </article>
-    <article class="admin-card">
-      <h3>Pagos</h3>
-      @if (payments().length === 0) {
-      <div class="admin-empty-state">Sin pagos de membresia para mostrar.</div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-heading">
+        <div>
+          <h3>Planes business</h3>
+          <p>Precios y moneda local estimada provienen del backend. El checkout no envía montos desde el panel.</p>
+        </div>
+      </div>
+      @if (!plans().length) {
+        <div class="admin-empty-state">No hay planes business disponibles.</div>
       } @else {
-      <pre>{{ payments() | json }}</pre>
+        <div class="plans-grid">
+          @for (plan of plans(); track planCode(plan)) {
+            <article class="plan-option" [class.current]="isCurrentPlan(plan)">
+              <h4>{{ planName(plan) }}</h4>
+              <p>{{ plan.description || 'Plan empresarial Ciervo Club.' }}</p>
+              <small class="price-line">{{ planPriceLabel(plan) }} / {{ plan.billingPeriod || 'periodo' }}</small>
+              @if (plan.paymentProvider) {
+                <small>Proveedor: {{ plan.paymentProvider }}</small>
+              }
+              @if (planBenefits(plan).length) {
+                <ul class="benefits-list">
+                  @for (benefit of planBenefits(plan); track benefit) {
+                    <li>{{ benefit }}</li>
+                  }
+                </ul>
+              }
+              @if (planLimitsEntries(plan).length) {
+                <div class="limits-list">
+                  @for (limit of planLimitsEntries(plan); track limit.key) {
+                    <span class="admin-badge">{{ limit.key }}: {{ valueText(limit.value) }}</span>
+                  }
+                </div>
+              }
+              @if (plan.requiresCustomQuote) {
+                <p class="hint">Requiere cotización enterprise.</p>
+              } @else if (plan.supportsCheckout === false) {
+                <p class="hint">Checkout no disponible para este plan.</p>
+              } @else {
+                <button
+                  type="button"
+                  (click)="subscribeToPlan(plan)"
+                  [disabled]="checkoutLoading() || isCurrentPlan(plan)"
+                >
+                  {{ isCurrentPlan(plan) ? 'Plan actual' : 'Suscribirse / pagar' }}
+                </button>
+              }
+            </article>
+          }
+        </div>
       }
-    </article>
-  </section>
+    </section>
+
+    <section class="summary-grid">
+      <article class="admin-card">
+        <h3>Facturas</h3>
+        @if (invoices().length === 0) {
+          <div class="admin-empty-state">Sin facturas registradas.</div>
+        } @else {
+          <pre>{{ invoices() | json }}</pre>
+        }
+      </article>
+      <article class="admin-card">
+        <h3>Pagos de membresía</h3>
+        @if (payments().length === 0) {
+          <div class="admin-empty-state">Sin pagos de membresía.</div>
+        } @else {
+          <pre>{{ payments() | json }}</pre>
+        }
+      </article>
+    </section>
   }
 </section>

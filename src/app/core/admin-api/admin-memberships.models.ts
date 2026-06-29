@@ -15,12 +15,41 @@ export interface MembershipPlan {
   code?: MembershipPlanCode;
   name?: string;
   description?: string;
+  audience?: 'client' | 'business' | 'enterprise' | string;
+  priceUsd?: number;
+  baseCurrency?: string;
+  billingCurrency?: string;
+  countryCode?: string;
+  estimatedLocalPrice?: number;
+  estimatedLocalCurrency?: string;
+  paymentProvider?: string;
+  benefits?: string[];
+  requiresCustomQuote?: boolean;
+  supportsCheckout?: boolean;
   billingPeriod?: string;
+  /** legacy — no usar en UI nueva; preferir priceUsd + estimatedLocal* */
   price?: number;
   currency?: string;
   isActive?: boolean;
   limits?: Record<string, number | string | boolean | null>;
   features?: Record<string, boolean | string | number | null> | string[];
+}
+
+export interface SubscribeIntentRequest {
+  membershipPlanId: number;
+  idempotencyKey: string;
+}
+
+export interface SubscribeIntentResponse {
+  paymentIntentId?: number;
+  type?: string;
+  status?: string;
+  checkoutUrl?: string;
+  amount?: number;
+  currency?: string;
+  membershipPlanId?: number;
+  membershipPricing?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 export interface OwnerMembership {

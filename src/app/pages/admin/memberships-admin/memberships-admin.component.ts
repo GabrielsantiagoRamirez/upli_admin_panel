@@ -44,7 +44,7 @@ export class AdminMembershipsComponent implements OnInit {
     this.loading.set(true);
     this.error.set('');
     forkJoin({
-      plans: this.#api.getPlans().pipe(catchError(() => of(null))),
+      plans: this.#api.getAdminMembershipPlans().pipe(catchError(() => of(null))),
       memberships: this.#api.getBusinessMemberships().pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => this.loading.set(false)))

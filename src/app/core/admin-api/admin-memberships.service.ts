@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
@@ -8,6 +8,8 @@ import {
   MembershipPlan,
   MembershipTrialRequest,
   OwnerMembership,
+  SubscribeIntentRequest,
+  SubscribeIntentResponse,
 } from './admin-memberships.models';
 
 @Injectable({
@@ -40,8 +42,19 @@ export class AdminMembershipsService {
     return this.#http.get<ApiResponse<MembershipCanUse>>(buildApiUrl(`business-memberships/me/can-create?resource=${encodeURIComponent(resource)}`));
   }
 
-  changePlan(planCode: string) {
-    return this.#http.post<ApiResponse<OwnerMembership>>(buildApiUrl('business-memberships/change-plan'), { planCode });
+  /** Planes públicos — contrato PAYMENTS-API-CONTRACT §3 */
+  getPublicPlans(audience: 'business' | 'enterprise' | 'client' = 'business', countryCode?: string) {
+    let params = new HttpParams().set('audience', audience);
+    if (countryCode) params = params.set('countryCode', countryCode);
+    return this.#http.get<ApiResponse<MembershipPlan[]>>(buildApiUrl('memberships/plans'), { params });
+  }
+
+  /** Checkout membresía business — solo membershipPlanId + idempotencyKey */
+  createSubscribeIntent(payload: SubscribeIntentRequest) {
+    return this.#http.post<ApiResponse<SubscribeIntentResponse>>(
+      buildApiUrl('business-memberships/subscribe-intents'),
+      payload
+    );
   }
 
   cancel() {
@@ -56,8 +69,13 @@ export class AdminMembershipsService {
     return this.#http.get<ApiResponse<unknown>>(buildApiUrl('business-memberships/payments'));
   }
 
-  getPlans() {
+  // —— SuperAdmin gestión planes ——
+  getAdminMembershipPlans() {
     return this.#http.get<ApiResponse<MembershipPlan[]>>(buildApiUrl('admin/membership-plans'));
+  }
+
+  getAllPublicPlans() {
+    return this.#http.get<ApiResponse<MembershipPlan[]>>(buildApiUrl('memberships/plans'));
   }
 
   createPlan(payload: MembershipPlan) {
