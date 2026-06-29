@@ -215,8 +215,24 @@ export const routes: Routes = [
       {
         path: 'ads',
         loadComponent: () =>
-          import('./pages/admin/ads/ads.component').then(
-            (m) => m.AdminAdsComponent
+          import('./pages/admin/ads-audit/ads-audit.component').then(
+            (m) => m.AdsAuditComponent
+          ),
+      },
+      {
+        path: 'bonuses',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/admin-bonuses/admin-bonuses.component').then(
+            (m) => m.AdminBonusesComponent
+          ),
+      },
+      {
+        path: 'favorite-stats',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/favorite-stats/favorite-stats.component').then(
+            (m) => m.FavoriteStatsComponent
           ),
       },
       {
@@ -392,6 +408,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent),
       },
       {
+        path: 'businesses/:businessId/bonuses',
+        loadComponent: () => import('./pages/admin/bonuses/bonuses.component').then((m) => m.BonusesComponent),
+      },
+      {
         path: 'businesses/:businessId/products',
         loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
         data: { resource: 'products' },
@@ -452,6 +472,7 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/nfc-charge/nfc-charge.component').then((m) => m.NfcChargeComponent),
       },
       { path: 'ads', loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent) },
+      { path: 'bonuses', loadComponent: () => import('./pages/admin/bonuses/bonuses.component').then((m) => m.BonusesComponent) },
       { path: 'products', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'products' } },
       { path: 'promotions', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'promotions' } },
       { path: 'discounts', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'discounts' } },

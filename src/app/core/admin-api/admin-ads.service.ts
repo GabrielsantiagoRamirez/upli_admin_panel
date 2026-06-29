@@ -4,6 +4,9 @@ import { ApiResponse } from './api-response.models';
 import {
   AdBanner,
   AdCampaign,
+  AdCampaignPayment,
+  AdCampaignQuote,
+  AdPaymentIntentResult,
   CreateBannerRequest,
   CreateCampaignRequest,
   UpdateBannerRequest,
@@ -11,14 +14,45 @@ import {
 } from './admin-ads.models';
 import { buildApiUrl } from './api-url.util';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable({ providedIn: 'root' })
 export class AdminAdsService {
   #http = inject(HttpClient);
 
+  /** @deprecated Use getAdminCampaigns */
   getGlobalAds() {
-    return this.#http.get<ApiResponse<AdCampaign[]>>(buildApiUrl('admin/ads'));
+    return this.getAdminCampaigns();
+  }
+
+  getAdminCampaigns(filters: Record<string, string | number | undefined> = {}) {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== null && value !== '') params = params.set(key, String(value));
+    }
+    return this.#http.get<ApiResponse<AdCampaign[]>>(buildApiUrl('admin/ads/campaigns'), { params });
+  }
+
+  getAdminCampaignById(campaignId: number | string) {
+    return this.#http.get<ApiResponse<AdCampaign>>(buildApiUrl(`admin/ads/campaigns/${campaignId}`));
+  }
+
+  getAdminAdPayments(filters: Record<string, string | number | undefined> = {}) {
+    let params = new HttpParams();
+    for (const [key, value] of Object.entries(filters)) {
+      if (value !== undefined && value !== null && value !== '') params = params.set(key, String(value));
+    }
+    return this.#http.get<ApiResponse<AdCampaignPayment[]>>(buildApiUrl('admin/ads/payments'), { params });
+  }
+
+  forcePauseCampaign(campaignId: number | string) {
+    return this.#http.patch<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/force-pause`), {});
+  }
+
+  forceResumeCampaign(campaignId: number | string) {
+    return this.#http.patch<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/force-resume`), {});
+  }
+
+  suspendCampaign(campaignId: number | string, reason: string) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/suspend`), { reason });
   }
 
   createCampaign(businessId: number | string, payload: CreateCampaignRequest) {
@@ -40,11 +74,7 @@ export class AdminAdsService {
     );
   }
 
-  updateCampaign(
-    businessId: number | string,
-    campaignId: number | string,
-    payload: UpdateCampaignRequest
-  ) {
+  updateCampaign(businessId: number | string, campaignId: number | string, payload: UpdateCampaignRequest) {
     return this.#http.put<ApiResponse<AdCampaign>>(
       buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}`),
       payload
@@ -57,11 +87,28 @@ export class AdminAdsService {
     );
   }
 
-  createBanner(
-    businessId: number | string,
-    campaignId: number | string,
-    payload: CreateBannerRequest
-  ) {
+  quoteCampaign(businessId: number | string, campaignId: number | string) {
+    return this.#http.post<ApiResponse<AdCampaignQuote>>(
+      buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/quote`),
+      {}
+    );
+  }
+
+  createPaymentIntent(businessId: number | string, campaignId: number | string) {
+    return this.#http.post<ApiResponse<AdPaymentIntentResult>>(
+      buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/payment-intent`),
+      {}
+    );
+  }
+
+  publishAfterPayment(businessId: number | string, campaignId: number | string) {
+    return this.#http.post<ApiResponse<AdCampaign>>(
+      buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/publish-after-payment`),
+      {}
+    );
+  }
+
+  createBanner(businessId: number | string, campaignId: number | string, payload: CreateBannerRequest) {
     return this.#http.post<ApiResponse<AdBanner>>(
       buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/banners`),
       payload
@@ -81,9 +128,7 @@ export class AdminAdsService {
     payload: UpdateBannerRequest
   ) {
     return this.#http.put<ApiResponse<AdBanner>>(
-      buildApiUrl(
-        `businesses/${businessId}/ads/campaigns/${campaignId}/banners/${bannerId}`
-      ),
+      buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/banners/${bannerId}`),
       payload
     );
   }
@@ -94,34 +139,7 @@ export class AdminAdsService {
     bannerId: number | string
   ) {
     return this.#http.delete<ApiResponse<void>>(
-      buildApiUrl(
-        `businesses/${businessId}/ads/campaigns/${campaignId}/banners/${bannerId}`
-      )
-    );
-  }
-
-  approveCampaign(campaignId: number | string) {
-    return this.#http.post<ApiResponse<void>>(
-      buildApiUrl(`admin/ads/campaigns/${campaignId}/approve`),
-      {}
-    );
-  }
-
-  rejectCampaign(campaignId: number | string, note: string) {
-    const params = new HttpParams().set('note', note);
-    return this.#http.post<ApiResponse<void>>(
-      buildApiUrl(`admin/ads/campaigns/${campaignId}/reject`),
-      {},
-      { params }
-    );
-  }
-
-  suspendCampaign(campaignId: number | string, note: string) {
-    const params = new HttpParams().set('note', note);
-    return this.#http.post<ApiResponse<void>>(
-      buildApiUrl(`admin/ads/campaigns/${campaignId}/suspend`),
-      {},
-      { params }
+      buildApiUrl(`businesses/${businessId}/ads/campaigns/${campaignId}/banners/${bannerId}`)
     );
   }
 }

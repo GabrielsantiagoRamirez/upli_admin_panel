@@ -1,13 +1,22 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { interval, switchMap, takeWhile, catchError, of, finalize } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { AdminAdsService } from '../../../core/admin-api/admin-ads.service';
+import {
+  AdBanner,
+  AdCampaign,
+  AdCampaignQuote,
+  MAX_BANNERS_PER_CAMPAIGN,
+  adStatusClass,
+  adStatusLabel,
+} from '../../../core/admin-api/admin-ads.models';
+import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
-import { AdBanner, AdCampaign } from '../../../core/admin-api/admin-ads.models';
 
 @Component({
   selector: 'app-admin-ads',
@@ -17,58 +26,62 @@ import { AdBanner, AdCampaign } from '../../../core/admin-api/admin-ads.models';
   styleUrl: './ads.component.scss',
 })
 export class AdminAdsComponent implements OnInit {
-  #adsService = inject(AdminAdsService);
-  #sessionService = inject(AdminSessionService);
-  #businessContext = inject(BusinessContextService);
-  #apiErrorService = inject(ApiErrorService);
-  #alertService = inject(AlertService);
+  #ads = inject(AdminAdsService);
+  #payments = inject(AdminPaymentsService);
+  #session = inject(AdminSessionService);
+  #context = inject(BusinessContextService);
+  #errors = inject(ApiErrorService);
+  #alerts = inject(AlertService);
   #route = inject(ActivatedRoute);
+
+  readonly maxBanners = MAX_BANNERS_PER_CAMPAIGN;
+  readonly statusLabel = adStatusLabel;
+  readonly statusClass = adStatusClass;
 
   loading = signal(false);
   error = signal('');
   campaigns = signal<AdCampaign[]>([]);
   banners = signal<AdBanner[]>([]);
+  quote = signal<AdCampaignQuote | null>(null);
+  quoteLoading = signal(false);
+  paymentPolling = signal(false);
+  pendingPaymentIntentId = signal<number | string | null>(null);
+
   selectedCampaignId = '';
   selectedBannerId = '';
   campaignPayload: Record<string, unknown> = this.emptyCampaign();
   bannerPayload: Record<string, unknown> = this.emptyBanner();
+  segmentation = { cities: '', radiusKm: 10, isFeatured: false };
 
-  isSuperAdmin = () => this.#sessionService.isSuperAdmin();
-  isStaff = () => this.#sessionService.isBusinessStaff();
-  canCreate = () => !this.isStaff() || this.#sessionService.hasPermission('ads.create');
-  canEdit = () => !this.isStaff() || this.#sessionService.hasPermission('ads.edit');
+  isStaff = () => this.#session.isBusinessStaff();
+  canCreate = () => !this.isStaff() || this.#session.hasPermission('ads.create');
+  canEdit = () => !this.isStaff() || this.#session.hasPermission('ads.edit');
+  canAddBanner = () => this.banners().length < MAX_BANNERS_PER_CAMPAIGN;
+  selectedCampaign = () => this.campaigns().find(c => String(c.id) === this.selectedCampaignId) ?? null;
 
   ngOnInit(): void {
-    const businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#businessContext.activeBusinessId();
-    if (!this.isSuperAdmin() && businessId) this.#businessContext.setSelectedBusinessId(businessId);
+    const businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId();
+    if (businessId) this.#context.setSelectedBusinessId(businessId);
     this.loadCampaigns();
   }
 
   loadCampaigns(): void {
-    const businessId = this.#businessContext.activeBusinessId();
-    if (!this.isSuperAdmin() && !businessId) {
-      this.error.set('Selecciona un negocio para gestionar ads.');
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId) {
+      this.error.set('Selecciona un negocio para gestionar publicidad.');
       return;
     }
     this.loading.set(true);
     this.error.set('');
-    const request$ = this.isSuperAdmin()
-      ? this.#adsService.getGlobalAds()
-      : this.#adsService.getCampaigns(businessId);
-
-    request$.subscribe({
-      next: (response) => {
-        this.loading.set(false);
+    this.#ads.getCampaigns(businessId).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: response => {
         if (response.status === false || response.success === false) {
-          this.error.set(response.message ?? response.msg ?? 'No hay campanas para mostrar.');
+          this.error.set(response.msg ?? response.message ?? 'No se pudieron cargar campanas.');
           return;
         }
         this.campaigns.set(this.extractArray(response) as AdCampaign[]);
       },
-      error: (err) => {
-        this.loading.set(false);
-        this.error.set(this.#apiErrorService.getErrorMessage(err));
-      },
+      error: err => this.error.set(this.#errors.getErrorMessage(err)),
     });
   }
 
@@ -77,113 +90,162 @@ export class AdminAdsComponent implements OnInit {
   }
 
   createCampaign(): void {
-    const businessId = this.#businessContext.activeBusinessId();
+    const businessId = this.#context.activeBusinessId();
     if (!businessId || !this.canCreate()) return;
     this.loading.set(true);
-    this.#adsService.createCampaign(businessId, this.campaignPayload).subscribe({
-      next: () => this.afterMutation('Campana guardada. Queda pendiente de aprobacion.'),
-      error: (err) => this.fail(err),
+    const payload = this.buildCampaignPayload();
+    this.#ads.createCampaign(businessId, payload).subscribe({
+      next: response => {
+        this.loading.set(false);
+        const created = (response.value ?? response.data ?? {}) as AdCampaign;
+        this.#alerts.displaySuccess('Campana creada en borrador.');
+        if (created.id) {
+          this.selectedCampaignId = String(created.id);
+          this.loadBanners({ id: created.id });
+        }
+        this.loadCampaigns();
+      },
+      error: err => this.fail(err),
     });
   }
 
   updateCampaign(): void {
-    const businessId = this.#businessContext.activeBusinessId();
+    const businessId = this.#context.activeBusinessId();
     if (!businessId || !this.selectedCampaignId || !this.canEdit()) return;
     this.loading.set(true);
-    this.#adsService.updateCampaign(businessId, this.selectedCampaignId, this.campaignPayload).subscribe({
+    this.#ads.updateCampaign(businessId, this.selectedCampaignId, this.buildCampaignPayload()).subscribe({
       next: () => this.afterMutation('Campana actualizada.'),
-      error: (err) => this.fail(err),
+      error: err => this.fail(err),
     });
   }
 
   editCampaign(campaign: AdCampaign): void {
     this.selectedCampaignId = String(campaign.id ?? '');
     this.campaignPayload = {
-      name: campaign['name'] ?? '',
-      description: campaign['description'] ?? '',
-      startsAt: this.toDateInput(campaign['startsAt'] ?? campaign['startDate']),
-      endsAt: this.toDateInput(campaign['endsAt'] ?? campaign['endDate']),
-      statusId: campaign['statusId'] ?? 1,
-      isActive: campaign['isActive'] ?? true,
+      name: campaign.name ?? campaign['name'] ?? '',
+      description: campaign.description ?? campaign['description'] ?? '',
+      startsAt: this.toDateInput(campaign.startsAt ?? campaign.startDate),
+      endsAt: this.toDateInput(campaign.endsAt ?? campaign.endDate),
     };
+    this.segmentation = {
+      cities: Array.isArray(campaign.cities) ? campaign.cities.join(', ') : String(campaign['cities'] ?? ''),
+      radiusKm: Number(campaign.radiusKm ?? campaign['radiusKm'] ?? 10),
+      isFeatured: Boolean(campaign.isFeatured ?? campaign['isFeatured']),
+    };
+    this.quote.set(null);
     this.loadBanners(campaign);
   }
 
   deleteCampaign(campaign: AdCampaign): void {
-    const businessId = this.#businessContext.activeBusinessId();
-    if (!businessId || campaign.id === undefined || campaign.id === null || !this.canEdit() || !confirm('Eliminar esta campana.')) return;
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || campaign.id == null || !this.canEdit() || !confirm('Eliminar esta campana?')) return;
     this.loading.set(true);
-    this.#adsService.deleteCampaign(businessId, campaign.id).subscribe({
+    this.#ads.deleteCampaign(businessId, campaign.id).subscribe({
       next: () => this.afterMutation('Campana eliminada.'),
-      error: (err) => this.fail(err),
+      error: err => this.fail(err),
     });
   }
 
   loadBanners(campaign: AdCampaign): void {
-    const businessId = this.#businessContext.activeBusinessId();
-    if (!businessId || campaign.id === undefined || campaign.id === null || this.isSuperAdmin()) return;
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || campaign.id == null) return;
     this.selectedCampaignId = String(campaign.id);
-    this.#adsService.getBanners(businessId, campaign.id).subscribe({
-      next: (response) => this.banners.set(this.extractArray(response) as AdBanner[]),
+    this.#ads.getBanners(businessId, campaign.id).subscribe({
+      next: response => this.banners.set(this.extractArray(response) as AdBanner[]),
       error: () => this.banners.set([]),
     });
   }
 
   saveBanner(): void {
-    const businessId = this.#businessContext.activeBusinessId();
+    const businessId = this.#context.activeBusinessId();
     if (!businessId || !this.selectedCampaignId) return;
+    if (!this.selectedBannerId && !this.canAddBanner()) {
+      this.#alerts.displayError(`Maximo ${MAX_BANNERS_PER_CAMPAIGN} banners por campana.`);
+      return;
+    }
     const request$ = this.selectedBannerId
-      ? this.#adsService.updateBanner(businessId, this.selectedCampaignId, this.selectedBannerId, this.bannerPayload)
-      : this.#adsService.createBanner(businessId, this.selectedCampaignId, this.bannerPayload);
+      ? this.#ads.updateBanner(businessId, this.selectedCampaignId, this.selectedBannerId, this.bannerPayload)
+      : this.#ads.createBanner(businessId, this.selectedCampaignId, this.bannerPayload);
     request$.subscribe({
       next: () => {
-        this.#alertService.displaySuccess('Banner guardado.');
+        this.#alerts.displaySuccess('Banner guardado.');
         this.bannerPayload = this.emptyBanner();
         this.selectedBannerId = '';
         this.loadBanners({ id: this.selectedCampaignId });
       },
-      error: (err) => this.fail(err),
+      error: err => this.fail(err),
     });
   }
 
   editBanner(banner: AdBanner): void {
     this.selectedBannerId = String(banner.id ?? '');
     this.bannerPayload = {
-      title: banner['title'] ?? '',
-      imageUrl: banner['imageUrl'] ?? banner['image'] ?? '',
-      targetUrl: banner['targetUrl'] ?? banner['url'] ?? '',
-      cta: banner['cta'] ?? '',
-      placement: banner['placement'] ?? '',
-      city: banner['city'] ?? '',
+      title: banner.title ?? '',
+      imageUrl: banner.imageUrl ?? banner.image ?? '',
+      targetUrl: banner.targetUrl ?? banner.url ?? '',
+      cta: banner.cta ?? '',
+      placement: banner.placement ?? '',
+      city: banner.city ?? '',
     };
   }
 
   deleteBanner(banner: AdBanner): void {
-    const businessId = this.#businessContext.activeBusinessId();
-    if (!businessId || !this.selectedCampaignId || banner.id === undefined || banner.id === null || !confirm('Eliminar este banner.')) return;
-    this.#adsService.deleteBanner(businessId, this.selectedCampaignId, banner.id).subscribe({
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || !this.selectedCampaignId || banner.id == null || !confirm('Eliminar banner?')) return;
+    this.#ads.deleteBanner(businessId, this.selectedCampaignId, banner.id).subscribe({
       next: () => {
-        this.#alertService.displaySuccess('Banner eliminado.');
+        this.#alerts.displaySuccess('Banner eliminado.');
         this.loadBanners({ id: this.selectedCampaignId });
       },
-      error: (err) => this.fail(err),
+      error: err => this.fail(err),
     });
   }
 
-  approve(campaign: AdCampaign): void {
-    if (campaign.id === undefined || campaign.id === null) return;
-    this.#adsService.approveCampaign(campaign.id).subscribe({
-      next: () => this.afterMutation('Campana aprobada.'),
-      error: (err) => this.fail(err),
+  loadQuote(): void {
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || !this.selectedCampaignId) return;
+    this.quoteLoading.set(true);
+    this.#ads.quoteCampaign(businessId, this.selectedCampaignId).pipe(finalize(() => this.quoteLoading.set(false))).subscribe({
+      next: response => {
+        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo cotizar.');
+        this.quote.set((response.value ?? response.data ?? null) as AdCampaignQuote | null);
+      },
+      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
     });
   }
 
-  reject(campaign: AdCampaign): void {
-    const note = prompt('Motivo del rechazo.');
-    if (campaign.id === undefined || campaign.id === null || !note) return;
-    this.#adsService.rejectCampaign(campaign.id, note).subscribe({
-      next: () => this.afterMutation('Campana rechazada.'),
-      error: (err) => this.fail(err),
+  payCampaign(): void {
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || !this.selectedCampaignId) return;
+    this.loading.set(true);
+    this.#ads.createPaymentIntent(businessId, this.selectedCampaignId).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: response => {
+        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo crear intencion de pago.');
+        const data = (response.value ?? response.data ?? {}) as Record<string, unknown>;
+        const checkoutUrl = String(data['checkoutUrl'] ?? '');
+        const paymentIntentId = (data['paymentIntentId'] ?? data['id']) as string | number | undefined;
+        if (!checkoutUrl) return this.#alerts.displayError('Backend no devolvio checkoutUrl.');
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+        if (paymentIntentId !== undefined && paymentIntentId !== null && paymentIntentId !== '') {
+          this.startPaymentPolling(paymentIntentId);
+        }
+      },
+      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+    });
+  }
+
+  refreshAfterPayment(): void {
+    const businessId = this.#context.activeBusinessId();
+    if (!businessId || !this.selectedCampaignId) return;
+    this.loading.set(true);
+    this.#ads.publishAfterPayment(businessId, this.selectedCampaignId).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: response => {
+        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'Publicacion pendiente.');
+        this.#alerts.displaySuccess('Campana publicada automaticamente tras pago confirmado.');
+        this.loadCampaigns();
+        if (this.selectedCampaignId) this.loadBanners({ id: this.selectedCampaignId });
+      },
+      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
     });
   }
 
@@ -193,22 +255,78 @@ export class AdminAdsComponent implements OnInit {
     this.campaignPayload = this.emptyCampaign();
     this.bannerPayload = this.emptyBanner();
     this.banners.set([]);
+    this.quote.set(null);
+    this.segmentation = { cities: '', radiusKm: 10, isFeatured: false };
+  }
+
+  formatMoney(value: unknown, currency = 'COP'): string {
+    const amount = Number(value ?? 0);
+    if (!Number.isFinite(amount)) return '-';
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency }).format(amount);
+  }
+
+  formatDate(value: unknown): string {
+    if (!value) return '-';
+    const date = new Date(String(value));
+    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString('es-CO');
   }
 
   value(item: Record<string, unknown>, ...keys: string[]): unknown {
-    return keys.map(key => item[key]).find(value => value !== undefined && value !== null && value !== '') ?? '-';
+    return keys.map(key => item[key]).find(v => v !== undefined && v !== null && v !== '') ?? '-';
+  }
+
+  campaignStatus(campaign: AdCampaign): string {
+    return String(campaign.status ?? campaign.statusName ?? campaign['approvalStatus'] ?? 'DRAFT');
+  }
+
+  canPay(campaign: AdCampaign): boolean {
+    const status = this.campaignStatus(campaign).toUpperCase();
+    return ['DRAFT', 'PENDING_PAYMENT', 'PAYMENT_FAILED'].includes(status);
+  }
+
+  private startPaymentPolling(paymentIntentId: number | string): void {
+    this.pendingPaymentIntentId.set(paymentIntentId);
+    this.paymentPolling.set(true);
+    let attempts = 0;
+    interval(4000).pipe(
+      takeWhile(() => attempts < 30 && this.paymentPolling()),
+      switchMap(() => {
+        attempts += 1;
+        return this.#payments.getPaymentIntent(paymentIntentId).pipe(catchError(() => of(null)));
+      }),
+    ).subscribe({
+      next: response => {
+        if (!response) return;
+        const intent = (response.value ?? response.data ?? {}) as Record<string, unknown>;
+        const status = String(intent['status'] ?? intent['statusName'] ?? '').toLowerCase();
+        if (['approved', 'paid', 'succeeded', 'completed'].includes(status)) {
+          this.paymentPolling.set(false);
+          this.refreshAfterPayment();
+        }
+      },
+      complete: () => this.paymentPolling.set(false),
+    });
+  }
+
+  private buildCampaignPayload(): Record<string, unknown> {
+    const cities = this.segmentation.cities.split(/[,;]+/).map(c => c.trim()).filter(Boolean);
+    return {
+      ...this.campaignPayload,
+      cities,
+      radiusKm: this.segmentation.radiusKm,
+      isFeatured: this.segmentation.isFeatured,
+    };
   }
 
   private afterMutation(message: string): void {
     this.loading.set(false);
-    this.#alertService.displaySuccess(message);
-    this.resetCampaign();
+    this.#alerts.displaySuccess(message);
     this.loadCampaigns();
   }
 
   private fail(err: unknown): void {
     this.loading.set(false);
-    this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+    this.#alerts.displayError(this.#errors.getErrorMessage(err));
   }
 
   private extractArray(response: { value?: unknown; data?: unknown }): unknown[] {
@@ -221,7 +339,7 @@ export class AdminAdsComponent implements OnInit {
   }
 
   private emptyCampaign(): Record<string, unknown> {
-    return { name: '', description: '', startsAt: '', endsAt: '', statusId: 1, isActive: true };
+    return { name: '', description: '', startsAt: '', endsAt: '' };
   }
 
   private emptyBanner(): Record<string, unknown> {

@@ -1,24 +1,23 @@
-<section class="module-page">
-  <header class="admin-card">
-    <p class="module-kicker">ADS</p>
-    <h1>Ads</h1>
-    <p>Campanas y banners del negocio.</p>
+<section class="module-page ads-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB</p>
+    <h1>Publicidad pagada</h1>
+    <p>Crea campana, sube banners, cotiza y paga con Mercado Pago. La publicacion es automatica al confirmar el pago.</p>
   </header>
 
-  @if (!isSuperAdmin() && (canCreate() || canEdit())) {
+  @if (canCreate() || canEdit()) {
   <section class="admin-card">
-    <h3>{{ selectedCampaignId ? 'Editar campana' : 'Crear campana' }}</h3>
-    <div class="editor">
+    <h3>{{ selectedCampaignId ? 'Editar campana #' + selectedCampaignId : 'Nueva campana' }}</h3>
+    <div class="editor-grid">
       <input type="text" [(ngModel)]="campaignPayload['name']" placeholder="Nombre campana" />
       <input type="text" [(ngModel)]="campaignPayload['description']" placeholder="Descripcion" />
       <input type="date" [(ngModel)]="campaignPayload['startsAt']" />
       <input type="date" [(ngModel)]="campaignPayload['endsAt']" />
-      <select [(ngModel)]="campaignPayload['statusId']">
-        <option [ngValue]="1">Activa</option>
-        <option [ngValue]="0">Inactiva</option>
-      </select>
+      <input type="text" [(ngModel)]="segmentation.cities" placeholder="Ciudades (Bogota, Medellin)" />
+      <input type="number" [(ngModel)]="segmentation.radiusKm" min="1" placeholder="Radio km" />
+      <label class="check"><input type="checkbox" [(ngModel)]="segmentation.isFeatured" /> Destacado</label>
       <div class="admin-actions">
-        <button type="button" (click)="saveCampaign()">{{ selectedCampaignId ? 'Guardar cambios' : 'Crear campana' }}</button>
+        <button type="button" (click)="saveCampaign()" [disabled]="loading()">{{ selectedCampaignId ? 'Guardar' : 'Crear borrador' }}</button>
         <button type="button" class="ghost-btn" (click)="resetCampaign()">Limpiar</button>
       </div>
     </div>
@@ -31,7 +30,7 @@
     } @else if (error()) {
     <div class="admin-empty-state">{{ error() }}</div>
     } @else if (campaigns().length === 0) {
-    <div class="admin-empty-state">No hay campanas para mostrar.</div>
+    <div class="admin-empty-state">No hay campanas. Crea una en borrador para comenzar.</div>
     } @else {
     <div class="admin-table-wrap">
       <table class="admin-table">
@@ -41,7 +40,8 @@
             <th>Nombre</th>
             <th>Vigencia</th>
             <th>Estado</th>
-            <th>Aprobacion</th>
+            <th>Pagada</th>
+            <th>Publicada</th>
             <th>Acciones</th>
           </tr>
         </thead>
@@ -51,19 +51,18 @@
             <td>{{ campaign.id }}</td>
             <td>{{ value(campaign, 'name') }}</td>
             <td>{{ value(campaign, 'startsAt', 'startDate') }} - {{ value(campaign, 'endsAt', 'endDate') }}</td>
-            <td><span class="admin-badge">{{ value(campaign, 'status', 'statusId') }}</span></td>
-            <td><span class="admin-badge">{{ value(campaign, 'approvalStatusName', 'approvalStatus') }}</span></td>
+            <td><span class="admin-badge" [ngClass]="statusClass(campaignStatus(campaign))">{{ statusLabel(campaignStatus(campaign)) }}</span></td>
+            <td>{{ formatDate(campaign.paidAt) }}</td>
+            <td>{{ formatDate(campaign.publishedAt) }}</td>
             <td>
               <div class="admin-actions">
-                @if (isSuperAdmin()) {
-                <button type="button" class="small" (click)="approve(campaign)">Aprobar</button>
-                <button type="button" class="small danger-btn" (click)="reject(campaign)">Rechazar</button>
-                } @else {
                 <button type="button" class="small" (click)="editCampaign(campaign)">Editar</button>
                 <button type="button" class="small ghost-btn" (click)="loadBanners(campaign)">Banners</button>
-                @if (canEdit()) {
-                <button type="button" class="small danger-btn" (click)="deleteCampaign(campaign)">Eliminar</button>
+                @if (canPay(campaign)) {
+                  <button type="button" class="small gold-btn" (click)="editCampaign(campaign); loadQuote()">Cotizar</button>
                 }
+                @if (canEdit()) {
+                  <button type="button" class="small danger-btn" (click)="deleteCampaign(campaign)">Eliminar</button>
                 }
               </div>
             </td>
@@ -75,27 +74,29 @@
     }
   </section>
 
-  @if (!isSuperAdmin() && selectedCampaignId) {
+  @if (selectedCampaignId) {
   <section class="admin-card">
-    <h3>Banners de campana #{{ selectedCampaignId }}</h3>
-    <div class="editor">
+    <div class="section-head">
+      <h3>Banners ({{ banners().length }}/{{ maxBanners }})</h3>
+      @if (!canAddBanner()) { <span class="hint">Maximo {{ maxBanners }} banners por campana.</span> }
+    </div>
+    @if (canAddBanner() || selectedBannerId) {
+    <div class="editor-grid">
       <input type="text" [(ngModel)]="bannerPayload['title']" placeholder="Titulo banner" />
       <input type="text" [(ngModel)]="bannerPayload['imageUrl']" placeholder="URL imagen" />
       <input type="text" [(ngModel)]="bannerPayload['targetUrl']" placeholder="URL destino" />
       <input type="text" [(ngModel)]="bannerPayload['cta']" placeholder="CTA" />
       <input type="text" [(ngModel)]="bannerPayload['placement']" placeholder="Placement" />
       <input type="text" [(ngModel)]="bannerPayload['city']" placeholder="Ciudad" />
-      <button type="button" (click)="saveBanner()">{{ selectedBannerId ? 'Guardar banner' : 'Crear banner' }}</button>
+      <button type="button" (click)="saveBanner()">{{ selectedBannerId ? 'Guardar banner' : 'Agregar banner' }}</button>
     </div>
-
+    }
     @if (banners().length === 0) {
-    <div class="admin-empty-state">No hay banners para esta campana.</div>
+    <div class="admin-empty-state">Agrega al menos un banner antes de cotizar.</div>
     } @else {
     <div class="admin-table-wrap">
-      <table class="admin-table">
-        <thead>
-          <tr><th>ID</th><th>Titulo</th><th>Placement</th><th>Acciones</th></tr>
-        </thead>
+      <table class="admin-table compact">
+        <thead><tr><th>ID</th><th>Titulo</th><th>Placement</th><th>Acciones</th></tr></thead>
         <tbody>
           @for (banner of banners(); track banner.id) {
           <tr>
@@ -111,6 +112,36 @@
         </tbody>
       </table>
     </div>
+    }
+  </section>
+
+  <section class="admin-card quote-panel">
+    <div class="section-head">
+      <h3>Cotizacion y pago</h3>
+      <button type="button" class="ghost-btn" (click)="loadQuote()" [disabled]="!selectedCampaignId || quoteLoading()">Calcular precio</button>
+    </div>
+    @if (quoteLoading()) {
+    <p>Calculando cotizacion...</p>
+    } @else if (quote()) {
+    <div class="quote-breakdown">
+      <div class="quote-row"><span>Duracion</span><strong>{{ quote()?.durationDays ?? '-' }} dias</strong></div>
+      <div class="quote-row"><span>Banners</span><strong>{{ quote()?.bannerCount ?? banners().length }}</strong></div>
+      <div class="quote-row"><span>Ciudades</span><strong>{{ (quote()?.cities ?? []).join(', ') || segmentation.cities || '-' }}</strong></div>
+      <div class="quote-row"><span>Radio</span><strong>{{ quote()?.radiusKm ?? segmentation.radiusKm }} km</strong></div>
+      <div class="quote-row"><span>Destacado</span><strong>{{ quote()?.isFeatured ?? segmentation.isFeatured ? 'Si' : 'No' }}</strong></div>
+      <div class="quote-row"><span>Subtotal</span><strong>{{ formatMoney(quote()?.subtotal, quote()?.currency ?? 'COP') }}</strong></div>
+      <div class="quote-row"><span>IVA 19%</span><strong>{{ formatMoney(quote()?.taxAmount, quote()?.currency ?? 'COP') }}</strong></div>
+      <div class="quote-row total"><span>Total</span><strong>{{ formatMoney(quote()?.total, quote()?.currency ?? 'COP') }}</strong></div>
+    </div>
+    <div class="admin-actions">
+      <button type="button" class="gold-btn" (click)="payCampaign()" [disabled]="!selectedCampaignId || loading()">Pagar con Mercado Pago</button>
+      <button type="button" class="ghost-btn" (click)="refreshAfterPayment()" [disabled]="!selectedCampaignId">Verificar publicacion</button>
+    </div>
+    @if (paymentPolling()) {
+    <p class="polling">Esperando confirmacion de pago #{{ pendingPaymentIntentId() }}...</p>
+    }
+    } @else {
+    <p class="hint">Selecciona una campana, configura banners y calcula el precio antes de pagar.</p>
     }
   </section>
   }

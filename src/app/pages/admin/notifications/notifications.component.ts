@@ -29,7 +29,9 @@ const CATEGORY_GROUPS: Array<{ title: string; match: string[] }> = [
   { title: 'Reservas', match: ['Reservas', 'Booking', 'booking', 'reserva'] },
   { title: 'Delivery', match: ['Delivery', 'delivery', 'pedido', 'domicilio'] },
   { title: 'Eventos', match: ['Eventos', 'Event', 'event', 'ticket'] },
-  { title: 'Promociones', match: ['Promociones', 'Promotion', 'promotion', 'coupon', 'discount'] },
+  { title: 'Promociones', match: ['Promociones', 'Promotion', 'promotion', 'discount'] },
+  { title: 'Publicidad', match: ['ads', 'Ads', 'campaign', 'ads_campaign_published'] },
+  { title: 'Bonos', match: ['bonus', 'Bonus', 'bonuses', 'bonus_claimed', 'bonus_redeemed', 'coupon'] },
   { title: 'Recompensas', match: ['Recompensas', 'Reward', 'reward', 'badge', 'points'] },
   { title: 'Seguridad', match: ['Seguridad', 'Security', 'security', 'kyc', 'fraud', 'login'] },
   { title: 'Sistema', match: ['Sistema', 'System', 'system', 'maintenance', 'version'] },
@@ -365,6 +367,8 @@ export class AdminNotificationsComponent implements OnInit {
       if (item.productId || /products/.test(dl)) return '/admin/products';
       if (item.serviceId || /services/.test(dl)) return '/admin/services';
       if (item.promotionId || /promotions/.test(dl)) return '/admin/promotions';
+      if (/ads|campaign|publicidad|ads_campaign_published/.test(type)) return '/admin/ads';
+      if (/bonus|bono|coupon/.test(type)) return '/admin/bonuses';
       if (item.discountId || /discounts/.test(dl)) return '/admin/discounts';
       if (item.bookingId || /bookings/.test(dl)) return '/admin/bookings';
       if (item.ticketId || item.qrId || /tickets|qr/.test(dl)) return '/admin/qr-scanner';
@@ -382,6 +386,8 @@ export class AdminNotificationsComponent implements OnInit {
       if (item.productId || /products/.test(dl)) return '/staff/products';
       if (item.serviceId || /services/.test(dl)) return '/staff/services';
       if (item.promotionId || /promotions/.test(dl)) return '/staff/promotions';
+      if (/ads|campaign|publicidad|ads_campaign_published/.test(type)) return '/staff/ads';
+      if (/bonus|bono/.test(type)) return '/staff/bonuses';
       if (item.discountId || /discounts/.test(dl)) return '/staff/discounts';
       if (item.bookingId || /bookings/.test(dl)) return '/staff/bookings';
       if (item.ticketId || item.qrId || /tickets|qr/.test(dl)) return '/staff/qr-scanner';
@@ -400,6 +406,8 @@ export class AdminNotificationsComponent implements OnInit {
     if (item.productId || /products/.test(dl)) return `${prefix}/products`;
     if (item.serviceId || /services/.test(dl)) return `${prefix}/services`;
     if (item.promotionId || /promotions/.test(dl)) return `${prefix}/promotions`;
+    if (/ads|campaign|publicidad|ads_campaign_published/.test(type)) return `${prefix}/ads`;
+    if (/bonus|bono/.test(type)) return `${prefix}/bonuses`;
     if (item.discountId || /discounts/.test(dl)) return `${prefix}/discounts`;
     if (item.bookingId || /bookings/.test(dl)) return `${prefix}/bookings`;
     if (item.ticketId || item.qrId || /tickets|qr/.test(dl)) return `${prefix}/qr-scanner`;

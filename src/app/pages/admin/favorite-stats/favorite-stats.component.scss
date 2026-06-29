@@ -1,0 +1,33 @@
+:host { display: block; }
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stats-grid article {
+  padding: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.stats-grid span {
+  display: block;
+  color: var(--ciervo-text-muted);
+  font-size: 0.82rem;
+}
+
+.stats-grid strong {
+  color: var(--ciervo-gold-soft);
+  font-size: 1.5rem;
+}

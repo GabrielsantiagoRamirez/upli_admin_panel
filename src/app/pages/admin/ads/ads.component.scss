@@ -1,3 +1,68 @@
-:host {
-  display: block;
+:host { display: block; }
+
+.ads-page .hero p:last-child {
+  color: var(--ciervo-text-muted);
+  max-width: 52rem;
 }
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ciervo-gold-soft);
+}
+
+.hint, .polling {
+  color: var(--ciervo-text-muted);
+  font-size: 0.88rem;
+}
+
+.gold-btn {
+  background: linear-gradient(135deg, #d4af37, #f5d77a);
+  color: #090909;
+  border-color: #d4af37;
+}
+
+.quote-breakdown {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.quote-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--ciervo-text-muted);
+}
+
+.quote-row.total {
+  margin-top: 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  color: var(--ciervo-gold-soft);
+  font-weight: 800;
+}
+
+.admin-badge.status-ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+.admin-badge.status-pending { border-color: rgba(212, 175, 55, 0.45); color: #f5d77a; }
+.admin-badge.status-muted { border-color: rgba(184, 184, 184, 0.35); color: #d4d4d4; }
+.admin-badge.status-error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }

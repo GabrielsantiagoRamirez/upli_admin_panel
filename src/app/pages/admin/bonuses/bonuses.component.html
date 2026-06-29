@@ -1,0 +1,85 @@
+<section class="module-page bonuses-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB</p>
+    <h1>Bonos y cupones</h1>
+    <p>Crea bonos para tu comercio, activa/pausa y consulta analitica de reclamados y redimidos.</p>
+  </header>
+
+  @if (canCreate() || canEdit()) {
+  <section class="admin-card">
+    <h3>{{ selectedId() ? 'Editar bono #' + selectedId() : 'Nuevo bono' }}</h3>
+    <div class="form-grid">
+      <input [(ngModel)]="form.title" placeholder="Titulo *" />
+      <textarea [(ngModel)]="form.description" rows="2" placeholder="Descripcion"></textarea>
+      <select [(ngModel)]="form.type">
+        @for (t of types; track t) { <option [value]="t">{{ typeLabel(t) }}</option> }
+      </select>
+      <input [(ngModel)]="form.discountType" placeholder="Tipo descuento (PERCENT/FIXED)" />
+      <input type="number" [(ngModel)]="form.discountValue" min="0" placeholder="Valor descuento" />
+      <input type="number" [(ngModel)]="form.minPurchaseAmount" min="0" placeholder="Compra minima" />
+      <input type="number" [(ngModel)]="form.maxDiscountAmount" min="0" placeholder="Descuento maximo" />
+      <input type="date" [(ngModel)]="form.startDate" />
+      <input type="date" [(ngModel)]="form.endDate" />
+      <input type="number" [(ngModel)]="form.totalQuantity" min="1" placeholder="Cantidad total" />
+      <input type="number" [(ngModel)]="form.perUserLimit" min="1" placeholder="Limite por usuario" />
+      <input [(ngModel)]="paymentMethodsInput" placeholder="Metodos pago (WALLET,CARD)" />
+      <input [(ngModel)]="form.country" placeholder="Pais (CO)" />
+      <input [(ngModel)]="form.city" placeholder="Ciudad" />
+      <input [(ngModel)]="form.zone" placeholder="Zona" />
+      <div class="admin-actions">
+        <button type="button" (click)="save()" [disabled]="loading()">{{ selectedId() ? 'Guardar' : 'Crear bono' }}</button>
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+      </div>
+    </div>
+  </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) { <p>Cargando bonos...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (items().length === 0) { <div class="admin-empty-state">No hay bonos registrados.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>ID</th><th>Titulo</th><th>Tipo</th><th>Estado</th><th>Vigencia</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.title }}</td>
+            <td>{{ typeLabel(item.type) }}</td>
+            <td><span class="admin-badge">{{ statusLabel(item.status) }}</span></td>
+            <td>{{ formatDate(item.startDate) }} - {{ formatDate(item.endDate) }}</td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="edit(item)">Editar</button>
+                <button type="button" class="small" (click)="activate(item)">Activar</button>
+                <button type="button" class="small ghost-btn" (click)="pause(item)">Pausar</button>
+                <button type="button" class="small" (click)="loadAnalytics(item)">Analitica</button>
+                <button type="button" class="small danger-btn" (click)="remove(item)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  @if (analytics()) {
+  <section class="admin-card analytics">
+    <h3>Analitica del bono</h3>
+    <div class="stats-grid">
+      <article><span>Reclamados</span><strong>{{ analytics()?.claimed ?? 0 }}</strong></article>
+      <article><span>Redimidos</span><strong>{{ analytics()?.redeemed ?? 0 }}</strong></article>
+      <article><span>Vencidos</span><strong>{{ analytics()?.expired ?? 0 }}</strong></article>
+      <article><span>Activos</span><strong>{{ analytics()?.active ?? 0 }}</strong></article>
+      <article><span>Restantes</span><strong>{{ analytics()?.remaining ?? 0 }}</strong></article>
+      <article><span>Conversion</span><strong>{{ analytics()?.conversionRate ?? 0 }}%</strong></article>
+    </div>
+  </section>
+  }
+</section>

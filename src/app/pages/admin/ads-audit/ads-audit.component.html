@@ -1,0 +1,103 @@
+<section class="module-page ads-audit">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB · SOPORTE</p>
+    <h1>Auditoria de publicidad pagada</h1>
+    <p class="auto-note">Publicacion automatica por pago confirmado. Este panel es solo auditoria, pausa forzada y suspension por soporte/fraude.</p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'campaigns'" (click)="setTab('campaigns')">Campanas</button>
+    <button type="button" [class.active]="tab() === 'payments'" (click)="setTab('payments')">Pagos</button>
+  </nav>
+
+  @if (tab() === 'campaigns') {
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="loadCampaigns()">
+      <select [(ngModel)]="campaignFilters.status" name="status">
+        <option value="">Todos los estados</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
+      </select>
+      <input [(ngModel)]="campaignFilters.businessId" name="businessId" placeholder="Negocio ID" />
+      <input [(ngModel)]="campaignFilters.city" name="city" placeholder="Ciudad" />
+      <button type="submit">Filtrar</button>
+    </form>
+
+    @if (loading()) { <p>Cargando...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (campaigns().length === 0) { <div class="admin-empty-state">Sin campanas.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Negocio</th><th>Nombre</th><th>Estado</th><th>Pagada</th><th>Publicada</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of campaigns(); track row.id) {
+          <tr>
+            <td>{{ row.id }}</td>
+            <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
+            <td>{{ row.name ?? '-' }}</td>
+            <td><span class="admin-badge" [ngClass]="statusClass(campaignStatus(row))">{{ statusLabel(campaignStatus(row)) }}</span></td>
+            <td>{{ formatDate(row.paidAt) }}</td>
+            <td>{{ formatDate(row.publishedAt) }}</td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="openDetail(row)">Detalle</button>
+                <button type="button" class="small ghost-btn" (click)="forcePause(row)">Pausar</button>
+                <button type="button" class="small" (click)="forceResume(row)">Reactivar</button>
+                <button type="button" class="small danger-btn" (click)="suspend(row)">Suspender</button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (tab() === 'payments') {
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="loadPayments()">
+      <input [(ngModel)]="paymentFilters.businessId" name="businessId" placeholder="Negocio ID" />
+      <input [(ngModel)]="paymentFilters.status" name="status" placeholder="Estado pago" />
+      <button type="submit">Filtrar</button>
+    </form>
+    @if (loading()) { <p>Cargando pagos...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (payments().length === 0) { <div class="admin-empty-state">Sin pagos de campanas.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Campana</th><th>Negocio</th><th>Monto</th><th>Estado</th><th>Pagado</th></tr></thead>
+        <tbody>
+          @for (pay of payments(); track pay.id) {
+          <tr>
+            <td>{{ pay.id ?? pay.paymentIntentId }}</td>
+            <td>{{ pay.campaignName ?? pay.campaignId }}</td>
+            <td>{{ pay.businessName ?? pay.businessId }}</td>
+            <td>{{ formatMoney(pay.amount, pay.currency ?? 'COP') }}</td>
+            <td>{{ pay.status ?? '-' }}</td>
+            <td>{{ formatDate(pay.paidAt) }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (selected()) {
+  <section class="admin-card detail">
+    <div class="section-head">
+      <h3>Detalle campana #{{ selected()?.id }}</h3>
+      <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+    </div>
+    <pre>{{ selected() | json }}</pre>
+  </section>
+  }
+</section>

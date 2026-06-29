@@ -77,7 +77,9 @@ export class AdminLayoutComponent {
         { label: 'Productos', path: '/admin/products', icon: 'P' },
         { label: 'Promociones', path: '/admin/promotions', icon: 'M' },
         { label: 'Descuentos', path: '/admin/discounts', icon: '%' },
-        { label: 'Ads', path: '/admin/ads', icon: 'R' },
+        { label: 'Ads auditoria', path: '/admin/ads', icon: 'R' },
+        { label: 'Bonos', path: '/admin/bonuses', icon: 'B' },
+        { label: 'Favoritos', path: '/admin/favorite-stats', icon: 'F' },
         { label: 'Reservas', path: '/admin/bookings', icon: 'B' },
         { label: 'Pagos', path: '/admin/payments', icon: '$' },
         { label: 'Auditoría financiera', path: '/admin/financial-audit', icon: 'F' },
@@ -119,6 +121,7 @@ export class AdminLayoutComponent {
         { label: 'Descuentos', path: this.ownerPath(businessId, 'discounts'), icon: '%', requiresBusiness: true },
         { label: 'Productos', path: this.ownerPath(businessId, 'products'), icon: 'P', requiresBusiness: true },
         { label: 'Ads', path: this.ownerPath(businessId, 'ads'), icon: 'A', requiresBusiness: true },
+        { label: 'Bonos', path: this.ownerPath(businessId, 'bonuses'), icon: 'B', requiresBusiness: true },
       ];
     }
 
@@ -140,6 +143,7 @@ export class AdminLayoutComponent {
         { label: 'Descuentos', path: '/staff/discounts', icon: '%', permission: 'discounts.view' },
         { label: 'Productos', path: '/staff/products', icon: 'P', permission: 'products.view' },
         { label: 'Ads', path: '/staff/ads', icon: 'A', permission: 'ads.view' },
+        { label: 'Bonos', path: '/staff/bonuses', icon: 'B', permission: 'promotions.view' },
       ];
       return items.filter(item =>
         (!item.permission || this.#sessionService.hasPermission(item.permission)) &&
