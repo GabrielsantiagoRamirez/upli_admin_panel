@@ -19,7 +19,11 @@
         [class.disabled]="isDisabled(item)"
         (click)="isDisabled(item) ? $event.preventDefault() : closeSidebar()"
       >
-        <span>{{ item.icon }}</span> {{ item.label }}
+        <span>{{ item.icon }}</span>
+        <span class="ciervo-menu-label">{{ item.label }}</span>
+        @if (isNotificationsItem(item) && notificationBadge() > 0) {
+          <span class="ciervo-menu-badge">{{ notificationBadge() > 99 ? '99+' : notificationBadge() }}</span>
+        }
       </a>
       }
     </nav>

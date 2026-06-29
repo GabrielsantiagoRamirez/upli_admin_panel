@@ -5,6 +5,7 @@ import { filter } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { NotificationBadgeService } from '../../../core/admin-api/notification-badge.service';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
 
 interface AdminMenuItem {
@@ -28,6 +29,7 @@ export class AdminLayoutComponent {
   #businessContext = inject(BusinessContextService);
   #router = inject(Router);
   #businesses = inject(AdminBusinessesService);
+  #notificationBadges = inject(NotificationBadgeService);
 
   sidebarOpen = false;
   currentUrl = signal(this.#router.url);
@@ -39,6 +41,7 @@ export class AdminLayoutComponent {
   readonly environmentLabel = 'Cloud Run';
 
   constructor() {
+    this.#notificationBadges.refresh();
     this.refreshBusinessLabel();
     effect(() => {
       const businessId = this.currentBusinessId();
@@ -46,7 +49,11 @@ export class AdminLayoutComponent {
     });
     this.#router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe(event => { this.currentUrl.set(event.urlAfterRedirects); this.refreshBusinessLabel(); });
+      .subscribe(event => {
+        this.currentUrl.set(event.urlAfterRedirects);
+        this.refreshBusinessLabel();
+        this.#notificationBadges.refresh();
+      });
     window.addEventListener('ciervo-business-logo-updated', ((event: Event) => {
       const detail = (event as CustomEvent<{ businessId?: string; mediaId?: number | string | null }>).detail;
       if (!detail?.businessId || detail.businessId === this.currentBusinessId()) {
@@ -102,6 +109,7 @@ export class AdminLayoutComponent {
         { label: 'Eventos', path: this.ownerPath(businessId, 'events'), icon: 'E', requiresBusiness: true },
         { label: 'Reservas', path: this.ownerPath(businessId, 'bookings'), icon: 'R', requiresBusiness: true },
         { label: 'Pagos', path: this.ownerPath(businessId, 'payments'), icon: '$', requiresBusiness: true },
+        { label: 'Cobrar NFC', path: this.ownerPath(businessId, 'nfc-charge'), icon: 'N', requiresBusiness: true },
         { label: 'Chat', path: this.ownerPath(businessId, 'chat'), icon: 'C', requiresBusiness: true },
         { label: 'Mi perfil', path: '/owner/profile', icon: 'P' },
         { label: 'Pedidos', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true },
@@ -122,6 +130,7 @@ export class AdminLayoutComponent {
         { label: 'Eventos', path: '/staff/events', icon: 'E', permission: 'events.view' },
         { label: 'Reservas', path: '/staff/bookings', icon: 'R', permission: 'bookings.view' },
         { label: 'Pagos', path: '/staff/payments', icon: '$', permission: 'payments.view' },
+        { label: 'Cobrar NFC', path: '/staff/nfc-charge', icon: 'N', anyPermission: ['payments.view', 'payments.pin', 'payments.capture', 'payments.manage'] },
         { label: 'Chat', path: '/staff/chat', icon: 'C', anyPermission: ['chat.view', 'chat.edit'] },
         { label: 'Mi perfil', path: '/staff/profile', icon: 'P' },
         { label: 'Pedidos', path: '/staff/delivery', icon: 'D', anyPermission: ['orders.view', 'delivery.view', 'products.view'] },
@@ -159,6 +168,8 @@ export class AdminLayoutComponent {
       ? 'Esta cuenta staff no puede operar hasta tener un negocio asignado.'
       : 'Elige un negocio en Mis negocios para activar productos, servicios, eventos, reservas, staff y demas modulos.';
   isDisabled = (item: AdminMenuItem) => this.#sessionService.isBusinessOwner() && !!item.requiresBusiness && !this.hasOwnerBusiness();
+  notificationBadge = () => this.#notificationBadges.unreadTotal();
+  isNotificationsItem = (item: AdminMenuItem) => item.path.includes('/notifications');
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;

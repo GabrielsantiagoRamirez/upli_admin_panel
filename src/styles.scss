@@ -549,6 +549,18 @@ input:checked+.slider:before {
     --warning: var(--ciervo-warning);
 }
 
+.ciervo-menu-label { flex: 1; color: inherit; }
+.ciervo-menu-badge {
+    margin-left: auto;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--ciervo-gold);
+    color: #090909;
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
 html,
 body {
     background: radial-gradient(circle at top right, #111111 0%, var(--ciervo-bg) 55%);

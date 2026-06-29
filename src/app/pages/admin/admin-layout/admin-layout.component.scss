@@ -74,8 +74,9 @@
   box-sizing: border-box;
 }
 
-.sidebar a span {
+.sidebar a > span:first-child {
   color: var(--ciervo-gold);
+  flex-shrink: 0;
 }
 
 .sidebar a:hover {

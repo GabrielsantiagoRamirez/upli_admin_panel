@@ -13,6 +13,7 @@ export interface NotificationItem {
   resourceType?: string | null;
   resourceId?: string | number | null;
   category?: string | null;
+  priority?: string | null;
   businessId?: number | null;
   eventId?: number | null;
   productId?: number | null;
@@ -38,6 +39,27 @@ export interface NotificationPreference {
   eventType: string;
   category: string;
   isEnabled: boolean;
+}
+
+export interface NotificationBadges {
+  total?: number;
+  messages?: number;
+  wallet?: number;
+  chat?: number;
+  delivery?: number;
+  bookings?: number;
+  promotions?: number;
+  pagos?: number;
+  reservas?: number;
+  eventos?: number;
+  recompensas?: number;
+  seguridad?: number;
+  sistema?: number;
+}
+
+export interface NotificationListFilters {
+  category?: string;
+  type?: string;
 }
 
 export interface ActivityFeedItem {
@@ -81,13 +103,57 @@ export interface ActivityFeedFilters {
   kidId?: string | number;
 }
 
+export interface BroadcastPayload {
+  title: string;
+  message: string;
+  category: string;
+  roleIds?: number[];
+  city?: string;
+  countryCode?: string;
+  explicitUserIds?: number[];
+  scheduleAt?: string;
+  priority?: string;
+  deepLink?: string;
+}
+
+export interface ScheduledNotification {
+  id: number | string;
+  title?: string;
+  message?: string;
+  category?: string;
+  scheduleAt?: string;
+  status?: string;
+  createdAt?: string;
+  city?: string;
+  countryCode?: string;
+}
+
+export const NOTIFICATION_CATEGORIES = [
+  'Messages',
+  'Wallet',
+  'Pagos',
+  'Reservas',
+  'Delivery',
+  'Eventos',
+  'Promociones',
+  'Recompensas',
+  'Seguridad',
+  'Sistema',
+] as const;
+
 @Injectable({ providedIn: 'root' })
 export class AdminNotificationsService {
   #http = inject(HttpClient);
 
-  listNotifications(page = 1, pageSize = 30) {
-    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+  listNotifications(page = 1, pageSize = 30, filters: NotificationListFilters = {}) {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (filters.category) params = params.set('category', filters.category);
+    if (filters.type) params = params.set('type', filters.type);
     return this.#http.get<ApiResponse<Paged<NotificationItem>>>(buildApiUrl('notifications'), { params });
+  }
+
+  getBadges() {
+    return this.#http.get<ApiResponse<NotificationBadges>>(buildApiUrl('notifications/badges'));
   }
 
   getPreferences() {
@@ -114,6 +180,14 @@ export class AdminNotificationsService {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl('notifications/read-all'), {});
   }
 
+  deleteNotification(notificationId: number | string) {
+    return this.#http.delete<ApiResponse<unknown>>(buildApiUrl(`notifications/${notificationId}`));
+  }
+
+  deleteAllNotifications() {
+    return this.#http.delete<ApiResponse<unknown>>(buildApiUrl('notifications'));
+  }
+
   activityFeed(filters: ActivityFeedFilters = {}, page = 1, pageSize = 30) {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
     for (const [key, value] of Object.entries(filters)) {
@@ -124,5 +198,18 @@ export class AdminNotificationsService {
 
   dispatchActivityNotifications(payload: Record<string, unknown>) {
     return this.#http.post<ApiResponse<Record<string, unknown>>>(buildApiUrl('discovery/activity-notifications/dispatch'), payload);
+  }
+
+  broadcast(payload: BroadcastPayload) {
+    return this.#http.post<ApiResponse<Record<string, unknown>>>(buildApiUrl('admin/notifications/broadcast'), payload);
+  }
+
+  listScheduled(page = 1, pageSize = 30) {
+    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    return this.#http.get<ApiResponse<Paged<ScheduledNotification>>>(buildApiUrl('admin/notifications/scheduled'), { params });
+  }
+
+  cancelScheduled(id: number | string) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/notifications/scheduled/${id}/cancel`), {});
   }
 }

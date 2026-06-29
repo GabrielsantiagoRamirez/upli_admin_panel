@@ -1,18 +1,24 @@
 <section class="notifications-page">
   <header class="page-header">
     <div>
-      <p>NOTIFICACIONES</p>
-      <h1>Centro de actividad</h1>
-      <span>{{ unreadCount() }} sin leer · actividad y descubrimiento conectados a Cloud Run.</span>
+      <p>CIERVO CLUB</p>
+      <h1>Centro de notificaciones</h1>
+      <span>{{ unreadCount() }} sin leer · preferencias in-app conectadas al backend.</span>
     </div>
-    <button type="button" (click)="markAllRead()" [disabled]="notifications().length === 0">Marcar todas leidas</button>
+    <div class="header-actions">
+      <button type="button" (click)="markAllRead()" [disabled]="notifications().length === 0">Marcar todas leidas</button>
+      <button type="button" class="danger" (click)="deleteAll()" [disabled]="notifications().length === 0">Eliminar todas</button>
+    </div>
   </header>
 
   <nav class="tabs">
     <button type="button" [class.active]="activeTab() === 'center'" (click)="setTab('center')">Centro</button>
     <button type="button" [class.active]="activeTab() === 'preferences'" (click)="setTab('preferences')">Preferencias</button>
     <button type="button" [class.active]="activeTab() === 'activity'" (click)="setTab('activity')">Actividad</button>
-    @if (isSuperAdmin()) { <button type="button" [class.active]="activeTab() === 'dispatch'" (click)="setTab('dispatch')">Envio manual</button> }
+    @if (isSuperAdmin()) {
+      <button type="button" [class.active]="activeTab() === 'broadcast'" (click)="setTab('broadcast')">Broadcast</button>
+      <button type="button" [class.active]="activeTab() === 'dispatch'" (click)="setTab('dispatch')">Discovery</button>
+    }
   </nav>
 
   @if (loading()) { <div class="state">Procesando...</div> }
@@ -20,40 +26,61 @@
 
   @if (activeTab() === 'center') {
     <section class="panel">
+      <form class="filters list-filters" (ngSubmit)="applyListFilters()">
+        <select name="category" [(ngModel)]="listFilters.category">
+          <option value="">Todas las categorias</option>
+          @for (cat of categories; track cat) {
+            <option [value]="cat">{{ cat }}</option>
+          }
+        </select>
+        <input name="type" [(ngModel)]="listFilters.type" placeholder="Tipo (ej. payment_received)" />
+        <button type="submit">Filtrar</button>
+        <button type="button" class="secondary" (click)="clearListFilters()">Limpiar</button>
+      </form>
+
       @if (notifications().length === 0) {
         <div class="state">No hay notificaciones para mostrar.</div>
       } @else {
         <div class="notification-list">
           @for (item of notifications(); track item.id) {
             <article class="notification" [class.unread]="!item.isRead">
+              <div class="notification-icon" aria-hidden="true">
+                <img src="/logo.png" alt="" />
+              </div>
               <div class="notification-main">
                 <div class="line">
                   <span class="badge">{{ item.category || 'General' }}</span>
-                  <span class="badge type">{{ item.type || '-' }}</span>
+                  @if (item.type) { <span class="badge type">{{ item.type }}</span> }
+                  @if (item.priority) { <span class="badge priority">{{ item.priority }}</span> }
                   @if (!item.isRead) { <span class="dot">Nuevo</span> }
                 </div>
                 <h2>{{ item.title || 'Sin titulo' }}</h2>
                 <p>{{ item.message || 'Sin mensaje adicional.' }}</p>
-                <small>{{ relatedResource(item) }}</small>
+                <small>{{ relatedResource(item) }} · {{ formatDate(item.createdAt) }}</small>
                 @if (item.deepLink) { <code>{{ item.deepLink }}</code> }
               </div>
               <div class="notification-actions">
                 <button type="button" class="secondary" (click)="openDeepLink(item)">Abrir</button>
                 @if (!item.isRead) { <button type="button" (click)="markRead(item)">Leida</button> }
+                <button type="button" class="danger" (click)="deleteOne(item)">Eliminar</button>
               </div>
             </article>
           }
         </div>
       }
       @if (totalPages() > 1) {
-        <div class="pager"><button type="button" [disabled]="page() <= 1" (click)="loadNotifications(page()-1)">Anterior</button><span>{{ page() }} / {{ totalPages() }}</span><button type="button" [disabled]="page() >= totalPages()" (click)="loadNotifications(page()+1)">Siguiente</button></div>
+        <div class="pager">
+          <button type="button" [disabled]="page() <= 1" (click)="loadNotifications(page()-1)">Anterior</button>
+          <span>{{ page() }} / {{ totalPages() }}</span>
+          <button type="button" [disabled]="page() >= totalPages()" (click)="loadNotifications(page()+1)">Siguiente</button>
+        </div>
       }
     </section>
   }
 
   @if (activeTab() === 'preferences') {
     <section class="panel">
-      <div class="section-heading"><h2>Preferencias</h2><button type="button" (click)="savePreferences()">Guardar cambios</button></div>
+      <div class="section-heading"><h2>Preferencias in-app</h2><button type="button" (click)="savePreferences()">Guardar cambios</button></div>
       @for (group of preferenceGroups(); track group.title) {
         <section class="pref-group">
           <h3>{{ group.title }}</h3>
@@ -72,7 +99,10 @@
           <h3>Otros</h3>
           <div class="pref-grid">
             @for (pref of ungroupedPreferences(); track pref.channel + pref.eventType) {
-              <button type="button" class="pref" [class.on]="pref.isEnabled" (click)="togglePreference(pref)"><span>{{ pref.eventType }}</span><small>{{ pref.channel }} · {{ pref.category }}</small></button>
+              <button type="button" class="pref" [class.on]="pref.isEnabled" (click)="togglePreference(pref)">
+                <span>{{ pref.eventType }}</span>
+                <small>{{ pref.channel }} · {{ pref.category }}</small>
+              </button>
             }
           </div>
         </section>
@@ -109,14 +139,71 @@
         </div>
       }
       @if (feedTotalPages() > 1) {
-        <div class="pager"><button type="button" [disabled]="feedPage() <= 1" (click)="loadFeed(feedPage()-1)">Anterior</button><span>{{ feedPage() }} / {{ feedTotalPages() }}</span><button type="button" [disabled]="feedPage() >= feedTotalPages()" (click)="loadFeed(feedPage()+1)">Siguiente</button></div>
+        <div class="pager">
+          <button type="button" [disabled]="feedPage() <= 1" (click)="loadFeed(feedPage()-1)">Anterior</button>
+          <span>{{ feedPage() }} / {{ feedTotalPages() }}</span>
+          <button type="button" [disabled]="feedPage() >= feedTotalPages()" (click)="loadFeed(feedPage()+1)">Siguiente</button>
+        </div>
+      }
+    </section>
+  }
+
+  @if (activeTab() === 'broadcast' && isSuperAdmin()) {
+    <section class="panel broadcast">
+      <div class="section-heading">
+        <h2>Broadcast administrativo</h2>
+        <span>Segmentacion por rol, ciudad o usuarios explicitos.</span>
+      </div>
+      <form class="broadcast-form" (ngSubmit)="sendBroadcast()">
+        <input [(ngModel)]="broadcastForm.title" name="title" placeholder="Titulo" required />
+        <textarea [(ngModel)]="broadcastForm.message" name="message" rows="3" placeholder="Mensaje" required></textarea>
+        <select [(ngModel)]="broadcastForm.category" name="category">
+          @for (cat of categories; track cat) { <option [value]="cat">{{ cat }}</option> }
+        </select>
+        <select [(ngModel)]="broadcastForm.priority" name="priority">
+          <option value="normal">Normal</option>
+          <option value="high">Alta</option>
+          <option value="low">Baja</option>
+        </select>
+        <input [(ngModel)]="broadcastRoleIds" name="roleIds" placeholder="Role IDs (1, 2, 3)" />
+        <input [(ngModel)]="broadcastUserIds" name="userIds" placeholder="User IDs explicitos (123, 456)" />
+        <input [(ngModel)]="broadcastForm.city" name="city" placeholder="Ciudad (ej. Bogota)" />
+        <input [(ngModel)]="broadcastForm.countryCode" name="countryCode" placeholder="Pais (CO, CL, MX)" />
+        <input [(ngModel)]="broadcastForm.scheduleAt" name="scheduleAt" type="datetime-local" placeholder="Programar" />
+        <input [(ngModel)]="broadcastForm.deepLink" name="deepLink" placeholder="Deep link (ej. /admin/approvals)" />
+        <button type="submit">Enviar broadcast</button>
+      </form>
+      @if (broadcastResult()) { <pre>{{ broadcastResult() | json }}</pre> }
+
+      <div class="section-heading scheduled-heading">
+        <h3>Programadas</h3>
+        <button type="button" class="secondary" (click)="loadScheduled()">Actualizar</button>
+      </div>
+      @if (scheduled().length === 0) {
+        <div class="state">No hay envios programados.</div>
+      } @else {
+        <div class="scheduled-list">
+          @for (item of scheduled(); track item.id) {
+            <article class="scheduled-item">
+              <div>
+                <strong>{{ item.title || 'Sin titulo' }}</strong>
+                <p>{{ item.message }}</p>
+                <small>{{ item.category }} · {{ formatDate(item.scheduleAt) }} · {{ item.status || 'pending' }}</small>
+              </div>
+              <button type="button" class="danger" (click)="cancelScheduled(item)">Cancelar</button>
+            </article>
+          }
+        </div>
       }
     </section>
   }
 
   @if (activeTab() === 'dispatch' && isSuperAdmin()) {
     <section class="panel dispatch">
-      <div class="section-heading"><h2>Envio manual Superadministrador</h2><span>Dueno/Personal reciben 403 en backend.</span></div>
+      <div class="section-heading">
+        <h2>Envio discovery (legacy)</h2>
+        <span>Complementa broadcast para actividad de descubrimiento.</span>
+      </div>
       <textarea [(ngModel)]="dispatchPayload" rows="8"></textarea>
       <button type="button" (click)="dispatch()">Ejecutar envio</button>
       @if (dispatchResult()) { <pre>{{ dispatchResult() | json }}</pre> }
@@ -125,7 +212,10 @@
 
   @if (selected()) {
     <section class="panel detail">
-      <div class="section-heading"><h2>Detalle sin ruta web</h2><button type="button" class="secondary" (click)="selected.set(null)">Cerrar</button></div>
+      <div class="section-heading">
+        <h2>Detalle sin ruta web</h2>
+        <button type="button" class="secondary" (click)="selected.set(null)">Cerrar</button>
+      </div>
       <pre>{{ selected() | json }}</pre>
     </section>
   }
