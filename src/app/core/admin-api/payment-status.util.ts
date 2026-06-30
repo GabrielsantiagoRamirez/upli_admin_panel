@@ -36,4 +36,5 @@ export const PAYMENT_TYPE_OPTIONS = [
   { value: 'delivery_order', label: 'Delivery' },
   { value: 'booking', label: 'Reserva' },
   { value: 'event_ticket', label: 'Ticket evento' },
+  { value: 'secure_shipment', label: 'Envío seguro' },
 ];

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
 import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
 import { PaymentTransactionRow, WalletTransactionRow } from '../../../core/admin-api/admin-financial.models';
@@ -9,8 +9,10 @@ import {
   AdminWalletCard,
   ExchangeRateRow,
   ExchangeRatesResponse,
+  PaymentChannelPreset,
   PaymentIntent,
   PaymentListFilters,
+  PaymentRefund,
   PaymentSummary,
   PaymentWebhookEvent,
 } from '../../../core/admin-api/admin-payments.models';
@@ -20,6 +22,13 @@ import {
   paymentStatusClass,
   paymentStatusLabel,
 } from '../../../core/admin-api/payment-status.util';
+import {
+  exportPaymentsCsv,
+  matchesPaymentChannel,
+  PAYMENT_CHANNEL_OPTIONS,
+  paymentChannelLabel,
+} from '../../../core/admin-api/payment-channel.util';
+import { extractSecureShipmentPublicId } from '../../../core/admin-api/secure-shipment-status.util';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
@@ -32,7 +41,7 @@ type BusinessTab = 'payments' | 'summary';
 @Component({
   selector: 'app-admin-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.scss',
 })
@@ -62,8 +71,17 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
 
   statusOptions = PAYMENT_STATUS_OPTIONS;
   typeOptions = PAYMENT_TYPE_OPTIONS;
+  channelOptions = PAYMENT_CHANNEL_OPTIONS;
   paymentStatusLabel = paymentStatusLabel;
   paymentStatusClass = paymentStatusClass;
+  paymentChannelLabel = paymentChannelLabel;
+  secureShipmentPublicId = (intent: PaymentIntent | null) =>
+    intent ? extractSecureShipmentPublicId(intent) : null;
+
+  channelPreset = signal<PaymentChannelPreset>('all');
+  refunds = signal<PaymentRefund[]>([]);
+  refundAmount = '';
+  refundReason = '';
 
   filters: PaymentListFilters = {
     page: 1,
@@ -73,9 +91,13 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     userId: '',
     businessId: '',
     providerPaymentId: '',
+    externalReference: '',
+    processed: '',
     fromDate: '',
     toDate: '',
   };
+
+  webhookFilters = { processed: '', externalReference: '' };
 
   reconcileProviderPaymentId = '';
   syncProviderPaymentId = '';
@@ -103,7 +125,33 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     this.superTab.set(tab);
     this.filters.page = 1;
     this.selectedIntent.set(null);
+    this.refunds.set([]);
     this.load();
+  }
+
+  setChannelPreset(preset: PaymentChannelPreset): void {
+    this.channelPreset.set(preset);
+    if (preset === 'secure_shipment') {
+      this.filters.type = 'secure_shipment';
+      this.filters.externalReference = '';
+    } else {
+      if (this.filters.type === 'secure_shipment') this.filters.type = '';
+      this.filters.externalReference = preset === 'qr' ? 'merchant-qr'
+        : preset === 'vakupli' ? 'vakupli'
+        : preset === 'kids' ? 'kids-'
+        : preset === 'nfc' ? 'nfc'
+        : '';
+    }
+    this.filters.page = 1;
+    this.load();
+  }
+
+  exportCsv(): void {
+    exportPaymentsCsv(this.filteredItems(), `pagos-ciervo-${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+
+  filteredItems(): PaymentIntent[] {
+    return this.items().filter(item => matchesPaymentChannel(item, this.channelPreset()));
   }
 
   setBusinessTab(tab: BusinessTab): void {
@@ -152,6 +200,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
         this.selectedIntent.set((response.value ?? response.data ?? intent) as PaymentIntent);
         this.reconcileProviderPaymentId = String(this.selectedIntent()?.providerPaymentId ?? '');
         this.syncProviderPaymentId = this.reconcileProviderPaymentId;
+        this.loadRefunds(id);
       },
       error: err => {
         this.actionLoading.set(false);
@@ -162,6 +211,55 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
 
   closeDetail(): void {
     this.selectedIntent.set(null);
+    this.refunds.set([]);
+  }
+
+  loadRefunds(paymentIntentId: string | number): void {
+    this.#paymentsService.getPaymentRefunds(paymentIntentId).subscribe({
+      next: response => {
+        if (response.status === false) {
+          this.refunds.set([]);
+          return;
+        }
+        const data = response.value ?? response.data ?? [];
+        this.refunds.set(Array.isArray(data) ? data : []);
+      },
+      error: () => this.refunds.set([]),
+    });
+  }
+
+  submitRefund(): void {
+    const intent = this.selectedIntent();
+    const id = intent?.paymentIntentId ?? intent?.id;
+    const reason = this.refundReason.trim();
+    if (!id || !reason) {
+      this.#alerts.displayError('Indica motivo de reembolso.');
+      return;
+    }
+    this.actionLoading.set(true);
+    const payload = {
+      reason,
+      idempotencyKey: crypto.randomUUID(),
+      ...(this.refundAmount.trim() ? { amount: Number(this.refundAmount) } : {}),
+    };
+    this.#paymentsService.createRefund(id, payload).subscribe({
+      next: response => {
+        this.actionLoading.set(false);
+        if (response.status === false || response.success === false) {
+          this.#alerts.displayError(response.message ?? response.msg ?? 'No se pudo crear el reembolso.');
+          return;
+        }
+        this.#alerts.displaySuccess('Reembolso registrado.');
+        this.refundAmount = '';
+        this.refundReason = '';
+        this.loadRefunds(id);
+        this.openDetail({ paymentIntentId: id });
+      },
+      error: err => {
+        this.actionLoading.set(false);
+        this.#alerts.displayError(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
   }
 
   syncProvider(): void {
@@ -276,7 +374,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     } else if (tab === 'summary') {
       request$ = this.#paymentsService.getAdminPaymentsSummary(this.filters);
     } else if (tab === 'webhooks') {
-      request$ = this.#paymentsService.getAdminWebhookEvents(this.filters);
+      const webhookParams = { ...this.filters, ...this.webhookFilters };
+      request$ = this.#paymentsService.getAdminWebhookEvents(webhookParams);
     } else if (tab === 'exchange-rates') {
       request$ = this.#paymentsService.getExchangeRates();
     } else {
@@ -380,7 +479,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     }
 
     if (tab === 'webhooks') {
-      this.webhookEvents.set(this.extractWebhooks(response));
+      this.webhookEvents.set(this.extractWebhooks(response).filter(ev => this.matchesWebhookFilters(ev)));
       this.items.set([]);
       this.walletCards.set([]);
       this.summary.set(null);
@@ -405,7 +504,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     this.webhookEvents.set([]);
     this.summary.set(null);
     this.exchangeRates.set(null);
-    this.items.set(this.extractIntents(response));
+    this.items.set(this.extractIntents(response).filter(item => matchesPaymentChannel(item, this.channelPreset())));
     this.totalPages.set(this.extractTotalPages(response));
   }
 
@@ -424,6 +523,21 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
   private handleError(err: unknown): void {
     this.loading.set(false);
     this.error.set(this.#apiErrorService.getErrorMessage(err));
+  }
+
+  webhookStatus(event: PaymentWebhookEvent): string {
+    return String(event.processingStatus ?? event.status ?? '-');
+  }
+
+  private matchesWebhookFilters(event: PaymentWebhookEvent): boolean {
+    const refPattern = this.webhookFilters.externalReference.trim().toLowerCase();
+    if (refPattern && !String(event.externalReference ?? event.providerPaymentId ?? '').toLowerCase().includes(refPattern)) {
+      return false;
+    }
+    const processed = this.webhookFilters.processed;
+    if (processed === 'true' && !event.processed && !event.processedAt) return false;
+    if (processed === 'false' && (event.processed || event.processedAt)) return false;
+    return true;
   }
 
   private extractIntents(response: ApiResponse<unknown>): PaymentIntent[] {

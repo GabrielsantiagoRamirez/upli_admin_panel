@@ -13,6 +13,10 @@
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'wallet'" (click)="setPreset('wallet')">Wallet</button>
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'delivery'" (click)="setPreset('delivery')">Delivery</button>
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'approvals'" (click)="setPreset('approvals')">Aprobaciones</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'qr'" (click)="setPreset('qr')">QR</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'nfc_kids'" (click)="setPreset('nfc_kids')">NFC/Kids</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli'" (click)="setPreset('vakupli')">Vakuply</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_business'" (click)="setPreset('chat_business')">Chat comercio</button>
     </div>
 
     <div class="filters-grid">

@@ -243,6 +243,54 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'kids-payments',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/kids-admin/kids-admin.component').then(
+            (m) => m.KidsAdminComponent
+          ),
+      },
+      {
+        path: 'vakupli',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/vakupli-admin/vakupli-admin.component').then(
+            (m) => m.VakupliAdminComponent
+          ),
+      },
+      {
+        path: 'secure-shipments/disputes',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/secure-shipments-admin/secure-shipments-admin.component').then(
+            (m) => m.SecureShipmentsAdminComponent
+          ),
+      },
+      {
+        path: 'secure-shipments/audit',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/secure-shipments-admin/secure-shipments-admin.component').then(
+            (m) => m.SecureShipmentsAdminComponent
+          ),
+      },
+      {
+        path: 'secure-shipments/:publicId',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/secure-shipment-detail/secure-shipment-detail.component').then(
+            (m) => m.SecureShipmentDetailComponent
+          ),
+      },
+      {
+        path: 'secure-shipments',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/secure-shipments-admin/secure-shipments-admin.component').then(
+            (m) => m.SecureShipmentsAdminComponent
+          ),
+      },
+      {
         path: 'content-audit',
         canActivate: [superAdminGuard],
         loadComponent: () =>

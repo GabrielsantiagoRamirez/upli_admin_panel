@@ -24,6 +24,9 @@
         @if (isNotificationsItem(item) && notificationBadge() > 0) {
           <span class="ciervo-menu-badge">{{ notificationBadge() > 99 ? '99+' : notificationBadge() }}</span>
         }
+        @if (isSecureShipmentItem(item) && secureShipmentDisputeBadge() > 0) {
+          <span class="ciervo-menu-badge">{{ secureShipmentDisputeBadge() > 99 ? '99+' : secureShipmentDisputeBadge() }}</span>
+        }
       </a>
       }
     </nav>

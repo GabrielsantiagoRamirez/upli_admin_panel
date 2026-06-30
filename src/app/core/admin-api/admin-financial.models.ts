@@ -251,6 +251,13 @@ export const FINANCIAL_EVENT_TYPES = [
   { value: 'tip_added', label: 'Propina' },
   { value: 'platform_commission', label: 'Comisión plataforma' },
   { value: 'chat_payment', label: 'Pago chat' },
+  { value: 'qr_payment', label: 'Pago QR comercio' },
+  { value: 'wallet_qr_payment_succeeded', label: 'QR wallet OK' },
+  { value: 'kids_nfc', label: 'NFC Kids' },
+  { value: 'kids_pay_for_me', label: 'Kids pay-for-me' },
+  { value: 'vakupli_settlement', label: 'Liquidación Vakuply' },
+  { value: 'vakupli_contribution_paid', label: 'Contribución Vakuply' },
+  { value: 'chat_pay_business', label: 'Chat pago comercio' },
 ];
 
 export const PAYMENT_REQUEST_STATUSES = [

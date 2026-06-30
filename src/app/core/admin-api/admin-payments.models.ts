@@ -32,6 +32,39 @@ export interface MembershipPricingMetadata {
   paymentProvider?: string;
 }
 
+export interface PaymentReceiptSummary {
+  id?: number;
+  receiptNumber?: string;
+  userId?: number;
+  businessId?: number;
+  recipientUserId?: number | null;
+  recipientChildProfileId?: number | null;
+  amount?: number;
+  currency?: string;
+  description?: string;
+  receiptType?: number;
+  createdAt?: string;
+  [key: string]: unknown;
+}
+
+export interface PaymentRefund {
+  id?: number | string;
+  paymentIntentId?: number | string;
+  amount?: number;
+  currency?: string;
+  status?: string;
+  reason?: string;
+  providerRefundId?: string;
+  createdAt?: string;
+  [key: string]: unknown;
+}
+
+export interface CreateRefundRequest {
+  amount?: number;
+  reason: string;
+  idempotencyKey: string;
+}
+
 export interface PaymentIntent {
   paymentIntentId?: number;
   id?: number;
@@ -43,12 +76,16 @@ export interface PaymentIntent {
   status?: PaymentIntentStatus;
   providerPreferenceId?: string;
   providerPaymentId?: string;
+  providerName?: string;
   checkoutUrl?: string;
   externalReference?: string;
   membershipPricing?: MembershipPricingMetadata;
   membershipPlanId?: number;
   paidAt?: string;
   createdAt?: string;
+  receipt?: PaymentReceiptSummary;
+  transactions?: unknown[];
+  metadataJson?: string | Record<string, unknown>;
   [key: string]: unknown;
 }
 
@@ -79,7 +116,11 @@ export interface PaymentWebhookEvent {
   providerPaymentId?: string;
   externalReference?: string;
   status?: string;
+  processingStatus?: string;
   processed?: boolean;
+  signatureValid?: boolean;
+  paymentIntentId?: number | string | null;
+  topic?: string | null;
   errorMessage?: string;
   createdAt?: string;
   processedAt?: string;
@@ -191,6 +232,8 @@ export interface NfcChargeResponse {
   [key: string]: unknown;
 }
 
+export type PaymentChannelPreset = 'all' | 'qr' | 'nfc' | 'kids' | 'vakupli' | 'secure_shipment';
+
 export interface PaymentListFilters {
   page?: number;
   pageSize?: number;
@@ -199,9 +242,14 @@ export interface PaymentListFilters {
   userId?: number | string;
   businessId?: number | string;
   providerPaymentId?: string;
+  provider?: string;
+  externalReference?: string;
+  processed?: string;
   fromDate?: string;
   toDate?: string;
   dateFrom?: string;
   dateTo?: string;
+  from?: string;
+  to?: string;
   [key: string]: string | number | undefined;
 }

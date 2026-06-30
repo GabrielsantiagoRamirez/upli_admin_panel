@@ -1,0 +1,84 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · KIDS</p>
+    <h1>Kids — tarjetas y aprobaciones</h1>
+    <p class="auto-note">Tarjetas Kids, saldos y solicitudes pay-for-me pendientes de tutor.</p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'cards'" (click)="setTab('cards')">Tarjetas</button>
+    <button type="button" [class.active]="tab() === 'approvals'" (click)="setTab('approvals')">Aprobaciones</button>
+  </nav>
+
+  @if (tab() === 'approvals') {
+    <section class="admin-card">
+      <form class="filters-grid" (ngSubmit)="load()">
+        <select [(ngModel)]="approvalFilters.status" name="status">
+          @for (opt of statusOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+        <button type="submit">Filtrar</button>
+      </form>
+    </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (tab() === 'cards') {
+      @if (!cards().length) {
+        <div class="admin-empty-state">Sin tarjetas Kids.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Menor</th><th>Tutor</th><th>CardPublicId</th><th>Saldo</th><th>Estado</th><th>Bloqueada</th></tr>
+            </thead>
+            <tbody>
+              @for (row of cards(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>{{ row.childProfileId }}</td>
+                  <td>{{ row.guardianUserId }}</td>
+                  <td>{{ row.cardPublicId ?? '-' }}</td>
+                  <td>{{ formatMoney(row.balance, row.currency) }}</td>
+                  <td>{{ row.statusId === 1 ? 'Activa' : 'Inactiva' }}</td>
+                  <td>{{ isBlocked(row) ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      @if (!approvals().length) {
+        <div class="admin-empty-state">Sin solicitudes Kids.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Menor</th><th>Tutor</th><th>Comercio</th><th>Monto</th><th>Estado</th><th>Creado</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (row of approvals(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>{{ row.childProfileId }}</td>
+                  <td>{{ row.guardianUserId }}</td>
+                  <td>{{ row.businessId }}</td>
+                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                  <td><span class="admin-badge">{{ approvalLabel(row.status) }}</span></td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td><a class="ghost-btn" routerLink="/admin/payments">Ver pagos</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</section>

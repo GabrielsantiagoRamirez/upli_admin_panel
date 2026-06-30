@@ -1,0 +1,86 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · VAKUPLY</p>
+    <h1>Vakuply — grupos y contribuciones</h1>
+    <p class="auto-note">Pagos grupales por chat. Liquidación al comercio cuando el grupo se completa.</p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load()">
+      <input type="number" min="1" [(ngModel)]="filters.page" name="page" placeholder="Página" />
+      <input type="number" min="1" [(ngModel)]="filters.pageSize" name="pageSize" placeholder="Tamaño" />
+      <input [(ngModel)]="filters.status" name="status" placeholder="Estado (0-4)" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando grupos...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!groups().length) {
+      <div class="admin-empty-state">Sin grupos Vakuply.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>ID</th><th>Código</th><th>Nombre</th><th>Estado</th><th>Comercio</th><th>Creador</th><th>Creado</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (row of groups(); track row.id) {
+              <tr>
+                <td>{{ row.id }}</td>
+                <td>{{ row.code ?? '-' }}</td>
+                <td>{{ row.name ?? '-' }}</td>
+                <td><span class="admin-badge">{{ groupStatusLabel(row.status) }}</span></td>
+                <td>{{ row.selectedBusinessId ?? '-' }}</td>
+                <td>{{ row.createdByUserId ?? '-' }}</td>
+                <td>{{ formatDate(row.createdAt) }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openGroup(row)">Contribuciones</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-head">
+        <h3>Grupo {{ selected()?.code ?? selected()?.id }}</h3>
+        <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+      </div>
+      @if (detailLoading()) { <p>Cargando contribuciones...</p> }
+      @else if (!contributions().length) {
+        <div class="admin-empty-state">Sin contribuciones.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Participante</th><th>Monto</th><th>Estado</th><th>PaymentIntent</th><th>Transacción</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (c of contributions(); track c.id) {
+                <tr>
+                  <td>{{ c.id }}</td>
+                  <td>{{ c.participantId }}</td>
+                  <td>{{ formatMoney(c.amount, c.currency) }}</td>
+                  <td>{{ contributionStatusLabel(c.contributionStatus) }}</td>
+                  <td>{{ c.paymentIntentId ?? '-' }}</td>
+                  <td>{{ c.paymentTransactionId ?? '-' }}</td>
+                  <td>
+                    @if (c.paymentIntentId) {
+                      <a class="ghost-btn" [routerLink]="['/admin/payments']">Pago #{{ c.paymentIntentId }}</a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>

@@ -10,7 +10,7 @@ import {
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 
-type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals';
+type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals' | 'qr' | 'nfc_kids' | 'vakupli' | 'chat_business';
 
 @Component({
   selector: 'app-financial-audit',
@@ -117,6 +117,14 @@ export class FinancialAuditComponent implements OnInit {
         return 'delivery_payment';
       case 'approvals':
         return 'payment_approval_created';
+      case 'qr':
+        return 'qr_payment';
+      case 'nfc_kids':
+        return 'kids_nfc';
+      case 'vakupli':
+        return 'vakupli_settlement';
+      case 'chat_business':
+        return 'chat_pay_business';
       default:
         return '';
     }

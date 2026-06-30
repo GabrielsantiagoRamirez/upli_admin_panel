@@ -11,8 +11,10 @@ import {
   NfcValidateResponse,
   PayWithPinRequest,
   PaymentConfig,
+  CreateRefundRequest,
   PaymentIntent,
   PaymentListFilters,
+  PaymentRefund,
   PaymentSummary,
   PaymentWebhookEvent,
   PinPaymentResponse,
@@ -70,6 +72,14 @@ export class AdminPaymentsService {
 
   reprocessWebhookEvent(eventId: string | number) {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/payments/webhook-events/${eventId}/reprocess`), {});
+  }
+
+  getPaymentRefunds(paymentIntentId: string | number) {
+    return this.#http.get<ApiResponse<PaymentRefund[]>>(buildApiUrl(`payments/${paymentIntentId}/refunds`));
+  }
+
+  createRefund(paymentIntentId: string | number, payload: CreateRefundRequest) {
+    return this.#http.post<ApiResponse<PaymentRefund>>(buildApiUrl(`payments/${paymentIntentId}/refund`), payload);
   }
 
   getExchangeRates() {

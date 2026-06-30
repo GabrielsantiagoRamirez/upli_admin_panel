@@ -6,6 +6,7 @@ import { AdminSessionService } from '../../../core/admin-api/admin-session.servi
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
 import { NotificationBadgeService } from '../../../core/admin-api/notification-badge.service';
+import { SecureShipmentBadgeService } from '../../../core/admin-api/secure-shipment-badge.service';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
 
 interface AdminMenuItem {
@@ -30,6 +31,7 @@ export class AdminLayoutComponent {
   #router = inject(Router);
   #businesses = inject(AdminBusinessesService);
   #notificationBadges = inject(NotificationBadgeService);
+  #secureShipmentBadges = inject(SecureShipmentBadgeService);
 
   sidebarOpen = false;
   currentUrl = signal(this.#router.url);
@@ -42,6 +44,9 @@ export class AdminLayoutComponent {
 
   constructor() {
     this.#notificationBadges.refresh();
+    if (this.#sessionService.isSuperAdmin()) {
+      this.#secureShipmentBadges.startPolling(60_000);
+    }
     this.refreshBusinessLabel();
     effect(() => {
       const businessId = this.currentBusinessId();
@@ -53,6 +58,7 @@ export class AdminLayoutComponent {
         this.currentUrl.set(event.urlAfterRedirects);
         this.refreshBusinessLabel();
         this.#notificationBadges.refresh();
+        this.#secureShipmentBadges.refresh();
       });
     window.addEventListener('ciervo-business-logo-updated', ((event: Event) => {
       const detail = (event as CustomEvent<{ businessId?: string; mediaId?: number | string | null }>).detail;
@@ -87,6 +93,9 @@ export class AdminLayoutComponent {
         { label: 'Favoritos', path: '/admin/favorite-stats', icon: 'F' },
         { label: 'Reservas', path: '/admin/bookings', icon: 'B' },
         { label: 'Pagos', path: '/admin/payments', icon: '$' },
+        { label: 'Kids pagos', path: '/admin/kids-payments', icon: 'K' },
+        { label: 'Vakuply', path: '/admin/vakupli', icon: 'V' },
+        { label: 'Envíos seguros', path: '/admin/secure-shipments', icon: 'E' },
         { label: 'Auditoría financiera', path: '/admin/financial-audit', icon: 'F' },
         { label: 'Recibos globales', path: '/admin/receipts', icon: 'R' },
         { label: 'Historial financiero', path: '/admin/financial-history', icon: 'H' },
@@ -178,7 +187,9 @@ export class AdminLayoutComponent {
       : 'Elige un negocio en Mis negocios para activar productos, servicios, eventos, reservas, staff y demas modulos.';
   isDisabled = (item: AdminMenuItem) => this.#sessionService.isBusinessOwner() && !!item.requiresBusiness && !this.hasOwnerBusiness();
   notificationBadge = () => this.#notificationBadges.unreadTotal();
+  secureShipmentDisputeBadge = () => this.#secureShipmentBadges.openDisputes();
   isNotificationsItem = (item: AdminMenuItem) => item.path.includes('/notifications');
+  isSecureShipmentItem = (item: AdminMenuItem) => item.path === '/admin/secure-shipments';
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;

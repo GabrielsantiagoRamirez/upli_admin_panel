@@ -34,6 +34,22 @@
 
       @if ((isSuperAdmin() && superTab() !== 'wallet' && superTab() !== 'wallet-movements' && superTab() !== 'transactions' && superTab() !== 'exchange-rates') || (!isSuperAdmin() && businessTab() !== 'summary')) {
         <div class="filters filters-grid">
+          @if (isSuperAdmin() && superTab() === 'payments') {
+            <div class="tab-row channel-row">
+              @for (opt of channelOptions; track opt.value) {
+                <button type="button" class="ghost-btn" [class.active-tab]="channelPreset() === opt.value" (click)="setChannelPreset(opt.value)">{{ opt.label }}</button>
+              }
+              <button type="button" class="ghost-btn" (click)="exportCsv()">Exportar CSV</button>
+            </div>
+          }
+          @if (isSuperAdmin() && superTab() === 'webhooks') {
+            <input type="text" [(ngModel)]="webhookFilters.externalReference" placeholder="Referencia (merchant-qr, vakupli...)" />
+            <select [(ngModel)]="webhookFilters.processed">
+              <option value="">Procesado (todos)</option>
+              <option value="true">Procesado</option>
+              <option value="false">Pendiente</option>
+            </select>
+          }
           <select [(ngModel)]="filters.status">
             <option value="">Estado (todos)</option>
             @for (opt of statusOptions; track opt.value) {
@@ -209,7 +225,7 @@
           <div class="admin-table-wrap">
             <table class="admin-table">
               <thead>
-                <tr><th>ID</th><th>Proveedor</th><th>Provider payment</th><th>Estado</th><th>Procesado</th><th>Fecha</th><th></th></tr>
+                <tr><th>ID</th><th>Canal</th><th>Proveedor</th><th>Provider payment</th><th>Referencia</th><th>Estado</th><th>Firma</th><th>Intent</th><th>Fecha</th><th></th></tr>
               </thead>
               <tbody>
                 @for (event of webhookEvents(); track webhookEventId(event)) {
@@ -217,8 +233,10 @@
                     <td>{{ webhookEventId(event) }}</td>
                     <td>{{ event.provider || '-' }}</td>
                     <td>{{ event.providerPaymentId || '-' }}</td>
-                    <td>{{ event.status || '-' }}</td>
-                    <td>{{ event.processed ? 'Sí' : 'No' }}</td>
+                    <td>{{ event.externalReference || '-' }}</td>
+                    <td>{{ webhookStatus(event) }}</td>
+                    <td>{{ event.signatureValid === false ? 'Inválida' : event.signatureValid ? 'OK' : '-' }}</td>
+                    <td>{{ event.paymentIntentId ?? '-' }}</td>
                     <td>{{ event.createdAt || '-' }}</td>
                     <td>
                       <button type="button" class="ghost-btn" (click)="reprocessWebhook(event)" [disabled]="actionLoading()">Reprocesar</button>
@@ -229,7 +247,7 @@
             </table>
           </div>
         }
-      } @else if (!items().length) {
+      } @else if (!filteredItems().length) {
         <div class="admin-empty-state">No hay pagos para mostrar.</div>
       } @else {
         <div class="admin-table-wrap">
@@ -237,21 +255,25 @@
             <thead>
               <tr>
                 <th>ID</th>
+                <th>Canal</th>
                 <th>Tipo</th>
                 <th>Monto</th>
                 <th>Estado</th>
+                <th>Referencia</th>
                 <th>Provider ID</th>
                 <th>Fecha</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
-              @for (item of items(); track intentId(item)) {
+              @for (item of filteredItems(); track intentId(item)) {
                 <tr>
                   <td>{{ intentId(item) }}</td>
+                  <td><span class="admin-badge">{{ paymentChannelLabel(item) }}</span></td>
                   <td>{{ item.type || '-' }}</td>
                   <td>{{ item.amount ?? '-' }} {{ item.currency || '' }}</td>
                   <td><span class="admin-badge" [ngClass]="paymentStatusClass(item.status)">{{ paymentStatusLabel(item.status) }}</span></td>
+                  <td>{{ item.externalReference || '-' }}</td>
                   <td>{{ item.providerPaymentId || '-' }}</td>
                   <td>{{ item.createdAt || item.paidAt || '-' }}</td>
                   <td><button type="button" class="ghost-btn" (click)="openDetail(item)">Detalle</button></td>
@@ -282,9 +304,22 @@
           <p><strong>Negocio:</strong> {{ selectedIntent()?.businessId ?? '-' }}</p>
           <p><strong>Provider payment:</strong> {{ selectedIntent()?.providerPaymentId || '-' }}</p>
           <p><strong>Referencia:</strong> {{ selectedIntent()?.externalReference || '-' }}</p>
+          <p><strong>Canal:</strong> {{ paymentChannelLabel(selectedIntent()!) }}</p>
+          @if (secureShipmentPublicId(selectedIntent()); as shipmentId) {
+            <p><strong>Envío seguro:</strong> <a [routerLink]="['/admin/secure-shipments', shipmentId]">{{ shipmentId }}</a></p>
+          }
           <p><strong>Creado:</strong> {{ selectedIntent()?.createdAt || '-' }}</p>
           <p><strong>Pagado:</strong> {{ selectedIntent()?.paidAt || '-' }}</p>
         </div>
+        @if (selectedIntent()?.receipt) {
+          <h4>Recibo</h4>
+          <div class="detail-grid">
+            <p><strong>Número:</strong> {{ selectedIntent()?.receipt?.receiptNumber ?? '-' }}</p>
+            <p><strong>Descripción:</strong> {{ selectedIntent()?.receipt?.description ?? '-' }}</p>
+            <p><strong>Menor:</strong> {{ selectedIntent()?.receipt?.recipientChildProfileId ?? '-' }}</p>
+            <p><strong>Monto recibo:</strong> {{ selectedIntent()?.receipt?.amount }} {{ selectedIntent()?.receipt?.currency }}</p>
+          </div>
+        }
         @if (isSuperAdmin()) {
           <div class="admin-actions">
             <label>
@@ -297,6 +332,33 @@
               <input type="text" [(ngModel)]="reconcileProviderPaymentId" />
             </label>
             <button type="button" (click)="reconcilePayment()" [disabled]="actionLoading()">Reconciliar</button>
+          </div>
+          <h4>Reembolsos</h4>
+          @if (refunds().length) {
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead><tr><th>ID</th><th>Monto</th><th>Estado</th><th>Motivo</th><th>Provider</th><th>Fecha</th></tr></thead>
+                <tbody>
+                  @for (ref of refunds(); track ref.id) {
+                    <tr>
+                      <td>{{ ref.id ?? '-' }}</td>
+                      <td>{{ ref.amount }} {{ ref.currency }}</td>
+                      <td>{{ ref.status ?? '-' }}</td>
+                      <td>{{ ref.reason ?? '-' }}</td>
+                      <td>{{ ref.providerRefundId ?? '-' }}</td>
+                      <td>{{ ref.createdAt ?? '-' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="admin-empty-state">Sin reembolsos registrados (o sin permiso GET).</p>
+          }
+          <div class="admin-actions">
+            <input type="number" [(ngModel)]="refundAmount" placeholder="Monto parcial (opcional)" />
+            <input type="text" [(ngModel)]="refundReason" placeholder="Motivo reembolso" />
+            <button type="button" (click)="submitRefund()" [disabled]="actionLoading()">Crear reembolso</button>
           </div>
         }
       </section>
