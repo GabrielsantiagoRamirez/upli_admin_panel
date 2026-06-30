@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
@@ -9,7 +10,7 @@ import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/pa
 @Component({
   selector: 'app-pay-for-me',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './pay-for-me.component.html',
   styleUrl: './pay-for-me.component.scss',
 })
@@ -77,5 +78,10 @@ export class PayForMeComponent implements OnInit {
 
   closeDetail(): void {
     this.selected.set(null);
+  }
+
+  chatConversationId(row: AdminPaymentRequestRow): number | null {
+    const id = row.chatConversationId ?? row['chatConversationId'];
+    return typeof id === 'number' ? id : null;
   }
 }

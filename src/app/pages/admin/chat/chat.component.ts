@@ -1,23 +1,41 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import { AdminChatService } from '../../../core/admin-api/admin-chat.service';
-import { AdminChatFilters, BookingReceipt, ChatConversation, ChatConversationDetail, ChatMessage } from '../../../core/admin-api/admin-chat.models';
+import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
+import { AdminVakupliService } from '../../../core/admin-api/admin-vakupli.service';
+import { AdminChatFilters, ChatConversation, ChatConversationDetail, ChatMessage } from '../../../core/admin-api/admin-chat.models';
+import { extractPaymentLinks, parseChatMessage, ParsedChatMessage } from '../../../core/admin-api/chat-message.util';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
 
+type SuperAdminView = 'explorer' | 'dashboard';
+
+interface ChatDashboardStats {
+  openTotal: number;
+  openBusiness: number;
+  openDelivery: number;
+  openFamily: number;
+  openDirect: number;
+  pendingPayForMe: number;
+  vakupliGroups: number;
+}
+
 @Component({
   selector: 'app-owner-chat',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './chat.component.html',
   styleUrl: './chat.component.scss',
 })
 export class OwnerChatComponent implements OnInit {
   #chatService = inject(AdminChatService);
+  #financialService = inject(AdminFinancialService);
+  #vakupliService = inject(AdminVakupliService);
   #sessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
   #apiErrorService = inject(ApiErrorService);
@@ -30,6 +48,7 @@ export class OwnerChatComponent implements OnInit {
   messages = signal<ChatMessage[]>([]);
   loadingConversations = signal(false);
   loadingMessages = signal(false);
+  loadingDashboard = signal(false);
   conversationError = signal('');
   messageError = signal('');
   page = signal(1);
@@ -39,7 +58,15 @@ export class OwnerChatComponent implements OnInit {
   businessId = '';
   draftMessage = '';
   sending = signal(false);
+  moderatingId = signal<number | null>(null);
+  superView = signal<SuperAdminView>('explorer');
+  dashboardStats = signal<ChatDashboardStats | null>(null);
   adminFilters: AdminChatFilters = { page: 1, pageSize: 50, businessId: '', userId: '', status: '', type: '' };
+  dateFrom = '';
+  dateTo = '';
+
+  parseMessage = parseChatMessage;
+  paymentLinks = extractPaymentLinks;
 
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isOwner = () => this.#sessionService.isBusinessOwner();
@@ -50,8 +77,47 @@ export class OwnerChatComponent implements OnInit {
     this.businessId = this.#route.snapshot.paramMap.get('businessId')
       ?? this.#businessContext.activeBusinessId()
       ?? this.#sessionService.getBusinessId();
-    if (this.isSuperAdmin() || this.businessId) this.loadConversations(undefined, Number(this.#route.snapshot.queryParamMap.get('conversationId')) || undefined);
-    else this.conversationError.set('Selecciona un negocio para consultar el chat.');
+    if (this.isSuperAdmin() || this.businessId) {
+      this.loadConversations(undefined, Number(this.#route.snapshot.queryParamMap.get('conversationId')) || undefined);
+    } else {
+      this.conversationError.set('Selecciona un negocio para consultar el chat.');
+    }
+  }
+
+  setSuperView(view: SuperAdminView): void {
+    this.superView.set(view);
+    if (view === 'dashboard') this.loadDashboard();
+  }
+
+  loadDashboard(): void {
+    if (!this.isSuperAdmin()) return;
+    this.loadingDashboard.set(true);
+    forkJoin({
+      open: this.#chatService.getAdminConversations({ status: 'Open', page: 1, pageSize: 1 }),
+      business: this.#chatService.getAdminConversations({ status: 'Open', type: 'Business', page: 1, pageSize: 1 }),
+      delivery: this.#chatService.getAdminConversations({ status: 'Open', type: 'Delivery', page: 1, pageSize: 1 }),
+      family: this.#chatService.getAdminConversations({ status: 'Open', type: 'Family', page: 1, pageSize: 1 }),
+      direct: this.#chatService.getAdminConversations({ status: 'Open', type: 'Direct', page: 1, pageSize: 1 }),
+      payForMe: this.#financialService.getAdminPaymentRequests({ status: 'Pending', page: 1, pageSize: 1 }),
+      vakupli: this.#vakupliService.getGroups({ page: 1, pageSize: 1 }),
+    }).subscribe({
+      next: bundle => {
+        this.loadingDashboard.set(false);
+        this.dashboardStats.set({
+          openTotal: this.extractTotal(bundle.open),
+          openBusiness: this.extractTotal(bundle.business),
+          openDelivery: this.extractTotal(bundle.delivery),
+          openFamily: this.extractTotal(bundle.family),
+          openDirect: this.extractTotal(bundle.direct),
+          pendingPayForMe: this.extractTotal(bundle.payForMe),
+          vakupliGroups: this.extractVakupliTotal(bundle.vakupli),
+        });
+      },
+      error: () => {
+        this.loadingDashboard.set(false);
+        this.dashboardStats.set(null);
+      },
+    });
   }
 
   loadConversations(page = this.page(), selectConversationId?: number): void {
@@ -72,10 +138,11 @@ export class OwnerChatComponent implements OnInit {
           return;
         }
         const result = response.value;
-        this.conversations.set(result?.items ?? []);
+        const items = this.filterByDate(result?.items ?? []);
+        this.conversations.set(items);
         this.page.set(result?.page ?? page);
         this.totalPages.set(result?.totalPages ?? 1);
-        const requested = selectConversationId ? this.conversations().find(item => item.id === selectConversationId) : undefined;
+        const requested = selectConversationId ? items.find(item => item.id === selectConversationId) : undefined;
         if (requested) this.selectConversation(requested);
       },
       error: error => {
@@ -154,6 +221,27 @@ export class OwnerChatComponent implements OnInit {
     });
   }
 
+  moderateMessage(message: ChatMessage): void {
+    if (!this.isSuperAdmin()) return;
+    const note = window.prompt('Motivo de moderación (opcional):') ?? '';
+    this.moderatingId.set(message.id);
+    this.#chatService.moderateMessage(message.id, note).subscribe({
+      next: response => {
+        this.moderatingId.set(null);
+        if (response.status === false) {
+          this.#alertService.displayError(response.msg ?? 'No se pudo moderar el mensaje.');
+          return;
+        }
+        this.messages.update(items => items.filter(item => item.id !== message.id));
+        this.#alertService.displaySuccess('Mensaje moderado.');
+      },
+      error: error => {
+        this.moderatingId.set(null);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(error));
+      },
+    });
+  }
+
   sendMessage(): void {
     const conversation = this.selectedConversation();
     const body = this.draftMessage.trim();
@@ -179,50 +267,50 @@ export class OwnerChatComponent implements OnInit {
     });
   }
 
-  bookingReceipt(message: ChatMessage): BookingReceipt | null {
-    if (message.messageType !== 'System' || !message.metadataJson) return null;
-    try {
-      const metadata = JSON.parse(message.metadataJson) as { type?: string; booking?: BookingReceipt };
-      return metadata.type === 'booking_receipt' && metadata.booking ? metadata.booking : null;
-    } catch { return null; }
-  }
-
   statusLabel(status?: string | null): string {
     const labels: Record<string, string> = {
-      Open: 'Abierta',
-      Closed: 'Cerrada',
-      Archived: 'Archivada',
-      Pending: 'Pendiente',
-      Confirmed: 'Confirmada',
-      Rejected: 'Rechazada',
-      Cancelled: 'Cancelada',
-      Attended: 'Asistida',
-      NoShow: 'No asistio',
+      Open: 'Abierta', Closed: 'Cerrada', Archived: 'Archivada',
+      Pending: 'Pendiente', Confirmed: 'Confirmada', Rejected: 'Rechazada',
+      Cancelled: 'Cancelada', Attended: 'Asistida', NoShow: 'No asistio',
     };
     return labels[String(status ?? '')] ?? String(status ?? '-');
   }
 
   typeLabel(type?: string | null): string {
     const labels: Record<string, string> = {
-      Business: 'Negocio',
-      Delivery: 'Domicilios',
-      Family: 'Familia',
-      Support: 'Soporte',
+      Business: 'Negocio', Delivery: 'Domicilios', Family: 'Familia', Support: 'Soporte', Direct: 'Directo P2P',
     };
     return labels[String(type ?? '')] ?? String(type ?? '-');
   }
 
   roleLabel(role?: string | number | null): string {
     const labels: Record<string, string> = {
-      Staff: 'Personal',
-      Business: 'Negocio',
-      Client: 'Cliente',
-      Delivery: 'Domiciliario',
-      Admin: 'Administrador',
-      SuperAdmin: 'Superadministrador',
-      System: 'Sistema',
+      Staff: 'Personal', Business: 'Negocio', Client: 'Cliente', Delivery: 'Domiciliario',
+      Admin: 'Administrador', SuperAdmin: 'Superadministrador', System: 'Sistema',
     };
     return labels[String(role ?? '')] ?? String(role ?? '-');
+  }
+
+  shareKindLabel(kind?: string | null): string {
+    const labels: Record<string, string> = {
+      event: 'Evento', business: 'Negocio', contact: 'Contacto', payment: 'Pago', post: 'Publicación',
+    };
+    return labels[String(kind ?? '').toLowerCase()] ?? String(kind ?? '-');
+  }
+
+  metadataPreview(parsed: ParsedChatMessage): string {
+    if (parsed.kind === 'share' && parsed.share) {
+      const parts = [this.shareKindLabel(parsed.share.shareKind)];
+      if (parsed.share.title) parts.push(parsed.share.title);
+      return parts.join(' · ');
+    }
+    if (parsed.kind === 'payment' && parsed.payment) {
+      return [parsed.payment.amount, parsed.payment.currency].filter(Boolean).join(' ');
+    }
+    if (parsed.kind === 'gift' && parsed.gift) {
+      return [parsed.gift.giftType, parsed.gift.amount, parsed.gift.currency].filter(Boolean).join(' · ');
+    }
+    return '';
   }
 
   private loadAdminDetail(conversationId: number): void {
@@ -239,5 +327,41 @@ export class OwnerChatComponent implements OnInit {
     this.conversations.update(items => items.map(item => item.id === id ? { ...item, ...patch } : item));
     const selected = this.selectedConversation();
     if (selected?.id === id) this.selectedConversation.set({ ...selected, ...patch });
+  }
+
+  private filterByDate(items: ChatConversation[]): ChatConversation[] {
+    if (!this.dateFrom && !this.dateTo) return items;
+    const from = this.dateFrom ? new Date(this.dateFrom).getTime() : null;
+    const to = this.dateTo ? new Date(`${this.dateTo}T23:59:59`).getTime() : null;
+    return items.filter(item => {
+      const stamp = new Date(item.lastMessageAt ?? item.createdAt).getTime();
+      if (from != null && stamp < from) return false;
+      if (to != null && stamp > to) return false;
+      return true;
+    });
+  }
+
+  private extractTotal(response: { value?: unknown; data?: unknown }): number {
+    const data = response.value ?? response.data;
+    if (data && typeof data === 'object' && !Array.isArray(data) && 'total' in data) {
+      return Number((data as { total?: number }).total ?? 0);
+    }
+    if (Array.isArray(data)) return data.length;
+    return 0;
+  }
+
+  private extractVakupliTotal(response: { value?: unknown; total?: number }): number {
+    if (response.total != null && Number.isFinite(Number(response.total))) {
+      return Number(response.total);
+    }
+    const data = response.value;
+    if (data && typeof data === 'object' && !Array.isArray(data) && 'total' in data) {
+      return Number((data as { total?: number }).total ?? 0);
+    }
+    if (Array.isArray(data)) return data.length;
+    if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)) {
+      return Number((data as { total?: number }).total ?? (data as { items: unknown[] }).items.length);
+    }
+    return 0;
   }
 }

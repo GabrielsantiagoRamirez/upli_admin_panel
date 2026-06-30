@@ -3,6 +3,12 @@
     <p class="module-kicker">SUPERADMIN · VAKUPLY</p>
     <h1>Vakuply — grupos y contribuciones</h1>
     <p class="auto-note">Pagos grupales por chat. Liquidación al comercio cuando el grupo se completa.</p>
+    <aside class="playbook-note">
+      <strong>Playbook soporte — «Mis planes»:</strong> el usuario ve sus grupos en la app vía
+      <code>GET /api/vakupli/groups</code>. En admin, localiza el grupo con <em>ID creador</em> o <em>código</em>
+      (filtros locales sobre la página actual). Correlaciona pagos en
+      <a routerLink="/admin/financial-audit">auditoría financiera</a> (preset «Vakuply paid»).
+    </aside>
   </header>
 
   <section class="admin-card">
@@ -10,8 +16,13 @@
       <input type="number" min="1" [(ngModel)]="filters.page" name="page" placeholder="Página" />
       <input type="number" min="1" [(ngModel)]="filters.pageSize" name="pageSize" placeholder="Tamaño" />
       <input [(ngModel)]="filters.status" name="status" placeholder="Estado (0-4)" />
+      <input [(ngModel)]="localFilters.createdByUserId" name="createdByUserId" placeholder="ID creador (local)" />
+      <input [(ngModel)]="localFilters.code" name="code" placeholder="Código (local)" />
       <button type="submit">Filtrar</button>
     </form>
+    @if (localFilters.createdByUserId || localFilters.code) {
+      <p class="filter-hint">Los filtros creador/código aplican sobre los resultados de la página {{ filters.page }}.</p>
+    }
   </section>
 
   <section class="admin-card">
@@ -20,12 +31,15 @@
     } @else if (error()) {
       <div class="admin-empty-state">{{ error() }}</div>
     } @else if (!groups().length) {
-      <div class="admin-empty-state">Sin grupos Vakuply.</div>
+      <div class="admin-empty-state">Sin grupos Vakuply para los filtros.</div>
     } @else {
+      <div class="list-meta">
+        <span>{{ total() }} grupos en total · mostrando {{ groups().length }} en esta página</span>
+      </div>
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>ID</th><th>Código</th><th>Nombre</th><th>Estado</th><th>Comercio</th><th>Creador</th><th>Creado</th><th></th></tr>
+            <tr><th>ID</th><th>Código</th><th>Nombre</th><th>Estado</th><th>Comercio</th><th>Creador</th><th>Pagadas</th><th>Creado</th><th></th></tr>
           </thead>
           <tbody>
             @for (row of groups(); track row.id) {
@@ -36,12 +50,18 @@
                 <td><span class="admin-badge">{{ groupStatusLabel(row.status) }}</span></td>
                 <td>{{ row.selectedBusinessId ?? '-' }}</td>
                 <td>{{ row.createdByUserId ?? '-' }}</td>
+                <td>{{ row.paidContributions ?? '-' }} / {{ row.totalContributions ?? '-' }}</td>
                 <td>{{ formatDate(row.createdAt) }}</td>
                 <td><button type="button" class="ghost-btn" (click)="openGroup(row)">Contribuciones</button></td>
               </tr>
             }
           </tbody>
         </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="prevPage()">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="nextPage()">Siguiente</button>
       </div>
     }
   </section>
@@ -63,16 +83,23 @@
             </thead>
             <tbody>
               @for (c of contributions(); track c.id) {
-                <tr>
+                <tr [class.row-paid]="isContributionPaid(c)">
                   <td>{{ c.id }}</td>
                   <td>{{ c.participantId }}</td>
                   <td>{{ formatMoney(c.amount, c.currency) }}</td>
-                  <td>{{ contributionStatusLabel(c.contributionStatus) }}</td>
+                  <td>
+                    <span class="admin-badge" [class.badge-paid]="isContributionPaid(c)">
+                      {{ contributionStatusLabel(c.contributionStatus) }}
+                    </span>
+                  </td>
                   <td>{{ c.paymentIntentId ?? '-' }}</td>
                   <td>{{ c.paymentTransactionId ?? '-' }}</td>
                   <td>
                     @if (c.paymentIntentId) {
                       <a class="ghost-btn" [routerLink]="['/admin/payments']">Pago #{{ c.paymentIntentId }}</a>
+                    }
+                    @if (isContributionPaid(c)) {
+                      · <a class="ghost-btn" routerLink="/admin/financial-audit">Audit</a>
                     }
                   </td>
                 </tr>

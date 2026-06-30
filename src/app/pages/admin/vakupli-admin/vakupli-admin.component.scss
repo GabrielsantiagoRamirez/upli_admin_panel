@@ -1,1 +1,34 @@
 @import '../shared/admin-audit-page.scss';
+
+.playbook-note {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: rgba(255, 193, 7, 0.08);
+  border: 1px solid rgba(255, 193, 7, 0.25);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.filter-hint,
+.list-meta {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.row-paid {
+  background: rgba(76, 175, 80, 0.06);
+}
+
+.badge-paid {
+  background: rgba(76, 175, 80, 0.15);
+  color: #2e7d32;
+}

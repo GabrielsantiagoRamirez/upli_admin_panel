@@ -29,7 +29,7 @@
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>ID</th><th>Solicitante</th><th>Pagador</th><th>Monto</th><th>Estado</th><th>Recibo</th><th>Referencia</th><th>Fecha</th><th></th></tr>
+            <tr><th>ID</th><th>Solicitante</th><th>Pagador</th><th>Monto</th><th>Estado</th><th>Recibo</th><th>Chat</th><th>Fecha</th><th></th></tr>
           </thead>
           <tbody>
             @for (row of items(); track row.id) {
@@ -39,8 +39,16 @@
                 <td>{{ row.payerUserId ?? '-' }}</td>
                 <td>{{ row.amount }} {{ row.currency }}</td>
                 <td><span class="admin-badge">{{ row.statusName ?? row.status }}</span></td>
-                <td>{{ row.paymentReceiptId ?? '-' }}</td>
-                <td>{{ row.idempotencyKey ?? '-' }}</td>
+                <td>
+                  @if (row.paymentReceiptId) {
+                    <a routerLink="/admin/receipts">{{ row.paymentReceiptId }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (chatConversationId(row); as chatId) {
+                    <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: chatId }">#{{ chatId }}</a>
+                  } @else { - }
+                </td>
                 <td>{{ row.createdAt ?? '-' }}</td>
                 <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
               </tr>
@@ -63,7 +71,19 @@
         <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
       </div>
       @if (detailLoading()) { <div class="admin-loader"></div> }
-      <pre>{{ selected() | json }}</pre>
+      <div class="detail-grid">
+        <p><strong>Estado:</strong> {{ selected()?.statusName ?? selected()?.status }}</p>
+        <p><strong>Monto:</strong> {{ selected()?.amount }} {{ selected()?.currency }}</p>
+        @if (selected()?.paymentIntentId) {
+          <p><strong>Payment Intent:</strong> <a routerLink="/admin/payments">{{ selected()?.paymentIntentId }}</a></p>
+        }
+        @if (selected()?.paymentReceiptId) {
+          <p><strong>Recibo:</strong> <a routerLink="/admin/receipts">{{ selected()?.paymentReceiptId }}</a></p>
+        }
+        @if (chatConversationId(selected()!); as chatId) {
+          <p><strong>Chat:</strong> <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: chatId }">Conversación #{{ chatId }}</a></p>
+        }
+      </div>
     </section>
   }
 </section>

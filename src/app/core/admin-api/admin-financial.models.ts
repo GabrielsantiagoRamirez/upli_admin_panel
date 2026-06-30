@@ -188,6 +188,7 @@ export interface AdminPaymentRequestRow {
   statusName?: string;
   paymentIntentId?: number | null;
   paymentReceiptId?: number | null;
+  chatConversationId?: number | null;
   idempotencyKey?: string;
   expiresAt?: string | null;
   paidAt?: string | null;
@@ -257,7 +258,10 @@ export const FINANCIAL_EVENT_TYPES = [
   { value: 'kids_pay_for_me', label: 'Kids pay-for-me' },
   { value: 'vakupli_settlement', label: 'Liquidación Vakuply' },
   { value: 'vakupli_contribution_paid', label: 'Contribución Vakuply' },
+  { value: 'payment_request_pay_for_me', label: 'Pay-for-me (audit)' },
   { value: 'chat_pay_business', label: 'Chat pago comercio' },
+  { value: 'chat_pay_p2p', label: 'Chat P2P' },
+  { value: 'wallet_recharge_by_ciervo_id', label: 'Recarga ID Ciervo' },
 ];
 
 export const PAYMENT_REQUEST_STATUSES = [

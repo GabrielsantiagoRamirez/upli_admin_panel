@@ -1,6 +1,6 @@
-export type ChatConversationType = 'Business' | 'Delivery' | 'Family' | 'Support';
+export type ChatConversationType = 'Business' | 'Delivery' | 'Family' | 'Support' | 'Direct';
 export type ChatConversationStatus = 'Open' | 'Closed' | 'Archived';
-export type ChatMessageType = 'Text' | 'Image' | 'File' | 'System';
+export type ChatMessageType = 'Text' | 'Image' | 'File' | 'System' | 'Location' | 'Share' | 'Payment' | 'Gift';
 
 export interface ChatConversation {
   id: number;
@@ -9,6 +9,7 @@ export interface ChatConversation {
   reservationId: number | null;
   orderId: number | null;
   clientUserId: number | null;
+  peerUserId?: number | null;
   title: string | null;
   status: ChatConversationStatus;
   lastMessageAt: string | null;
@@ -28,6 +29,10 @@ export interface ChatMessage {
   body: string | null;
   attachmentUrl: string | null;
   metadataJson: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+  address?: string | null;
+  mapsUrl?: string | null;
   createdAt: string;
   isOwnMessage: boolean;
 }

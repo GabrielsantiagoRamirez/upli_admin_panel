@@ -2,7 +2,7 @@
   <header class="admin-card">
     <p class="module-kicker">FINANZAS</p>
     <h1>Auditoría financiera</h1>
-    <p>Trazabilidad de pagos, wallet, delivery, regalos, aprobaciones y comisiones.</p>
+    <p>Trazabilidad de pagos chat: P2P, comercio, pay-for-me, recarga ID Ciervo y Vakuply. Correlacionar con <a routerLink="/admin/payment-requests">payment-requests</a>.</p>
   </header>
 
   <section class="admin-card">
@@ -15,8 +15,12 @@
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'approvals'" (click)="setPreset('approvals')">Aprobaciones</button>
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'qr'" (click)="setPreset('qr')">QR</button>
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'nfc_kids'" (click)="setPreset('nfc_kids')">NFC/Kids</button>
-      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli'" (click)="setPreset('vakupli')">Vakuply</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli'" (click)="setPreset('vakupli')">Vakuply settlement</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli_paid'" (click)="setPreset('vakupli_paid')">Vakuply paid</button>
       <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_business'" (click)="setPreset('chat_business')">Chat comercio</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_p2p'" (click)="setPreset('chat_p2p')">Chat P2P</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_pay_for_me_audit'" (click)="setPreset('chat_pay_for_me_audit')">Pay-for-me audit</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'recharge_ciervo'" (click)="setPreset('recharge_ciervo')">Recarga ID</button>
     </div>
 
     <div class="filters-grid">
@@ -56,6 +60,7 @@
               <th>Moneda</th>
               <th>PaymentIntent</th>
               <th>Recibo</th>
+              <th>Chat</th>
               <th>Ref.</th>
               <th></th>
             </tr>
@@ -70,8 +75,21 @@
                 <td>{{ field(log, 'businessId') }}</td>
                 <td>{{ field(log, 'amount', 'grossAmount') }}</td>
                 <td>{{ log.currency || '-' }}</td>
-                <td>{{ field(log, 'paymentIntentId') }}</td>
-                <td>{{ field(log, 'paymentReceiptId') }}</td>
+                <td>
+                  @if (paymentIntentLink(log); as pid) {
+                    <a [routerLink]="['/admin/payments']">{{ pid }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (paymentReceiptLink(log); as rid) {
+                    <a routerLink="/admin/receipts">{{ rid }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (chatConversationId(log); as cid) {
+                    <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: cid }">#{{ cid }}</a>
+                  } @else { - }
+                </td>
                 <td>{{ field(log, 'reference', 'idempotencyKey') }}</td>
                 <td><button type="button" class="ghost-btn" (click)="openDetail(log)">Detalle</button></td>
               </tr>
@@ -104,11 +122,28 @@
         <p><strong>Propina:</strong> {{ field(selected()!, 'tipAmount') }}</p>
         <p><strong>Neto:</strong> {{ field(selected()!, 'netAmount') }}</p>
         <p><strong>Estado:</strong> {{ field(selected()!, 'status') }}</p>
-        <p><strong>PaymentIntent:</strong> {{ field(selected()!, 'paymentIntentId') }}</p>
-        <p><strong>Recibo:</strong> {{ field(selected()!, 'paymentReceiptId') }}</p>
+        <p><strong>PaymentIntent:</strong>
+          @if (paymentIntentLink(selected()!); as pid) {
+            <a [routerLink]="['/admin/payments']">{{ pid }}</a>
+          } @else { {{ field(selected()!, 'paymentIntentId') }} }
+        </p>
+        <p><strong>Recibo:</strong>
+          @if (paymentReceiptLink(selected()!); as rid) {
+            <a routerLink="/admin/receipts">{{ rid }}</a>
+          } @else { {{ field(selected()!, 'paymentReceiptId') }} }
+        </p>
+        <p><strong>Conversación:</strong>
+          @if (chatConversationId(selected()!); as cid) {
+            <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: cid }">#{{ cid }}</a>
+          } @else { {{ field(selected()!, 'conversationId') }} }
+        </p>
+        <p><strong>PaymentRequest:</strong>
+          {{ field(selected()!, 'paymentRequestId') }}
+          @if (field(selected()!, 'paymentRequestId') !== '-') {
+            · <a routerLink="/admin/pay-for-me">Ver pay-for-me</a>
+          }
+        </p>
         <p><strong>DeliveryOrder:</strong> {{ field(selected()!, 'deliveryOrderId') }}</p>
-        <p><strong>Conversación:</strong> {{ field(selected()!, 'conversationId') }}</p>
-        <p><strong>PaymentRequest:</strong> {{ field(selected()!, 'paymentRequestId') }}</p>
         <p><strong>WalletTx:</strong> {{ field(selected()!, 'walletTransactionId') }}</p>
       </div>
       <h4>Metadata</h4>

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
 import { AdminPaymentApprovalRow, PAYMENT_REQUEST_STATUSES } from '../../../core/admin-api/admin-financial.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
@@ -9,7 +10,7 @@ import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/pa
 @Component({
   selector: 'app-payment-approvals',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './payment-approvals.component.html',
   styleUrl: './payment-approvals.component.scss',
 })

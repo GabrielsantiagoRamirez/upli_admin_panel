@@ -1,21 +1,23 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AdminFinancialService } from '../../../core/admin-api/admin-financial.service';
 import {
   FINANCIAL_EVENT_TYPES,
   FinancialAuditFilters,
   FinancialAuditLog,
 } from '../../../core/admin-api/admin-financial.models';
+import { extractChatConversationId, extractPaymentIntentId, extractPaymentReceiptId } from '../../../core/admin-api/chat-audit.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 
-type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals' | 'qr' | 'nfc_kids' | 'vakupli' | 'chat_business';
+type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals' | 'qr' | 'nfc_kids' | 'vakupli' | 'vakupli_paid' | 'chat_business' | 'chat_p2p' | 'recharge_ciervo' | 'chat_pay_for_me_audit';
 
 @Component({
   selector: 'app-financial-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './financial-audit.component.html',
   styleUrl: './financial-audit.component.scss',
 })
@@ -30,6 +32,9 @@ export class FinancialAuditComponent implements OnInit {
   totalPages = signal(1);
   preset = signal<AuditPreset>('all');
   eventTypes = FINANCIAL_EVENT_TYPES;
+  chatConversationId = extractChatConversationId;
+  paymentIntentLink = extractPaymentIntentId;
+  paymentReceiptLink = extractPaymentReceiptId;
 
   filters: FinancialAuditFilters = {
     page: 1,
@@ -123,8 +128,16 @@ export class FinancialAuditComponent implements OnInit {
         return 'kids_nfc';
       case 'vakupli':
         return 'vakupli_settlement';
+      case 'vakupli_paid':
+        return 'vakupli_contribution_paid';
       case 'chat_business':
         return 'chat_pay_business';
+      case 'chat_p2p':
+        return 'chat_pay_p2p';
+      case 'recharge_ciervo':
+        return 'wallet_recharge_by_ciervo_id';
+      case 'chat_pay_for_me_audit':
+        return 'payment_request_pay_for_me';
       default:
         return '';
     }
