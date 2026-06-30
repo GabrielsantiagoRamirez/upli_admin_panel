@@ -1,0 +1,112 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · AUDITORÍA</p>
+    <h1>Auditoría de contenido</h1>
+    <p class="auto-note">
+      El contenido pagado se publica automáticamente cuando el pago es confirmado.
+      El SuperAdmin puede auditar o suspender este contenido si incumple las reglas.
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <select [(ngModel)]="filters.contentType" name="contentType">
+        <option value="">Tipo de contenido</option>
+        @for (opt of contentTypes; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <select [(ngModel)]="filters.resourceStatus" name="resourceStatus">
+        <option value="">Estado recurso</option>
+        @for (opt of resourceStatuses; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <select [(ngModel)]="filters.paymentStatus" name="paymentStatus">
+        <option value="">Estado de pago</option>
+        @for (opt of paymentStatuses; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <select [(ngModel)]="filters.isAutoPublished" name="isAutoPublished">
+        <option value="">Auto-publicado</option>
+        <option value="true">Sí</option>
+        <option value="false">No</option>
+      </select>
+      <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
+      <input [(ngModel)]="filters.country" name="country" placeholder="País" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando contenido...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin registros para los filtros seleccionados.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Tipo</th><th>ID</th><th>Título</th><th>Comercio</th><th>Dueño</th>
+              <th>Estado comercio</th><th>Estado recurso</th><th>Pago</th><th>Publicación</th>
+              <th>Creado</th><th>Auto-pub.</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.resourceId) {
+              <tr>
+                <td>{{ itemType(row) }}</td>
+                <td>{{ row.resourceId }}</td>
+                <td>{{ itemTitle(row) }}</td>
+                <td>
+                  @if (row.businessId) {
+                    <a [routerLink]="['/admin/businesses']">{{ row.businessName ?? row.businessId }}</a>
+                  } @else { {{ row.businessName ?? '-' }} }
+                </td>
+                <td>{{ row.ownerName ?? row.ownerId ?? '-' }}</td>
+                <td>{{ row.businessStatus ?? '-' }}</td>
+                <td><span class="admin-badge" [ngClass]="resourceClass(row.resourceStatus)">{{ resourceLabel(row.resourceStatus) }}</span></td>
+                <td><span class="admin-badge" [ngClass]="paymentClass(row.paymentStatus)">{{ paymentLabel(row.paymentStatus) }}</span></td>
+                <td><span class="admin-badge" [ngClass]="publicationClass(row)">{{ publicationLabel(row) }}</span></td>
+                <td>{{ formatDate(row.createdAt) }}</td>
+                <td>{{ formatDate(row.autoPublishedAt ?? row.publishedAt) }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-head">
+        <h3>Detalle {{ itemType(selected()!) }} #{{ selected()?.resourceId }}</h3>
+        <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+      </div>
+      <div class="detail-grid">
+        <span><strong>Comercio:</strong> {{ selected()?.businessName ?? selected()?.businessId }}</span>
+        <span><strong>Dueño:</strong> {{ selected()?.ownerName ?? selected()?.ownerId ?? '-' }}</span>
+        <span><strong>Suspendido manual:</strong> {{ selected()?.isManuallySuspended ? 'Sí' : 'No' }}</span>
+        <span><strong>Rechazado manual:</strong> {{ selected()?.isManuallyRejected ? 'Sí' : 'No' }}</span>
+        <span><strong>Motivo suspensión:</strong> {{ selected()?.suspensionReason ?? '-' }}</span>
+        <span><strong>Motivo rechazo:</strong> {{ selected()?.rejectionReason ?? '-' }}</span>
+        <span><strong>Admin:</strong> {{ selected()?.moderatedByAdminName ?? selected()?.moderatedByAdminId ?? '-' }}</span>
+      </div>
+      <pre class="metadata-block">{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

@@ -1,0 +1,83 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · MODERACIÓN</p>
+    <h1>Productos</h1>
+    <p class="auto-note">
+      Este producto es gratuito de publicar. Ciervo cobra 1% por venta realizada.
+      Visible automáticamente si el comercio está verificado y activo. El SuperAdmin solo audita o modera.
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <input [(ngModel)]="filters.status" name="status" placeholder="Estado" />
+      <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando productos...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin productos para mostrar.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Nombre</th><th>Comercio</th><th>Estado</th><th>Visible</th><th>Disponible</th><th>Creado</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.id) {
+              <tr>
+                <td>{{ row.id }}</td>
+                <td>{{ row.name ?? row.title }}</td>
+                <td>
+                  @if (row.businessId) {
+                    <a [routerLink]="['/admin/businesses']">{{ row.businessName ?? row.businessId }}</a>
+                  } @else { {{ row.businessName ?? '-' }} }
+                </td>
+                <td><span class="admin-badge" [ngClass]="resourceClass(row.status)">{{ resourceLabel(row.status) }}</span></td>
+                <td>{{ row.isVisibleToClient ? 'Sí' : 'No' }}</td>
+                <td>{{ row.isAvailable ? 'Sí' : 'No' }}</td>
+                <td>{{ formatDate(row.createdAt) }}</td>
+                <td>
+                  <div class="admin-actions">
+                    <button type="button" class="small" (click)="openDetail(row)">Detalle</button>
+                    <button type="button" class="small danger-btn" (click)="suspend(row)">Suspender</button>
+                    <button type="button" class="small" (click)="reactivate(row)">Reactivar</button>
+                    <button type="button" class="small ghost-btn" (click)="hide(row)">Ocultar</button>
+                    @if (row.businessId) {
+                      <a class="small ghost-btn" [routerLink]="['/admin/product-commissions']" [queryParams]="{ businessId: row.businessId, productId: row.id }">Ventas</a>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-head">
+        <h3>Producto #{{ selected()?.id }}</h3>
+        <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+      </div>
+      <pre class="metadata-block">{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

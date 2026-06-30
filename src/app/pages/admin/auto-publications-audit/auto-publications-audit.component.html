@@ -1,0 +1,81 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · TRAZABILIDAD</p>
+    <h1>Auditoría de auto-publicaciones</h1>
+    <p class="auto-note">Registros publicados automáticamente tras confirmación de pago (webhook Mercado Pago).</p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <select [(ngModel)]="filters.resourceType" name="resourceType">
+        <option value="">Tipo recurso</option>
+        @for (opt of contentTypes; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <select [(ngModel)]="filters.paymentStatus" name="paymentStatus">
+        <option value="">Estado pago</option>
+        @for (opt of paymentStatuses; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin auto-publicaciones registradas.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Tipo</th><th>Recurso</th><th>Comercio</th><th>PaymentIntent</th>
+              <th>Pago</th><th>Monto</th><th>Publicado</th><th>Pagado</th><th>Webhook</th><th>Resultado</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.paymentIntentId) {
+              <tr>
+                <td>{{ row.resourceType ?? '-' }}</td>
+                <td>{{ row.resourceId ?? '-' }}</td>
+                <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
+                <td>{{ row.paymentIntentId ?? '-' }}</td>
+                <td><span class="admin-badge" [ngClass]="paymentClass(row.paymentStatus)">{{ paymentLabel(row.paymentStatus) }}</span></td>
+                <td>{{ formatMoney(row.amount, row.currency ?? 'COP') }}</td>
+                <td>{{ formatDate(row.publishedAt) }}</td>
+                <td>{{ formatDate(row.paidAt) }}</td>
+                <td>{{ row.webhookReference ?? '-' }}</td>
+                <td>{{ resultMessage(row) }}</td>
+                <td><button type="button" class="ghost-btn" (click)="selected.set(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-head">
+        <h3>Detalle auto-publicación</h3>
+        <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+      </div>
+      <pre class="metadata-block">{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

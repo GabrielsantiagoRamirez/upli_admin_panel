@@ -100,10 +100,19 @@ export class AdsAuditComponent implements OnInit {
     });
   }
 
-  forceResume(campaign: AdCampaign): void {
-    if (!campaign.id || !confirm('Reactivar campana forzadamente?')) return;
-    this.#api.forceResumeCampaign(campaign.id).subscribe({
-      next: () => this.afterAction('Campana reactivada.'),
+  reactivate(campaign: AdCampaign): void {
+    if (!campaign.id || !confirm('¿Reactivar campaña suspendida?')) return;
+    this.#api.reactivateCampaign(campaign.id).subscribe({
+      next: () => this.afterAction('Campaña reactivada.'),
+      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+    });
+  }
+
+  reject(campaign: AdCampaign): void {
+    const reason = prompt('Motivo de rechazo (moderación):');
+    if (!campaign.id || !reason?.trim()) return;
+    this.#api.rejectCampaign(campaign.id, reason.trim()).subscribe({
+      next: () => this.afterAction('Campaña rechazada.'),
       error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
     });
   }
@@ -131,6 +140,11 @@ export class AdsAuditComponent implements OnInit {
 
   campaignStatus(campaign: AdCampaign): string {
     return String(campaign.status ?? campaign.statusName ?? '-');
+  }
+
+  campaignAutoPublished(campaign: AdCampaign): boolean {
+    const status = String(campaign.status ?? '').toUpperCase();
+    return !!campaign.publishedAt || ['ACTIVE', 'PAID', 'SCHEDULED'].includes(status);
   }
 
   private afterAction(message: string): void {

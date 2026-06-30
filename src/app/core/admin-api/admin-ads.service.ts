@@ -55,6 +55,14 @@ export class AdminAdsService {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/suspend`), { reason });
   }
 
+  reactivateCampaign(campaignId: number | string) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/reactivate`), {});
+  }
+
+  rejectCampaign(campaignId: number | string, reason: string) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/ads/campaigns/${campaignId}/reject`), { reason });
+  }
+
   createCampaign(businessId: number | string, payload: CreateCampaignRequest) {
     return this.#http.post<ApiResponse<AdCampaign>>(
       buildApiUrl(`businesses/${businessId}/ads/campaigns`),

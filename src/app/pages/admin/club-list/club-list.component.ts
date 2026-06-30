@@ -22,6 +22,7 @@ import { MediaUploaderComponent } from '../../../shared/media-uploader/media-upl
 import { MediaItem } from '../../../core/admin-api/media.models';
 import { AdminMembershipsService } from '../../../core/admin-api/admin-memberships.service';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
+import { BusinessFinancialPanelComponent } from '../business-financial-panel/business-financial-panel.component';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -68,7 +69,7 @@ interface GeocodeResult {
 
 @Component({
   selector: 'app-club-list',
-  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent, LocationSelectorComponent],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent, LocationSelectorComponent, BusinessFinancialPanelComponent],
   templateUrl: './club-list.component.html',
   styleUrl: './club-list.component.scss'
 })

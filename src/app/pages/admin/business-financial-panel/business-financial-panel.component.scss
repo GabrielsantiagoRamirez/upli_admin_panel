@@ -1,0 +1,16 @@
+@import '../shared/admin-audit-page.scss';
+
+.financial-panel {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+
+.financial-panel h5 {
+  margin: 1rem 0 0.5rem;
+}
+
+.financial-panel ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}

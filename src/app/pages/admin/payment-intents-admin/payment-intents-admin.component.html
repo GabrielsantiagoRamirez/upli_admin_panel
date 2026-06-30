@@ -1,0 +1,132 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · PAGOS</p>
+    <h1>Payment Intents</h1>
+    <p class="auto-note">Cotizaciones y pagos de contenido comercial (ads, promociones, bonos, destacados).</p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <select [(ngModel)]="filters.resourceType" name="resourceType">
+        <option value="">Tipo recurso</option>
+        @for (opt of contentTypes; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">Estado</option>
+        @for (opt of paymentStatuses; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <input [(ngModel)]="filters.resourceId" name="resourceId" placeholder="Recurso ID" />
+      <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando payment intents...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin payment intents para los filtros seleccionados.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>ID</th><th>Tipo</th><th>Recurso</th><th>Comercio</th><th>Total</th>
+              <th>Estado</th><th>Recurso asoc.</th><th>Creado</th><th>Confirmado</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track intentId(row)) {
+              <tr>
+                <td>{{ intentId(row) }}</td>
+                <td>{{ row.resourceType ?? '-' }}</td>
+                <td>{{ row.resourceId ?? '-' }}</td>
+                <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
+                <td>{{ formatMoney(row.total ?? row.subtotal, row.currency ?? 'COP') }}</td>
+                <td><span class="admin-badge" [ngClass]="paymentClass(row.status)">{{ paymentLabel(row.status) }}</span></td>
+                <td><span class="admin-badge" [ngClass]="resourceClass(row.associatedResourceStatus)">{{ resourceLabel(row.associatedResourceStatus) }}</span></td>
+                <td>{{ formatDate(row.createdAt) }}</td>
+                <td>{{ formatDate(row.confirmedAt ?? row.paidAt) }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-head">
+        <h3>Payment Intent #{{ intentId(selected()!) }}</h3>
+        <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+      </div>
+      @if (detailLoading()) { <p>Cargando detalle...</p> }
+      <div class="detail-grid">
+        <span><strong>Subtotal:</strong> {{ formatMoney(selected()?.subtotal, selected()?.currency) }}</span>
+        <span><strong>Impuesto:</strong> {{ formatMoney(selected()?.tax, selected()?.currency) }}</span>
+        <span><strong>Total:</strong> {{ formatMoney(selected()?.total, selected()?.currency) }}</span>
+        <span><strong>Método:</strong> {{ selected()?.paymentMethod ?? '-' }}</span>
+        <span><strong>Checkout:</strong>
+          @if (selected()?.checkoutUrl) {
+            <a [href]="selected()?.checkoutUrl" target="_blank" rel="noopener">Abrir</a>
+          } @else { - }
+        </span>
+        <span><strong>Expira:</strong> {{ formatDate(selected()?.expiresAt) }}</span>
+        <span><strong>Referencia:</strong> {{ selected()?.externalReference ?? '-' }}</span>
+        <span><strong>Mercado Pago:</strong> {{ selected()?.mercadoPagoId ?? selected()?.providerPaymentId ?? '-' }}</span>
+        <span><strong>Mensaje:</strong> {{ selected()?.message ?? selected()?.description ?? '-' }}</span>
+      </div>
+      @if (selected()?.breakdown?.length) {
+        <h4>Breakdown</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+            <tbody>
+              @for (line of selected()?.breakdown ?? []; track $index) {
+                <tr>
+                  <td>{{ line.label ?? line.description ?? '-' }}</td>
+                  <td>{{ formatMoney(line.amount, selected()?.currency) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      @if (selected()?.events?.length) {
+        <h4>Historial de eventos</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Estado</th><th>Mensaje</th></tr></thead>
+            <tbody>
+              @for (ev of selected()?.events ?? []; track ev.id ?? $index) {
+                <tr>
+                  <td>{{ formatDate(ev.createdAt) }}</td>
+                  <td>{{ ev.eventType ?? '-' }}</td>
+                  <td>{{ ev.status ?? '-' }}</td>
+                  <td>{{ ev.message ?? '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <h4>Respuesta completa</h4>
+      <pre class="metadata-block">{{ selected() | json }}</pre>
+    </section>
+  }
+</section>

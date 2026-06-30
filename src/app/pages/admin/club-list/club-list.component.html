@@ -318,6 +318,10 @@
         <span>Dueño: {{ primaryOwnerName(selectedBusiness) }}</span>
       </div>
     </div>
+
+    @if (selectedBusinessId) {
+      <app-business-financial-panel [businessId]="selectedBusinessId" />
+    }
     }
 
     <div class="business-actions editor-actions">

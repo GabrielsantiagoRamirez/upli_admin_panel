@@ -1,0 +1,56 @@
+<div class="financial-panel">
+  <div class="section-head">
+    <h4>Finanzas / Monetización</h4>
+    <button type="button" class="ghost-btn small" (click)="load()">Actualizar</button>
+  </div>
+
+  @if (loading()) {
+    <p>Cargando resumen financiero...</p>
+  } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+  } @else if (!summary()) {
+    <div class="admin-empty-state">Sin datos financieros para este comercio.</div>
+  } @else {
+    <div class="cards-grid">
+      <article class="stat-card"><span>Total pagado</span><strong>{{ formatMoney(summary()?.totalPaid, currency()) }}</strong></article>
+      <article class="stat-card"><span>Pendiente</span><strong>{{ formatMoney(summary()?.pendingPayments, currency()) }}</strong></article>
+      <article class="stat-card"><span>Fallido</span><strong>{{ formatMoney(summary()?.failedPayments, currency()) }}</strong></article>
+      <article class="stat-card"><span>Ads pagados</span><strong>{{ formatMoney(summary()?.adsPaid, currency()) }}</strong></article>
+      <article class="stat-card"><span>Promociones pagas</span><strong>{{ formatMoney(summary()?.promotionsPaid, currency()) }}</strong></article>
+      <article class="stat-card"><span>Bonos pagos</span><strong>{{ formatMoney(summary()?.bonusesPaid, currency()) }}</strong></article>
+      <article class="stat-card"><span>Productos vendidos</span><strong>{{ summary()?.productsSold ?? 0 }}</strong></article>
+      <article class="stat-card"><span>Comisiones generadas</span><strong>{{ formatMoney(summary()?.commissionsGenerated, currency()) }}</strong></article>
+      <article class="stat-card"><span>Neto estimado comercio</span><strong>{{ formatMoney(summary()?.estimatedBusinessNet, currency()) }}</strong></article>
+    </div>
+
+    @if (summary()?.recentPaymentIntents?.length) {
+      <h5>Últimos Payment Intents</h5>
+      <ul>
+        @for (pi of summary()?.recentPaymentIntents ?? []; track pi.paymentIntentId ?? pi.id) {
+          <li>
+            #{{ pi.paymentIntentId ?? pi.id }} · {{ pi.resourceType }} · {{ formatMoney(pi.total, pi.currency) }}
+            · <a routerLink="/admin/payment-intents">Ver</a>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (summary()?.recentAutoPublications?.length) {
+      <h5>Últimas auto-publicaciones</h5>
+      <ul>
+        @for (ap of summary()?.recentAutoPublications ?? []; track ap.paymentIntentId) {
+          <li>{{ ap.resourceType }} #{{ ap.resourceId }} · {{ formatDate(ap.publishedAt) }}</li>
+        }
+      </ul>
+    }
+
+    @if (summary()?.recentProductSales?.length) {
+      <h5>Últimos productos vendidos</h5>
+      <ul>
+        @for (sale of summary()?.recentProductSales ?? []; track sale.saleId) {
+          <li>{{ sale.productName ?? sale.productId }} · {{ formatMoney(sale.grossAmount, sale.currency) }}</li>
+        }
+      </ul>
+    }
+  }
+</div>

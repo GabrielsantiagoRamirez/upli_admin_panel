@@ -30,7 +30,8 @@
       <table class="admin-table">
         <thead>
           <tr>
-            <th>ID</th><th>Negocio</th><th>Nombre</th><th>Estado</th><th>Pagada</th><th>Publicada</th><th>Acciones</th>
+            <th>ID</th><th>Negocio</th><th>Nombre</th><th>Estado</th><th>Auto-pub.</th>
+            <th>PaymentIntent</th><th>Pagada</th><th>Publicada</th><th>Acciones</th>
           </tr>
         </thead>
         <tbody>
@@ -40,13 +41,16 @@
             <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
             <td>{{ row.name ?? '-' }}</td>
             <td><span class="admin-badge" [ngClass]="statusClass(campaignStatus(row))">{{ statusLabel(campaignStatus(row)) }}</span></td>
+            <td><span class="admin-badge" [class.status-approved]="campaignAutoPublished(row)">{{ campaignAutoPublished(row) ? 'Auto-publicado' : 'Pendiente de pago' }}</span></td>
+            <td>{{ row.paymentIntentId ?? '-' }}</td>
             <td>{{ formatDate(row.paidAt) }}</td>
             <td>{{ formatDate(row.publishedAt) }}</td>
             <td>
               <div class="admin-actions">
                 <button type="button" class="small" (click)="openDetail(row)">Detalle</button>
                 <button type="button" class="small ghost-btn" (click)="forcePause(row)">Pausar</button>
-                <button type="button" class="small" (click)="forceResume(row)">Reactivar</button>
+                <button type="button" class="small" (click)="reactivate(row)">Reactivar</button>
+                <button type="button" class="small danger-btn" (click)="reject(row)">Rechazar</button>
                 <button type="button" class="small danger-btn" (click)="suspend(row)">Suspender</button>
               </div>
             </td>

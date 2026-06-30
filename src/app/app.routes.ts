@@ -178,11 +178,11 @@ export const routes: Routes = [
       },
       {
         path: 'products',
+        canActivate: [superAdminGuard],
         loadComponent: () =>
-          import('./pages/admin/generic-resource/generic-resource.component').then(
-            (m) => m.AdminGenericResourceComponent
+          import('./pages/admin/admin-products/admin-products.component').then(
+            (m) => m.AdminProductsComponent
           ),
-        data: { resource: 'products' },
       },
       {
         path: 'promotions',
@@ -240,6 +240,46 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/payments/payments.component').then(
             (m) => m.AdminPaymentsComponent
+          ),
+      },
+      {
+        path: 'content-audit',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/content-audit/content-audit.component').then(
+            (m) => m.ContentAuditComponent
+          ),
+      },
+      {
+        path: 'auto-publications',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/auto-publications-audit/auto-publications-audit.component').then(
+            (m) => m.AutoPublicationsAuditComponent
+          ),
+      },
+      {
+        path: 'payment-intents',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/payment-intents-admin/payment-intents-admin.component').then(
+            (m) => m.PaymentIntentsAdminComponent
+          ),
+      },
+      {
+        path: 'monetization',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/monetization-dashboard/monetization-dashboard.component').then(
+            (m) => m.MonetizationDashboardComponent
+          ),
+      },
+      {
+        path: 'product-commissions',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/product-commissions/product-commissions.component').then(
+            (m) => m.ProductCommissionsComponent
           ),
       },
       {

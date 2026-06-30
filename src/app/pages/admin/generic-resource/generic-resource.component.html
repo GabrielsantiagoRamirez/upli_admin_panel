@@ -10,7 +10,7 @@
     <div class="tab-row">
       @for (tab of approvalTabs; track tab) {
       <button type="button" class="ghost-btn" [class.active-tab]="activeTab() === tab" (click)="activeTab.set(tab)">
-        {{ tab }}
+        {{ approvalTabLabels[tab] ?? tab }}
       </button>
       }
     </div>
@@ -86,7 +86,7 @@
       <table class="admin-table">
         <thead>
           <tr>
-            @for (column of config().columns; track column.label) {
+            @for (column of (resource() === 'approvals' ? approvalColumns() : config().columns); track column.label) {
             <th>{{ column.label }}</th>
             }
             @if (isSuperAdmin() && resource() === 'approvals') {
@@ -99,7 +99,7 @@
         <tbody>
           @for (item of (resource() === 'approvals' ? currentApprovalItems() : items()); track value(item, ['id'])) {
           <tr>
-            @for (column of config().columns; track column.label) {
+            @for (column of (resource() === 'approvals' ? approvalColumns() : config().columns); track column.label) {
             <td>
               @if (column.type) {
               <span class="admin-badge" [class]="badgeClass(value(item, column.keys), column.type)">

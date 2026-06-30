@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
+import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
@@ -30,23 +30,35 @@ interface ResourceConfig {
   columns: Array<{ label: string; keys: string[]; type?: 'approval' | 'visibility' | 'status' }>;
 }
 
+const APPROVAL_COLUMNS = [
+  { label: 'ID', keys: ['id'] },
+  { label: 'Negocio', keys: ['businessName', 'clubName', 'clubId', 'businessId'] },
+  { label: 'Nombre', keys: ['name', 'title'] },
+  { label: 'Estado operativo', keys: ['statusId', 'status', 'isActive'], type: 'status' as const },
+  { label: 'Aprobacion', keys: ['approvalStatus'], type: 'approval' as const },
+  { label: 'Visible', keys: ['isVisibleToClient'], type: 'visibility' as const },
+  { label: 'Creacion', keys: ['creationDate', 'createdAt'] },
+];
+
+const DELIVERY_APPROVAL_COLUMNS = [
+  { label: 'ID', keys: ['id', 'deliveryProfileId'] },
+  { label: 'Usuario', keys: ['fullName', 'userName', 'name', 'userId'] },
+  { label: 'Documento', keys: ['document', 'identityDocument', 'documentNumber'] },
+  { label: 'Telefono', keys: ['phone', 'phoneNumber'] },
+  { label: 'Vehiculo', keys: ['vehicle', 'vehicleType'] },
+  { label: 'Estado', keys: ['status', 'statusName'], type: 'status' as const },
+  { label: 'Solicitud', keys: ['applicationDate', 'createdAt'] },
+];
+
 const CONFIG: Record<ResourceKind, ResourceConfig> = {
   approvals: {
     title: 'Aprobaciones pendientes',
-    description: 'Revision de contenido creado por negocios antes de ser visible para clientes.',
-    columns: [
-      { label: 'ID', keys: ['id'] },
-      { label: 'Negocio', keys: ['businessName', 'clubName', 'clubId', 'businessId'] },
-      { label: 'Nombre', keys: ['name', 'title'] },
-      { label: 'Estado operativo', keys: ['statusId', 'status', 'isActive'], type: 'status' },
-      { label: 'Aprobacion', keys: ['approvalStatus'], type: 'approval' },
-      { label: 'Visible', keys: ['isVisibleToClient'], type: 'visibility' },
-      { label: 'Creacion', keys: ['creationDate', 'createdAt'] },
-    ],
+    description: 'Solo comercios, domiciliarios e identidades requieren aprobación manual del SuperAdmin.',
+    columns: APPROVAL_COLUMNS,
   },
   products: {
     title: 'Productos',
-    description: 'Catalogo de productos y estados de aprobacion.',
+    description: 'Catálogo de productos. Publicación gratuita; visible si el comercio está verificado y activo.',
     permissionPrefix: 'products',
     columns: [
       { label: 'ID', keys: ['id'] },
@@ -64,7 +76,7 @@ const CONFIG: Record<ResourceKind, ResourceConfig> = {
   },
   promotions: {
     title: 'Promociones',
-    description: 'Promociones creadas por negocios y su visibilidad.',
+    description: 'Promociones de negocios. Las promociones pagas se publican automáticamente al confirmar el pago.',
     permissionPrefix: 'promotions',
     columns: [
       { label: 'ID', keys: ['id'] },
@@ -128,6 +140,7 @@ export class AdminGenericResourceComponent implements OnInit {
 
   resource = computed(() => (this.#route.snapshot.data['resource'] ?? 'products') as ResourceKind);
   config = computed(() => CONFIG[this.resource()]);
+  approvalColumns = computed(() => this.activeTab() === 'delivery' ? DELIVERY_APPROVAL_COLUMNS : APPROVAL_COLUMNS);
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
   isOwner = () => this.#sessionService.isBusinessOwner();
@@ -137,7 +150,12 @@ export class AdminGenericResourceComponent implements OnInit {
   };
   canCreate = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.create`);
   canEdit = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.edit`);
-  approvalTabs = ['businesses', 'services', 'events', 'products', 'promotions', 'discounts', 'ads', 'delivery'];
+  approvalTabs = ['businesses', 'delivery', 'identities'];
+  approvalTabLabels: Record<string, string> = {
+    businesses: 'Comercios',
+    delivery: 'Domiciliarios',
+    identities: 'Identidades',
+  };
 
   ngOnInit(): void {
     const routeBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? '';
@@ -251,7 +269,11 @@ export class AdminGenericResourceComponent implements OnInit {
     if (!businessId || !this.canCreate()) return;
     this.loading.set(true);
     this.resourceRequest('create', businessId).subscribe({
-      next: (response) => this.afterMutation(response, 'Registro guardado. Queda pendiente de aprobacion.'),
+      next: (response) => this.afterMutation(response, this.resource() === 'products'
+        ? 'Registro guardado. Será visible si el comercio está verificado y activo.'
+        : this.resource() === 'promotions'
+          ? 'Registro guardado. Las promociones pagas se publican al confirmar el pago.'
+          : 'Registro guardado.'),
       error: (err) => this.failMutation(err),
     });
   }
@@ -261,7 +283,7 @@ export class AdminGenericResourceComponent implements OnInit {
     if (!businessId || !this.selectedItemId || !this.canEdit()) return;
     this.loading.set(true);
     this.resourceRequest('update', businessId, this.selectedItemId).subscribe({
-      next: (response) => this.afterMutation(response, 'Registro actualizado. Queda pendiente de aprobacion.'),
+      next: (response) => this.afterMutation(response, 'Registro actualizado.'),
       error: (err) => this.failMutation(err),
     });
   }
@@ -374,8 +396,16 @@ export class AdminGenericResourceComponent implements OnInit {
           return;
         }
         const value = (response.value ?? response.data ?? {}) as Record<string, unknown>;
-        const pending = Object.fromEntries(this.approvalTabs.map(tab => [tab, Array.isArray(value[tab]) ? (value[tab] as Record<string, unknown>[]).filter(item => this.isPendingApproval(item)) : []])) as Record<string, Record<string, unknown>[]>;
-        this.loadApprovalFallbacks(pending);
+        const allowedTabs = this.approvalTabs;
+        const pending = Object.fromEntries(
+          allowedTabs.map(tab => [
+            tab,
+            Array.isArray(value[tab])
+              ? (value[tab] as Record<string, unknown>[]).filter(item => this.isPendingApproval(item))
+              : [],
+          ])
+        ) as Record<string, Record<string, unknown>[]>;
+        this.loadDeliveryFallback(pending);
       },
       error: (err) => {
         this.loading.set(false);
@@ -523,6 +553,7 @@ export class AdminGenericResourceComponent implements OnInit {
 
   private approvalType(): string {
     const tab = this.activeTab();
+    if (tab === 'identities') return 'identities';
     return tab === 'businesses' ? 'businesses' : tab;
   }
 
@@ -530,24 +561,18 @@ export class AdminGenericResourceComponent implements OnInit {
     return (item['id'] ?? item['campaignId']) as string | number;
   }
 
-  private loadApprovalFallbacks(pending: Record<string, Record<string, unknown>[]>): void {
-    const fallbackTabs = ['services', 'events', 'products', 'promotions', 'discounts', 'ads'];
-    const requests = Object.fromEntries(fallbackTabs.map(tab => [
-      tab,
-      this.#http.get<ApiResponse<unknown>>(buildApiUrl(`admin/${tab}`)).pipe(catchError(() => of(null))),
-    ]));
-
-    forkJoin({
-      lists: forkJoin(requests),
-      delivery: this.#deliveryService.getApplications().pipe(catchError(() => of(null))),
-    }).subscribe({
-      next: ({ lists, delivery }) => {
-        for (const tab of fallbackTabs) {
-          if ((pending[tab] ?? []).length > 0) continue;
-          pending[tab] = this.extractArray((lists as Record<string, ApiResponse<unknown> | null>)[tab]).filter(item => this.isPendingApproval(item));
-        }
+  private loadDeliveryFallback(pending: Record<string, Record<string, unknown>[]>): void {
+    if ((pending['delivery'] ?? []).length > 0) {
+      this.pending.set(pending);
+      this.loading.set(false);
+      return;
+    }
+    this.#deliveryService.getApplications().pipe(catchError(() => of(null))).subscribe({
+      next: delivery => {
         const deliveryValue = delivery ? (delivery.value ?? delivery.data) : null;
-        pending['delivery'] = this.extractArray({ value: deliveryValue }).filter(item => String(item['status'] ?? item['statusName'] ?? '').toLowerCase() === 'pendingapproval');
+        pending['delivery'] = this.extractArray({ value: deliveryValue }).filter(
+          item => String(item['status'] ?? item['statusName'] ?? '').toLowerCase() === 'pendingapproval'
+        );
         this.pending.set(pending);
         this.loading.set(false);
       },
