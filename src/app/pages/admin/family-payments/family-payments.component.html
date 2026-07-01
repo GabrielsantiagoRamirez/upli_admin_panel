@@ -1,0 +1,297 @@
+<section class="module-page family-payments-page">
+  <header class="admin-card">
+    <p class="module-kicker">FINANZAS · FAMILY PAYMENTS</p>
+    <h1>Family Payments</h1>
+    <p class="auto-note">
+      Tarjetas del tutor, pagos Kids con respaldo parental, aprobaciones, auditoría y eventos en tiempo real.
+      No se muestra PAN — solo últimos 4 dígitos.
+    </p>
+    <p class="realtime-note">{{ realtimeLabel() }}</p>
+  </header>
+
+  @if (!canAccess) {
+    <section class="admin-card">
+      <div class="admin-empty-state">{{ error() }}</div>
+    </section>
+  } @else {
+    <nav class="tabs" aria-label="Secciones Family Payments">
+      @if (canViewStats) {
+        <button type="button" [class.active]="tab() === 'stats'" (click)="setTab('stats')">Estadísticas</button>
+      }
+      <button type="button" [class.active]="tab() === 'cards'" (click)="setTab('cards')">Tarjetas</button>
+      <button type="button" [class.active]="tab() === 'payments'" (click)="setTab('payments')">Pagos</button>
+      <button type="button" [class.active]="tab() === 'approvals'" (click)="setTab('approvals')">Aprobaciones</button>
+      <button type="button" [class.active]="tab() === 'audit'" (click)="setTab('audit')">Auditoría</button>
+      <button type="button" [class.active]="tab() === 'events'" (click)="setTab('events')">Eventos</button>
+    </nav>
+
+    <section class="admin-card filters-card">
+      <form class="filters-grid" (ngSubmit)="load(1)">
+        <input type="text" [(ngModel)]="filters.q" name="q" placeholder="Búsqueda global" />
+        <input type="text" [(ngModel)]="filters.guardianUserId" name="guardianUserId" placeholder="Tutor ID" />
+        <input type="text" [(ngModel)]="filters.childProfileId" name="childProfileId" placeholder="Hijo ID" />
+        <input type="text" [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+        <input type="text" [(ngModel)]="filters.paymentId" name="paymentId" placeholder="PaymentId" />
+        <input type="text" [(ngModel)]="filters.cardId" name="cardId" placeholder="CardId" />
+        <input type="text" [(ngModel)]="filters.last4" name="last4" placeholder="Últimos 4" maxlength="4" />
+        <input type="text" [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
+
+        @if (tab() === 'cards' || tab() === 'payments') {
+          <select [(ngModel)]="filters.brand" name="brand">
+            @for (opt of brands; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+
+        @if (tab() === 'cards') {
+          <select [(ngModel)]="filters.status" name="cardStatus">
+            @for (opt of cardStatuses; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+
+        @if (tab() === 'payments') {
+          <select [(ngModel)]="filters.status" name="paymentStatus">
+            @for (opt of paymentStatuses; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          <select [(ngModel)]="filters.fundSource" name="fundSource">
+            @for (opt of sources; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          <select [(ngModel)]="filters.mode" name="mode">
+            @for (opt of modes; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+
+        @if (tab() === 'approvals') {
+          <select [(ngModel)]="filters.status" name="approvalStatus">
+            @for (opt of approvalStatuses; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+        }
+
+        <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+        <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+
+        <button type="submit">Filtrar</button>
+        @if (canExport) {
+          <button type="button" class="ghost-btn" [disabled]="exportLoading()" (click)="export('csv')">CSV</button>
+          <button type="button" class="ghost-btn" [disabled]="exportLoading()" (click)="export('xlsx')">Excel</button>
+          <button type="button" class="ghost-btn" [disabled]="exportLoading()" (click)="export('pdf')">PDF</button>
+        }
+      </form>
+    </section>
+
+    <section class="admin-card content-card">
+      @if (loading()) {
+        <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando…</p></div>
+      } @else if (error()) {
+        <div class="admin-empty-state">{{ error() }}</div>
+      } @else if (tab() === 'stats' && stats()) {
+        <div class="stats-grid">
+          <article><span>Cards activas</span><strong>{{ stats()?.activeCards ?? 0 }}</strong></article>
+          <article><span>Cards eliminadas</span><strong>{{ stats()?.deletedCards ?? 0 }}</strong></article>
+          <article><span>Pagos wallet</span><strong>{{ stats()?.walletPayments ?? 0 }}</strong></article>
+          <article><span>Pagos tarjeta</span><strong>{{ stats()?.cardPayments ?? 0 }}</strong></article>
+          <article><span>Monto total</span><strong>{{ formatMoney(stats()?.totalAmount, stats()?.currency) }}</strong></article>
+          <article><span>Aprobaciones manuales</span><strong>{{ stats()?.manualApprovals ?? 0 }}</strong></article>
+          <article><span>Automáticas</span><strong>{{ stats()?.automaticApprovals ?? 0 }}</strong></article>
+          <article><span>Rechazos</span><strong>{{ stats()?.rejections ?? 0 }}</strong></article>
+        </div>
+      } @else if (tab() === 'cards') {
+        @if (!safeCards().length) {
+          <div class="admin-empty-state">Sin tarjetas registradas.</div>
+        } @else {
+          <div class="admin-table-wrap desktop-table">
+            <table class="admin-table">
+              <thead>
+                <tr><th>CardId</th><th>Tutor</th><th>Marca</th><th>Últimos 4</th><th>Estado</th><th>Congelada</th><th>Fecha</th></tr>
+              </thead>
+              <tbody>
+                @for (row of safeCards(); track row.cardId ?? row.id) {
+                  <tr>
+                    <td>{{ row.cardId ?? row.id }}</td>
+                    <td><a routerLink="/admin/users">{{ tutorId(row) }}</a></td>
+                    <td>{{ brandLabel(row.brand) }}</td>
+                    <td>{{ maskLast4(row.last4) }}</td>
+                    <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
+                    <td>{{ row.isFrozen ? 'Sí' : 'No' }}</td>
+                    <td>{{ formatDate(row.createdAt) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-cards">
+            @for (row of safeCards(); track row.cardId ?? row.id) {
+              <article class="mobile-card">
+                <strong>{{ brandLabel(row.brand) }} {{ maskLast4(row.last4) }}</strong>
+                <p>Tutor {{ tutorId(row) }}</p>
+                <p>{{ statusLabel(row.status) }} · {{ formatDate(row.createdAt) }}</p>
+              </article>
+            }
+          </div>
+        }
+      } @else if (tab() === 'payments') {
+        @if (!payments().length) {
+          <div class="admin-empty-state">Sin pagos Family.</div>
+        } @else {
+          <div class="admin-table-wrap desktop-table">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Pago</th><th>Hijo</th><th>Tutor</th><th>Comercio</th><th>Monto</th><th>Estado</th><th>Fuente</th><th>Fecha</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (row of payments(); track paymentId(row)) {
+                  <tr>
+                    <td>{{ paymentId(row) }}</td>
+                    <td>{{ kidId(row) }}</td>
+                    <td>{{ tutorId(row) }}</td>
+                    <td>{{ row.merchantName ?? row.businessId ?? '-' }}</td>
+                    <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                    <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
+                    <td>{{ sourceLabel(row.fundSource ?? row.source) }}</td>
+                    <td>{{ formatDate(row.createdAt) }}</td>
+                    <td><button type="button" class="ghost-btn" (click)="openPaymentDetail(row)">Detalle</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="mobile-cards">
+            @for (row of payments(); track paymentId(row)) {
+              <article class="mobile-card" (click)="openPaymentDetail(row)">
+                <strong>{{ paymentId(row) }}</strong>
+                <p>{{ row.merchantName ?? 'Comercio' }} · {{ formatMoney(row.amount, row.currency) }}</p>
+                <p>{{ statusLabel(row.status) }} · {{ formatDate(row.createdAt) }}</p>
+              </article>
+            }
+          </div>
+        }
+      } @else if (tab() === 'approvals') {
+        @if (!approvals().length) {
+          <div class="admin-empty-state">Sin aprobaciones.</div>
+        } @else {
+          <div class="admin-table-wrap desktop-table">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Aprobación</th><th>Pago</th><th>Hijo</th><th>Tutor</th><th>Monto</th><th>Estado</th><th>Expira</th></tr>
+              </thead>
+              <tbody>
+                @for (row of approvals(); track approvalId(row)) {
+                  <tr>
+                    <td>{{ approvalId(row) }}</td>
+                    <td>{{ row.paymentId ?? '-' }}</td>
+                    <td>{{ kidId(row) }}</td>
+                    <td>{{ tutorId(row) }}</td>
+                    <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                    <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
+                    <td>{{ formatDate(row.expiresAt) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if (tab() === 'audit') {
+        @if (!auditLogs().length) {
+          <div class="admin-empty-state">Sin registros en PAYMENT_AUDIT_LOG.</div>
+        } @else {
+          <div class="admin-table-wrap desktop-table">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Usuario</th><th>Acción</th><th>IP</th><th>Fecha</th><th>Resultado</th></tr>
+              </thead>
+              <tbody>
+                @for (row of auditLogs(); track row.id) {
+                  <tr>
+                    <td>{{ auditUser(row) }}</td>
+                    <td>{{ auditAction(row) }}</td>
+                    <td>{{ canViewIp ? auditIpValue(row) : '••••' }}</td>
+                    <td>{{ formatDate(row.createdAt) }}</td>
+                    <td>{{ auditResultValue(row) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if (tab() === 'events') {
+        @if (!events().length) {
+          <div class="admin-empty-state">Sin PAYMENT_NOTIFICATION_EVENT.</div>
+        } @else {
+          <div class="admin-table-wrap desktop-table">
+            <table class="admin-table">
+              <thead>
+                <tr><th>Tipo</th><th>Hora</th><th>Estado</th><th>Payload</th></tr>
+              </thead>
+              <tbody>
+                @for (row of events(); track row.id) {
+                  <tr>
+                    <td>{{ row.eventType ?? row.type }}</td>
+                    <td>{{ formatDate(row.createdAt) }}</td>
+                    <td>{{ row.status ?? '—' }}</td>
+                    <td>
+                      @if (canViewPayload) {
+                        <pre class="payload-preview">{{ payloadPretty(row) }}</pre>
+                      } @else {
+                        <span>Oculto por rol</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      @if (tab() !== 'stats' && totalPages() > 1) {
+        <div class="pager">
+          <button type="button" class="ghost-btn" [disabled]="filters.page! <= 1" (click)="load((filters.page ?? 1) - 1)">Anterior</button>
+          <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+          <button type="button" class="ghost-btn" [disabled]="filters.page! >= totalPages()" (click)="load((filters.page ?? 1) + 1)">Siguiente</button>
+        </div>
+      }
+    </section>
+
+    @if (selected()) {
+      <section class="admin-card detail-panel">
+        <div class="section-heading">
+          <h3>Detalle pago {{ paymentId(selected()!) }}</h3>
+          <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+        </div>
+        @if (detailLoading()) { <div class="admin-loader"></div> }
+        <div class="detail-grid">
+          <p><strong>Hijo:</strong> {{ kidId(selected()!) }}</p>
+          <p><strong>Tutor:</strong> {{ tutorId(selected()!) }}</p>
+          <p><strong>Comercio:</strong> {{ selected()?.merchantName ?? selected()?.businessId ?? '-' }}</p>
+          <p><strong>Monto:</strong> {{ formatMoney(selected()?.amount, selected()?.currency) }}</p>
+          <p><strong>Estado:</strong> {{ statusLabel(selected()?.status) }}</p>
+          <p><strong>Fuente:</strong> {{ sourceLabel(selected()?.fundSource ?? selected()?.source) }}</p>
+          @if (selected()?.cardLast4) {
+            <p><strong>Tarjeta:</strong> {{ maskLast4(selected()?.cardLast4) }}</p>
+          }
+        </div>
+        <h4>Timeline</h4>
+        <ol class="timeline">
+          @for (step of timeline(); track step.key) {
+            <li [class]="step.status">
+              <strong>{{ step.label }}</strong>
+              @if (step.at) { <small>{{ formatDate(step.at) }}</small> }
+              @if (step.detail) { <p>{{ step.detail }}</p> }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  }
+</section>

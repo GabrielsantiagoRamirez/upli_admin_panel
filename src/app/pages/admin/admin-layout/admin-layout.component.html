@@ -11,23 +11,27 @@
       </div>
     </div>
     <nav>
-      @for (item of menuItems(); track item.path) {
-      <a
-        [routerLink]="isDisabled(item) ? null : item.path"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        [class.disabled]="isDisabled(item)"
-        (click)="isDisabled(item) ? $event.preventDefault() : closeSidebar()"
-      >
-        <span>{{ item.icon }}</span>
-        <span class="ciervo-menu-label">{{ item.label }}</span>
-        @if (isNotificationsItem(item) && notificationBadge() > 0) {
-          <span class="ciervo-menu-badge">{{ notificationBadge() > 99 ? '99+' : notificationBadge() }}</span>
+      @for (entry of menuEntries(); track $index) {
+        @if (entry.type === 'section') {
+          <p class="menu-section-label">{{ entry.label }}</p>
+        } @else {
+        <a
+          [routerLink]="isDisabled(entry.item) ? null : entry.item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [class.disabled]="isDisabled(entry.item)"
+          (click)="isDisabled(entry.item) ? $event.preventDefault() : closeSidebar()"
+        >
+          <span>{{ entry.item.icon }}</span>
+          <span class="ciervo-menu-label">{{ entry.item.label }}</span>
+          @if (isNotificationsItem(entry.item) && notificationBadge() > 0) {
+            <span class="ciervo-menu-badge">{{ notificationBadge() > 99 ? '99+' : notificationBadge() }}</span>
+          }
+          @if (isSecureShipmentItem(entry.item) && secureShipmentDisputeBadge() > 0) {
+            <span class="ciervo-menu-badge">{{ secureShipmentDisputeBadge() > 99 ? '99+' : secureShipmentDisputeBadge() }}</span>
+          }
+        </a>
         }
-        @if (isSecureShipmentItem(item) && secureShipmentDisputeBadge() > 0) {
-          <span class="ciervo-menu-badge">{{ secureShipmentDisputeBadge() > 99 ? '99+' : secureShipmentDisputeBadge() }}</span>
-        }
-      </a>
       }
     </nav>
     @if (isBusinessOwner() && !hasOwnerBusiness()) {

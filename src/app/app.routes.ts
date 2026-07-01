@@ -251,6 +251,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'family-payments',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/family-payments/family-payments.component').then(
+            (m) => m.FamilyPaymentsComponent
+          ),
+      },
+      {
         path: 'vakupli',
         canActivate: [superAdminGuard],
         loadComponent: () =>

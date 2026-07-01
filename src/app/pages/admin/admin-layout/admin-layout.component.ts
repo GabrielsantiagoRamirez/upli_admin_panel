@@ -20,6 +20,8 @@ interface AdminMenuItem {
   requiresBusiness?: boolean;
   /** Si se define, el módulo solo aparece cuando el plan lo incluye (owner). */
   featureKey?: string;
+  /** Agrupa visualmente bajo una sección del menú lateral. */
+  section?: string;
 }
 
 @Component({
@@ -110,15 +112,16 @@ export class AdminLayoutComponent {
         { label: 'Bonos', path: '/admin/bonuses', icon: 'B' },
         { label: 'Favoritos', path: '/admin/favorite-stats', icon: 'F' },
         { label: 'Reservas', path: '/admin/bookings', icon: 'B' },
-        { label: 'Pagos', path: '/admin/payments', icon: '$' },
-        { label: 'Kids pagos', path: '/admin/kids-payments', icon: 'K' },
+        { label: 'Pagos', path: '/admin/payments', icon: '$', section: 'Finanzas' },
+        { label: 'Kids pagos', path: '/admin/kids-payments', icon: 'K', section: 'Finanzas' },
+        { label: 'Family Payments', path: '/admin/family-payments', icon: 'F', section: 'Finanzas' },
         { label: 'Vakuply', path: '/admin/vakupli', icon: 'V' },
         { label: 'Envíos seguros', path: '/admin/secure-shipments', icon: 'E' },
-        { label: 'Auditoría financiera', path: '/admin/financial-audit', icon: 'F' },
-        { label: 'Recibos globales', path: '/admin/receipts', icon: 'R' },
-        { label: 'Historial financiero', path: '/admin/financial-history', icon: 'H' },
-        { label: 'Paga por mí', path: '/admin/pay-for-me', icon: 'P' },
-        { label: 'Aprobaciones pago', path: '/admin/payment-approvals', icon: 'A' },
+        { label: 'Auditoría financiera', path: '/admin/financial-audit', icon: 'F', section: 'Finanzas' },
+        { label: 'Recibos globales', path: '/admin/receipts', icon: 'R', section: 'Finanzas' },
+        { label: 'Historial financiero', path: '/admin/financial-history', icon: 'H', section: 'Finanzas' },
+        { label: 'Paga por mí', path: '/admin/pay-for-me', icon: 'P', section: 'Finanzas' },
+        { label: 'Aprobaciones pago', path: '/admin/payment-approvals', icon: 'A', section: 'Finanzas' },
         { label: 'Config. delivery', path: '/admin/delivery-config', icon: 'D' },
         { label: 'Botones chat', path: '/admin/chat-buttons', icon: 'B' },
         { label: 'Chat', path: '/admin/chat', icon: 'C' },
@@ -186,6 +189,22 @@ export class AdminLayoutComponent {
     }
 
     return [];
+  });
+
+  /** Entradas del menú con cabeceras de sección en orden de aparición. */
+  menuEntries = computed(() => {
+    const entries: Array<{ type: 'section'; label: string } | { type: 'item'; item: AdminMenuItem }> = [];
+    let lastSection = '';
+    for (const item of this.menuItems()) {
+      const section = item.section ?? '';
+      if (section && section !== lastSection) {
+        entries.push({ type: 'section', label: section });
+        lastSection = section;
+      }
+      if (!section) lastSection = '';
+      entries.push({ type: 'item', item });
+    }
+    return entries;
   });
 
   hasNoStaffBusiness = () => this.#sessionService.isBusinessStaff() && !this.#sessionService.getBusinessId();
