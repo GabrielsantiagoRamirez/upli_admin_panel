@@ -9,6 +9,8 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { buildApiUrl } from '../../../core/admin-api/api-url.util';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AlertService } from '../../../services/alert.service';
 import { AdminCatalogService } from '../../../core/admin-api/admin-catalog.service';
@@ -119,6 +121,8 @@ export class AdminGenericResourceComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #alertService = inject(AlertService);
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #businessContext = inject(BusinessContextService);
   #catalogService = inject(AdminCatalogService);
   #businessesService = inject(AdminBusinessesService);
@@ -148,7 +152,11 @@ export class AdminGenericResourceComponent implements OnInit {
     const prefix = this.config().permissionPrefix;
     return !this.isStaff() || !prefix || this.#sessionService.hasPermission(`${prefix}.view`);
   };
-  canCreate = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.create`);
+  canCreate = () => {
+    const staffAllowed = !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.create`);
+    const resource = this.membershipResource();
+    return resource ? this.#membershipContext.canCreateForStaff(resource, staffAllowed) : staffAllowed;
+  };
   canEdit = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.edit`);
   approvalTabs = ['businesses', 'delivery', 'identities'];
   approvalTabLabels: Record<string, string> = {
@@ -541,7 +549,15 @@ export class AdminGenericResourceComponent implements OnInit {
 
   private failMutation(err: unknown): void {
     this.loading.set(false);
-    this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+    this.#apiErrorHandler.fail(err);
+  }
+
+  private membershipResource(): string | null {
+    const kind = this.resource();
+    if (kind === 'products') return 'products';
+    if (kind === 'promotions') return 'promotions';
+    if (kind === 'discounts') return 'discounts';
+    return null;
   }
 
   private toDateInput(value: unknown): string {

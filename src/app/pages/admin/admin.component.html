@@ -156,9 +156,17 @@
       @if (membershipUsageRows().length === 0) {
       <div class="admin-empty-state">Sin datos de uso disponibles.</div>
       } @else {
-      <ul>
+      <ul class="usage-dashboard-list">
         @for (row of membershipUsageRows(); track row.key) {
-        <li><strong>{{ row.label }}</strong>: {{ row.current }} de {{ row.limit }} <small>({{ row.percent }}%)</small></li>
+        <li class="usage-dashboard-item" [class.blocked]="row.isBlocked">
+          <div class="usage-dashboard-head">
+            <strong>{{ row.label }}</strong>
+            <span>{{ row.current }} / {{ row.limit ?? 'sin límite' }} · restante {{ row.remaining ?? '—' }}</span>
+          </div>
+          @if (row.limit) {
+          <div class="usage-bar"><span [style.width.%]="row.percent"></span></div>
+          }
+        </li>
         }
       </ul>
       }
@@ -166,6 +174,7 @@
     <article class="admin-card">
       <h3>Sugerencia</h3>
       <p>Mejora tu plan para ampliar negocios, staff, eventos, promociones y campanas cuando llegues al limite.</p>
+      <a routerLink="/owner/membership" class="inline-link">Ver planes y membresía</a>
     </article>
   </section>
 

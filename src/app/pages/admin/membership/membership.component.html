@@ -67,7 +67,7 @@
             <article class="usage-item" [class.warning]="nearLimit(row)">
               <div>
                 <strong>{{ row.label }}</strong>
-                <span>{{ row.current }} de {{ row.limit === null ? 'sin límite' : row.limit }}</span>
+                <span>{{ row.current }} / {{ row.limit === null ? 'sin límite' : row.limit }} · restante {{ row.remaining ?? '—' }}</span>
               </div>
               <div class="usage-bar"><span [style.width.%]="percent(row)"></span></div>
             </article>
@@ -77,13 +77,31 @@
     </section>
 
     <section class="admin-card">
-      <h3>Features habilitadas</h3>
-      @if (featureRows().length === 0) {
-        <div class="admin-empty-state">Sin features configuradas.</div>
+      <h3>Incluido en tu plan mensual</h3>
+      <p class="section-hint">Módulos y capacidades cubiertos por la membresía del comercio (capa A).</p>
+      @if (planFeatureRows().length === 0) {
+        <div class="admin-empty-state">Sin módulos de plan configurados.</div>
       } @else {
         <div class="chip-list">
-          @for (feature of featureRows(); track feature.key) {
-            <span class="admin-badge">{{ feature.key }}: {{ valueText(feature.value) }}</span>
+          @for (feature of planFeatureRows(); track feature.key) {
+            <span class="admin-badge plan-feature">{{ feature.label }}: {{ valueText(feature.value) }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="admin-card paid-publish-card">
+      <h3>Pagas al publicar</h3>
+      <p class="section-hint">
+        Aunque el plan incluya el módulo, Ads, promociones destacadas y bonos de pago requieren cotización
+        (<code>quote</code>) + <code>payment-intent</code> + Mercado Pago antes de publicarse (capa B).
+      </p>
+      @if (paidPublishFeatureRows().length === 0) {
+        <div class="admin-empty-state">Sin módulos de publicación paga habilitados.</div>
+      } @else {
+        <div class="chip-list">
+          @for (feature of paidPublishFeatureRows(); track feature.key) {
+            <span class="admin-badge paid-feature">{{ feature.label }}: {{ valueText(feature.value) }}</span>
           }
         </div>
       }

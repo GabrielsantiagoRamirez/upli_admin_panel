@@ -8,10 +8,14 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 
 @Component({ selector: 'app-admin-bookings', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './bookings.component.html', styleUrl: './bookings.component.scss' })
 export class AdminBookingsComponent implements OnInit {
   #api = inject(AdminBookingsService); #errors = inject(ApiErrorService); #alerts = inject(AlertService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
+  #membershipContext = inject(BusinessMembershipContextService);
   #context = inject(BusinessContextService); #session = inject(AdminSessionService); #route = inject(ActivatedRoute);
   selectedBusinessId = ''; loading = signal(false); error = signal(''); bookings = signal<AdminBooking[]>([]); selectedBooking = signal<AdminBooking|null>(null);
   resolvedClient = signal<ResolvedClient|null>(null); bookingOptions = signal<BookingOption[]>([]);
@@ -22,7 +26,7 @@ export class AdminBookingsComponent implements OnInit {
   readonly statuses: BookingStatus[] = ['pending','confirmed','rejected','cancelled','completed','Pending','Confirmed','Rejected','Cancelled','Attended','NoShow'];
   isSuperAdmin = () => this.#session.isSuperAdmin(); isStaff = () => this.#session.isBusinessStaff();
   canView = () => !this.isStaff() || this.#session.hasPermission('bookings.view');
-  canCreate = () => !this.isStaff() || this.#session.hasPermission('bookings.create');
+  canCreate = () => this.#membershipContext.canCreateForStaff('bookings', !this.isStaff() || this.#session.hasPermission('bookings.create'));
   canEdit = () => !this.isStaff() || this.#session.hasPermission('bookings.edit');
   canViewOptions = () => !this.isStaff() || this.#session.hasPermission('bookingOptions.view') || this.#session.hasPermission('events.view');
   canCreateOptions = () => !this.isStaff() || this.#session.hasPermission('bookingOptions.create') || this.#session.hasPermission('events.create');
@@ -54,5 +58,5 @@ export class AdminBookingsComponent implements OnInit {
   private emptyDirectReservation(): CreateDirectReservationRequest { return { reservableOptionId: 0, date: '', time: '', peopleCount: 1, notes: '' }; }
   private emptyOption(): CreateBookingOptionRequest { return { type:'General', name:'', capacity:1, availableQuantity:1, price:0, currency:'COP', startsAt:null, endsAt:null, isActive:true }; }
   private fail(message: string): void { this.error.set(message); this.#alerts.displayError(message); }
-  private requestError(error: unknown): void { this.loading.set(false); this.fail(this.#errors.getErrorMessage(error)); }
+  private requestError(error: unknown): void { this.loading.set(false); this.#apiErrorHandler.fail(error); }
 }

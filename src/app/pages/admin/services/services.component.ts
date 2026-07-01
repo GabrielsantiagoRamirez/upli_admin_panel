@@ -9,6 +9,8 @@ import { Service } from '../../../interfaces/service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 
 @Component({
   selector: 'app-admin-services',
@@ -23,6 +25,8 @@ export class AdminServicesComponent implements OnInit {
   #alertService = inject(AlertService);
   #businessContext = inject(BusinessContextService);
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #route = inject(ActivatedRoute);
 
   selectedBusinessId = '';
@@ -35,7 +39,7 @@ export class AdminServicesComponent implements OnInit {
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
   canView = () => !this.isStaff() || this.#sessionService.hasPermission('services.view');
-  canCreate = () => !this.isStaff() || this.#sessionService.hasPermission('services.create');
+  canCreate = () => this.#membershipContext.canCreateForStaff('services', !this.isStaff() || this.#sessionService.hasPermission('services.create'));
   canEdit = () => !this.isStaff() || this.#sessionService.hasPermission('services.edit');
 
   servicePayload = {
@@ -122,7 +126,7 @@ export class AdminServicesComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+          this.#apiErrorHandler.fail(err);
         },
       });
   }
@@ -150,7 +154,7 @@ export class AdminServicesComponent implements OnInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+          this.#apiErrorHandler.fail(err);
         },
       });
   }

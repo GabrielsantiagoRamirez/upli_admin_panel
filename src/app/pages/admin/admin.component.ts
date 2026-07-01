@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { AdminDashboardService } from '../../core/admin-api/admin-dashboard.service';
@@ -7,7 +8,8 @@ import { ApiErrorService } from '../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../core/admin-api/admin-session.service';
-import { AdminMembershipsService } from '../../core/admin-api/admin-memberships.service';
+import { BusinessMembershipContextService } from '../../core/admin-api/business-membership-context.service';
+import { MEMBERSHIP_REFRESH_EVENT } from '../../core/admin-api/business-membership.util';
 import { OwnerMembership } from '../../core/admin-api/admin-memberships.models';
 import { BusinessRegistrationStatusComponent } from './business-registration-status/business-registration-status.component';
 import { BusinessRegistrationStatusResponse } from '../../core/admin-api/business-registration.models';
@@ -16,7 +18,7 @@ import { BusinessRegistrationService } from '../../core/admin-api/business-regis
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, BusinessRegistrationStatusComponent],
+  imports: [CommonModule, RouterLink, BusinessRegistrationStatusComponent],
   templateUrl: './admin.component.html',
   styleUrl: './admin.component.scss'
 })
@@ -25,7 +27,7 @@ export class AdminComponent implements OnInit {
   #apiErrorService = inject(ApiErrorService);
   #businessContext = inject(BusinessContextService);
   #sessionService = inject(AdminSessionService);
-  #membershipsService = inject(AdminMembershipsService);
+  #membershipContext = inject(BusinessMembershipContextService);
   #businessRegistration = inject(BusinessRegistrationService);
 
   loading = signal<boolean>(false);
@@ -80,7 +82,22 @@ export class AdminComponent implements OnInit {
       : 'Resumen de modulos disponibles segun tus permisos.';
 
   ngOnInit(): void {
+    if (typeof window !== 'undefined') {
+      window.addEventListener(MEMBERSHIP_REFRESH_EVENT, this.reloadFromMembershipContext);
+    }
     this.loadDashboardData();
+  }
+
+  private reloadFromMembershipContext = () => {
+    if (this.isBusinessOwner()) {
+      this.syncMembershipFromContext();
+    }
+  };
+
+  private syncMembershipFromContext(): void {
+    this.membership.set(this.#membershipContext.membership());
+    this.membershipUsage.set(this.#membershipContext.usage());
+    this.membershipLimits.set(this.#membershipContext.limits());
   }
 
   loadDashboardData() {
@@ -112,13 +129,14 @@ export class AdminComponent implements OnInit {
       activity: this.#dashboardService.getActivity(this.#businessContext.activeBusinessId(), 10).pipe(catchError(() => of(null))),
       events: this.#dashboardService.getEvents(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
       vakupli: this.#dashboardService.getVakupli(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
-      membership: this.#membershipsService.getMyMembership().pipe(catchError(() => of(null))),
-      membershipUsage: this.#membershipsService.getMyUsage().pipe(catchError(() => of(null))),
-      membershipLimits: this.#membershipsService.getMyLimits().pipe(catchError(() => of(null))),
+      membershipContext: this.#membershipContext.loaded()
+        ? of(null)
+        : this.#membershipContext.load().pipe(catchError(() => of(null))),
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: ({ registration, summary, activity, events, vakupli, membership, membershipUsage, membershipLimits }) => {
+        next: ({ registration, summary, activity, events, vakupli }) => {
+          this.syncMembershipFromContext();
           const registrationData = this.extractData(registration as ApiResponse<unknown> | null) as BusinessRegistrationStatusResponse | null;
           this.businessRegistration.set(registrationData);
           if (registrationData && String(registrationData.statusName ?? '').toLowerCase() !== 'active') {
@@ -132,9 +150,6 @@ export class AdminComponent implements OnInit {
           this.activity.set((this.extractData(activity) as unknown[]) ?? []);
           this.events.set((this.extractData(events) as unknown[]) ?? []);
           this.vakupli.set((this.extractData(vakupli) as unknown[]) ?? []);
-          this.membership.set((this.extractData(membership) as OwnerMembership) ?? null);
-          this.membershipUsage.set((this.extractData(membershipUsage) as Record<string, unknown>) ?? {});
-          this.membershipLimits.set((this.extractData(membershipLimits) as Record<string, unknown>) ?? {});
 
           const hasAnyData =
             !!this.summary() ||
@@ -242,37 +257,8 @@ export class AdminComponent implements OnInit {
     return String(membership?.planName ?? membership?.planCode ?? membership?.overridePlanCode ?? 'Free');
   }
 
-  membershipUsageRows(): Array<{ key: string; label: string; current: number; limit: number | null; percent: number }> {
-    const usage = this.membershipUsage();
-    const limits = this.membershipLimits();
-    const keys = Array.from(new Set([...Object.keys(usage), ...Object.keys(limits)]));
-    return keys.map(key => {
-      const current = this.toNumber(usage[key]) ?? 0;
-      const limit = this.toNumber(limits[key]);
-      return { key, label: this.membershipLabel(key), current, limit, percent: limit ? Math.round((current / limit) * 100) : 0 };
-    }).filter(row => row.limit !== null).sort((a, b) => b.percent - a.percent).slice(0, 5);
-  }
-
-  private toNumber(value: unknown): number | null {
-    if (value === undefined || value === null || value === '') return null;
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : null;
-  }
-
-  private membershipLabel(key: string): string {
-    const labels: Record<string, string> = {
-      'businesses.max': 'Negocios',
-      'services.active': 'Servicios',
-      'products.active': 'Productos',
-      'events.active': 'Eventos',
-      'promotions.active': 'Promociones',
-      'discounts.active': 'Descuentos',
-      'staff.max': 'Personal',
-      'ads.active': 'Campanas',
-      'bookings.monthly': 'Reservas',
-      'reservations.monthly': 'Reservas',
-    };
-    return labels[key] ?? key.replace(/[._-]+/g, ' ');
+  membershipUsageRows() {
+    return this.#membershipContext.usageRows().slice(0, 8);
   }
 }
 

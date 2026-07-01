@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -21,6 +21,8 @@ import { BusinessCategoryService } from '../../../services/business-category.ser
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
 import { AdminMembershipsService } from '../../../core/admin-api/admin-memberships.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { BusinessFinancialPanelComponent } from '../business-financial-panel/business-financial-panel.component';
 
@@ -85,6 +87,8 @@ export class ClubListComponent implements OnInit {
   #businessCategoryService = inject(BusinessCategoryService);
   #storageService = inject(StorageService);
   #membershipsService = inject(AdminMembershipsService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #businessRegistrationService = inject(BusinessRegistrationService);
   #locationCatalog = inject(LocationCatalogService);
   #http = inject(HttpClient);
@@ -97,7 +101,10 @@ export class ClubListComponent implements OnInit {
   private storageBasePathImages = 'clubs/images/';
   loading = signal<boolean>(false);
   error = signal<string>('');
-  businessLimit = signal<number | null>(null);
+  businessLimit = computed(() => {
+    const row = this.#membershipContext.usageRows().find(item => item.key === 'businesses' || item.key === 'businesses.max');
+    return row?.limit ?? null;
+  });
   selectedBusinessId = '';
   selectedBusiness?: Club;
   selectedDocumentFile?: File;
@@ -140,15 +147,17 @@ export class ClubListComponent implements OnInit {
 
   isSuperAdmin = () => this.#adminSessionService.isSuperAdmin();
   isBusinessAdmin = () => this.#adminSessionService.isBusinessAdmin();
-  canCreateBusinesses = () => this.isBusinessAdmin() && (this.businessLimit() === null || this.clubList().length < Number(this.businessLimit()));
+  canCreateBusinesses = () => this.isBusinessAdmin() && this.#membershipContext.canCreateResource('businesses');
   canEditBusinesses = () => this.isBusinessAdmin();
   canUseGlobalManagement = () => this.isSuperAdmin();
-  hasReachedBusinessLimit = () => this.isBusinessAdmin() && this.businessLimit() !== null && this.clubList().length >= Number(this.businessLimit()) && !this.selectedBusinessId;
+  hasReachedBusinessLimit = () => this.isBusinessAdmin() && !this.#membershipContext.canCreateResource('businesses') && !this.selectedBusinessId;
   pageTitle = () => this.isSuperAdmin() ? 'Negocios registrados' : 'Mis comercios';
 
   ngOnInit(): void {
     this.loadBusinessCategories();
-    this.loadBusinessLimit();
+    if (this.isBusinessAdmin() && !this.#membershipContext.loaded()) {
+      this.#membershipContext.load().subscribe();
+    }
     this.getBusinesses();
   }
 
@@ -314,7 +323,7 @@ export class ClubListComponent implements OnInit {
         },
         error: (ex) => {
           this.loading.set(false);
-          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+          this.#apiErrorHandler.fail(ex);
         }
       });
       return;
@@ -341,7 +350,7 @@ export class ClubListComponent implements OnInit {
         next: () => this.afterBusinessSaved(this.selectedBusinessId),
         error: (ex) => {
           this.loading.set(false);
-          this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+          this.#apiErrorHandler.fail(ex);
         }
       });
   }
@@ -948,17 +957,5 @@ export class ClubListComponent implements OnInit {
   private codeFrom(value: string): string | undefined {
     const code = this.normalizeSearch(value).replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
     return code || undefined;
-  }
-
-  private loadBusinessLimit(): void {
-    if (!this.isBusinessAdmin()) return;
-    this.#membershipsService.getMyLimits().subscribe({
-      next: response => {
-        const limits = (response.value ?? response.data ?? {}) as Record<string, unknown>;
-        const limit = this.toNullableNumber(limits['businesses.max'] ?? limits['businessesMax'] ?? limits['businesses']);
-        this.businessLimit.set(limit);
-      },
-      error: () => this.businessLimit.set(null),
-    });
   }
 }

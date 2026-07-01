@@ -326,8 +326,8 @@ form {
 
 .notify {
     height: max-content;
-    max-height: 100px;
-    width: 250px;
+    max-height: 160px;
+    width: min(320px, calc(100vw - 2rem));
     border-radius: 10px;
     margin: 20px;
     padding: 10px;
@@ -342,6 +342,17 @@ form {
     p {
         cursor: pointer;
         margin: 3px;
+    }
+
+    .notify-action {
+        margin-top: 0.5rem;
+        padding: 0.35rem 0.75rem;
+        border: none;
+        border-radius: 6px;
+        background: var(--ciervo-gold, #c9a227);
+        color: #111;
+        font-weight: 600;
+        cursor: pointer;
     }
 }
 

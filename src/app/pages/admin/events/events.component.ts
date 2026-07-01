@@ -8,6 +8,8 @@ import { AlertService } from '../../../services/alert.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
@@ -25,6 +27,8 @@ export class AdminEventsComponent implements OnInit {
   #alertService = inject(AlertService);
   #businessContext = inject(BusinessContextService);
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #route = inject(ActivatedRoute);
 
   selectedBusinessId = '';
@@ -36,7 +40,7 @@ export class AdminEventsComponent implements OnInit {
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
   canView = () => !this.isStaff() || this.#sessionService.hasPermission('events.view');
-  canCreate = () => !this.isStaff() || this.#sessionService.hasPermission('events.create');
+  canCreate = () => this.#membershipContext.canCreateForStaff('events', !this.isStaff() || this.#sessionService.hasPermission('events.create'));
   canEdit = () => !this.isStaff() || this.#sessionService.hasPermission('events.edit');
   selectedEventId = '';
   eventPayload: Record<string, unknown> = this.emptyPayload();

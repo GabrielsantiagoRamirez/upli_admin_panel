@@ -3,6 +3,8 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { MEMBERSHIP_REFRESH_EVENT } from '../../../core/admin-api/business-membership.util';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
 import { NotificationBadgeService } from '../../../core/admin-api/notification-badge.service';
@@ -16,6 +18,8 @@ interface AdminMenuItem {
   permission?: string;
   anyPermission?: string[];
   requiresBusiness?: boolean;
+  /** Si se define, el módulo solo aparece cuando el plan lo incluye (owner). */
+  featureKey?: string;
 }
 
 @Component({
@@ -27,6 +31,7 @@ interface AdminMenuItem {
 })
 export class AdminLayoutComponent {
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
   #businessContext = inject(BusinessContextService);
   #router = inject(Router);
   #businesses = inject(AdminBusinessesService);
@@ -60,6 +65,12 @@ export class AdminLayoutComponent {
         this.#notificationBadges.refresh();
         this.#secureShipmentBadges.refresh();
       });
+    if (this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff()) {
+      if (!this.#membershipContext.loaded() && !this.#membershipContext.loading()) {
+        this.#membershipContext.load().subscribe();
+      }
+    }
+    window.addEventListener(MEMBERSHIP_REFRESH_EVENT, this.#onMembershipRefreshed);
     window.addEventListener('ciervo-business-logo-updated', ((event: Event) => {
       const detail = (event as CustomEvent<{ businessId?: string; mediaId?: number | string | null }>).detail;
       if (!detail?.businessId || detail.businessId === this.currentBusinessId()) {
@@ -68,7 +79,14 @@ export class AdminLayoutComponent {
     }) as EventListener);
   }
 
+  readonly #onMembershipRefreshed = () => {
+    // Re-evalúa menuItems computed al refrescar membresía.
+    this.currentUrl.set(this.#router.url);
+  };
+
   menuItems = computed<AdminMenuItem[]>(() => {
+    this.#membershipContext.loaded();
+    this.#membershipContext.features();
     if (this.#sessionService.isSuperAdmin()) {
       return [
         { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
@@ -114,52 +132,54 @@ export class AdminLayoutComponent {
 
     if (this.#sessionService.isBusinessOwner()) {
       const businessId = this.ownerBusinessId();
-      return [
+      const items: AdminMenuItem[] = [
         { label: 'Inicio', path: '/owner/dashboard', icon: 'D' },
         { label: 'Mi membresia', path: '/owner/membership', icon: 'M' },
-        { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true },
+        { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true, featureKey: 'notifications' },
         { label: 'Mis negocios', path: '/owner/businesses', icon: 'N' },
         { label: 'Crear negocio', path: '/owner/businesses/new', icon: '+' },
-        { label: 'Personal', path: this.ownerPath(businessId, 'staff'), icon: 'T', requiresBusiness: true },
-        { label: 'Servicios', path: this.ownerPath(businessId, 'services'), icon: 'S', requiresBusiness: true },
-        { label: 'Eventos', path: this.ownerPath(businessId, 'events'), icon: 'E', requiresBusiness: true },
-        { label: 'Reservas', path: this.ownerPath(businessId, 'bookings'), icon: 'R', requiresBusiness: true },
-        { label: 'Pagos', path: this.ownerPath(businessId, 'payments'), icon: '$', requiresBusiness: true },
-        { label: 'Cobrar NFC', path: this.ownerPath(businessId, 'nfc-charge'), icon: 'N', requiresBusiness: true },
-        { label: 'Chat', path: this.ownerPath(businessId, 'chat'), icon: 'C', requiresBusiness: true },
+        { label: 'Personal', path: this.ownerPath(businessId, 'staff'), icon: 'T', requiresBusiness: true, featureKey: 'staff' },
+        { label: 'Servicios', path: this.ownerPath(businessId, 'services'), icon: 'S', requiresBusiness: true, featureKey: 'services' },
+        { label: 'Eventos', path: this.ownerPath(businessId, 'events'), icon: 'E', requiresBusiness: true, featureKey: 'events' },
+        { label: 'Reservas', path: this.ownerPath(businessId, 'bookings'), icon: 'R', requiresBusiness: true, featureKey: 'bookings' },
+        { label: 'Pagos', path: this.ownerPath(businessId, 'payments'), icon: '$', requiresBusiness: true, featureKey: 'payments' },
+        { label: 'Cobrar NFC', path: this.ownerPath(businessId, 'nfc-charge'), icon: 'N', requiresBusiness: true, featureKey: 'payments' },
+        { label: 'Chat', path: this.ownerPath(businessId, 'chat'), icon: 'C', requiresBusiness: true, featureKey: 'chat' },
         { label: 'Mi perfil', path: '/owner/profile', icon: 'P' },
-        { label: 'Pedidos', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true },
-        { label: 'Escanear QR', path: this.ownerPath(businessId, 'qr-scanner'), icon: 'Q', requiresBusiness: true },
-        { label: 'No financieros', path: this.ownerPath(businessId, 'non-financial'), icon: 'Q', requiresBusiness: true },
-        { label: 'Promociones', path: this.ownerPath(businessId, 'promotions'), icon: 'M', requiresBusiness: true },
-        { label: 'Descuentos', path: this.ownerPath(businessId, 'discounts'), icon: '%', requiresBusiness: true },
-        { label: 'Productos', path: this.ownerPath(businessId, 'products'), icon: 'P', requiresBusiness: true },
-        { label: 'Ads', path: this.ownerPath(businessId, 'ads'), icon: 'A', requiresBusiness: true },
-        { label: 'Bonos', path: this.ownerPath(businessId, 'bonuses'), icon: 'B', requiresBusiness: true },
+        { label: 'Pedidos', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true, featureKey: 'delivery' },
+        { label: 'Escanear QR', path: this.ownerPath(businessId, 'qr-scanner'), icon: 'Q', requiresBusiness: true, featureKey: 'qr' },
+        { label: 'No financieros', path: this.ownerPath(businessId, 'non-financial'), icon: 'Q', requiresBusiness: true, featureKey: 'coupons' },
+        { label: 'Promociones', path: this.ownerPath(businessId, 'promotions'), icon: 'M', requiresBusiness: true, featureKey: 'promotions' },
+        { label: 'Descuentos', path: this.ownerPath(businessId, 'discounts'), icon: '%', requiresBusiness: true, featureKey: 'discounts' },
+        { label: 'Productos', path: this.ownerPath(businessId, 'products'), icon: 'P', requiresBusiness: true, featureKey: 'products' },
+        { label: 'Ads', path: this.ownerPath(businessId, 'ads'), icon: 'A', requiresBusiness: true, featureKey: 'ads' },
+        { label: 'Bonos', path: this.ownerPath(businessId, 'bonuses'), icon: 'B', requiresBusiness: true, featureKey: 'bonuses' },
       ];
+      return items.filter(item => !item.featureKey || this.#membershipContext.hasModule(item.featureKey));
     }
 
     if (this.#sessionService.isBusinessStaff()) {
       const items: AdminMenuItem[] = [
         { label: 'Inicio', path: '/staff', icon: 'D' },
-        { label: 'Notificaciones', path: '/staff/notifications', icon: 'N' },
-        { label: 'Servicios', path: '/staff/services', icon: 'S', permission: 'services.view' },
-        { label: 'Eventos', path: '/staff/events', icon: 'E', permission: 'events.view' },
-        { label: 'Reservas', path: '/staff/bookings', icon: 'R', permission: 'bookings.view' },
-        { label: 'Pagos', path: '/staff/payments', icon: '$', permission: 'payments.view' },
-        { label: 'Cobrar NFC', path: '/staff/nfc-charge', icon: 'N', anyPermission: ['payments.view', 'payments.pin', 'payments.capture', 'payments.manage'] },
-        { label: 'Chat', path: '/staff/chat', icon: 'C', anyPermission: ['chat.view', 'chat.edit'] },
+        { label: 'Notificaciones', path: '/staff/notifications', icon: 'N', featureKey: 'notifications' },
+        { label: 'Servicios', path: '/staff/services', icon: 'S', permission: 'services.view', featureKey: 'services' },
+        { label: 'Eventos', path: '/staff/events', icon: 'E', permission: 'events.view', featureKey: 'events' },
+        { label: 'Reservas', path: '/staff/bookings', icon: 'R', permission: 'bookings.view', featureKey: 'bookings' },
+        { label: 'Pagos', path: '/staff/payments', icon: '$', permission: 'payments.view', featureKey: 'payments' },
+        { label: 'Cobrar NFC', path: '/staff/nfc-charge', icon: 'N', anyPermission: ['payments.view', 'payments.pin', 'payments.capture', 'payments.manage'], featureKey: 'payments' },
+        { label: 'Chat', path: '/staff/chat', icon: 'C', anyPermission: ['chat.view', 'chat.edit'], featureKey: 'chat' },
         { label: 'Mi perfil', path: '/staff/profile', icon: 'P' },
-        { label: 'Pedidos', path: '/staff/delivery', icon: 'D', anyPermission: ['orders.view', 'delivery.view', 'products.view'] },
-        { label: 'Escanear QR', path: '/staff/qr-scanner', icon: 'Q', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'] },
-        { label: 'No financieros', path: '/staff/non-financial', icon: 'Q' },
-        { label: 'Promociones', path: '/staff/promotions', icon: 'M', permission: 'promotions.view' },
-        { label: 'Descuentos', path: '/staff/discounts', icon: '%', permission: 'discounts.view' },
-        { label: 'Productos', path: '/staff/products', icon: 'P', permission: 'products.view' },
-        { label: 'Ads', path: '/staff/ads', icon: 'A', permission: 'ads.view' },
-        { label: 'Bonos', path: '/staff/bonuses', icon: 'B', permission: 'promotions.view' },
+        { label: 'Pedidos', path: '/staff/delivery', icon: 'D', anyPermission: ['orders.view', 'delivery.view', 'products.view'], featureKey: 'delivery' },
+        { label: 'Escanear QR', path: '/staff/qr-scanner', icon: 'Q', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'], featureKey: 'qr' },
+        { label: 'No financieros', path: '/staff/non-financial', icon: 'Q', featureKey: 'coupons' },
+        { label: 'Promociones', path: '/staff/promotions', icon: 'M', permission: 'promotions.view', featureKey: 'promotions' },
+        { label: 'Descuentos', path: '/staff/discounts', icon: '%', permission: 'discounts.view', featureKey: 'discounts' },
+        { label: 'Productos', path: '/staff/products', icon: 'P', permission: 'products.view', featureKey: 'products' },
+        { label: 'Ads', path: '/staff/ads', icon: 'A', permission: 'ads.view', featureKey: 'ads' },
+        { label: 'Bonos', path: '/staff/bonuses', icon: 'B', permission: 'promotions.view', featureKey: 'bonuses' },
       ];
       return items.filter(item =>
+        (!item.featureKey || this.#membershipContext.hasModule(item.featureKey)) &&
         (!item.permission || this.#sessionService.hasPermission(item.permission)) &&
         (!item.anyPermission || item.anyPermission.some(permission => this.#sessionService.hasPermission(permission)))
       );
@@ -202,6 +222,7 @@ export class AdminLayoutComponent {
   logout() {
     this.#sessionService.clearSession();
     this.#businessContext.clear();
+    this.#membershipContext.clear();
     this.#router.navigate(['/login']);
   }
 

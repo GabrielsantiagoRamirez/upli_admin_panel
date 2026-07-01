@@ -14,7 +14,9 @@ export class AlertService {
   notify = signal({
     title: 'title',
     msg: '',
-    status: false
+    status: false,
+    actionLabel: '' as string | undefined,
+    action: undefined as (() => void) | undefined,
   });
 
   loadingStatus = (
@@ -39,11 +41,13 @@ export class AlertService {
     this.syncLoadingState();
   }
 
-  error(message?: string) {
+  error(message?: string, action?: { label: string; handler: () => void }) {
     this.notify.set({
       title: 'Error',
       msg: message ?? 'Ha ocurrido un error',
-      status: true
+      status: true,
+      actionLabel: action?.label,
+      action: action?.handler,
     });
   }
 
@@ -51,7 +55,9 @@ export class AlertService {
     this.notify.set({
       title: 'Success',
       msg: message ?? 'Proceso exitoso',
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
@@ -59,7 +65,9 @@ export class AlertService {
     this.notify.set({
       title: 'Info',
       msg: message,
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
@@ -67,7 +75,9 @@ export class AlertService {
     this.notify.set({
       title: 'Warning',
       msg: message ?? 'Precausión',
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
@@ -75,13 +85,26 @@ export class AlertService {
     this.notify.set({
       title: '',
       msg: '',
-      status: false
+      status: false,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
   displayError(error?: string) {
     this.loadingStatus();
     this.error(error ?? "Ha ocurrido un error");
+  }
+
+  displayErrorWithAction(message: string, actionLabel: string, handler: () => void) {
+    this.loadingStatus();
+    this.error(message, { label: actionLabel, handler });
+  }
+
+  runNotifyAction() {
+    const action = this.notify().action;
+    this.clear();
+    action?.();
   }
 
   displaySuccess(message?: string) {

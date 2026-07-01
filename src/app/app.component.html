@@ -7,9 +7,12 @@
 <main>
     @let notifyAction = notify();
     @if (notifyAction?.status) {
-    <div class="notify {{notifyAction?.title?.toLowerCase()}}" (click)="closeNotify()">
+    <div class="notify {{notifyAction?.title?.toLowerCase()}}" (click)="onNotifyBackdropClick($event)">
         <h4>{{notifyAction?.title}}</h4>
         <p>{{notifyAction?.msg}}</p>
+        @if (notifyAction?.actionLabel) {
+        <button type="button" class="notify-action" (click)="runNotifyAction($event)">{{ notifyAction?.actionLabel }}</button>
+        }
     </div>
     }
     <div [@routeTransition]="route.snapshot.data">

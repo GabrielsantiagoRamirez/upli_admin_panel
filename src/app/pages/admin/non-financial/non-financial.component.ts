@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ModuleRecord, NonFinancialModulesService } from '../../../core/admin-api/non-financial-modules.service';
@@ -46,6 +48,8 @@ export class NonFinancialComponent implements OnInit {
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #session = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #context = inject(BusinessContextService);
   #route = inject(ActivatedRoute);
 
@@ -119,6 +123,11 @@ export class NonFinancialComponent implements OnInit {
   execute(action: string): void | boolean {
     try {
       const payload = this.parsePayload();
+      const createResource = this.createResourceForAction(action);
+      if (createResource && !this.#membershipContext.canCreateResource(createResource)) {
+        this.#alerts.displayError(`No puedes crear más ${createResource} con tu plan actual.`);
+        return false;
+      }
       if (action === 'qr.generate') return this.run(() => this.#api.generateQr(payload));
       if (action === 'qr.validate') return this.run(() => this.#api.validateQr(payload));
       if (action === 'qr.redeem') return this.run(() => this.#api.redeemQr(payload));
@@ -205,8 +214,21 @@ export class NonFinancialComponent implements OnInit {
         this.items.set(this.extractItems(value));
         this.#alerts.displaySuccess(response.msg ?? 'Operacion completada.');
       },
-      error: (error: unknown) => this.error.set(this.#errors.getErrorMessage(error)),
+      error: (error: unknown) => {
+        this.error.set(this.#errors.getErrorMessage(error));
+        this.#apiErrorHandler.fail(error);
+      },
     });
+  }
+
+  private createResourceForAction(action: string): string | null {
+    const map: Record<string, string> = {
+      'gift.create': 'giftcards',
+      'branch.create': 'branches',
+      'reward.create': 'rewards',
+      'coupon.create': 'coupons',
+    };
+    return map[action] ?? null;
   }
 
   private parsePayload(): ModuleRecord {

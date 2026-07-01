@@ -14,6 +14,8 @@ import {
   bonusTypeLabel,
 } from '../../../core/admin-api/admin-bonuses.models';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
@@ -28,6 +30,8 @@ import { AlertService } from '../../../services/alert.service';
 export class BonusesComponent implements OnInit {
   #api = inject(AdminBonusesService);
   #session = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #context = inject(BusinessContextService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
@@ -48,7 +52,7 @@ export class BonusesComponent implements OnInit {
   paymentMethodsInput = '';
 
   isStaff = () => this.#session.isBusinessStaff();
-  canCreate = () => !this.isStaff() || this.#session.hasPermission('promotions.create');
+  canCreate = () => this.#membershipContext.canCreateForStaff('bonuses', !this.isStaff() || this.#session.hasPermission('promotions.create'));
   canEdit = () => !this.isStaff() || this.#session.hasPermission('promotions.edit');
 
   ngOnInit(): void {
@@ -93,7 +97,7 @@ export class BonusesComponent implements OnInit {
         this.resetForm();
         this.load();
       },
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 
@@ -108,7 +112,7 @@ export class BonusesComponent implements OnInit {
         this.resetForm();
         this.load();
       },
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 
@@ -139,7 +143,7 @@ export class BonusesComponent implements OnInit {
     if (!businessId || item.id == null) return;
     this.#api.activateBonus(businessId, item.id).subscribe({
       next: () => { this.#alerts.displaySuccess('Bono activado.'); this.load(); },
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 
@@ -148,7 +152,7 @@ export class BonusesComponent implements OnInit {
     if (!businessId || item.id == null) return;
     this.#api.pauseBonus(businessId, item.id).subscribe({
       next: () => { this.#alerts.displaySuccess('Bono pausado.'); this.load(); },
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 
@@ -157,7 +161,7 @@ export class BonusesComponent implements OnInit {
     if (!businessId || item.id == null || !confirm('Eliminar bono?')) return;
     this.#api.deleteBonus(businessId, item.id).subscribe({
       next: () => { this.#alerts.displaySuccess('Bono eliminado.'); this.load(); },
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 
@@ -166,7 +170,7 @@ export class BonusesComponent implements OnInit {
     if (!businessId || item.id == null) return;
     this.#api.getBonusAnalytics(businessId, item.id).subscribe({
       next: response => this.analytics.set((response.value ?? response.data ?? null) as BonusAnalytics | null),
-      error: err => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
+      error: err => this.#apiErrorHandler.fail(err),
     });
   }
 

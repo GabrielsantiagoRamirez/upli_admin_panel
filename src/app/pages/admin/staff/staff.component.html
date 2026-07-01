@@ -78,7 +78,7 @@
         </div>
       </div>
       <div class="admin-actions">
-        <button type="button" (click)="saveStaff()">{{ selectedStaffId ? 'Guardar' : 'Crear' }}</button>
+        <button type="button" (click)="saveStaff()" [disabled]="!selectedStaffId && !canCreateStaff()">{{ selectedStaffId ? 'Guardar' : 'Crear' }}</button>
         <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
       </div>
     </div>

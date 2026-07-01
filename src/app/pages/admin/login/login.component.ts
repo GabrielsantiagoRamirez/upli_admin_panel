@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AdminSession } from '../../../core/admin-api/admin-auth.models';
 
@@ -21,6 +22,7 @@ export class LoginComponent {
   #authService = inject(AdminAuthService);
   #apiErrorService = inject(ApiErrorService);
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
   #router = inject(Router);
 
   form: FormGroup = inject(FormBuilder).group({
@@ -61,23 +63,36 @@ export class LoginComponent {
     this.#alertService.loadingStatus();
     if (!this.#sessionService.canAccessAdminPanel()) {
       this.#sessionService.clearSession();
+      this.#membershipContext.clear();
       this.#alertService.displayError('Esta cuenta no tiene acceso al panel administrativo.');
       return;
     }
-    if (this.#sessionService.isSuperAdmin()) {
-      this.#router.navigate(['/admin/dashboard']);
+    const navigate = () => {
+      if (this.#sessionService.isSuperAdmin()) {
+        this.#router.navigate(['/admin/dashboard']);
+        return;
+      }
+      if (this.#sessionService.isBusinessOwner()) {
+        this.#router.navigate(['/owner/dashboard']);
+        return;
+      }
+      if (this.#sessionService.isBusinessStaff()) {
+        this.#router.navigate(['/staff']);
+        return;
+      }
+      this.#sessionService.clearSession();
+      this.#membershipContext.clear();
+      this.#alertService.displayError('Rol no reconocido para el panel.');
+    };
+
+    if (this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff()) {
+      this.#membershipContext.load().subscribe({
+        next: () => navigate(),
+        error: () => navigate(),
+      });
       return;
     }
-    if (this.#sessionService.isBusinessOwner()) {
-      this.#router.navigate(['/owner/dashboard']);
-      return;
-    }
-    if (this.#sessionService.isBusinessStaff()) {
-      this.#router.navigate(['/staff']);
-      return;
-    }
-    this.#sessionService.clearSession();
-    this.#alertService.displayError('Rol no reconocido para el panel.');
+    navigate();
   }
 
 }

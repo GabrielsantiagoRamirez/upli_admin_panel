@@ -61,7 +61,7 @@ export class AppComponent {
       .subscribe((event: any) => this.updateChrome(event.urlAfterRedirects ?? event.url));
 
     effect((onCleanup) => {
-      if (this.notify()?.status) {
+      if (this.notify()?.status && !this.notify()?.actionLabel) {
         const timer = setTimeout(() => this.closeNotify(), 4000);
         onCleanup(() => clearTimeout(timer));
       }
@@ -72,6 +72,16 @@ export class AppComponent {
   }
   closeNotify = () =>
     this.#alertService.notify.update((x) => ({ ...x, status: false }));
+
+  onNotifyBackdropClick(event: MouseEvent) {
+    if ((event.target as HTMLElement).closest('.notify-action')) return;
+    this.closeNotify();
+  }
+
+  runNotifyAction(event: MouseEvent) {
+    event.stopPropagation();
+    this.#alertService.runNotifyAction();
+  }
   toggleChat() {
     this.chatOpen = !this.chatOpen;
   }

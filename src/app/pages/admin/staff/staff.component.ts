@@ -3,6 +3,8 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { AdminBusiness } from '../../../core/admin-api/admin-business.models';
 import { AdminBusinessStaffService } from '../../../core/admin-api/admin-business-staff.service';
 import { BusinessStaff, BusinessStaffPayload } from '../../../core/admin-api/admin-business-staff.models';
@@ -76,6 +78,8 @@ export class AdminStaffComponent implements OnInit {
   #staffService = inject(AdminBusinessStaffService);
   #businessesService = inject(AdminBusinessesService);
   #sessionService = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #businessContext = inject(BusinessContextService);
   #apiErrorService = inject(ApiErrorService);
   #alertService = inject(AlertService);
@@ -99,6 +103,7 @@ export class AdminStaffComponent implements OnInit {
 
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   canManageStaff = () => !this.isSuperAdmin();
+  canCreateStaff = () => !this.selectedStaffId && this.canManageStaff() && this.#membershipContext.canCreateResource('staff');
 
   ngOnInit(): void {
     const queryBusinessId = this.#route.snapshot.queryParamMap.get('businessId') ?? '';
@@ -149,6 +154,10 @@ export class AdminStaffComponent implements OnInit {
 
   saveStaff(): void {
     if (!this.canManageStaff()) return;
+    if (!this.selectedStaffId && !this.canCreateStaff()) {
+      this.#alertService.displayError('No puedes agregar más personal con tu plan actual.');
+      return;
+    }
     const businessId = this.#businessContext.activeBusinessId();
 
     if (!businessId) {
@@ -182,7 +191,7 @@ export class AdminStaffComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+        this.#apiErrorHandler.fail(err);
       },
     });
   }
@@ -215,7 +224,7 @@ export class AdminStaffComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+        this.#apiErrorHandler.fail(err);
       },
     });
   }
@@ -235,7 +244,7 @@ export class AdminStaffComponent implements OnInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err));
+        this.#apiErrorHandler.fail(err);
       },
     });
   }

@@ -14,6 +14,8 @@ import {
 } from '../../../core/admin-api/admin-ads.models';
 import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
+import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
@@ -29,6 +31,8 @@ export class AdminAdsComponent implements OnInit {
   #ads = inject(AdminAdsService);
   #payments = inject(AdminPaymentsService);
   #session = inject(AdminSessionService);
+  #membershipContext = inject(BusinessMembershipContextService);
+  #apiErrorHandler = inject(AdminApiErrorHandler);
   #context = inject(BusinessContextService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
@@ -54,7 +58,7 @@ export class AdminAdsComponent implements OnInit {
   segmentation = { cities: '', radiusKm: 10, isFeatured: false };
 
   isStaff = () => this.#session.isBusinessStaff();
-  canCreate = () => !this.isStaff() || this.#session.hasPermission('ads.create');
+  canCreate = () => this.#membershipContext.canCreateForStaff('ads', !this.isStaff() || this.#session.hasPermission('ads.create'));
   canEdit = () => !this.isStaff() || this.#session.hasPermission('ads.edit');
   canAddBanner = () => this.banners().length < MAX_BANNERS_PER_CAMPAIGN;
   selectedCampaign = () => this.campaigns().find(c => String(c.id) === this.selectedCampaignId) ?? null;
@@ -326,7 +330,7 @@ export class AdminAdsComponent implements OnInit {
 
   private fail(err: unknown): void {
     this.loading.set(false);
-    this.#alerts.displayError(this.#errors.getErrorMessage(err));
+    this.#apiErrorHandler.fail(err);
   }
 
   private extractArray(response: { value?: unknown; data?: unknown }): unknown[] {
