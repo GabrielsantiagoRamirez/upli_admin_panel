@@ -1,11 +1,35 @@
 :host { display: block; }
 
-.status-ready { background: #f6ffed; color: #389e0d; }
-.status-hidden { background: #f5f5f5; color: #595959; }
-.status-provider { background: #fff7e6; color: #ad6800; }
-.status-nomvp { background: #f9f0ff; color: #722ed1; }
-.status-disabled { background: #fff1f0; color: #cf1322; }
-.status-missing { background: #fafafa; color: #8c8c8c; }
-.status-unknown { background: #fafafa; color: #434343; }
+.status-ready { background: rgba(56, 158, 13, 0.18); color: #95de64; border: 1px solid rgba(56, 158, 13, 0.35); }
+.status-hidden { background: rgba(255, 255, 255, 0.06); color: #bfbfbf; border: 1px solid rgba(255, 255, 255, 0.12); }
+.status-provider { background: rgba(212, 175, 55, 0.14); color: var(--ciervo-gold-soft); border: 1px solid rgba(212, 175, 55, 0.35); }
+.status-nomvp { background: rgba(114, 46, 209, 0.18); color: #d3adf7; border: 1px solid rgba(114, 46, 209, 0.35); }
+.status-disabled { background: rgba(207, 19, 34, 0.16); color: #ff7875; border: 1px solid rgba(207, 19, 34, 0.35); }
+.status-missing { background: rgba(255, 255, 255, 0.04); color: #8c8c8c; border: 1px solid rgba(255, 255, 255, 0.1); }
+.status-unknown { background: rgba(255, 255, 255, 0.06); color: #d9d9d9; border: 1px solid rgba(255, 255, 255, 0.12); }
 
 .chip-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.editor-grid textarea {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.admin-badge[class*='status-'] {
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}

@@ -32,10 +32,11 @@ interface ResourceConfig {
   columns: Array<{ label: string; keys: string[]; type?: 'approval' | 'visibility' | 'status' }>;
 }
 
-const APPROVAL_COLUMNS = [
-  { label: 'ID', keys: ['id'] },
+const UNIFIED_APPROVAL_COLUMNS = [
+  { label: 'Tipo', keys: ['resourceType', 'type'] },
+  { label: 'ID', keys: ['id', 'resourceId'] },
   { label: 'Negocio', keys: ['businessName', 'clubName', 'clubId', 'businessId'] },
-  { label: 'Nombre', keys: ['name', 'title'] },
+  { label: 'Nombre', keys: ['resourceName', 'name', 'title'] },
   { label: 'Estado operativo', keys: ['statusId', 'status', 'isActive'], type: 'status' as const },
   { label: 'Aprobacion', keys: ['approvalStatus'], type: 'approval' as const },
   { label: 'Visible', keys: ['isVisibleToClient'], type: 'visibility' as const },
@@ -55,8 +56,8 @@ const DELIVERY_APPROVAL_COLUMNS = [
 const CONFIG: Record<ResourceKind, ResourceConfig> = {
   approvals: {
     title: 'Aprobaciones pendientes',
-    description: 'Solo comercios, domiciliarios e identidades requieren aprobación manual del SuperAdmin.',
-    columns: APPROVAL_COLUMNS,
+    description: 'Comercios, contenido y domiciliarios pendientes de revisión del SuperAdmin.',
+    columns: UNIFIED_APPROVAL_COLUMNS,
   },
   products: {
     title: 'Productos',
@@ -144,7 +145,14 @@ export class AdminGenericResourceComponent implements OnInit {
 
   resource = computed(() => (this.#route.snapshot.data['resource'] ?? 'products') as ResourceKind);
   config = computed(() => CONFIG[this.resource()]);
-  approvalColumns = computed(() => this.activeTab() === 'delivery' ? DELIVERY_APPROVAL_COLUMNS : APPROVAL_COLUMNS);
+  approvalColumns = computed(() => {
+    const tab = this.activeTab();
+    if (tab === 'delivery') return DELIVERY_APPROVAL_COLUMNS;
+    if (['services', 'events', 'products', 'promotions', 'discounts', 'ads'].includes(tab)) {
+      return UNIFIED_APPROVAL_COLUMNS;
+    }
+    return UNIFIED_APPROVAL_COLUMNS;
+  });
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
   isOwner = () => this.#sessionService.isBusinessOwner();
@@ -158,9 +166,15 @@ export class AdminGenericResourceComponent implements OnInit {
     return resource ? this.#membershipContext.canCreateForStaff(resource, staffAllowed) : staffAllowed;
   };
   canEdit = () => !this.isStaff() || !this.config().permissionPrefix || this.#sessionService.hasPermission(`${this.config().permissionPrefix}.edit`);
-  approvalTabs = ['businesses', 'delivery', 'identities'];
+  approvalTabs = ['businesses', 'services', 'events', 'products', 'promotions', 'discounts', 'ads', 'delivery', 'identities'];
   approvalTabLabels: Record<string, string> = {
     businesses: 'Comercios',
+    services: 'Servicios',
+    events: 'Eventos',
+    products: 'Productos',
+    promotions: 'Promociones',
+    discounts: 'Descuentos',
+    ads: 'Publicidad',
     delivery: 'Domiciliarios',
     identities: 'Identidades',
   };
@@ -404,15 +418,7 @@ export class AdminGenericResourceComponent implements OnInit {
           return;
         }
         const value = (response.value ?? response.data ?? {}) as Record<string, unknown>;
-        const allowedTabs = this.approvalTabs;
-        const pending = Object.fromEntries(
-          allowedTabs.map(tab => [
-            tab,
-            Array.isArray(value[tab])
-              ? (value[tab] as Record<string, unknown>[]).filter(item => this.isPendingApproval(item))
-              : [],
-          ])
-        ) as Record<string, Record<string, unknown>[]>;
+        const pending = this.buildPendingFromResponse(value);
         this.loadDeliveryFallback(pending);
       },
       error: (err) => {
@@ -420,6 +426,71 @@ export class AdminGenericResourceComponent implements OnInit {
         this.error.set(this.#apiErrorService.getErrorMessage(err));
       },
     });
+  }
+
+  private buildPendingFromResponse(value: Record<string, unknown>): Record<string, Record<string, unknown>[]> {
+    const pending = Object.fromEntries(
+      this.approvalTabs.map(tab => [tab, [] as Record<string, unknown>[]])
+    ) as Record<string, Record<string, unknown>[]>;
+
+    const unifiedItems = Array.isArray(value['items']) ? value['items'] as Record<string, unknown>[] : [];
+    if (unifiedItems.length) {
+      unifiedItems.forEach(item => {
+        const normalized = this.normalizeApprovalItem(item);
+        if (!this.isPendingApproval(normalized)) return;
+        const tab = this.approvalTabForResourceType(normalized['resourceType']);
+        pending[tab].push(normalized);
+      });
+    }
+
+    for (const tab of ['businesses', 'delivery', 'identities'] as const) {
+      if (Array.isArray(value[tab]) && pending[tab].length === 0) {
+        pending[tab] = (value[tab] as Record<string, unknown>[])
+          .map(item => this.normalizeApprovalItem(item))
+          .filter(item => this.isPendingApproval(item));
+      }
+    }
+
+    for (const legacyKey of ['services', 'events', 'products', 'promotions', 'discounts', 'ads'] as const) {
+      if (Array.isArray(value[legacyKey]) && pending[legacyKey].length === 0) {
+        pending[legacyKey] = (value[legacyKey] as Record<string, unknown>[])
+          .map(item => this.normalizeApprovalItem({ ...item, resourceType: legacyKey.slice(0, -1) }))
+          .filter(item => this.isPendingApproval(item));
+      }
+    }
+
+    return pending;
+  }
+
+  private normalizeApprovalItem(item: Record<string, unknown>): Record<string, unknown> {
+    const business = item['business'];
+    const businessRecord =
+      business && typeof business === 'object' && !Array.isArray(business)
+        ? (business as Record<string, unknown>)
+        : {};
+    return {
+      ...item,
+      ...businessRecord,
+      businessName: businessRecord['name'] ?? item['businessName'] ?? item['clubName'],
+      businessId: businessRecord['businessId'] ?? item['businessId'] ?? item['clubId'],
+      businessCiervoId: businessRecord['ciervoId'] ?? item['businessCiervoId'],
+      resourceName: item['resourceName'] ?? item['name'] ?? item['title'],
+      id: item['id'] ?? item['resourceId'],
+    };
+  }
+
+  private approvalTabForResourceType(resourceType: unknown): string {
+    const key = String(resourceType ?? '').toLowerCase();
+    if (key.includes('service')) return 'services';
+    if (key.includes('event')) return 'events';
+    if (key.includes('product')) return 'products';
+    if (key.includes('promotion')) return 'promotions';
+    if (key.includes('discount')) return 'discounts';
+    if (key.includes('ad') || key.includes('campaign')) return 'ads';
+    if (key.includes('business') || key.includes('club')) return 'businesses';
+    if (key.includes('identity')) return 'identities';
+    if (key.includes('delivery')) return 'delivery';
+    return 'businesses';
   }
 
   private runApprovalAction(type: string, id: string | number, action: 'approve' | 'reject' | 'suspend', reason?: string): void {
@@ -570,11 +641,13 @@ export class AdminGenericResourceComponent implements OnInit {
   private approvalType(): string {
     const tab = this.activeTab();
     if (tab === 'identities') return 'identities';
-    return tab === 'businesses' ? 'businesses' : tab;
+    if (tab === 'delivery') return 'delivery';
+    if (tab === 'ads') return 'ads';
+    return tab;
   }
 
   private itemId(item: Record<string, unknown>): string | number {
-    return (item['id'] ?? item['campaignId']) as string | number;
+    return (item['id'] ?? item['resourceId'] ?? item['campaignId']) as string | number;
   }
 
   private loadDeliveryFallback(pending: Record<string, Record<string, unknown>[]>): void {

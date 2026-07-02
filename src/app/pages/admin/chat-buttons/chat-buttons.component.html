@@ -3,7 +3,30 @@
     <p class="module-kicker">CHAT</p>
     <h1>Botones Chat Ciervo</h1>
     <p>Matriz de funciones mobile. Chat Pay MVP = solo wallet; MP para recargar.</p>
+    <button type="button" (click)="startCreate()">Agregar botón</button>
   </header>
+
+  @if (showForm()) {
+    <section class="admin-card editor">
+      <h3>{{ editingKey() ? 'Editar botón' : 'Nuevo botón' }}</h3>
+      <div class="editor-grid">
+        <input [(ngModel)]="form.buttonKey" [readonly]="!!editingKey()" placeholder="buttonKey" />
+        <input [(ngModel)]="form.label" placeholder="Nombre visible" />
+        <input [(ngModel)]="form.endpoint" placeholder="Endpoint" />
+        <input [(ngModel)]="form.httpMethod" placeholder="HTTP method" />
+        <input [(ngModel)]="form.productionStatus" placeholder="productionStatus" />
+        <input [(ngModel)]="form.availability" placeholder="availability" />
+        <input [(ngModel)]="form.disabledMessage" placeholder="disabledMessage" />
+        <textarea [(ngModel)]="form.notes" placeholder="Notas" rows="2"></textarea>
+        <label class="inline-check"><input type="checkbox" [(ngModel)]="form.showOnMobile" /> Mobile</label>
+        <label class="inline-check"><input type="checkbox" [(ngModel)]="form.showOnAdmin" /> Admin</label>
+      </div>
+      <div class="actions">
+        <button type="button" [disabled]="saving()" (click)="saveForm()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button>
+        <button type="button" class="ghost-btn" (click)="cancelForm()">Cancelar</button>
+      </div>
+    </section>
+  }
 
   @if (loading()) {
     <section class="admin-card"><div class="admin-loader"></div></section>
@@ -15,7 +38,7 @@
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>Código</th><th>Nombre</th><th>Estado</th><th>Activo prod.</th><th>Mobile</th><th>Endpoint</th><th>Notas</th></tr>
+            <tr><th>Código</th><th>Nombre</th><th>Estado</th><th>Activo prod.</th><th>Mobile</th><th>Endpoint</th><th>Notas</th><th></th></tr>
           </thead>
           <tbody>
             @for (key of matrixKeys; track key) {
@@ -28,7 +51,29 @@
                 <td>{{ btn?.showOnMobile ? 'Sí' : 'No' }}</td>
                 <td>{{ btn?.endpoint || '-' }}</td>
                 <td>{{ btn?.disabledMessage || btn?.notes || '-' }}</td>
+                <td>
+                  @if (btn) {
+                    <button type="button" class="ghost-btn" (click)="startEdit(btn!)">Editar</button>
+                  }
+                </td>
               </tr>
+            }
+            @for (btn of buttons(); track btn.buttonKey) {
+              @if (isExtraButton(btn.buttonKey)) {
+                <tr>
+                  <td>{{ btn.buttonKey }}</td>
+                  <td>{{ btn.label || '-' }}</td>
+                  <td><span class="admin-badge" [ngClass]="statusClass(btn)">{{ productionState(btn) }}</span></td>
+                  <td>{{ activeForProduction(btn) }}</td>
+                  <td>{{ btn.showOnMobile ? 'Sí' : 'No' }}</td>
+                  <td>{{ btn.endpoint || '-' }}</td>
+                  <td>{{ btn.notes || '-' }}</td>
+                  <td>
+                    <button type="button" class="ghost-btn" (click)="startEdit(btn)">Editar</button>
+                    <button type="button" class="ghost-btn danger-btn" (click)="removeButton(btn)">Eliminar</button>
+                  </td>
+                </tr>
+              }
             }
           </tbody>
         </table>

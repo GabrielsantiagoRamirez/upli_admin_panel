@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { ApiResponse } from './api-response.models';
 import { AdminEventPayload, KidsAttendee } from './admin-events.models';
 import { buildApiUrl } from './api-url.util';
@@ -10,15 +10,17 @@ import { buildApiUrl } from './api-url.util';
 export class AdminEventsService {
   #http = inject(HttpClient);
 
-  getGlobalEvents() {
-    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/events'));
+  getGlobalEvents(filters: Record<string, string | number | undefined> = {}) {
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/events'), {
+      params: this.toParams(filters),
+    });
   }
 
+  /** Endpoint oficial — reemplaza GET /events?clubId= (legacy). */
   getEventsByBusiness(businessId: number | string, onlyUpcoming = false) {
-    const suffix = onlyUpcoming ? '&onlyUpcoming=true' : '';
-    return this.#http.get<ApiResponse<unknown[]>>(
-      buildApiUrl(`events?clubId=${businessId}${suffix}`)
-    );
+    let params = new HttpParams();
+    if (onlyUpcoming) params = params.set('onlyUpcoming', 'true');
+    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl(`businesses/${businessId}/events`), { params });
   }
 
   createEvent(payload: AdminEventPayload) {
@@ -64,5 +66,15 @@ export class AdminEventsService {
     return this.#http.get<ApiResponse<KidsAttendee[]>>(
       buildApiUrl(`kids-events/${eventId}/attendees`)
     );
+  }
+
+  private toParams(filters: Record<string, string | number | undefined>): HttpParams {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return params;
   }
 }

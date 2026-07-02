@@ -1,0 +1,53 @@
+.entity-search {
+  position: relative;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.search-label {
+  font-size: 0.78rem;
+  color: var(--ciervo-text-muted);
+  font-weight: 700;
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 0.25rem);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  margin: 0;
+  padding: 0.35rem 0;
+  list-style: none;
+  background: #111;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 10px;
+  max-height: 220px;
+  overflow: auto;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+}
+
+.search-results button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: inherit;
+  padding: 0.55rem 0.85rem;
+  cursor: pointer;
+}
+
+.search-results button:hover {
+  background: rgba(212, 175, 55, 0.12);
+}

@@ -57,7 +57,7 @@ export class AdminServicesComponent implements OnInit {
     if (!this.isSuperAdmin() && this.selectedBusinessId) {
       this.#businessContext.setSelectedBusinessId(this.selectedBusinessId);
     }
-    if (this.selectedBusinessId) this.loadServices();
+    if (this.selectedBusinessId || this.isSuperAdmin()) this.loadServices();
   }
 
   loadServices() {
@@ -70,6 +70,7 @@ export class AdminServicesComponent implements OnInit {
     if (this.isSuperAdmin()) {
       this.loading.set(true);
       this.error.set('');
+      this.usingLegacyListEndpoint.set(false);
       this.#adminCatalogService.getGlobalServices().subscribe({
         next: (response) => {
           this.loading.set(false);

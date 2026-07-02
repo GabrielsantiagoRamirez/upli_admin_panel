@@ -1,4 +1,4 @@
-<section class="module-page">
+<section class="module-page receipts-page">
   <header class="admin-card">
     <p class="module-kicker">RECIBOS</p>
     <h1>Recibos globales</h1>
@@ -7,6 +7,7 @@
 
   <section class="admin-card">
     <div class="filters-grid">
+      <input type="text" [(ngModel)]="filters.userCiervoId" placeholder="ID Ciervo usuario" />
       <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
       <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
       <input type="text" [(ngModel)]="filters.paymentIntentId" placeholder="PaymentIntent ID" />
@@ -17,7 +18,7 @@
   <section class="admin-card">
     @if (loading()) {
       <div class="admin-loader"></div>
-    } @else if (error()) {
+    } @else if (error() && !selected()) {
       <div class="admin-empty-state">{{ error() }}</div>
     } @else if (!items().length) {
       <div class="admin-empty-state">Sin recibos.</div>
@@ -25,20 +26,27 @@
       <div class="admin-table-wrap">
         <table class="admin-table">
           <thead>
-            <tr><th>Fecha</th><th>Número</th><th>Usuario</th><th>Negocio</th><th>Monto</th><th>Moneda</th><th>Intent</th><th>Descripción</th><th></th></tr>
+            <tr><th>Fecha</th><th>Número</th><th>Usuario</th><th>Negocio</th><th>Monto</th><th>Intent</th><th>Descripción</th><th></th></tr>
           </thead>
           <tbody>
             @for (row of items(); track row.id) {
               <tr>
                 <td>{{ row.createdAt || '-' }}</td>
                 <td>{{ row.receiptNumber || row.id }}</td>
-                <td>{{ row.userId ?? '-' }}</td>
-                <td>{{ row.businessId ?? '-' }}</td>
-                <td>{{ row.amount ?? '-' }}</td>
-                <td>{{ row.currency || '-' }}</td>
+                <td>
+                  <strong>{{ userDisplay(row, ['userId']).title }}</strong>
+                  @if (userDisplay(row, ['userId']).subtitle) { <small>{{ userDisplay(row, ['userId']).subtitle }}</small> }
+                </td>
+                <td>
+                  <strong>{{ businessDisplay(row).title }}</strong>
+                  @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                </td>
+                <td>{{ formatMoney(row.amount, row.currency) }}</td>
                 <td>{{ row.paymentIntentId ?? '-' }}</td>
                 <td>{{ row.description || '-' }}</td>
-                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+                <td>
+                  <button type="button" class="ghost-btn" (click)="viewReceipt(row)">Ver recibo</button>
+                </td>
               </tr>
             }
           </tbody>
@@ -53,13 +61,26 @@
   </section>
 
   @if (selected()) {
-    <section class="admin-card">
-      <div class="section-heading">
-        <h3>Recibo #{{ selected()?.id }}</h3>
-        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+    <section class="admin-card receipt-panel">
+      <div class="section-heading receipt-actions">
+        <h3>Recibo #{{ selected()?.receiptNumber ?? selected()?.id }}</h3>
+        <div class="actions">
+          <button type="button" class="ghost-btn" (click)="printReceipt()">Imprimir</button>
+          <button type="button" class="ghost-btn" [disabled]="pdfLoading()" (click)="downloadPdf(selected()!)">
+            {{ pdfLoading() ? 'Descargando…' : 'Descargar PDF' }}
+          </button>
+          @if (receiptUrl(selected()!); as url) {
+            <a class="ghost-btn" [href]="url" target="_blank" rel="noopener">Abrir URL</a>
+          }
+          <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+        </div>
       </div>
       @if (detailLoading()) { <div class="admin-loader"></div> }
-      <pre>{{ selected() | json }}</pre>
+      @else {
+        <div class="receipt-preview-wrap">
+          <app-ciervo-receipt-view [receipt]="selected()!" />
+        </div>
+      }
     </section>
   }
 </section>

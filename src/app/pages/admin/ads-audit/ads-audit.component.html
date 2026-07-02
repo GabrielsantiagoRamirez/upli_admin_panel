@@ -17,7 +17,13 @@
         <option value="">Todos los estados</option>
         @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
       </select>
-      <input [(ngModel)]="campaignFilters.businessId" name="businessId" placeholder="Negocio ID" />
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        (picked)="onCampaignBusinessPicked($event)"
+      />
+      <input [(ngModel)]="campaignFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <input [(ngModel)]="campaignFilters.city" name="city" placeholder="Ciudad" />
       <button type="submit">Filtrar</button>
     </form>
@@ -30,7 +36,7 @@
       <table class="admin-table">
         <thead>
           <tr>
-            <th>ID</th><th>Negocio</th><th>Nombre</th><th>Estado</th><th>Auto-pub.</th>
+            <th>ID</th><th>Negocio</th><th>Ciudad</th><th>Nombre</th><th>Estado</th><th>Auto-pub.</th>
             <th>PaymentIntent</th><th>Pagada</th><th>Publicada</th><th>Acciones</th>
           </tr>
         </thead>
@@ -38,7 +44,11 @@
           @for (row of campaigns(); track row.id) {
           <tr>
             <td>{{ row.id }}</td>
-            <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
+            <td>
+              <strong>{{ businessDisplay(row).title }}</strong>
+              @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+            </td>
+            <td>{{ row.city ?? (row.cities?.length ? row.cities?.join(', ') : '-') }}</td>
             <td>{{ row.name ?? '-' }}</td>
             <td><span class="admin-badge" [ngClass]="statusClass(campaignStatus(row))">{{ statusLabel(campaignStatus(row)) }}</span></td>
             <td><span class="admin-badge" [class.status-approved]="campaignAutoPublished(row)">{{ campaignAutoPublished(row) ? 'Auto-publicado' : 'Pendiente de pago' }}</span></td>
@@ -66,7 +76,13 @@
   @if (tab() === 'payments') {
   <section class="admin-card">
     <form class="filters-grid" (ngSubmit)="loadPayments()">
-      <input [(ngModel)]="paymentFilters.businessId" name="businessId" placeholder="Negocio ID" />
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        (picked)="onPaymentBusinessPicked($event)"
+      />
+      <input [(ngModel)]="paymentFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <input [(ngModel)]="paymentFilters.status" name="status" placeholder="Estado pago" />
       <button type="submit">Filtrar</button>
     </form>
@@ -82,7 +98,10 @@
           <tr>
             <td>{{ pay.id ?? pay.paymentIntentId }}</td>
             <td>{{ pay.campaignName ?? pay.campaignId }}</td>
-            <td>{{ pay.businessName ?? pay.businessId }}</td>
+            <td>
+              <strong>{{ businessDisplay(pay).title }}</strong>
+              @if (businessDisplay(pay).subtitle) { <small>{{ businessDisplay(pay).subtitle }}</small> }
+            </td>
             <td>{{ formatMoney(pay.amount, pay.currency ?? 'COP') }}</td>
             <td>{{ pay.status ?? '-' }}</td>
             <td>{{ formatDate(pay.paidAt) }}</td>

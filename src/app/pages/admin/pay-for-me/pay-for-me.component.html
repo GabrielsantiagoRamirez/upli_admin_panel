@@ -35,8 +35,18 @@
             @for (row of items(); track row.id) {
               <tr>
                 <td>{{ row.id }}</td>
-                <td>{{ row.requesterUserId ?? '-' }}</td>
-                <td>{{ row.payerUserId ?? '-' }}</td>
+                <td>
+                  <strong>{{ userDisplay(row, ['requesterUserId']).title }}</strong>
+                  @if (userDisplay(row, ['requesterUserId']).subtitle) {
+                    <small>{{ userDisplay(row, ['requesterUserId']).subtitle }}</small>
+                  }
+                </td>
+                <td>
+                  <strong>{{ userDisplay(row, ['payerUserId']).title }}</strong>
+                  @if (userDisplay(row, ['payerUserId']).subtitle) {
+                    <small>{{ userDisplay(row, ['payerUserId']).subtitle }}</small>
+                  }
+                </td>
                 <td>{{ row.amount }} {{ row.currency }}</td>
                 <td><span class="admin-badge">{{ row.statusName ?? row.status }}</span></td>
                 <td>
@@ -74,6 +84,10 @@
       <div class="detail-grid">
         <p><strong>Estado:</strong> {{ selected()?.statusName ?? selected()?.status }}</p>
         <p><strong>Monto:</strong> {{ selected()?.amount }} {{ selected()?.currency }}</p>
+        <p><strong>Solicitante:</strong> {{ userDisplay(selected()!, ['requesterUserId']).title }}
+          @if (userDisplay(selected()!, ['requesterUserId']).subtitle) { ({{ userDisplay(selected()!, ['requesterUserId']).subtitle }}) }</p>
+        <p><strong>Pagador:</strong> {{ userDisplay(selected()!, ['payerUserId']).title }}
+          @if (userDisplay(selected()!, ['payerUserId']).subtitle) { ({{ userDisplay(selected()!, ['payerUserId']).subtitle }}) }</p>
         @if (selected()?.paymentIntentId) {
           <p><strong>Payment Intent:</strong> <a routerLink="/admin/payments">{{ selected()?.paymentIntentId }}</a></p>
         }

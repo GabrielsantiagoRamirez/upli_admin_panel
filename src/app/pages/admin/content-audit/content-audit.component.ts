@@ -19,11 +19,15 @@ import {
   publicationBadgeLabel,
 } from '../../../core/admin-api/content-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
+import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-content-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdminEntitySearchComponent, LocationSelectorComponent],
   templateUrl: './content-audit.component.html',
   styleUrl: './content-audit.component.scss',
 })
@@ -41,6 +45,7 @@ export class ContentAuditComponent implements OnInit {
   readonly publicationLabel = publicationBadgeLabel;
   readonly publicationClass = publicationBadgeClass;
   readonly formatDate = formatAdminDate;
+  readonly businessDisplay = formatBusinessEntity;
 
   loading = signal(false);
   error = signal('');
@@ -53,6 +58,7 @@ export class ContentAuditComponent implements OnInit {
     pageSize: 20,
     contentType: '',
     businessId: '',
+    businessCiervoId: '',
     resourceStatus: '',
     paymentStatus: '',
     isAutoPublished: '',
@@ -64,6 +70,16 @@ export class ContentAuditComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
+    this.filters.businessCiervoId = selection.ciervoId ?? '';
+  }
+
+  onLocationChange(location: LocationFields): void {
+    this.filters.country = location.country;
+    this.filters.city = location.city;
   }
 
   load(page = this.filters.page): void {

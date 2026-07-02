@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { ApiResponse } from './api-response.models';
 import {
   DiscountPayload,
@@ -15,20 +15,28 @@ import { buildApiUrl } from './api-url.util';
 export class AdminCatalogService {
   #http = inject(HttpClient);
 
-  getGlobalServices() {
-    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/services'));
+  getGlobalServices(filters: Record<string, string | number | undefined> = {}) {
+    return this.listAdminCatalog('admin/services', filters);
   }
 
-  getGlobalProducts() {
-    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/products'));
+  getGlobalProducts(filters: Record<string, string | number | undefined> = {}) {
+    return this.listAdminCatalog('admin/products', filters);
   }
 
-  getGlobalPromotions() {
-    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/promotions'));
+  getGlobalPromotions(filters: Record<string, string | number | undefined> = {}) {
+    return this.listAdminCatalog('admin/promotions', filters);
   }
 
-  getGlobalDiscounts() {
-    return this.#http.get<ApiResponse<unknown[]>>(buildApiUrl('admin/discounts'));
+  getGlobalDiscounts(filters: Record<string, string | number | undefined> = {}) {
+    return this.listAdminCatalog('admin/discounts', filters);
+  }
+
+  getGlobalEvents(filters: Record<string, string | number | undefined> = {}) {
+    return this.listAdminCatalog('admin/events', filters);
+  }
+
+  private listAdminCatalog(path: string, filters: Record<string, string | number | undefined>) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl(path), { params: this.toParams(filters) });
   }
 
   getServices(businessId: number | string) {
@@ -149,5 +157,15 @@ export class AdminCatalogService {
     return this.#http.delete<ApiResponse<void>>(
       buildApiUrl(`businesses/${businessId}/promotions/${promotionId}`)
     );
+  }
+
+  private toParams(filters: Record<string, string | number | undefined>): HttpParams {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return params;
   }
 }

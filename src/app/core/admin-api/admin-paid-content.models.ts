@@ -130,6 +130,7 @@ export interface BusinessContentAuditFilters {
   pageSize?: number;
   contentType?: string;
   businessId?: string | number;
+  businessCiervoId?: string;
   resourceStatus?: string;
   paymentStatus?: string;
   isAutoPublished?: boolean | string;
@@ -249,6 +250,9 @@ export interface AdminProductRow {
   id?: number | string;
   businessId?: number | string;
   businessName?: string;
+  businessCiervoId?: string;
+  ownerName?: string;
+  productCategoryName?: string;
   name?: string;
   title?: string;
   status?: ContentResourceStatus | string;
@@ -267,6 +271,8 @@ export interface AdminProductFilters {
   page?: number;
   pageSize?: number;
   businessId?: string | number;
+  businessCiervoId?: string;
+  q?: string;
   status?: string;
   fromDate?: string;
   toDate?: string;

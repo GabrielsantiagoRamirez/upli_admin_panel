@@ -95,6 +95,8 @@ export interface FinancialHistoryFilters {
   page?: number;
   pageSize?: number;
   userId?: number | string;
+  ciervoId?: string;
+  q?: string;
   businessId?: number | string;
   type?: string;
   status?: string;
@@ -141,6 +143,12 @@ export interface PaymentTransactionRow {
   paymentIntentId?: number;
   userId?: number;
   businessId?: number | null;
+  user?: Record<string, unknown>;
+  business?: Record<string, unknown>;
+  userName?: string;
+  userCiervoId?: string;
+  businessName?: string;
+  businessCiervoId?: string;
   status?: number | string;
   providerCode?: number;
   providerTransactionId?: string;
@@ -152,6 +160,7 @@ export interface PaymentTransactionRow {
   paidAt?: string | null;
   cancelledAt?: string | null;
   createdAt?: string;
+  [key: string]: unknown;
 }
 
 export interface WalletTransactionRow {

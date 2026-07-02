@@ -119,7 +119,9 @@
                 @for (row of safeCards(); track row.cardId ?? row.id) {
                   <tr>
                     <td>{{ row.cardId ?? row.id }}</td>
-                    <td><a routerLink="/admin/users">{{ tutorId(row) }}</a></td>
+                    <td><a routerLink="/admin/users">{{ guardianDisplay(row).title }}</a>
+                      @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                    </td>
                     <td>{{ brandLabel(row.brand) }}</td>
                     <td>{{ maskLast4(row.last4) }}</td>
                     <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
@@ -153,9 +155,18 @@
                 @for (row of payments(); track paymentId(row)) {
                   <tr>
                     <td>{{ paymentId(row) }}</td>
-                    <td>{{ kidId(row) }}</td>
-                    <td>{{ tutorId(row) }}</td>
-                    <td>{{ row.merchantName ?? row.businessId ?? '-' }}</td>
+                    <td>
+                      <strong>{{ childDisplay(row).title }}</strong>
+                      @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                    </td>
+                    <td>
+                      <strong>{{ guardianDisplay(row).title }}</strong>
+                      @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                    </td>
+                    <td>
+                      <strong>{{ businessDisplay(row).title }}</strong>
+                      @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                    </td>
                     <td>{{ formatMoney(row.amount, row.currency) }}</td>
                     <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
                     <td>{{ sourceLabel(row.fundSource ?? row.source) }}</td>
@@ -190,8 +201,14 @@
                   <tr>
                     <td>{{ approvalId(row) }}</td>
                     <td>{{ row.paymentId ?? '-' }}</td>
-                    <td>{{ kidId(row) }}</td>
-                    <td>{{ tutorId(row) }}</td>
+                    <td>
+                      <strong>{{ childDisplay(row).title }}</strong>
+                      @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                    </td>
+                    <td>
+                      <strong>{{ guardianDisplay(row).title }}</strong>
+                      @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                    </td>
                     <td>{{ formatMoney(row.amount, row.currency) }}</td>
                     <td><span class="admin-badge" [class]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
                     <td>{{ formatDate(row.expiresAt) }}</td>

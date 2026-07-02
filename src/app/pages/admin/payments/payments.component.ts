@@ -34,6 +34,7 @@ import { BusinessContextService } from '../../../core/admin-api/business-context
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
+import { formatBusinessEntity, formatUserEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 type SuperAdminTab = 'payments' | 'summary' | 'webhooks' | 'exchange-rates' | 'wallet' | 'transactions' | 'wallet-movements';
 type BusinessTab = 'payments' | 'summary';
@@ -77,6 +78,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
   paymentChannelLabel = paymentChannelLabel;
   secureShipmentPublicId = (intent: PaymentIntent | null) =>
     intent ? extractSecureShipmentPublicId(intent) : null;
+  readonly userDisplay = formatUserEntity;
+  readonly businessDisplay = formatBusinessEntity;
 
   channelPreset = signal<PaymentChannelPreset>('all');
   refunds = signal<PaymentRefund[]>([]);
@@ -90,6 +93,8 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     type: '',
     userId: '',
     businessId: '',
+    businessCiervoId: '',
+    userCiervoId: '',
     providerPaymentId: '',
     externalReference: '',
     processed: '',

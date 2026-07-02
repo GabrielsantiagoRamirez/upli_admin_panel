@@ -49,6 +49,11 @@ import {
 } from '../../../core/admin-api/family-payment-status.util';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { formatAdminDate, formatAdminMoney } from '../../../core/admin-api/content-status.util';
+import {
+  formatBusinessEntity,
+  formatChildEntity,
+  formatGuardianEntity,
+} from '../../../core/admin-api/admin-entity-display.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/paged-response.util';
@@ -76,6 +81,9 @@ export class FamilyPaymentsComponent implements OnInit, OnDestroy {
   readonly modes = FAMILY_PAYMENT_MODES;
   readonly formatDate = formatAdminDate;
   readonly formatMoney = formatAdminMoney;
+  readonly guardianDisplay = formatGuardianEntity;
+  readonly childDisplay = formatChildEntity;
+  readonly businessDisplay = formatBusinessEntity;
   readonly statusLabel = familyPaymentStatusLabel;
   readonly statusClass = familyPaymentStatusClass;
   readonly brandLabel = familyPaymentBrandLabel;

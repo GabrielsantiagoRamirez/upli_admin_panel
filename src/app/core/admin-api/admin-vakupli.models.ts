@@ -29,6 +29,7 @@ export interface VakupliGroupFilters {
   pageSize?: number;
   status?: string | number;
   createdByUserId?: string | number;
+  createdByCiervoId?: string;
   code?: string;
   [key: string]: string | number | undefined;
 }

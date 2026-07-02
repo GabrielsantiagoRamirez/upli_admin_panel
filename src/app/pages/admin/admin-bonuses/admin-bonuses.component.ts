@@ -12,11 +12,13 @@ import {
 } from '../../../core/admin-api/admin-bonuses.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { extractPagedItems } from '../../../core/admin-api/paged-response.util';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-admin-bonuses',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminEntitySearchComponent],
   templateUrl: './admin-bonuses.component.html',
   styleUrl: './admin-bonuses.component.scss',
 })
@@ -28,6 +30,7 @@ export class AdminBonusesComponent implements OnInit {
   readonly statuses = BONUS_STATUSES;
   readonly typeLabel = bonusTypeLabel;
   readonly statusLabel = bonusStatusLabel;
+  readonly businessDisplay = formatBusinessEntity;
 
   loading = signal(false);
   error = signal('');
@@ -37,6 +40,7 @@ export class AdminBonusesComponent implements OnInit {
     page: 1,
     pageSize: 30,
     businessId: '',
+    businessCiervoId: '',
     status: '',
     city: '',
     country: '',
@@ -46,6 +50,11 @@ export class AdminBonusesComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
+    this.filters.businessCiervoId = selection.ciervoId ?? '';
   }
 
   load(): void {

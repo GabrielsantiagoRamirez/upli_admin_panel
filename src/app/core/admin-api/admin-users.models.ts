@@ -1,6 +1,8 @@
 export interface AdminUser {
   id?: number | string;
   userId?: number | string;
+  ciervoId?: string;
+  ciervoCode?: string;
   fullName?: string;
   name?: string;
   lastName?: string;

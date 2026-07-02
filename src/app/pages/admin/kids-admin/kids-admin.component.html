@@ -10,18 +10,27 @@
     <button type="button" [class.active]="tab() === 'approvals'" (click)="setTab('approvals')">Aprobaciones</button>
   </nav>
 
-  @if (tab() === 'approvals') {
-    <section class="admin-card">
-      <form class="filters-grid" (ngSubmit)="load()">
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <app-admin-entity-search mode="user" label="Tutor" placeholder="Nombre o ID Ciervo del tutor" (picked)="onGuardianPicked($event)" />
+      <app-admin-entity-search mode="user" label="Menor" placeholder="Nombre o ID Ciervo del menor" (picked)="onChildPicked($event)" />
+      @if (tab() === 'cards') {
+        <input [(ngModel)]="cardFilters.guardianCiervoId" name="guardianCiervoIdCards" placeholder="ID Ciervo tutor" />
+        <input [(ngModel)]="cardFilters.childCiervoId" name="childCiervoIdCards" placeholder="ID Ciervo menor" />
+        <input [(ngModel)]="cardFilters.q" name="qCards" placeholder="Búsqueda" />
+      } @else {
+        <input [(ngModel)]="approvalFilters.guardianCiervoId" name="guardianCiervoIdApprovals" placeholder="ID Ciervo tutor" />
+        <input [(ngModel)]="approvalFilters.childCiervoId" name="childCiervoIdApprovals" placeholder="ID Ciervo menor" />
+        <input [(ngModel)]="approvalFilters.q" name="qApprovals" placeholder="Búsqueda" />
         <select [(ngModel)]="approvalFilters.status" name="status">
           @for (opt of statusOptions; track opt.value) {
             <option [value]="opt.value">{{ opt.label }}</option>
           }
         </select>
-        <button type="submit">Filtrar</button>
-      </form>
-    </section>
-  }
+      }
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
 
   <section class="admin-card">
     @if (loading()) {
@@ -41,8 +50,14 @@
               @for (row of cards(); track row.id) {
                 <tr>
                   <td>{{ row.id }}</td>
-                  <td>{{ row.childProfileId }}</td>
-                  <td>{{ row.guardianUserId }}</td>
+                  <td>
+                    <strong>{{ childDisplay(row).title }}</strong>
+                    @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ guardianDisplay(row).title }}</strong>
+                    @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                  </td>
                   <td>{{ row.cardPublicId ?? '-' }}</td>
                   <td>{{ formatMoney(row.balance, row.currency) }}</td>
                   <td>{{ row.statusId === 1 ? 'Activa' : 'Inactiva' }}</td>
@@ -66,9 +81,18 @@
               @for (row of approvals(); track row.id) {
                 <tr>
                   <td>{{ row.id }}</td>
-                  <td>{{ row.childProfileId }}</td>
-                  <td>{{ row.guardianUserId }}</td>
-                  <td>{{ row.businessId }}</td>
+                  <td>
+                    <strong>{{ childDisplay(row).title }}</strong>
+                    @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ guardianDisplay(row).title }}</strong>
+                    @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  </td>
                   <td>{{ formatMoney(row.amount, row.currency) }}</td>
                   <td><span class="admin-badge">{{ approvalLabel(row.status) }}</span></td>
                   <td>{{ formatDate(row.createdAt) }}</td>
@@ -80,5 +104,10 @@
         </div>
       }
     }
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="(tab() === 'cards' ? cardFilters.page : approvalFilters.page) <= 1" (click)="load((tab() === 'cards' ? cardFilters.page : approvalFilters.page) - 1)">Anterior</button>
+      <span>Página {{ tab() === 'cards' ? cardFilters.page : approvalFilters.page }} de {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="(tab() === 'cards' ? cardFilters.page : approvalFilters.page) >= totalPages()" (click)="load((tab() === 'cards' ? cardFilters.page : approvalFilters.page) + 1)">Siguiente</button>
+    </div>
   </section>
 </section>

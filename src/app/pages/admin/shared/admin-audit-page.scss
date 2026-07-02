@@ -8,9 +8,26 @@
 
 .filters-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem 1rem;
   margin-top: 1rem;
+  width: 100%;
+  align-items: end;
+
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1500px) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  > button[type='submit'],
+  > button[type='button']:not(.ghost-btn) {
+    min-width: 120px;
+    width: auto;
+    justify-self: start;
+  }
 }
 
 .pager {

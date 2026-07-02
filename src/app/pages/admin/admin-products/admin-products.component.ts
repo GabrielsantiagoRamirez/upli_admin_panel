@@ -13,11 +13,13 @@ import {
 } from '../../../core/admin-api/content-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdminEntitySearchComponent],
   templateUrl: './admin-products.component.html',
   styleUrl: './admin-products.component.scss',
 })
@@ -29,6 +31,7 @@ export class AdminProductsComponent implements OnInit {
   readonly resourceLabel = contentResourceStatusLabel;
   readonly resourceClass = contentResourceStatusClass;
   readonly formatDate = formatAdminDate;
+  readonly businessDisplay = formatBusinessEntity;
 
   loading = signal(false);
   error = signal('');
@@ -40,6 +43,8 @@ export class AdminProductsComponent implements OnInit {
     page: 1,
     pageSize: 20,
     businessId: '',
+    businessCiervoId: '',
+    q: '',
     status: '',
     fromDate: '',
     toDate: '',
@@ -47,6 +52,11 @@ export class AdminProductsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
+    this.filters.businessCiervoId = selection.ciervoId ?? '';
   }
 
   load(page = this.filters.page): void {

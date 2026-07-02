@@ -16,7 +16,13 @@
           <option [value]="opt.value">{{ opt.label }}</option>
         }
       </select>
-      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        (picked)="onBusinessPicked($event)"
+      />
+      <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <select [(ngModel)]="filters.resourceStatus" name="resourceStatus">
         <option value="">Estado recurso</option>
         @for (opt of resourceStatuses; track opt.value) {
@@ -36,8 +42,14 @@
       </select>
       <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
       <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
-      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
-      <input [(ngModel)]="filters.country" name="country" placeholder="País" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="filters.country"
+        [state]="''"
+        [city]="filters.city"
+        (locationChange)="onLocationChange($event)"
+      />
       <button type="submit">Filtrar</button>
     </form>
   </section>
@@ -67,8 +79,14 @@
                 <td>{{ itemTitle(row) }}</td>
                 <td>
                   @if (row.businessId) {
-                    <a [routerLink]="['/admin/businesses']">{{ row.businessName ?? row.businessId }}</a>
-                  } @else { {{ row.businessName ?? '-' }} }
+                    <a [routerLink]="['/admin/businesses']">
+                      <strong>{{ businessDisplay(row).title }}</strong>
+                    </a>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  } @else {
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  }
                 </td>
                 <td>{{ row.ownerName ?? row.ownerId ?? '-' }}</td>
                 <td>{{ row.businessStatus ?? '-' }}</td>

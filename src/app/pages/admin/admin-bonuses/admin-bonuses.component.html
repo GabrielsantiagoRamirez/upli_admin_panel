@@ -7,7 +7,13 @@
 
   <section class="admin-card">
     <form class="filters-grid" (ngSubmit)="load()">
-      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Negocio ID" />
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        (picked)="onBusinessPicked($event)"
+      />
+      <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <select [(ngModel)]="filters.status" name="status">
         <option value="">Estado</option>
         @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
@@ -30,7 +36,7 @@
       <table class="admin-table">
         <thead>
           <tr>
-            <th>ID</th><th>Comercio</th><th>Titulo</th><th>Tipo</th><th>Estado</th>
+            <th>ID</th><th>Comercio</th><th>Dueño</th><th>Titulo</th><th>Tipo</th><th>Estado</th>
             <th>Reclamados</th><th>Redimidos</th><th>Vencidos</th><th>Activos</th><th>Ubicacion</th>
           </tr>
         </thead>
@@ -38,7 +44,11 @@
           @for (item of items(); track item.id) {
           <tr>
             <td>{{ item.id }}</td>
-            <td>{{ item.businessName ?? item.businessId }}</td>
+            <td>
+              <strong>{{ businessDisplay(item).title }}</strong>
+              @if (businessDisplay(item).subtitle) { <small>{{ businessDisplay(item).subtitle }}</small> }
+            </td>
+            <td>{{ item.ownerName ?? '-' }}</td>
             <td>{{ item.title }}</td>
             <td>{{ typeLabel(item.type) }}</td>
             <td><span class="admin-badge">{{ statusLabel(item.status) }}</span></td>

@@ -1,3 +1,38 @@
-:host { display: block; }
-.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
-.pager { display: flex; gap: 1rem; align-items: center; margin-top: 1rem; }
+.receipt-panel {
+  .receipt-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+.receipt-preview-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@media print {
+  :host > *:not(.receipt-panel),
+  .receipt-actions {
+    display: none !important;
+  }
+
+  .receipt-panel {
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .receipt-preview-wrap {
+    max-width: none;
+  }
+}

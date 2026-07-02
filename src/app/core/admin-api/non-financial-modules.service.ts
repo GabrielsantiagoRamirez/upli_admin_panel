@@ -57,6 +57,16 @@ export class NonFinancialModulesService {
     return this.#http.get<ApiResponse<ModuleRecord[]>>(buildApiUrl(`businesses/${businessId}/qr-scans`));
   }
 
+  adminQrScans(filters: Record<string, string | number | undefined> = {}) {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/qr/scans'), { params });
+  }
+
   getQr(id: string | number) {
     return this.#http.get<ApiResponse<ModuleRecord>>(buildApiUrl(`qr/${id}`));
   }

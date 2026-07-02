@@ -7,10 +7,21 @@
 
   <section class="admin-card">
     <form class="filters-grid" (ngSubmit)="load()">
-      <input [(ngModel)]="filters.country" name="country" placeholder="Pais (CO, CL)" />
-      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
-      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona" />
-      <input [(ngModel)]="filters.category" name="category" placeholder="Categoria" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="filters.country"
+        [state]="''"
+        [city]="filters.city"
+        (locationChange)="onLocationChange($event)"
+      />
+      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona (opcional)" />
+      <select [(ngModel)]="filters.category" name="category">
+        <option value="">Todas las categorias</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.code ?? cat.name">{{ cat.name }}</option>
+        }
+      </select>
       <button type="submit">Actualizar</button>
     </form>
 

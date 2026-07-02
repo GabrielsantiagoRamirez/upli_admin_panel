@@ -12,13 +12,15 @@ import {
 } from '../../../core/admin-api/admin-ads.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 type Tab = 'campaigns' | 'payments';
 
 @Component({
   selector: 'app-ads-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminEntitySearchComponent],
   templateUrl: './ads-audit.component.html',
   styleUrl: './ads-audit.component.scss',
 })
@@ -30,6 +32,7 @@ export class AdsAuditComponent implements OnInit {
   readonly statuses = AD_CAMPAIGN_STATUSES;
   readonly statusLabel = adStatusLabel;
   readonly statusClass = adStatusClass;
+  readonly businessDisplay = formatBusinessEntity;
 
   tab = signal<Tab>('campaigns');
   loading = signal(false);
@@ -38,11 +41,21 @@ export class AdsAuditComponent implements OnInit {
   payments = signal<AdCampaignPayment[]>([]);
   selected = signal<AdCampaign | null>(null);
 
-  campaignFilters = { status: '', businessId: '', city: '' };
-  paymentFilters = { status: '', businessId: '' };
+  campaignFilters = { status: '', businessId: '', businessCiervoId: '', city: '' };
+  paymentFilters = { status: '', businessId: '', businessCiervoId: '' };
 
   ngOnInit(): void {
     this.loadCampaigns();
+  }
+
+  onCampaignBusinessPicked(selection: EntitySearchSelection): void {
+    this.campaignFilters.businessId = selection.id ?? '';
+    this.campaignFilters.businessCiervoId = selection.ciervoId ?? '';
+  }
+
+  onPaymentBusinessPicked(selection: EntitySearchSelection): void {
+    this.paymentFilters.businessId = selection.id ?? '';
+    this.paymentFilters.businessCiervoId = selection.ciervoId ?? '';
   }
 
   setTab(tab: Tab): void {

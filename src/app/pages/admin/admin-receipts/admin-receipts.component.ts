@@ -5,11 +5,14 @@ import { AdminFinancialService } from '../../../core/admin-api/admin-financial.s
 import { PaymentReceiptRow } from '../../../core/admin-api/admin-financial.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/paged-response.util';
+import { formatBusinessEntity, formatUserEntity, receiptViewUrl } from '../../../core/admin-api/admin-entity-display.util';
+import { CiervoReceiptViewComponent } from '../../../shared/ciervo-receipt-view/ciervo-receipt-view.component';
+import { formatAdminMoney } from '../../../core/admin-api/content-status.util';
 
 @Component({
   selector: 'app-admin-receipts',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CiervoReceiptViewComponent],
   templateUrl: './admin-receipts.component.html',
   styleUrl: './admin-receipts.component.scss',
 })
@@ -19,12 +22,17 @@ export class AdminReceiptsComponent implements OnInit {
 
   loading = signal(false);
   detailLoading = signal(false);
+  pdfLoading = signal(false);
   error = signal('');
   items = signal<PaymentReceiptRow[]>([]);
   selected = signal<PaymentReceiptRow | null>(null);
   totalPages = signal(1);
 
-  filters = { page: 1, pageSize: 20, userId: '', businessId: '', paymentIntentId: '' };
+  filters = { page: 1, pageSize: 20, userId: '', userCiervoId: '', businessId: '', paymentIntentId: '' };
+  readonly userDisplay = formatUserEntity;
+  readonly businessDisplay = formatBusinessEntity;
+  readonly receiptUrl = receiptViewUrl;
+  readonly formatMoney = formatAdminMoney;
 
   ngOnInit(): void {
     this.load();
@@ -58,6 +66,7 @@ export class AdminReceiptsComponent implements OnInit {
       return;
     }
     this.detailLoading.set(true);
+    this.error.set('');
     this.#api.getAdminReceipt(row.id).subscribe({
       next: response => {
         this.detailLoading.set(false);
@@ -72,6 +81,34 @@ export class AdminReceiptsComponent implements OnInit {
         this.error.set(this.#errors.getErrorMessage(err));
       },
     });
+  }
+
+  viewReceipt(row: PaymentReceiptRow): void {
+    this.openDetail(row);
+  }
+
+  downloadPdf(row: PaymentReceiptRow): void {
+    if (!row.id) return;
+    this.pdfLoading.set(true);
+    this.#api.downloadAdminReceiptPdf(row.id).subscribe({
+      next: blob => {
+        this.pdfLoading.set(false);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `recibo-${row.receiptNumber ?? row.id}.pdf`;
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: err => {
+        this.pdfLoading.set(false);
+        this.error.set(this.#errors.getErrorMessage(err));
+      },
+    });
+  }
+
+  printReceipt(): void {
+    window.print();
   }
 
   closeDetail(): void {

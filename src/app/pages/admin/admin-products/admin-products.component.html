@@ -10,7 +10,14 @@
 
   <section class="admin-card">
     <form class="filters-grid" (ngSubmit)="load(1)">
-      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo del comercio"
+        (picked)="onBusinessPicked($event)"
+      />
+      <input [(ngModel)]="filters.q" name="q" placeholder="Buscar producto" />
+      <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <input [(ngModel)]="filters.status" name="status" placeholder="Estado" />
       <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
       <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
@@ -30,7 +37,7 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th>ID</th><th>Nombre</th><th>Comercio</th><th>Estado</th><th>Visible</th><th>Disponible</th><th>Creado</th><th>Acciones</th>
+              <th>ID</th><th>Nombre</th><th>Comercio</th><th>Dueño</th><th>Estado</th><th>Visible</th><th>Disponible</th><th>Creado</th><th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -40,9 +47,16 @@
                 <td>{{ row.name ?? row.title }}</td>
                 <td>
                   @if (row.businessId) {
-                    <a [routerLink]="['/admin/businesses']">{{ row.businessName ?? row.businessId }}</a>
-                  } @else { {{ row.businessName ?? '-' }} }
+                    <a [routerLink]="['/admin/businesses']">
+                      <strong>{{ businessDisplay(row).title }}</strong>
+                    </a>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  } @else {
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  }
                 </td>
+                <td>{{ row.ownerName ?? '-' }}</td>
                 <td><span class="admin-badge" [ngClass]="resourceClass(row.status)">{{ resourceLabel(row.status) }}</span></td>
                 <td>{{ row.isVisibleToClient ? 'Sí' : 'No' }}</td>
                 <td>{{ row.isAvailable ? 'Sí' : 'No' }}</td>

@@ -53,7 +53,7 @@ export class AdminEventsComponent implements OnInit {
       this.eventPayload['clubId'] = this.selectedBusinessId;
       this.eventPayload['businessId'] = this.selectedBusinessId;
     }
-    if (this.selectedBusinessId) this.loadEvents();
+    if (this.selectedBusinessId || this.isSuperAdmin()) this.loadEvents();
   }
 
   loadEvents() {

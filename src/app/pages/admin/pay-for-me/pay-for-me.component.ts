@@ -6,6 +6,7 @@ import { AdminFinancialService } from '../../../core/admin-api/admin-financial.s
 import { AdminPaymentRequestRow, PAYMENT_REQUEST_STATUSES } from '../../../core/admin-api/admin-financial.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/paged-response.util';
+import { formatUserEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-pay-for-me',
@@ -25,6 +26,7 @@ export class PayForMeComponent implements OnInit {
   selected = signal<AdminPaymentRequestRow | null>(null);
   totalPages = signal(1);
   statusOptions = PAYMENT_REQUEST_STATUSES;
+  readonly userDisplay = formatUserEntity;
 
   filters = { page: 1, pageSize: 20, status: '', userId: '', businessId: '' };
 

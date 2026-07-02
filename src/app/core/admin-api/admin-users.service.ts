@@ -24,6 +24,16 @@ export class AdminUsersService {
     return this.#http.get<ApiResponse<AdminUser>>(buildApiUrl(`admin/users/${id}`));
   }
 
+  getMe() {
+    return this.#http.get<ApiResponse<AdminUser>>(buildApiUrl('admin/users/me'));
+  }
+
+  searchUsers(filters: Record<string, string | number | undefined> = {}) {
+    return this.#http.get<ApiResponse<AdminUser[]>>(buildApiUrl('admin/users/search'), {
+      params: this.toParams(filters),
+    });
+  }
+
   createUser(payload: AdminUserPayload) {
     return this.#http.post<ApiResponse<AdminUser>>(buildApiUrl('admin/users'), payload);
   }

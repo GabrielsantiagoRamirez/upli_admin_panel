@@ -226,6 +226,13 @@ export class QrScannerComponent implements OnInit, OnDestroy {
 
   loadHistory(): void {
     const businessId = this.currentBusinessId();
+    if (this.isSuperAdmin()) {
+      this.#api.adminQrScans({ page: 1, pageSize: 50 }).subscribe({
+        next: r => this.scans.set(this.extractItems(r.value ?? r.data)),
+        error: () => this.scans.set([]),
+      });
+      return;
+    }
     if (this.isStaff()) {
       this.#api.myQrScans().subscribe({ next: r => this.scans.set(this.extractItems(r.value ?? r.data)), error: () => this.scans.set([]) });
       return;

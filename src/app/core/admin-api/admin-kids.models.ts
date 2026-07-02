@@ -28,9 +28,14 @@ export interface AdminKidsApproval {
 }
 
 export interface AdminKidsFilters {
+  page?: number;
+  pageSize?: number;
   take?: number;
   status?: string | number;
   businessId?: string | number;
+  guardianCiervoId?: string;
+  childCiervoId?: string;
+  q?: string;
   [key: string]: string | number | undefined;
 }
 

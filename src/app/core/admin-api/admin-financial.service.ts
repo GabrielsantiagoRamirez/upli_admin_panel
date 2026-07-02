@@ -31,8 +31,18 @@ export class AdminFinancialService {
     return this.#http.get<ApiResponse<PaymentReceiptRow>>(buildApiUrl(`admin/receipts/${id}`));
   }
 
+  downloadAdminReceiptPdf(id: string | number) {
+    return this.#http.get(buildApiUrl(`admin/receipts/${id}/pdf`), { responseType: 'blob' });
+  }
+
   getAdminFinancialHistory(filters: FinancialHistoryFilters) {
     return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/financial-history'), {
+      params: this.toParams(filters),
+    });
+  }
+
+  getGlobalFinancialHistory(filters: Record<string, string | number | undefined> = {}) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/financial-history/global'), {
       params: this.toParams(filters),
     });
   }
@@ -75,7 +85,23 @@ export class AdminFinancialService {
   }
 
   getChatButtons() {
-    return this.#http.get<ApiResponse<ChatButtonDefinition[]>>(buildApiUrl('chat/buttons'));
+    return this.#http.get<ApiResponse<ChatButtonDefinition[]>>(buildApiUrl('admin/chat/buttons'));
+  }
+
+  getChatButton(buttonKey: string) {
+    return this.#http.get<ApiResponse<ChatButtonDefinition>>(buildApiUrl(`admin/chat/buttons/${buttonKey}`));
+  }
+
+  createChatButton(payload: ChatButtonDefinition) {
+    return this.#http.post<ApiResponse<ChatButtonDefinition>>(buildApiUrl('admin/chat/buttons'), payload);
+  }
+
+  updateChatButton(buttonKey: string, payload: ChatButtonDefinition) {
+    return this.#http.put<ApiResponse<ChatButtonDefinition>>(buildApiUrl(`admin/chat/buttons/${buttonKey}`), payload);
+  }
+
+  deleteChatButton(buttonKey: string) {
+    return this.#http.delete<ApiResponse<unknown>>(buildApiUrl(`admin/chat/buttons/${buttonKey}`));
   }
 
   getPaymentTransactions(filters: Record<string, string | number | undefined> = {}) {

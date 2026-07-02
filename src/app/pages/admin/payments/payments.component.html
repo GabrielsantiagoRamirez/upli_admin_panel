@@ -32,6 +32,18 @@
         </div>
       }
 
+      @if (isSuperAdmin() && (superTab() === 'transactions' || superTab() === 'wallet-movements')) {
+        <div class="filters filters-grid">
+          <input type="text" [(ngModel)]="filters.userCiervoId" placeholder="ID Ciervo usuario" />
+          <input type="text" [(ngModel)]="filters.businessCiervoId" placeholder="ID Ciervo comercio" />
+          <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+          <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+          <input type="date" [(ngModel)]="filters.fromDate" />
+          <input type="date" [(ngModel)]="filters.toDate" />
+          <button type="button" (click)="load(1)">Filtrar</button>
+        </div>
+      }
+
       @if ((isSuperAdmin() && superTab() !== 'wallet' && superTab() !== 'wallet-movements' && superTab() !== 'transactions' && superTab() !== 'exchange-rates') || (!isSuperAdmin() && businessTab() !== 'summary')) {
         <div class="filters filters-grid">
           @if (isSuperAdmin() && superTab() === 'payments') {
@@ -118,14 +130,21 @@
         <div class="admin-table-wrap">
           <table class="admin-table">
             <thead>
-              <tr><th>ID</th><th>Intent</th><th>Usuario</th><th>Monto</th><th>Moneda</th><th>Estado</th><th>Provider ID</th><th>Error</th><th>Fecha</th></tr>
+              <tr><th>ID</th><th>Intent</th><th>Usuario</th><th>Comercio</th><th>Monto</th><th>Moneda</th><th>Estado</th><th>Provider ID</th><th>Error</th><th>Fecha</th></tr>
             </thead>
             <tbody>
               @for (row of paymentTransactions(); track row.id) {
                 <tr>
                   <td>{{ row.id }}</td>
                   <td>{{ row.paymentIntentId }}</td>
-                  <td>{{ row.userId }}</td>
+                  <td>
+                    <strong>{{ userDisplay(row, ['userId']).title }}</strong>
+                    @if (userDisplay(row, ['userId']).subtitle) { <small>{{ userDisplay(row, ['userId']).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  </td>
                   <td>{{ row.amount }}</td>
                   <td>{{ row.currency }}</td>
                   <td>{{ row.status }}</td>

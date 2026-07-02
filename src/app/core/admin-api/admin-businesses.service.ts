@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { ApiResponse } from './api-response.models';
 import {
   AdminBusiness,
@@ -18,6 +18,12 @@ export class AdminBusinessesService {
 
   getBusinesses() {
     return this.#http.get<ApiResponse<AdminBusiness[]>>(buildApiUrl('businesses'));
+  }
+
+  searchBusinesses(filters: Record<string, string | number | undefined> = {}) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/businesses/search'), {
+      params: this.toParams(filters),
+    });
   }
 
   getBusinessCategories() {
@@ -85,5 +91,15 @@ export class AdminBusinessesService {
       buildApiUrl(`admin/approvals/businesses/${id}/approve`),
       {}
     );
+  }
+
+  private toParams(filters: Record<string, string | number | undefined>): HttpParams {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return params;
   }
 }

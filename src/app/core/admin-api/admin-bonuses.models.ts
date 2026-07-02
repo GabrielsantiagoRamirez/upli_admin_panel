@@ -26,6 +26,8 @@ export interface Bonus {
   id?: number | string;
   businessId?: number | string;
   businessName?: string;
+  businessCiervoId?: string;
+  ownerName?: string;
   title?: string;
   description?: string;
   type?: BonusType | string;
@@ -81,6 +83,7 @@ export interface BonusListFilters {
   page?: number;
   pageSize?: number;
   businessId?: string | number;
+  businessCiervoId?: string;
   status?: string;
   city?: string;
   country?: string;

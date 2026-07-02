@@ -6,7 +6,7 @@
     <aside class="playbook-note">
       <strong>Playbook soporte — «Mis planes»:</strong> el usuario ve sus grupos en la app vía
       <code>GET /api/vakupli/groups</code>. En admin, localiza el grupo con <em>ID creador</em> o <em>código</em>
-      (filtros locales sobre la página actual). Correlaciona pagos en
+      (filtros API: <em>createdByCiervoId</em> o <em>código</em>). Correlaciona pagos en
       <a routerLink="/admin/financial-audit">auditoría financiera</a> (preset «Vakuply paid»).
     </aside>
   </header>
@@ -16,13 +16,16 @@
       <input type="number" min="1" [(ngModel)]="filters.page" name="page" placeholder="Página" />
       <input type="number" min="1" [(ngModel)]="filters.pageSize" name="pageSize" placeholder="Tamaño" />
       <input [(ngModel)]="filters.status" name="status" placeholder="Estado (0-4)" />
-      <input [(ngModel)]="localFilters.createdByUserId" name="createdByUserId" placeholder="ID creador (local)" />
-      <input [(ngModel)]="localFilters.code" name="code" placeholder="Código (local)" />
+      <app-admin-entity-search
+        mode="user"
+        label="Creador"
+        placeholder="Nombre o ID Ciervo del creador"
+        (picked)="onCreatorPicked($event)"
+      />
+      <input [(ngModel)]="filters.createdByCiervoId" name="createdByCiervoId" placeholder="ID Ciervo creador" />
+      <input [(ngModel)]="filters.code" name="code" placeholder="Código del grupo" />
       <button type="submit">Filtrar</button>
     </form>
-    @if (localFilters.createdByUserId || localFilters.code) {
-      <p class="filter-hint">Los filtros creador/código aplican sobre los resultados de la página {{ filters.page }}.</p>
-    }
   </section>
 
   <section class="admin-card">
@@ -48,8 +51,14 @@
                 <td>{{ row.code ?? '-' }}</td>
                 <td>{{ row.name ?? '-' }}</td>
                 <td><span class="admin-badge">{{ groupStatusLabel(row.status) }}</span></td>
-                <td>{{ row.selectedBusinessId ?? '-' }}</td>
-                <td>{{ row.createdByUserId ?? '-' }}</td>
+                <td>
+                  <strong>{{ businessDisplay(row).title }}</strong>
+                  @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                </td>
+                <td>
+                  <strong>{{ creatorDisplay(row).title }}</strong>
+                  @if (creatorDisplay(row).subtitle) { <small>{{ creatorDisplay(row).subtitle }}</small> }
+                </td>
                 <td>{{ row.paidContributions ?? '-' }} / {{ row.totalContributions ?? '-' }}</td>
                 <td>{{ formatDate(row.createdAt) }}</td>
                 <td><button type="button" class="ghost-btn" (click)="openGroup(row)">Contribuciones</button></td>
@@ -85,7 +94,10 @@
               @for (c of contributions(); track c.id) {
                 <tr [class.row-paid]="isContributionPaid(c)">
                   <td>{{ c.id }}</td>
-                  <td>{{ c.participantId }}</td>
+                  <td>
+                    <strong>{{ participantDisplay(c).title }}</strong>
+                    @if (participantDisplay(c).subtitle) { <small>{{ participantDisplay(c).subtitle }}</small> }
+                  </td>
                   <td>{{ formatMoney(c.amount, c.currency) }}</td>
                   <td>
                     <span class="admin-badge" [class.badge-paid]="isContributionPaid(c)">
