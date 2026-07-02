@@ -28,13 +28,16 @@
     <section class="admin-card filters-card">
       <form class="filters-grid" (ngSubmit)="load(1)">
         <input type="text" [(ngModel)]="filters.q" name="q" placeholder="Búsqueda global" />
-        <input type="text" [(ngModel)]="filters.guardianUserId" name="guardianUserId" placeholder="Tutor ID" />
-        <input type="text" [(ngModel)]="filters.childProfileId" name="childProfileId" placeholder="Hijo ID" />
-        <input type="text" [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+        <app-admin-entity-search mode="user" label="Tutor" placeholder="Nombre o ID Ciervo" (picked)="onGuardianPicked($event)" />
+        <app-admin-entity-search mode="user" label="Hijo" placeholder="Nombre o ID Ciervo" (picked)="onChildPicked($event)" />
+        <app-admin-entity-search mode="business" label="Comercio" placeholder="Nombre o ID Ciervo" [country]="filterCountry()" [city]="filterCity()" (picked)="onBusinessPicked($event)" />
+        <input type="text" [(ngModel)]="filters.guardianCiervoId" name="guardianCiervoId" placeholder="ID Ciervo tutor" />
+        <input type="text" [(ngModel)]="filters.childCiervoId" name="childCiervoId" placeholder="ID Ciervo hijo" />
+        <input type="text" [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+        <app-location-selector layout="inline" [filterMode]="true" [country]="filterCountry()" [state]="''" [city]="filterCity()" (locationChange)="onLocationChange($event)" />
         <input type="text" [(ngModel)]="filters.paymentId" name="paymentId" placeholder="PaymentId" />
         <input type="text" [(ngModel)]="filters.cardId" name="cardId" placeholder="CardId" />
         <input type="text" [(ngModel)]="filters.last4" name="last4" placeholder="Últimos 4" maxlength="4" />
-        <input type="text" [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
 
         @if (tab() === 'cards' || tab() === 'payments') {
           <select [(ngModel)]="filters.brand" name="brand">

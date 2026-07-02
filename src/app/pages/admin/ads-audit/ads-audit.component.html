@@ -21,10 +21,19 @@
         mode="business"
         label="Comercio"
         placeholder="Nombre o ID Ciervo"
+        [country]="campaignFilters.country"
+        [city]="campaignFilters.city"
         (picked)="onCampaignBusinessPicked($event)"
       />
       <input [(ngModel)]="campaignFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
-      <input [(ngModel)]="campaignFilters.city" name="city" placeholder="Ciudad" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="campaignFilters.country"
+        [state]="''"
+        [city]="campaignFilters.city"
+        (locationChange)="onCampaignLocationChange($event)"
+      />
       <button type="submit">Filtrar</button>
     </form>
 
@@ -80,9 +89,19 @@
         mode="business"
         label="Comercio"
         placeholder="Nombre o ID Ciervo"
+        [country]="paymentFilters.country"
+        [city]="paymentFilters.city"
         (picked)="onPaymentBusinessPicked($event)"
       />
       <input [(ngModel)]="paymentFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="paymentFilters.country"
+        [state]="''"
+        [city]="paymentFilters.city"
+        (locationChange)="onPaymentLocationChange($event)"
+      />
       <input [(ngModel)]="paymentFilters.status" name="status" placeholder="Estado pago" />
       <button type="submit">Filtrar</button>
     </form>

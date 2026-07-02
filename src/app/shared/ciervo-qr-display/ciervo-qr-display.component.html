@@ -1,0 +1,13 @@
+<div class="qr-display" [style.maxWidth.px]="size">
+  @if (dataUrl()) {
+    <img [src]="dataUrl()" [alt]="alt" [width]="size" [height]="size" />
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <div class="placeholder" [style.width.px]="size" [style.height.px]="size">QR</div>
+  }
+  @if (payload.trim()) {
+    <code class="payload">{{ payload }}</code>
+    <button type="button" class="copy" (click)="copyPayload()">Copiar payload</button>
+  }
+</div>

@@ -11,9 +11,20 @@
         mode="business"
         label="Comercio"
         placeholder="Nombre o ID Ciervo"
+        [country]="filters.country"
+        [city]="filters.city"
         (picked)="onBusinessPicked($event)"
       />
       <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="filters.country"
+        [state]="''"
+        [city]="filters.city"
+        (locationChange)="onLocationChange($event)"
+      />
+      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona" />
       <select [(ngModel)]="filters.status" name="status">
         <option value="">Estado</option>
         @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
@@ -22,9 +33,6 @@
         <option value="">Tipo</option>
         @for (t of types; track t) { <option [value]="t">{{ typeLabel(t) }}</option> }
       </select>
-      <input [(ngModel)]="filters.country" name="country" placeholder="Pais" />
-      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
-      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona" />
       <button type="submit">Filtrar</button>
     </form>
 

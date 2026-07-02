@@ -57,13 +57,16 @@ import {
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { extractPagedItems, extractTotalPages } from '../../../core/admin-api/paged-response.util';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 type Tab = 'stats' | 'cards' | 'payments' | 'approvals' | 'audit' | 'events';
 
 @Component({
   selector: 'app-family-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdminEntitySearchComponent, LocationSelectorComponent],
   templateUrl: './family-payments.component.html',
   styleUrl: './family-payments.component.scss',
 })
@@ -134,7 +137,11 @@ export class FamilyPaymentsComponent implements OnInit, OnDestroy {
     fundSource: '',
     source: '',
     mode: '',
+    country: '',
     city: '',
+    guardianCiervoId: '',
+    childCiervoId: '',
+    businessCiervoId: '',
     fromDate: '',
     toDate: '',
     q: '',
@@ -165,6 +172,34 @@ export class FamilyPaymentsComponent implements OnInit, OnDestroy {
     this.selected.set(null);
     this.filters.page = 1;
     this.load(1);
+  }
+
+  onGuardianPicked(selection: EntitySearchSelection): void {
+    this.filters.guardianUserId = selection.id ?? '';
+    this.filters.guardianCiervoId = selection.ciervoId ?? '';
+  }
+
+  onChildPicked(selection: EntitySearchSelection): void {
+    this.filters.childProfileId = selection.id ?? '';
+    this.filters.childCiervoId = selection.ciervoId ?? '';
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
+    this.filters.businessCiervoId = selection.ciervoId ?? '';
+  }
+
+  onLocationChange(location: LocationFields): void {
+    this.filters.country = location.country;
+    this.filters.city = location.city;
+  }
+
+  filterCountry(): string {
+    return String(this.filters.country ?? '');
+  }
+
+  filterCity(): string {
+    return String(this.filters.city ?? '');
   }
 
   load(page = this.filters.page, showLoader = true): void {

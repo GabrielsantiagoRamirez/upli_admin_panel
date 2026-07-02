@@ -10,7 +10,7 @@ export class AdminBusinessFinancialService {
 
   getFinancialSummary(businessId: number | string) {
     return this.#http.get<ApiResponse<BusinessFinancialSummary>>(
-      buildApiUrl(`admin/businesses/${businessId}/financial-summary`)
+      buildApiUrl(`businesses/${businessId}/financial-summary`)
     );
   }
 }

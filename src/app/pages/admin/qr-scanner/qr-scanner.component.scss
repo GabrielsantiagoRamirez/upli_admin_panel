@@ -39,6 +39,16 @@
   letter-spacing: .12em;
 }
 
+.channel-line {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.channel-line strong {
+  color: var(--gold);
+}
+
 .page-header h1 {
   margin: 5px 0;
   color: var(--text);
@@ -147,6 +157,20 @@ button.secondary {
   border: 1px solid var(--border);
   background: #0d0d0c;
   color: var(--gold);
+}
+
+a.link-btn.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #0d0d0c;
+  color: var(--gold);
+  min-height: 38px;
+  padding: 9px 13px;
+  font-weight: 800;
+  text-decoration: none;
 }
 
 button.redeem {

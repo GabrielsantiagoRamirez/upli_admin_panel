@@ -1,12 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
-import { finalize } from 'rxjs';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize, switchMap, map, Observable } from 'rxjs';
+import { AdminBookingsService } from '../../../core/admin-api/admin-bookings.service';
+import { AdminQrService } from '../../../core/admin-api/admin-qr.service';
+import { QrResolveResult } from '../../../core/admin-api/admin-qr.models';
+import { buildQrScanPayload, extractTokenFromRaw } from '../../../core/admin-api/admin-qr.util';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.service';
 import { PinPaymentResponse } from '../../../core/admin-api/admin-payments.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ModuleRecord, NonFinancialModulesService } from '../../../core/admin-api/non-financial-modules.service';
 import { AlertService } from '../../../services/alert.service';
@@ -27,15 +32,19 @@ declare global {
   }
 }
 
+type ScanHandlerKind = 'universal' | 'payment' | 'booking' | 'gift_card' | 'ticket' | 'event_checkin';
+
 @Component({
   selector: 'app-qr-scanner',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './qr-scanner.component.html',
   styleUrl: './qr-scanner.component.scss',
 })
 export class QrScannerComponent implements OnInit, OnDestroy {
   #api = inject(NonFinancialModulesService);
+  #qr = inject(AdminQrService);
+  #bookings = inject(AdminBookingsService);
   #payments = inject(AdminPaymentsService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
@@ -53,13 +62,15 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   redeemResult = signal<ModuleRecord | null>(null);
   pinResult = signal<PinPaymentResponse | null>(null);
   scans = signal<ModuleRecord[]>([]);
+  resolveResult = signal<QrResolveResult | null>(null);
+  handlerKind = signal<ScanHandlerKind>('universal');
 
   code = '';
   eventId = '';
   pinAmount = 0;
   pinTerminal = 'POS-001';
   mode: 'qr' | 'eventCheckin' | 'ticketValidate' | 'ciervoPin' = 'qr';
-  lastPayload: ModuleRecord | null = null;
+  lastRaw = '';
 
   #stream: MediaStream | null = null;
   #detector: BarcodeDetectorLike | null = null;
@@ -73,6 +84,13 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   hasScannerPermission = () => !this.isStaff() || ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'payments.pin', 'payments.capture'].some(permission => this.#session.hasPermission(permission));
   canCapturePin = () => !this.isStaff() || this.#session.hasPermission('payments.pin') || this.#session.hasPermission('payments.capture') || this.#session.hasPermission('payments.manage');
   currentBusinessId = () => this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
+  generatorLink = () => {
+    if (this.isSuperAdmin()) return '/admin/qr-generator';
+    const businessId = this.currentBusinessId();
+    if (this.isOwner() && businessId) return `/owner/businesses/${businessId}/qr-generator`;
+    if (this.isStaff()) return '/staff/qr-generator';
+    return '/admin/qr-generator';
+  };
 
   ngOnInit(): void {
     const routeBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? '';
@@ -121,7 +139,7 @@ export class QrScannerComponent implements OnInit, OnDestroy {
       return;
     }
     if (this.mode === 'ciervoPin') return this.capturePin(value);
-    this.validateCode(value);
+    this.processScan(value);
   }
 
   capturePin(pin: string): void {
@@ -158,19 +176,20 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   }
 
   redeem(): void {
-    const payload = this.lastPayload ?? this.buildPayload(this.code.trim());
-    if (!payload['code'] && !payload['token'] && !payload['publicCode']) {
+    const raw = this.lastRaw || this.code.trim();
+    if (!raw) {
       this.error.set('Valida un QR antes de redimir.');
       return;
     }
 
     this.loading.set(true);
     this.error.set('');
+    const extras = this.scanExtras();
     const request$ = this.mode === 'eventCheckin' && this.eventId.trim()
-      ? this.#api.checkinEvent(this.eventId.trim(), payload)
+      ? this.#api.checkinEvent(this.eventId.trim(), buildQrScanPayload(raw, extras))
       : this.mode === 'ticketValidate' && this.eventId.trim()
-        ? this.#api.validateEventTicketQr(this.eventId.trim(), payload)
-        : this.#api.redeemQr(payload);
+        ? this.#api.validateEventTicketQr(this.eventId.trim(), buildQrScanPayload(raw, extras))
+        : this.#qr.redeem(raw, extras);
 
     request$.pipe(finalize(() => this.loading.set(false))).subscribe({
       next: response => {
@@ -182,6 +201,7 @@ export class QrScannerComponent implements OnInit, OnDestroy {
         }
         const value = (response.value ?? response.data ?? {}) as ModuleRecord;
         this.redeemResult.set(value);
+        this.validation.set({ ...(this.validation() ?? {}), ...value, status: value['status'] ?? 'Used' });
         this.#alerts.displaySuccess(response.msg ?? 'QR redimido.');
         this.loadHistory();
       },
@@ -192,35 +212,53 @@ export class QrScannerComponent implements OnInit, OnDestroy {
     });
   }
 
-  validateCode(value: string): void {
+  processScan(raw: string): void {
     if (!this.hasScannerPermission()) {
       this.error.set('Sin permiso: tu cuenta de personal no tiene permisos de lector QR.');
       return;
     }
 
-    const payload = this.buildPayload(value);
-    this.lastPayload = payload;
+    this.lastRaw = raw;
+    this.code = raw;
     this.loading.set(true);
     this.error.set('');
     this.redeemResult.set(null);
-    this.#api.validateQr(payload).pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: response => {
-        if (response.status === false || response.success === false) {
-          this.validation.set({ valid: false, status: 'Invalid', msg: response.msg ?? response.message ?? 'QR invalido' });
-          this.error.set(this.statusMessage(response.msg ?? response.message ?? 'QR invalido', response.value));
-          this.loadHistory();
-          return;
+    this.resolveResult.set(null);
+
+    if (this.mode === 'eventCheckin' && this.eventId.trim()) {
+      this.handlerKind.set('event_checkin');
+      this.#api.checkinEvent(this.eventId.trim(), buildQrScanPayload(raw, this.scanExtras())).pipe(finalize(() => this.loading.set(false))).subscribe({
+        next: response => this.handleApiValidation(response, 'event_checkin'),
+        error: error => this.handleScanError(error),
+      });
+      return;
+    }
+
+    if (this.mode === 'ticketValidate' && this.eventId.trim()) {
+      this.handlerKind.set('ticket');
+      this.#api.validateEventTicketQr(this.eventId.trim(), buildQrScanPayload(raw, this.scanExtras())).pipe(finalize(() => this.loading.set(false))).subscribe({
+        next: response => this.handleApiValidation(response, 'ticket'),
+        error: error => this.handleScanError(error),
+      });
+      return;
+    }
+
+    this.#qr.resolve(raw).pipe(
+      switchMap(resolveResponse => {
+        if (resolveResponse.status === false || resolveResponse.success === false) {
+          throw new Error(resolveResponse.msg ?? resolveResponse.message ?? 'No se pudo resolver el codigo.');
         }
-        const result = (response.value ?? response.data ?? {}) as ModuleRecord;
+        const resolved = (resolveResponse.value ?? resolveResponse.data ?? {}) as QrResolveResult;
+        this.resolveResult.set(resolved);
+        return this.routeResolvedScan(raw, resolved);
+      }),
+      finalize(() => this.loading.set(false)),
+    ).subscribe({
+      next: result => {
         this.validation.set(result);
-        this.code = value;
         this.loadHistory();
       },
-      error: error => {
-        this.validation.set({ valid: false, status: 'Invalid' });
-        this.error.set(this.#errors.getErrorMessage(error));
-        this.loadHistory();
-      },
+      error: error => this.handleScanError(error),
     });
   }
 
@@ -244,24 +282,43 @@ export class QrScannerComponent implements OnInit, OnDestroy {
     this.scans.set([]);
   }
 
+  resolvedChannelLabel(): string {
+    const channel = String(this.resolveResult()?.channel ?? this.handlerKind());
+    const labels: Record<string, string> = {
+      payment: 'Pago (mostrador)',
+      universal: 'QR universal',
+      booking_code: 'Codigo de reserva',
+      ticket_code: 'Codigo de entrada',
+      gift_card_code: 'Tarjeta regalo',
+      event_checkin: 'Check-in evento',
+      ticket: 'Ticket evento',
+      booking: 'Reserva',
+      gift_card: 'Gift card',
+    };
+    return labels[channel] ?? channel;
+  }
+
   status(): QrStatus {
     const data = this.validation();
     const raw = String(data?.['status'] ?? data?.['qrStatus'] ?? data?.['state'] ?? (data?.['valid'] === false ? 'Invalid' : 'Unknown'));
-    if (/used/i.test(raw)) return raw === 'Already used' ? 'Already used' : 'Used';
+    if (/used|attended|checked.?in/i.test(raw)) return raw === 'Already used' ? 'Already used' : 'Used';
     if (/expired/i.test(raw)) return 'Expired';
     if (/cancel/i.test(raw)) return 'Cancelled';
     if (/invalid/i.test(raw)) return 'Invalid';
     if (/permission|forbidden|403/i.test(raw)) return 'No permission';
-    if (/active|valid/i.test(raw)) return 'Active';
+    if (/active|valid|confirmed|pending/i.test(raw)) return 'Active';
     return 'Unknown';
   }
 
   canRedeem(): boolean {
+    const kind = this.handlerKind();
+    if (kind === 'payment' || kind === 'booking') return false;
     const data = this.validation();
-    if (!data || this.status() !== 'Active') return false;
+    if (!data) return false;
+    if (this.status() !== 'Active' && data['valid'] !== true) return false;
     if (data['canRedeem'] === false || data['redeemable'] === false) return false;
     if (this.isStaff() && !['qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'].some(permission => this.#session.hasPermission(permission))) return false;
-    return true;
+    return kind === 'universal' || kind === 'gift_card' || kind === 'ticket' || kind === 'event_checkin';
   }
 
   statusLabel(status = this.status()): string {
@@ -292,6 +349,69 @@ export class QrScannerComponent implements OnInit, OnDestroy {
     return typeof value === 'object' ? JSON.stringify(value) : String(value);
   }
 
+  private routeResolvedScan(raw: string, resolved: QrResolveResult): Observable<ModuleRecord> {
+    const channel = String(resolved.channel ?? 'universal').toLowerCase();
+    const extras = this.scanExtras();
+
+    switch (channel) {
+      case 'payment': {
+        this.handlerKind.set('payment');
+        const token = String(resolved.token ?? extractTokenFromRaw(raw));
+        return this.#qr.getPaymentQr(token).pipe(map(response => this.unwrapValidation(response, { type: 'Payment', channel })));
+      }
+      case 'booking_code': {
+        this.handlerKind.set('booking');
+        const code = String(resolved.code ?? resolved.publicCode ?? raw).trim();
+        return this.#bookings.getByCode(code).pipe(map(response => {
+          if (response.status === false || !response.value) {
+            throw new Error(response.msg ?? response.message ?? 'Reserva no encontrada.');
+          }
+          return { valid: true, status: response.value.status ?? 'Active', type: 'Booking', channel, booking: response.value, publicCode: code };
+        }));
+      }
+      case 'gift_card_code': {
+        this.handlerKind.set('gift_card');
+        return this.#api.validateGiftCard(buildQrScanPayload(raw, extras)).pipe(map(response => this.unwrapValidation(response, { type: 'GiftCard', channel })));
+      }
+      case 'ticket_code': {
+        this.handlerKind.set('ticket');
+        if (this.eventId.trim()) {
+          return this.#api.validateEventTicketQr(this.eventId.trim(), buildQrScanPayload(raw, extras)).pipe(map(response => this.unwrapValidation(response, { type: 'EventTicket', channel })));
+        }
+        return this.#qr.validate(raw, extras).pipe(map(response => this.unwrapValidation(response, { type: 'EventTicket', channel })));
+      }
+      case 'universal':
+      default: {
+        this.handlerKind.set('universal');
+        return this.#qr.validate(raw, extras).pipe(map(response => this.unwrapValidation(response, { type: resolved.qrType ?? 'Universal', channel: channel || 'universal' })));
+      }
+    }
+  }
+
+  private handleApiValidation(response: ApiResponse<ModuleRecord>, kind: ScanHandlerKind): void {
+    if (response.status === false || response.success === false) {
+      this.validation.set({ valid: false, status: 'Invalid', msg: response.msg ?? response.message ?? 'QR invalido' });
+      this.error.set(this.statusMessage(response.msg ?? response.message ?? 'QR invalido', response.value));
+      this.loadHistory();
+      return;
+    }
+    this.validation.set((response.value ?? response.data ?? {}) as ModuleRecord);
+    this.loadHistory();
+  }
+
+  private handleScanError(error: unknown): void {
+    this.validation.set({ valid: false, status: 'Invalid' });
+    this.error.set(error instanceof Error ? error.message : this.#errors.getErrorMessage(error));
+    this.loadHistory();
+  }
+
+  private unwrapValidation(response: ApiResponse<ModuleRecord>, meta: ModuleRecord = {}): ModuleRecord {
+    if (response.status === false || response.success === false) {
+      throw new Error(this.statusMessage(response.msg ?? response.message ?? 'QR invalido', response.value));
+    }
+    return { ...(response.value ?? response.data ?? {}), ...meta, valid: true };
+  }
+
   private scanFrame(): void {
     const video = this.video?.nativeElement;
     if (!video || !this.#detector || !this.cameraActive()) return;
@@ -299,8 +419,7 @@ export class QrScannerComponent implements OnInit, OnDestroy {
       const value = results[0]?.rawValue?.trim();
       if (value && value !== this.#lastDetected) {
         this.#lastDetected = value;
-        this.code = value;
-        this.validateCode(value);
+        this.processScan(value);
       }
     }).catch(() => {
       this.cameraError.set('No se pudo leer el frame de la camara.');
@@ -309,22 +428,15 @@ export class QrScannerComponent implements OnInit, OnDestroy {
     });
   }
 
-  private buildPayload(value: string): ModuleRecord {
-    const payload: ModuleRecord = {
-      code: value,
-      token: value,
-      publicCode: value,
-      qrCode: value,
-      qrToken: value,
-      value,
-      rawValue: value,
+  private scanExtras(): ModuleRecord {
+    const extras: ModuleRecord = {
       scannedAt: new Date().toISOString(),
       deviceInfo: navigator.userAgent,
     };
     const businessId = this.currentBusinessId();
-    if (businessId) payload['businessId'] = businessId;
-    if (this.eventId.trim()) payload['eventId'] = Number(this.eventId.trim()) || this.eventId.trim();
-    return payload;
+    if (businessId) extras['businessId'] = businessId;
+    if (this.eventId.trim()) extras['eventId'] = Number(this.eventId.trim()) || this.eventId.trim();
+    return extras;
   }
 
   private extractItems(value: unknown): ModuleRecord[] {

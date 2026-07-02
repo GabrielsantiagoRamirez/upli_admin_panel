@@ -1,0 +1,84 @@
+<section class="generator-page">
+  <header class="page-header">
+    <div>
+      <p>CIERVO QR</p>
+      <h1>Generador QR</h1>
+      <span>Tipos oficiales del backend y render local desde qrPayload (sin imageUrl).</span>
+    </div>
+    <button type="button" class="secondary" (click)="loadTypes()" [disabled]="typesLoading()">Recargar tipos</button>
+  </header>
+
+  @if (error()) { <section class="state error">{{ error() }}</section> }
+
+  <section class="generator-grid">
+    <article class="panel form-panel">
+      <div class="panel-heading">
+        <h2>Parametros</h2>
+        <span>{{ typesLoading() ? 'Cargando tipos...' : types().length + ' tipos' }}</span>
+      </div>
+
+      <label>Modo
+        <select [(ngModel)]="mode">
+          <option value="universal">Universal (POST /qr/generate)</option>
+          <option value="payment">Pago comercio (ciervo://pay/qr/...)</option>
+        </select>
+      </label>
+
+      @if (mode === 'universal') {
+        <label>Tipo
+          <select [(ngModel)]="selectedType">
+            @for (item of types(); track item.type) {
+              <option [value]="item.type">{{ typeLabel(item) }}</option>
+            }
+            @if (!types().length) {
+              <option value="Generic">Generic</option>
+            }
+          </select>
+        </label>
+        <label>Reference ID
+          <input [(ngModel)]="referenceId" placeholder="ID del recurso" />
+        </label>
+        <label>Expira (ISO opcional)
+          <input [(ngModel)]="expiresAt" placeholder="2026-12-31T23:59:59Z" />
+        </label>
+        <label>Metadata JSON (opcional)
+          <textarea [(ngModel)]="metadataJson" rows="4"></textarea>
+        </label>
+      } @else {
+        <label>Monto sugerido (opcional)
+          <input type="number" [(ngModel)]="paymentAmount" min="0" />
+        </label>
+        <p class="hint">Flujo separado: POST /businesses/&#123;id&#125;/payment-qrs</p>
+      }
+
+      <label>Business ID
+        <input [(ngModel)]="businessId" placeholder="45" />
+      </label>
+
+      <div class="button-row">
+        <button type="button" (click)="generate()" [disabled]="loading()">Generar QR</button>
+      </div>
+    </article>
+
+    <article class="panel preview-panel">
+      <div class="panel-heading">
+        <h2>Vista previa</h2>
+        <span>{{ generated()?.status ?? 'Sin generar' }}</span>
+      </div>
+
+      @if (generated()) {
+        <app-ciervo-qr-display [payload]="qrPayload()" [size]="280" />
+        <dl class="meta">
+          <div><dt>qrId</dt><dd>{{ generated()?.qrId ?? '-' }}</dd></div>
+          <div><dt>token</dt><dd>{{ generated()?.token ?? generated()?.qrToken ?? '-' }}</dd></div>
+          <div><dt>publicCode</dt><dd>{{ generated()?.publicCode ?? '-' }}</dd></div>
+          <div><dt>expiresAt</dt><dd>{{ generated()?.expiresAt ?? '-' }}</dd></div>
+          <div><dt>preventDoubleUse</dt><dd>{{ generated()?.preventDoubleUse ?? '-' }}</dd></div>
+        </dl>
+        <pre>{{ generated() | json }}</pre>
+      } @else {
+        <div class="empty">Genera un QR para ver la imagen y el payload.</div>
+      }
+    </article>
+  </section>
+</section>

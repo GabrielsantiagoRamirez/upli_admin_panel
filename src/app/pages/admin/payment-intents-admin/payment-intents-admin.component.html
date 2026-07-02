@@ -19,7 +19,8 @@
           <option [value]="opt.value">{{ opt.label }}</option>
         }
       </select>
-      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Nombre o ID Ciervo" (picked)="onBusinessPicked($event)" />
+      <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
       <input [(ngModel)]="filters.resourceId" name="resourceId" placeholder="Recurso ID" />
       <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
       <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
@@ -49,7 +50,10 @@
                 <td>{{ intentId(row) }}</td>
                 <td>{{ row.resourceType ?? '-' }}</td>
                 <td>{{ row.resourceId ?? '-' }}</td>
-                <td>{{ row.businessName ?? row.businessId ?? '-' }}</td>
+                <td>
+                  <strong>{{ businessDisplay(row).title }}</strong>
+                  @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                </td>
                 <td>{{ formatMoney(row.total ?? row.subtotal, row.currency ?? 'COP') }}</td>
                 <td><span class="admin-badge" [ngClass]="paymentClass(row.status)">{{ paymentLabel(row.status) }}</span></td>
                 <td><span class="admin-badge" [ngClass]="resourceClass(row.associatedResourceStatus)">{{ resourceLabel(row.associatedResourceStatus) }}</span></td>

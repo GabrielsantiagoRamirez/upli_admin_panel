@@ -20,6 +20,8 @@
         mode="business"
         label="Comercio"
         placeholder="Nombre o ID Ciervo"
+        [country]="filters.country"
+        [city]="filters.city"
         (picked)="onBusinessPicked($event)"
       />
       <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />

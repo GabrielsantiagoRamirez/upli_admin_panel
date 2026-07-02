@@ -13,7 +13,7 @@
     <div class="admin-loader"></div>
     <p>Cargando dashboard...</p>
   </section>
-  } @else if (error() && !isSuperAdmin()) {
+  } @else if (error() && !isSuperAdmin() && !isBusinessStaff()) {
   <section class="admin-card">
     <div class="admin-empty-state">
       <p>{{ error() }}</p>
@@ -27,23 +27,192 @@
   <app-business-registration-status [registration]="businessRegistration()" (changed)="reloadBusinessRegistration()" />
   } @else {
   @if (isBusinessStaff()) {
-  <section class="extra-grid">
+  @if (error()) {
+  <section class="admin-card">
+    <div class="admin-empty-state">{{ error() }}</div>
+  </section>
+  }
+  <section class="extra-grid staff-intro">
     <article class="admin-card">
-      <h3>Negocio asignado</h3>
-      <p><strong>ID {{ businessId() || '-' }}</strong></p>
+      <h3>{{ staffSummary()?.businessName || 'Tu negocio' }}</h3>
+      <p class="muted">ID negocio <strong>{{ staffSummary()?.businessId || businessId() || '-' }}</strong></p>
     </article>
     <article class="admin-card">
-      <h3>Modulos disponibles</h3>
-      @if (permissions().length === 0) {
-      <div class="admin-empty-state">No tienes modulos asignados. Solicita permisos al dueño del negocio.</div>
+      <h3>Modulos asignados</h3>
+      @if ((staffSummary()?.permissions ?? permissions()).length === 0) {
+      <div class="admin-empty-state">No tienes modulos asignados. Solicita permisos al dueno.</div>
       } @else {
       <div class="chip-list">
-        @for (permission of permissions(); track permission) {
+        @for (permission of (staffSummary()?.permissions ?? permissions()); track permission) {
         <span class="admin-badge">{{ permission }}</span>
         }
       </div>
       }
     </article>
+  </section>
+
+  @if (staffTaskMetrics().length) {
+  <section class="metrics-grid">
+    @for (metric of staffTaskMetrics(); track metric.label) {
+    <article class="metric admin-card">
+      <p>{{ metric.label }}</p>
+      <h3>{{ metric.value }}</h3>
+      <small>Tareas del dia</small>
+    </article>
+    }
+  </section>
+  }
+
+  @if ((staffSummary()?.quickLinks ?? []).length) {
+  <section class="admin-card">
+    <div class="section-heading">
+      <div>
+        <h3>Accesos rapidos</h3>
+        <p>Atajos segun tus permisos operativos.</p>
+      </div>
+      <button type="button" (click)="loadDashboardData()">Actualizar</button>
+    </div>
+    <div class="quick-links">
+      @for (link of staffSummary()?.quickLinks ?? []; track link.path) {
+      <a [routerLink]="link.path" class="quick-link-card">
+        <strong>{{ link.label }}</strong>
+        @if (link.count !== undefined && link.count !== null) {
+        <span class="count-badge">{{ link.count }}</span>
+        }
+      </a>
+      }
+    </div>
+  </section>
+  }
+  } @else if (isBusinessOwner()) {
+  <section class="metrics-grid">
+    @if (ownerMetrics().length === 0) {
+    <article class="admin-card admin-empty-state">Selecciona un negocio para ver metricas operativas.</article>
+    } @else {
+    @for (metric of ownerMetrics(); track metric.label) {
+    <article class="metric admin-card">
+      <p>{{ metric.label }}</p>
+      <h3>{{ metric.value }}</h3>
+      <small>{{ metric.hint }}</small>
+    </article>
+    }
+    }
+  </section>
+
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Plan actual</h3>
+      <p><strong>{{ membershipPlanLabel() }}</strong></p>
+      <small>Gestiona limites, uso y cambio de plan desde Mi membresia.</small>
+      <a routerLink="/owner/membership" class="inline-link">Ver planes y membresia</a>
+    </article>
+    <article class="admin-card">
+      <h3>Uso del plan</h3>
+      @if (membershipUsageRows().length === 0) {
+      <div class="admin-empty-state">Sin datos de uso disponibles.</div>
+      } @else {
+      <ul class="usage-dashboard-list">
+        @for (row of membershipUsageRows(); track row.key) {
+        <li class="usage-dashboard-item" [class.blocked]="row.isBlocked">
+          <div class="usage-dashboard-head">
+            <strong>{{ row.label }}</strong>
+            <span>{{ row.current }} / {{ row.limit ?? 'sin limite' }} · restante {{ row.remaining ?? '—' }}</span>
+          </div>
+          @if (row.limit) {
+          <div class="usage-bar"><span [style.width.%]="row.percent"></span></div>
+          }
+        </li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card shortcuts-card">
+      <h3>Analitica del negocio</h3>
+      <p>Reportes, reseñas de clientes y estado de contenido.</p>
+      <div class="shortcut-links">
+        <a [routerLink]="ownerReportsLink()" class="inline-link">Ver reportes</a>
+        <a [routerLink]="ownerReviewsLink()" class="inline-link">Ver reseñas</a>
+      </div>
+    </article>
+  </section>
+
+  <section class="admin-card">
+    <div class="section-heading">
+      <div>
+        <h3>Actividad reciente</h3>
+        <p>Ultimas acciones en tu negocio.</p>
+      </div>
+      <button type="button" (click)="loadDashboardData()">Actualizar</button>
+    </div>
+    @if (activity().length === 0) {
+    <div class="admin-empty-state">No hay actividad reciente.</div>
+    } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tipo</th>
+            <th>Detalle</th>
+            <th>Responsable</th>
+            <th>Fecha</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of activity(); track item.id ?? $index) {
+          <tr>
+            <td><span class="activity-type">{{ activityTypeLabel(item.type) }}</span></td>
+            <td>
+              <strong>{{ item.title || '-' }}</strong>
+              @if (item.description) {
+              <br /><small class="muted">{{ item.description }}</small>
+              }
+            </td>
+            <td>{{ item.actorName || '—' }}</td>
+            <td>{{ formatDate(item.createdAt) }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Proximos eventos</h3>
+      @if (events().length === 0) {
+      <div class="admin-empty-state">Sin eventos para mostrar.</div>
+      } @else {
+      <ul class="event-list">
+        @for (event of events(); track event.id ?? $index) {
+        <li class="event-item">
+          <div>
+            <strong>{{ event.name || 'Evento' }}</strong>
+            <small class="muted">{{ formatDate(event.startDate) }}</small>
+          </div>
+          <div class="event-meta">
+            <span class="admin-badge">{{ eventStatusLabel(event.status) }}</span>
+            <span>{{ event.ticketsSold ?? 0 }}/{{ event.capacity ?? '—' }} tickets</span>
+            <span>{{ formatEventRevenue(event) }}</span>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </article>
+    @if (vakupli().length) {
+    <article class="admin-card">
+      <h3>Vakupli</h3>
+      <ul class="event-list">
+        @for (item of vakupli(); track item.id ?? $index) {
+        <li class="event-item">
+          <strong>{{ item.name || 'Vakupli' }}</strong>
+          <small class="muted">{{ item.status || '-' }}</small>
+        </li>
+        }
+      </ul>
+    </article>
+    }
   </section>
   } @else {
   <section class="metrics-grid">
@@ -57,9 +226,7 @@
     </article>
     } }
   </section>
-  }
 
-  @if (isSuperAdmin()) {
   @if (error()) {
   <section class="admin-card">
     <div class="admin-empty-state">{{ error() }}</div>
@@ -96,7 +263,7 @@
   </section>
   <section class="extra-grid">
     <article class="admin-card">
-      <h3>Últimos dueños registrados</h3>
+      <h3>Ultimos duenos registrados</h3>
       @if (recentOwners().length === 0) {
       <div class="admin-empty-state">Sin datos actualmente.</div>
       } @else {
@@ -120,7 +287,7 @@
       }
     </article>
     <article class="admin-card">
-      <h3>Negocios sin dueño</h3>
+      <h3>Negocios sin dueno</h3>
       @if (businessesWithoutOwner().length === 0) {
       <div class="admin-empty-state">Sin datos actualmente.</div>
       } @else {
@@ -132,99 +299,13 @@
       }
     </article>
     <article class="admin-card">
-      <h3>Auditoría reciente</h3>
+      <h3>Auditoria reciente</h3>
       @if (recentAuditLogs().length === 0) {
       <div class="admin-empty-state">Sin actividad reciente.</div>
       } @else {
       <ul>
         @for (log of recentAuditLogs(); track $index) {
         <li><strong>{{ itemTitle(log) }}</strong><br /><small>{{ itemDetail(log) }}</small></li>
-        }
-      </ul>
-      }
-    </article>
-  </section>
-  } @else if (isBusinessOwner()) {
-  <section class="extra-grid">
-    <article class="admin-card">
-      <h3>Plan actual</h3>
-      <p><strong>{{ membershipPlanLabel() }}</strong></p>
-      <small>Gestiona limites, uso y cambio de plan desde Mi membresia.</small>
-    </article>
-    <article class="admin-card">
-      <h3>Uso del plan</h3>
-      @if (membershipUsageRows().length === 0) {
-      <div class="admin-empty-state">Sin datos de uso disponibles.</div>
-      } @else {
-      <ul class="usage-dashboard-list">
-        @for (row of membershipUsageRows(); track row.key) {
-        <li class="usage-dashboard-item" [class.blocked]="row.isBlocked">
-          <div class="usage-dashboard-head">
-            <strong>{{ row.label }}</strong>
-            <span>{{ row.current }} / {{ row.limit ?? 'sin límite' }} · restante {{ row.remaining ?? '—' }}</span>
-          </div>
-          @if (row.limit) {
-          <div class="usage-bar"><span [style.width.%]="row.percent"></span></div>
-          }
-        </li>
-        }
-      </ul>
-      }
-    </article>
-    <article class="admin-card">
-      <h3>Sugerencia</h3>
-      <p>Mejora tu plan para ampliar negocios, staff, eventos, promociones y campanas cuando llegues al limite.</p>
-      <a routerLink="/owner/membership" class="inline-link">Ver planes y membresía</a>
-    </article>
-  </section>
-
-  <section class="admin-card">
-    <h3>Actividad reciente</h3>
-    @if (activity().length === 0) {
-    <div class="admin-empty-state">No hay actividad reciente.</div>
-    } @else {
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Registro</th>
-            <th>Detalle</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (item of activity(); track $index) {
-          <tr>
-            <td>#{{ $index + 1 }}</td>
-            <td>{{ item | json }}</td>
-          </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-    }
-  </section>
-
-  <section class="extra-grid">
-    <article class="admin-card">
-      <h3>Eventos</h3>
-      @if (events().length === 0) {
-      <div class="admin-empty-state">Sin eventos para mostrar.</div>
-      } @else {
-      <ul>
-        @for (event of events(); track $index) {
-        <li>{{ event | json }}</li>
-        }
-      </ul>
-      }
-    </article>
-    <article class="admin-card">
-      <h3>Vakupli</h3>
-      @if (vakupli().length === 0) {
-      <div class="admin-empty-state">Sin datos de vakupli.</div>
-      } @else {
-      <ul>
-        @for (item of vakupli(); track $index) {
-        <li>{{ item | json }}</li>
         }
       </ul>
       }

@@ -10,6 +10,8 @@ import { BusinessContextService } from '../../../core/admin-api/business-context
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
+import { extractApiPaged } from '../../../core/admin-api/admin-list.util';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
 import { MediaUploaderComponent } from '../../../shared/media-uploader/media-uploader.component';
 import { MediaItem } from '../../../core/admin-api/media.models';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
@@ -17,7 +19,7 @@ import { PrivateMediaDirective } from '../../../shared/private-media/private-med
 @Component({
   selector: 'app-admin-events',
   standalone: true,
-  imports: [CommonModule, FormsModule, MediaUploaderComponent, PrivateMediaDirective],
+  imports: [CommonModule, FormsModule, MediaUploaderComponent, PrivateMediaDirective, AdminEntitySearchComponent],
   templateUrl: './events.component.html',
   styleUrl: './events.component.scss',
 })
@@ -36,6 +38,8 @@ export class AdminEventsComponent implements OnInit {
   error = signal('');
   usingLegacyListEndpoint = signal(true);
   events = signal<any[]>([]);
+  totalPages = signal(1);
+  listFilters = { page: 1, pageSize: 20, businessId: '', businessCiervoId: '', q: '' };
   canSelectBusiness = () => this.#businessContext.canSelectBusiness();
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
@@ -67,10 +71,17 @@ export class AdminEventsComponent implements OnInit {
       this.loading.set(true);
       this.error.set('');
       this.usingLegacyListEndpoint.set(false);
-      this.#adminEventsService.getGlobalEvents().subscribe({
+      this.#adminEventsService.getGlobalEvents(this.listFilters).subscribe({
         next: (response) => {
           this.loading.set(false);
-          this.events.set((this.extractData(response) as any[]) ?? []);
+          if (response.status === false || response.success === false) {
+            this.error.set(response.message ?? response.msg ?? 'No se pudieron cargar eventos.');
+            this.events.set([]);
+            return;
+          }
+          const paged = extractApiPaged<Record<string, unknown>>(response);
+          this.events.set(paged.items);
+          this.totalPages.set(paged.totalPages);
         },
         error: (err) => {
           this.loading.set(false);
@@ -189,6 +200,17 @@ export class AdminEventsComponent implements OnInit {
   }
 
   mediaId(item: Record<string, unknown>): number | string | null { return this.extractMedia(item)?.id ?? null; }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.listFilters.businessId = selection.id ?? '';
+    this.listFilters.businessCiervoId = selection.ciervoId ?? '';
+    this.selectedBusinessId = selection.id ?? '';
+  }
+
+  loadEventsPage(page: number): void {
+    this.listFilters.page = page;
+    this.loadEvents();
+  }
 
   private extractMedia(item: Record<string, unknown>): MediaItem | null {
     const raw = (item['image'] ?? item['media']) as Record<string, unknown> | undefined;

@@ -59,7 +59,7 @@
           <small>{{ selectedPermissions().length }} seleccionados</small>
         </div>
         <div class="permission-options">
-          @for (group of permissionOptions; track group.group) {
+          @for (group of permissionOptions(); track group.group) {
           <div class="permission-group">
             <strong>{{ group.group }}</strong>
             <div class="permission-group__actions">

@@ -7,6 +7,7 @@ import {
   DashboardSummary,
   SuperAdminDashboardSummary,
   DashboardVakupliItem,
+  StaffDashboardSummary,
 } from './admin-dashboard.models';
 import { buildApiUrl } from './api-url.util';
 
@@ -58,6 +59,13 @@ export class AdminDashboardService {
     return this.#http.get<ApiResponse<DashboardVakupliItem[]>>(
       buildApiUrl('dashboard/vakupli'),
       { params }
+    );
+  }
+
+  getStaffSummary(businessId: number | string) {
+    return this.#http.get<ApiResponse<StaffDashboardSummary>>(
+      buildApiUrl('dashboard/staff-summary'),
+      { params: new HttpParams().set('businessId', String(businessId)) }
     );
   }
 

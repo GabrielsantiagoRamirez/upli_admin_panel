@@ -1,0 +1,43 @@
+.qr-display {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+
+img {
+  border-radius: 8px;
+  background: #fff;
+  padding: 8px;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border-radius: 8px;
+  color: #bdb4a3;
+  font-weight: 700;
+}
+
+.payload {
+  display: block;
+  width: 100%;
+  word-break: break-all;
+  font-size: 0.75rem;
+  color: #bdb4a3;
+  text-align: center;
+}
+
+.copy {
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  background: transparent;
+  color: #f7f0df;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.error {
+  color: #ffb4b4;
+  margin: 0;
+}

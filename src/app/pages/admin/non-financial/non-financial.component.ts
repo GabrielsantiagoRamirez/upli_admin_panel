@@ -36,15 +36,21 @@ const TABS: TabConfig[] = [
   { key: 'moderation', label: 'Moderacion', adminOnly: true },
 ];
 
+import { AdminQrService } from '../../../core/admin-api/admin-qr.service';
+import { QrTypeDefinition } from '../../../core/admin-api/admin-qr.models';
+import { extractQrPayloadFromRecord } from '../../../core/admin-api/admin-qr.util';
+import { CiervoQrResultCardComponent } from '../../../shared/ciervo-qr-result-card/ciervo-qr-result-card.component';
+
 @Component({
   selector: 'app-non-financial',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CiervoQrResultCardComponent],
   templateUrl: './non-financial.component.html',
   styleUrl: './non-financial.component.scss',
 })
 export class NonFinancialComponent implements OnInit {
   #api = inject(NonFinancialModulesService);
+  #qr = inject(AdminQrService);
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #session = inject(AdminSessionService);
@@ -75,6 +81,10 @@ export class NonFinancialComponent implements OnInit {
   messageId = '';
   reportType = 'overview';
   jsonPayload = '{}';
+  qrRaw = '';
+  qrTypes = signal<QrTypeDefinition[]>([]);
+  selectedQrType = 'Generic';
+  selectedListItem = signal<ModuleRecord | null>(null);
   query = '';
   reason = '';
 
@@ -101,6 +111,7 @@ export class NonFinancialComponent implements OnInit {
     this.error.set('');
     this.result.set(null);
     this.items.set([]);
+    this.selectedListItem.set(null);
     this.loadDefault();
   }
 
@@ -118,6 +129,54 @@ export class NonFinancialComponent implements OnInit {
     }
     if (tab === 'transport') this.run(() => this.#api.myTransportCards());
     if (tab === 'moderation') this.run(() => this.#api.pendingModeration());
+    if (tab === 'qr') this.loadQrTypes();
+  }
+
+  loadQrTypes(): void {
+    this.#qr.getTypes().subscribe({
+      next: response => {
+        const items = (response.value ?? response.data ?? []) as QrTypeDefinition[];
+        this.qrTypes.set(Array.isArray(items) ? items : []);
+        if (items.length && !items.some(item => item.type === this.selectedQrType)) {
+          this.selectedQrType = String(items[0].type ?? 'Generic');
+        }
+      },
+      error: () => this.qrTypes.set([]),
+    });
+  }
+
+  resolveQrRaw(): void {
+    const raw = this.qrRaw.trim();
+    if (!raw) {
+      this.error.set('Pega el texto escaneado para resolver.');
+      return;
+    }
+    this.run(() => this.#qr.resolve(raw));
+  }
+
+  generateTypedQr(): void {
+    const payload = this.parsePayload();
+    if (!payload['type']) payload['type'] = this.selectedQrType;
+    this.run(() => this.#qr.generate(payload));
+  }
+
+  resultRecord(): ModuleRecord | null {
+    const value = this.result();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    return value as ModuleRecord;
+  }
+
+  hasResultQr(): boolean {
+    return !!extractQrPayloadFromRecord(this.resultRecord());
+  }
+
+  selectListItem(item: ModuleRecord): void {
+    this.selectedListItem.set(item);
+    this.result.set(item);
+  }
+
+  listItemHasQr(item: ModuleRecord): boolean {
+    return !!extractQrPayloadFromRecord(item);
   }
 
   execute(action: string): void | boolean {
@@ -128,10 +187,11 @@ export class NonFinancialComponent implements OnInit {
         this.#alerts.displayError(`No puedes crear más ${createResource} con tu plan actual.`);
         return false;
       }
-      if (action === 'qr.generate') return this.run(() => this.#api.generateQr(payload));
-      if (action === 'qr.validate') return this.run(() => this.#api.validateQr(payload));
-      if (action === 'qr.redeem') return this.run(() => this.#api.redeemQr(payload));
-      if (action === 'qr.get') return this.require(this.qrId, 'QR ID') && this.run(() => this.#api.getQr(this.qrId));
+      if (action === 'qr.generate') return this.generateTypedQr();
+      if (action === 'qr.validate') return this.run(() => this.#qr.validate(this.qrRaw.trim() || String(payload['raw'] ?? payload['token'] ?? ''), payload));
+      if (action === 'qr.redeem') return this.run(() => this.#qr.redeem(this.qrRaw.trim() || String(payload['raw'] ?? payload['token'] ?? ''), payload));
+      if (action === 'qr.resolve') return this.resolveQrRaw();
+      if (action === 'qr.get') return this.require(this.qrId, 'QR ID') && this.run(() => this.#qr.getById(this.qrId));
       if (action === 'tickets.list') return this.require(this.eventId, 'Evento') && this.run(() => this.#api.listEventTickets(this.eventId));
       if (action === 'tickets.create') return this.require(this.eventId, 'Evento') && this.run(() => this.#api.createEventTicket(this.eventId, payload));
       if (action === 'tickets.cancel') return this.require(this.eventId, 'Evento') && this.require(this.ticketId, 'Ticket') && this.run(() => this.#api.cancelEventTicket(this.eventId, this.ticketId));

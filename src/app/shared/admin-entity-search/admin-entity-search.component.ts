@@ -26,6 +26,8 @@ export class AdminEntitySearchComponent {
   @Input() mode: 'user' | 'business' = 'business';
   @Input() label = 'Buscar';
   @Input() placeholder = 'Nombre o ID Ciervo';
+  @Input() country = '';
+  @Input() city = '';
   @Output() picked = new EventEmitter<EntitySearchSelection>();
 
   query = '';
@@ -44,7 +46,12 @@ export class AdminEntitySearchComponent {
     const request$ =
       this.mode === 'user'
         ? this.#users.searchUsers({ q, take: 15 })
-        : this.#businesses.searchBusinesses({ q, pageSize: 15 });
+        : this.#businesses.searchBusinesses({
+            q,
+            pageSize: 15,
+            country: this.country || undefined,
+            city: this.city || undefined,
+          });
 
     request$.subscribe({
       next: response => {

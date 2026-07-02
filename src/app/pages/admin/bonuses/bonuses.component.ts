@@ -52,8 +52,8 @@ export class BonusesComponent implements OnInit {
   paymentMethodsInput = '';
 
   isStaff = () => this.#session.isBusinessStaff();
-  canCreate = () => this.#membershipContext.canCreateForStaff('bonuses', !this.isStaff() || this.#session.hasPermission('promotions.create'));
-  canEdit = () => !this.isStaff() || this.#session.hasPermission('promotions.edit');
+  canCreate = () => this.#membershipContext.canCreateForStaff('bonuses', !this.isStaff() || this.#session.hasPermission('bonuses.create') || this.#session.hasPermission('promotions.create'));
+  canEdit = () => !this.isStaff() || this.#session.hasPermission('bonuses.edit') || this.#session.hasPermission('promotions.edit');
 
   ngOnInit(): void {
     const businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId();

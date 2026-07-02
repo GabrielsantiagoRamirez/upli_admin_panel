@@ -11,6 +11,20 @@
     </p>
   </header>
 
+  @if (!isSuperAdmin() && canViewPayments()) {
+    <section class="admin-card">
+      <h3>QR de mostrador</h3>
+      <p>Genera un QR de cobro con <code>ciervo://pay/qr/...</code> para el negocio activo.</p>
+      <div class="filters">
+        <label>Monto sugerido (opcional)
+          <input type="number" min="0" [(ngModel)]="merchantQrAmount" />
+        </label>
+        <button type="button" (click)="generateMerchantQr()" [disabled]="actionLoading()">Generar QR de pago</button>
+      </div>
+      <app-ciervo-qr-result-card [record]="merchantQrResult()" title="QR de pago comercio" [size]="240" />
+    </section>
+  }
+
   @if (!canViewPayments()) {
     <section class="admin-card admin-empty-state">{{ error() }}</section>
   } @else {

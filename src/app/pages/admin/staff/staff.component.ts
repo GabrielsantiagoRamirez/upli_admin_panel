@@ -48,6 +48,9 @@ export class AdminStaffComponent implements OnInit {
     ] },
     { group: 'Pagos', items: [
       { value: 'payments.view', label: 'Ver' },
+      { value: 'payments.pin', label: 'Cobro con PIN' },
+      { value: 'payments.capture', label: 'Capturar pago' },
+      { value: 'payments.manage', label: 'Gestionar pagos' },
     ] },
     { group: 'Chat', items: [
       { value: 'chat.view', label: 'Ver' },
@@ -72,6 +75,21 @@ export class AdminStaffComponent implements OnInit {
       { value: 'ads.view', label: 'Ver' },
       { value: 'ads.create', label: 'Crear' },
       { value: 'ads.edit', label: 'Editar' },
+    ] },
+    { group: 'Bonos', items: [
+      { value: 'bonuses.view', label: 'Ver' },
+      { value: 'bonuses.create', label: 'Crear' },
+      { value: 'bonuses.edit', label: 'Editar' },
+    ] },
+    { group: 'Operacion QR / Scanner', items: [
+      { value: 'qr.scan', label: 'Escanear QR' },
+      { value: 'qr.validate', label: 'Validar QR' },
+      { value: 'qr.redeem', label: 'Redimir QR' },
+      { value: 'events.checkin', label: 'Registrar entrada eventos' },
+      { value: 'tickets.validate', label: 'Validar tickets' },
+      { value: 'benefits.redeem', label: 'Redimir beneficios' },
+      { value: 'giftcards.redeem', label: 'Redimir gift cards' },
+      { value: 'bookings.validate', label: 'Validar reservas' },
     ] },
   ];
 
@@ -367,6 +385,20 @@ export class AdminStaffComponent implements OnInit {
   }
 
   private normalizePermissionCatalog(data: unknown): typeof this.defaultPermissionOptions {
+    if (data && typeof data === 'object' && Array.isArray((data as { groups?: unknown[] }).groups)) {
+      return ((data as { groups: Array<{ group?: string; items?: Array<{ value?: string; label?: string; code?: string; description?: string }> }> }).groups)
+        .map(group => ({
+          group: String(group.group ?? 'Permisos'),
+          items: (group.items ?? [])
+            .map(item => ({
+              value: String(item.value ?? item.code ?? '').trim(),
+              label: String(item.label ?? item.description ?? item.value ?? item.code ?? '').trim(),
+            }))
+            .filter(item => item.value),
+        }))
+        .filter(group => group.items.length);
+    }
+
     const items = Array.isArray(data)
       ? data
       : data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)

@@ -3,9 +3,10 @@
     <div>
       <p>PERSONAL / DUENO</p>
       <h1>Escanear QR</h1>
-      <span>Valida y redime reservas, entradas, tarjetas regalo, cupones, recompensas y beneficios.</span>
+      <span>Flujo unificado: resolve → validate/redeem segun channel del backend.</span>
     </div>
     <button type="button" class="secondary" (click)="loadHistory()">Historial</button>
+    <a class="secondary link-btn" [routerLink]="generatorLink()">Generar QR</a>
   </header>
 
   @if (!hasScannerPermission()) {
@@ -81,8 +82,12 @@
         <h2>Resultado</h2>
         <span class="status-pill">{{ statusLabel() }}</span>
       </div>
+      @if (resolveResult()) {
+        <p class="channel-line">Canal detectado: <strong>{{ resolvedChannelLabel() }}</strong></p>
+      }
       @if (validation()) {
         <dl>
+          <div><dt>Canal</dt><dd>{{ field('channel') }}</dd></div>
           <div><dt>Tipo</dt><dd>{{ field('type', 'qrType', 'ownerType') }}</dd></div>
           <div><dt>Estado</dt><dd>{{ field('status', 'qrStatus', 'state') }}</dd></div>
           <div><dt>Recurso</dt><dd>{{ field('title', 'name', 'resourceName', 'ownerName') }}</dd></div>
@@ -100,7 +105,7 @@
         <h2>Respuesta cruda</h2>
         <span>validacion / redencion / PIN</span>
       </div>
-      <pre>{{ { validate: validation(), redeem: redeemResult(), pin: pinResult() } | json }}</pre>
+      <pre>{{ { resolve: resolveResult(), validate: validation(), redeem: redeemResult(), pin: pinResult() } | json }}</pre>
     </article>
     @if (pinResult()) {
       <article class="panel result ok">

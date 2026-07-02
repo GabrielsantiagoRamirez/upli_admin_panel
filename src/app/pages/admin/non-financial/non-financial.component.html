@@ -54,8 +54,21 @@
 
       @if (activeTab() === 'qr') {
         <label>QR ID <input [(ngModel)]="qrId" /></label>
+        <label>Tipo oficial
+          <select [(ngModel)]="selectedQrType">
+            @for (item of qrTypes(); track item.type) {
+              <option [value]="item.type">{{ item.label ?? item.type }}</option>
+            }
+            @if (!qrTypes().length) { <option value="Generic">Generic</option> }
+          </select>
+        </label>
+        <label>Texto crudo (escaneado)
+          <textarea [(ngModel)]="qrRaw" rows="3" placeholder="ciervo://qr/... o RSV-*"></textarea>
+        </label>
+        <button type="button" (click)="loadQrTypes()">Recargar tipos</button>
         <button type="button" (click)="setExample({ type: 'Generic', referenceId: 'SMOKE', expiresAt: null })">Ejemplo generar</button>
         <button type="button" (click)="execute('qr.generate')">Generar</button>
+        <button type="button" (click)="execute('qr.resolve')">Resolver</button>
         <button type="button" (click)="execute('qr.validate')">Validar</button>
         <button type="button" (click)="execute('qr.redeem')">Redimir</button>
         <button type="button" (click)="execute('qr.get')">Buscar por ID</button>
@@ -168,13 +181,24 @@
       @if (loading()) { <div class="state">Consultando backend...</div> }
       @if (error()) { <div class="state error">{{ error() }}</div> }
 
+      @if (hasResultQr()) {
+        <app-ciervo-qr-result-card [record]="resultRecord()" [title]="'QR en respuesta'" />
+      }
+
       @if (items().length > 0) {
         <div class="table-wrap">
           <table>
-            <thead><tr>@for (key of keys(items()[0]); track key) { <th>{{ key }}</th> }</tr></thead>
+            <thead><tr>@for (key of keys(items()[0]); track key) { <th>{{ key }}</th> }<th>QR</th></tr></thead>
             <tbody>
               @for (item of items(); track $index) {
-                <tr>@for (key of keys(items()[0]); track key) { <td>{{ valueText(item[key]) }}</td> }</tr>
+                <tr [class.selected-row]="selectedListItem() === item">
+                  @for (key of keys(items()[0]); track key) { <td>{{ valueText(item[key]) }}</td> }
+                  <td>
+                    @if (listItemHasQr(item)) {
+                      <button type="button" class="link-btn" (click)="selectListItem(item)">Ver QR</button>
+                    }
+                  </td>
+                </tr>
               }
             </tbody>
           </table>

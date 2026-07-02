@@ -1,0 +1,46 @@
+.qr-result-card {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 8px;
+  background: rgba(15, 14, 12, 0.65);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+header span {
+  color: #bdb4a3;
+  font-size: 0.85rem;
+}
+
+dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+dl div {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px;
+}
+
+dt {
+  color: #bdb4a3;
+}
+
+dd {
+  margin: 0;
+  word-break: break-all;
+}

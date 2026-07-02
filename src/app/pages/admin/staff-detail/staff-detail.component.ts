@@ -31,7 +31,7 @@ export class AdminStaffDetailComponent implements OnInit {
   error = signal('');
   staff = signal<BusinessStaff | null>(null);
   payload: BusinessStaffPayload = { email: '' };
-  readonly permissionOptions = [
+  readonly defaultPermissionOptions = [
     { group: 'Servicios', items: [
       { value: 'services.view', label: 'Ver' },
       { value: 'services.create', label: 'Crear' },
@@ -56,6 +56,9 @@ export class AdminStaffDetailComponent implements OnInit {
     ] },
     { group: 'Pagos', items: [
       { value: 'payments.view', label: 'Ver' },
+      { value: 'payments.pin', label: 'Cobro con PIN' },
+      { value: 'payments.capture', label: 'Capturar pago' },
+      { value: 'payments.manage', label: 'Gestionar pagos' },
     ] },
     { group: 'Chat', items: [
       { value: 'chat.view', label: 'Ver' },
@@ -91,13 +94,30 @@ export class AdminStaffDetailComponent implements OnInit {
       { value: 'ads.create', label: 'Crear' },
       { value: 'ads.edit', label: 'Editar' },
     ] },
+    { group: 'Bonos', items: [
+      { value: 'bonuses.view', label: 'Ver' },
+      { value: 'bonuses.create', label: 'Crear' },
+      { value: 'bonuses.edit', label: 'Editar' },
+    ] },
   ];
+  permissionOptions = signal(this.defaultPermissionOptions);
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
 
   ngOnInit(): void {
     this.id = this.#route.snapshot.paramMap.get('id') ?? '';
     this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#route.snapshot.queryParamMap.get('businessId') ?? '';
+    this.loadPermissionCatalog();
     this.loadStaff();
+  }
+
+  private loadPermissionCatalog(): void {
+    this.#staffService.getStaffPermissionCatalog().subscribe({
+      next: response => {
+        const options = this.normalizePermissionCatalog(response.value ?? response.data ?? []);
+        if (options.length) this.permissionOptions.set(options);
+      },
+      error: () => this.permissionOptions.set(this.defaultPermissionOptions),
+    });
   }
 
   loadStaff(): void {
@@ -237,9 +257,42 @@ export class AdminStaffDetailComponent implements OnInit {
   }
 
   private cleanPermissions(values: unknown[]): string[] {
-    const allowed = new Set(this.permissionOptions.flatMap(group => group.items.map(item => item.value)));
+    const allowed = new Set(this.permissionOptions().flatMap(group => group.items.map(item => item.value)));
     return values
       .map(value => String(value).trim())
       .filter(value => allowed.has(value));
+  }
+
+  private normalizePermissionCatalog(data: unknown): typeof this.defaultPermissionOptions {
+    if (data && typeof data === 'object' && Array.isArray((data as { groups?: unknown[] }).groups)) {
+      return ((data as { groups: Array<{ group?: string; items?: Array<{ value?: string; label?: string; code?: string; description?: string }> }> }).groups)
+        .map(group => ({
+          group: String(group.group ?? 'Permisos'),
+          items: (group.items ?? [])
+            .map(item => ({
+              value: String(item.value ?? item.code ?? '').trim(),
+              label: String(item.label ?? item.description ?? item.value ?? item.code ?? '').trim(),
+            }))
+            .filter(item => item.value),
+        }))
+        .filter(group => group.items.length);
+    }
+
+    const items = Array.isArray(data)
+      ? data
+      : data && typeof data === 'object' && Array.isArray((data as { items?: unknown[] }).items)
+        ? (data as { items: unknown[] }).items
+        : [];
+    if (!items.length) return [];
+    const groups = new Map<string, Array<{ value: string; label: string }>>();
+    items.forEach(item => {
+      const record = item as Record<string, unknown>;
+      const value = String(record['value'] ?? record['code'] ?? record['name'] ?? '').trim();
+      if (!value) return;
+      const group = String(record['group'] ?? value.split('.')[0] ?? 'Permisos');
+      const label = String(record['label'] ?? record['description'] ?? value.split('.')[1] ?? value);
+      groups.set(group, [...(groups.get(group) ?? []), { value, label }]);
+    });
+    return Array.from(groups.entries()).map(([group, items]) => ({ group, items }));
   }
 }

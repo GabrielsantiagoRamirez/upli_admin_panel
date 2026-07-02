@@ -21,6 +21,9 @@ export interface AdminBooking {
   totalAmount?: number | null;
   currency: string;
   status: BookingStatus;
+  qrId?: string | number;
+  qrToken?: string;
+  qrPayload?: string;
   [key: string]: unknown;
 }
 

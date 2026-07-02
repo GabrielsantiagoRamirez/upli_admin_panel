@@ -54,11 +54,26 @@ GET    /admin/dashboard/monetization
 
 ## Ads, bonos, chat, QR
 
+Ver contrato completo: `docs/QR-API-CONTRACT.md`
+
+```
+GET    /qr/types                                          JWT · catálogo oficial
+POST   /qr/resolve                                        anónimo · { raw } → channel
+POST   /qr/generate|validate|redeem
+GET    /qr/{id}
+GET    /payments/qr/{token}
+POST   /businesses/{id}/payment-qrs                       QR mostrador ciervo://pay/qr/...
+GET    /admin/qr/scans                                   ?page=&pageSize=&businessCiervoId=&userCiervoId=&dateFrom=&dateTo=
+GET    /businesses/{id}/qr-scans
+GET    /staff/qr-scans/me
+```
+
+Auto-QR al crear: tickets evento, reservas, cupones, beneficios → `qrId`, `qrToken`, `qrPayload` (+ `publicCode` en reservas).
+
 ```
 GET    /admin/bonuses                                    ?businessId=&businessCiervoId=
 GET    /admin/ads/campaigns|ads/payments
 GET    /admin/chat/buttons                               [GET|POST|PUT|DELETE /{buttonKey}]
-GET    /admin/qr/scans                                   ?page=&pageSize=&businessCiervoId=&userCiervoId=&dateFrom=&dateTo=
 GET    /admin/secure-shipments
 GET    /admin/favorite-businesses/stats
 ```

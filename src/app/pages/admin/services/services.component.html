@@ -8,10 +8,12 @@
   <section class="admin-card">
     <h3>Servicios por negocio</h3>
     @if (isSuperAdmin()) {
-    <div class="filters">
-      <input type="text" [(ngModel)]="selectedBusinessId" placeholder="Negocio ID" />
-      <button type="button" (click)="loadServices()">Cargar servicios</button>
-    </div>
+    <form class="filters-grid" (ngSubmit)="loadServicesPage(1)">
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Nombre o ID Ciervo" (picked)="onBusinessPicked($event)" />
+      <input type="text" [(ngModel)]="listFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <input type="text" [(ngModel)]="listFilters.q" name="q" placeholder="Buscar servicio" />
+      <button type="submit">Filtrar</button>
+    </form>
     } @else {
     <div class="filters">
       <button type="button" (click)="loadServices()">Actualizar servicios</button>
@@ -76,6 +78,13 @@
       </article>
       }
     </div>
+    @if (isSuperAdmin()) {
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="listFilters.page <= 1" (click)="loadServicesPage(listFilters.page - 1)">Anterior</button>
+      <span>Página {{ listFilters.page }} de {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="listFilters.page >= totalPages()" (click)="loadServicesPage(listFilters.page + 1)">Siguiente</button>
+    </div>
+    }
     }
   </section>
 </section>

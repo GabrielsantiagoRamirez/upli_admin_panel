@@ -1,38 +1,67 @@
 <section class="module-page">
-  <header class="admin-card">
+  <header class="admin-card hero">
     <p class="module-kicker">MODERATION</p>
-    <h1>Moderacion</h1>
-    <p>Control de calidad de contenido y reseñas en la red de negocios.</p>
+    <h1>Moderacion de reseñas</h1>
+    <p>Aprueba o oculta reseñas de clientes antes de que se publiquen en los negocios.</p>
   </header>
 
   <section class="admin-card">
-    <h3>Moderacion de reseñas</h3>
-    <p class="legacy-note">
-      Aviso tecnico: falta endpoint GET para listar reseñas pendientes.
-      TODO: backend debe exponer listado para moderación operativa.
-    </p>
+    <div class="filters">
+      <select [(ngModel)]="filters.status" (change)="load(1)">
+        <option value="pending">Pendientes</option>
+        <option value="active">Publicadas</option>
+        <option value="hidden">Ocultas</option>
+        <option value="all">Todas</option>
+      </select>
+      <input [(ngModel)]="filters.businessId" placeholder="Filtrar por ID negocio" />
+      <button type="button" (click)="load(1)">Buscar</button>
+      <button type="button" class="ghost-btn" (click)="load()">Actualizar</button>
+    </div>
+    <p class="summary-line">Total: <strong>{{ total() }}</strong></p>
+  </section>
 
-    @if (loading()) {
-    <div class="loading-wrap">
-      <div class="admin-loader"></div>
-      <p>Procesando moderacion...</p>
-    </div>
-    } @else if (pendingReviews().length === 0) {
-    <div class="admin-empty-state">
-      {{ error() }}
-    </div>
-    } @else {
+  @if (loading()) {
+  <section class="admin-card loading-wrap">
+    <div class="admin-loader"></div>
+    <p>Cargando reseñas...</p>
+  </section>
+  } @else if (pendingReviews().length === 0) {
+  <section class="admin-card">
+    <div class="admin-empty-state">{{ error() || 'Sin reseñas para mostrar.' }}</div>
+  </section>
+  } @else {
+  <section class="admin-card">
     <div class="list-wrap">
       @for (review of pendingReviews(); track review.id) {
       <article class="review-item">
-        <p>{{ review.text }}</p>
-        <div class="actions">
-          <button type="button" class="small" (click)="moderate(review.id, 'approved')">Aprobar</button>
-          <button type="button" class="small danger-btn" (click)="moderate(review.id, 'rejected')">Rechazar</button>
+        <div class="review-body">
+          <div class="review-head">
+            <strong>{{ reviewerName(review) }}</strong>
+            <span class="stars">{{ stars(review.rating) }}</span>
+          </div>
+          <p class="review-comment">{{ reviewText(review) }}</p>
+          <div class="review-meta">
+            <span>{{ review.businessName || 'Negocio' }} · #{{ review.businessId ?? '—' }}</span>
+            <span>{{ formatDate(review.createdAt) }}</span>
+            <span class="admin-badge">{{ review.status || filters.status }}</span>
+          </div>
         </div>
+        @if ((filters.status === 'pending' || review.status === 'pending') && review.id != null) {
+        <div class="actions">
+          <button type="button" class="small" [disabled]="actionLoading()" (click)="moderate(review.id, 'active')">Aprobar</button>
+          <button type="button" class="small danger-btn" [disabled]="actionLoading()" (click)="moderate(review.id, 'hidden')">Ocultar</button>
+        </div>
+        }
       </article>
       }
     </div>
+    @if (totalPages() > 1) {
+    <div class="pagination">
+      <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+      <span>Pagina {{ filters.page }} / {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+    </div>
     }
   </section>
+  }
 </section>

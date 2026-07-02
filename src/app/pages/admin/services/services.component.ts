@@ -11,11 +11,13 @@ import { BusinessContextService } from '../../../core/admin-api/business-context
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
+import { extractApiPaged } from '../../../core/admin-api/admin-list.util';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
 
 @Component({
   selector: 'app-admin-services',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminEntitySearchComponent],
   templateUrl: './services.component.html',
   styleUrl: './services.component.scss',
 })
@@ -35,6 +37,8 @@ export class AdminServicesComponent implements OnInit {
   error = signal('');
   usingLegacyListEndpoint = signal(true);
   services = signal<Service[]>([]);
+  totalPages = signal(1);
+  listFilters = { page: 1, pageSize: 20, businessId: '', businessCiervoId: '', q: '' };
   canSelectBusiness = () => this.#businessContext.canSelectBusiness();
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
@@ -71,10 +75,17 @@ export class AdminServicesComponent implements OnInit {
       this.loading.set(true);
       this.error.set('');
       this.usingLegacyListEndpoint.set(false);
-      this.#adminCatalogService.getGlobalServices().subscribe({
+      this.#adminCatalogService.getGlobalServices(this.listFilters).subscribe({
         next: (response) => {
           this.loading.set(false);
-          this.services.set((this.extractData(response) as Service[]) ?? []);
+          if (response.status === false || response.success === false) {
+            this.error.set(response.message ?? response.msg ?? 'No se pudieron cargar servicios.');
+            this.services.set([]);
+            return;
+          }
+          const paged = extractApiPaged<Service>(response);
+          this.services.set(paged.items);
+          this.totalPages.set(paged.totalPages);
         },
         error: (err) => {
           this.loading.set(false);
@@ -198,6 +209,17 @@ export class AdminServicesComponent implements OnInit {
   serviceName(service: Service): string {
     const record = service as unknown as Record<string, unknown>;
     return String(record['name'] ?? record['title'] ?? record['displayName'] ?? `Servicio #${service.id}`);
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.listFilters.businessId = selection.id ?? '';
+    this.listFilters.businessCiervoId = selection.ciervoId ?? '';
+    this.selectedBusinessId = selection.id ?? '';
+  }
+
+  loadServicesPage(page: number): void {
+    this.listFilters.page = page;
+    this.loadServices();
   }
 
   resetForm(): void {

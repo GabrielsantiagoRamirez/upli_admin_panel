@@ -35,6 +35,9 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
 import { formatBusinessEntity, formatUserEntity } from '../../../core/admin-api/admin-entity-display.util';
+import { AdminQrService } from '../../../core/admin-api/admin-qr.service';
+import { QrStandardResponse } from '../../../core/admin-api/admin-qr.models';
+import { CiervoQrResultCardComponent } from '../../../shared/ciervo-qr-result-card/ciervo-qr-result-card.component';
 
 type SuperAdminTab = 'payments' | 'summary' | 'webhooks' | 'exchange-rates' | 'wallet' | 'transactions' | 'wallet-movements';
 type BusinessTab = 'payments' | 'summary';
@@ -42,12 +45,13 @@ type BusinessTab = 'payments' | 'summary';
 @Component({
   selector: 'app-admin-payments',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CiervoQrResultCardComponent],
   templateUrl: './payments.component.html',
   styleUrl: './payments.component.scss',
 })
 export class AdminPaymentsComponent implements OnInit, OnDestroy {
   #paymentsService = inject(AdminPaymentsService);
+  #qrService = inject(AdminQrService);
   #financialService = inject(AdminFinancialService);
   #sessionService = inject(AdminSessionService);
   #businessContext = inject(BusinessContextService);
@@ -106,11 +110,40 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
 
   reconcileProviderPaymentId = '';
   syncProviderPaymentId = '';
+  merchantQrAmount = 0;
+  merchantQrResult = signal<QrStandardResponse | null>(null);
 
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();
   canViewPayments = () =>
     this.isSuperAdmin() || this.#sessionService.isBusinessOwner() || this.#sessionService.hasPermission('payments.view');
+
+  generateMerchantQr(): void {
+    const businessId = this.#businessContext.activeBusinessId();
+    if (!businessId) {
+      this.#alerts.displayError('Selecciona un negocio para generar QR de mostrador.');
+      return;
+    }
+    this.actionLoading.set(true);
+    this.merchantQrResult.set(null);
+    const payload: Record<string, unknown> = {};
+    if (this.merchantQrAmount > 0) payload['amount'] = this.merchantQrAmount;
+    this.#qrService.createBusinessPaymentQr(businessId, payload).subscribe({
+      next: response => {
+        this.actionLoading.set(false);
+        if (response.status === false || response.success === false) {
+          this.#alerts.displayError(response.msg ?? response.message ?? 'No se pudo generar el QR de pago.');
+          return;
+        }
+        this.merchantQrResult.set((response.value ?? response.data ?? null) as QrStandardResponse | null);
+        this.#alerts.displaySuccess(response.msg ?? 'QR de mostrador generado.');
+      },
+      error: err => {
+        this.actionLoading.set(false);
+        this.#alerts.displayError(this.#apiErrorService.getErrorMessage(err));
+      },
+    });
+  }
 
   ngOnInit(): void {
     const businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#businessContext.activeBusinessId();

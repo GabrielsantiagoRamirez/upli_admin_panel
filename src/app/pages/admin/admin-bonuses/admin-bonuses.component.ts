@@ -13,12 +13,14 @@ import {
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { extractPagedItems } from '../../../core/admin-api/paged-response.util';
 import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-admin-bonuses',
   standalone: true,
-  imports: [CommonModule, FormsModule, AdminEntitySearchComponent],
+  imports: [CommonModule, FormsModule, AdminEntitySearchComponent, LocationSelectorComponent],
   templateUrl: './admin-bonuses.component.html',
   styleUrl: './admin-bonuses.component.scss',
 })
@@ -55,6 +57,11 @@ export class AdminBonusesComponent implements OnInit {
   onBusinessPicked(selection: EntitySearchSelection): void {
     this.filters.businessId = selection.id ?? '';
     this.filters.businessCiervoId = selection.ciervoId ?? '';
+  }
+
+  onLocationChange(location: LocationFields): void {
+    this.filters.country = location.country;
+    this.filters.city = location.city;
   }
 
   load(): void {

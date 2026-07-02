@@ -99,6 +99,7 @@ export class AdminLayoutComponent {
         { label: 'Negocios', path: '/admin/businesses', icon: 'N' },
         { label: 'Aprobaciones', path: '/admin/approvals', icon: 'A' },
         { label: 'Auditoría de contenido', path: '/admin/content-audit', icon: 'C' },
+        { label: 'Moderacion reseñas', path: '/admin/reviews', icon: '★' },
         { label: 'Auto-publicaciones', path: '/admin/auto-publications', icon: 'P' },
         { label: 'Payment Intents', path: '/admin/payment-intents', icon: 'I' },
         { label: 'Monetización', path: '/admin/monetization', icon: '$' },
@@ -128,6 +129,7 @@ export class AdminLayoutComponent {
         { label: 'Mi perfil', path: '/admin/profile', icon: 'P' },
         { label: 'Domiciliarios', path: '/admin/delivery', icon: 'D' },
         { label: 'Escanear QR', path: '/admin/qr-scanner', icon: 'Q' },
+        { label: 'Generar QR', path: '/admin/qr-generator', icon: 'G' },
         { label: 'No financieros', path: '/admin/non-financial', icon: 'Q' },
         { label: 'Auditoría', path: '/admin/audit', icon: 'L' },
       ];
@@ -151,12 +153,16 @@ export class AdminLayoutComponent {
         { label: 'Mi perfil', path: '/owner/profile', icon: 'P' },
         { label: 'Pedidos', path: this.ownerPath(businessId, 'delivery'), icon: 'D', requiresBusiness: true, featureKey: 'delivery' },
         { label: 'Escanear QR', path: this.ownerPath(businessId, 'qr-scanner'), icon: 'Q', requiresBusiness: true, featureKey: 'qr' },
+        { label: 'Generar QR', path: this.ownerPath(businessId, 'qr-generator'), icon: 'G', requiresBusiness: true, featureKey: 'qr' },
         { label: 'No financieros', path: this.ownerPath(businessId, 'non-financial'), icon: 'Q', requiresBusiness: true, featureKey: 'coupons' },
         { label: 'Promociones', path: this.ownerPath(businessId, 'promotions'), icon: 'M', requiresBusiness: true, featureKey: 'promotions' },
         { label: 'Descuentos', path: this.ownerPath(businessId, 'discounts'), icon: '%', requiresBusiness: true, featureKey: 'discounts' },
         { label: 'Productos', path: this.ownerPath(businessId, 'products'), icon: 'P', requiresBusiness: true, featureKey: 'products' },
         { label: 'Ads', path: this.ownerPath(businessId, 'ads'), icon: 'A', requiresBusiness: true, featureKey: 'ads' },
         { label: 'Bonos', path: this.ownerPath(businessId, 'bonuses'), icon: 'B', requiresBusiness: true, featureKey: 'bonuses' },
+        { label: 'Reportes', path: this.ownerPath(businessId, 'reports'), icon: 'R', requiresBusiness: true },
+        { label: 'Reseñas', path: this.ownerPath(businessId, 'reviews'), icon: '★', requiresBusiness: true },
+        { label: 'Analitica', path: this.ownerPath(businessId, 'insights'), icon: 'I', requiresBusiness: true },
       ];
       return items.filter(item => !item.featureKey || this.#membershipContext.hasModule(item.featureKey));
     }
@@ -174,12 +180,13 @@ export class AdminLayoutComponent {
         { label: 'Mi perfil', path: '/staff/profile', icon: 'P' },
         { label: 'Pedidos', path: '/staff/delivery', icon: 'D', anyPermission: ['orders.view', 'delivery.view', 'products.view'], featureKey: 'delivery' },
         { label: 'Escanear QR', path: '/staff/qr-scanner', icon: 'Q', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate'], featureKey: 'qr' },
+        { label: 'Generar QR', path: '/staff/qr-generator', icon: 'G', anyPermission: ['qr.scan', 'qr.validate', 'qr.redeem'], featureKey: 'qr' },
         { label: 'No financieros', path: '/staff/non-financial', icon: 'Q', featureKey: 'coupons' },
         { label: 'Promociones', path: '/staff/promotions', icon: 'M', permission: 'promotions.view', featureKey: 'promotions' },
         { label: 'Descuentos', path: '/staff/discounts', icon: '%', permission: 'discounts.view', featureKey: 'discounts' },
         { label: 'Productos', path: '/staff/products', icon: 'P', permission: 'products.view', featureKey: 'products' },
         { label: 'Ads', path: '/staff/ads', icon: 'A', permission: 'ads.view', featureKey: 'ads' },
-        { label: 'Bonos', path: '/staff/bonuses', icon: 'B', permission: 'promotions.view', featureKey: 'bonuses' },
+        { label: 'Bonos', path: '/staff/bonuses', icon: 'B', anyPermission: ['bonuses.view', 'promotions.view'], featureKey: 'bonuses' },
       ];
       return items.filter(item =>
         (!item.featureKey || this.#membershipContext.hasModule(item.featureKey)) &&

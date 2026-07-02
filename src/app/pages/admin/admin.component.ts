@@ -4,6 +4,14 @@ import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import { AdminDashboardService } from '../../core/admin-api/admin-dashboard.service';
+import {
+  DashboardActivityItem,
+  DashboardEventItem,
+  DashboardVakupliItem,
+  OwnerDashboardSummary,
+  StaffDashboardSummary,
+} from '../../core/admin-api/admin-dashboard.models';
+import { activityTypeLabel } from '../../core/admin-api/business-owner-insights.models';
 import { ApiErrorService } from '../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../core/admin-api/business-context.service';
@@ -11,6 +19,7 @@ import { AdminSessionService } from '../../core/admin-api/admin-session.service'
 import { BusinessMembershipContextService } from '../../core/admin-api/business-membership-context.service';
 import { MEMBERSHIP_REFRESH_EVENT } from '../../core/admin-api/business-membership.util';
 import { OwnerMembership } from '../../core/admin-api/admin-memberships.models';
+import { formatAdminDate, formatAdminMoney } from '../../core/admin-api/content-status.util';
 import { BusinessRegistrationStatusComponent } from './business-registration-status/business-registration-status.component';
 import { BusinessRegistrationStatusResponse } from '../../core/admin-api/business-registration.models';
 import { BusinessRegistrationService } from '../../core/admin-api/business-registration.service';
@@ -30,26 +39,56 @@ export class AdminComponent implements OnInit {
   #membershipContext = inject(BusinessMembershipContextService);
   #businessRegistration = inject(BusinessRegistrationService);
 
+  readonly formatDate = formatAdminDate;
+  readonly activityTypeLabel = activityTypeLabel;
+
   loading = signal<boolean>(false);
   error = signal<string>('');
 
   summary = signal<Record<string, unknown> | null>(null);
-  activity = signal<unknown[]>([]);
-  events = signal<unknown[]>([]);
-  vakupli = signal<unknown[]>([]);
+  ownerSummary = signal<OwnerDashboardSummary | null>(null);
+  staffSummary = signal<StaffDashboardSummary | null>(null);
+  activity = signal<DashboardActivityItem[]>([]);
+  events = signal<DashboardEventItem[]>([]);
+  vakupli = signal<DashboardVakupliItem[]>([]);
   recentOwners = signal<unknown[]>([]);
   recentStaff = signal<unknown[]>([]);
   businessesWithoutOwner = signal<unknown[]>([]);
   recentAuditLogs = signal<unknown[]>([]);
   executiveReports = signal<Array<{ type: string; data: Record<string, unknown> | null }>>([]);
   membership = signal<OwnerMembership | null>(null);
-  membershipUsage = signal<Record<string, unknown>>({});
-  membershipLimits = signal<Record<string, unknown>>({});
   businessRegistration = signal<BusinessRegistrationStatusResponse | null>(null);
+
+  ownerMetrics = computed(() => {
+    const s = this.ownerSummary();
+    if (!s) return [];
+    const currency = s.currency ?? 'COP';
+    return [
+      { label: 'Reservas hoy', value: this.formatCount(s.totalBookingsToday), hint: 'Operación diaria' },
+      { label: 'Reservas pendientes', value: this.formatCount(s.pendingBookings), hint: 'Requieren acción' },
+      { label: 'Ingresos hoy', value: formatAdminMoney(s.totalRevenueToday, currency), hint: 'Ventas del día' },
+      { label: 'Ingresos del mes', value: formatAdminMoney(s.totalRevenueMonth, currency), hint: 'Acumulado mensual' },
+      { label: 'Eventos activos', value: this.formatCount(s.activeEvents), hint: 'Publicados' },
+      { label: 'Pedidos pendientes', value: this.formatCount(s.pendingOrders), hint: 'Delivery' },
+      { label: 'Chats sin leer', value: this.formatCount(s.unreadChats), hint: 'Atención al cliente' },
+      { label: 'Pagos pendientes', value: this.formatCount(s.pendingPayments), hint: 'Por confirmar' },
+    ];
+  });
+
+  staffTaskMetrics = computed(() => {
+    const tasks = this.staffSummary()?.todayTasks;
+    if (!tasks) return [];
+    return [
+      { label: 'Reservas pendientes', value: this.formatCount(tasks.pendingBookings) },
+      { label: 'Pedidos por preparar', value: this.formatCount(tasks.ordersToPrepare) },
+      { label: 'Chats sin leer', value: this.formatCount(tasks.unreadChats) },
+      { label: 'Pagos hoy', value: this.formatCount(tasks.paymentsToday) },
+    ];
+  });
 
   metrics = computed(() => {
     const summary = this.summary();
-    if (!summary) return [];
+    if (!summary) return [] as Array<[string, number | string]>;
     if (this.isSuperAdmin()) {
       return [
         ['Negocios creados', this.metricNumber('totalBusinesses', 'businessesTotal', 'totalNegocios')],
@@ -62,7 +101,7 @@ export class AdminComponent implements OnInit {
         ['Negocios sin dueño', this.metricNumber('businessesWithoutOwnerCount') || this.businessesWithoutOwner().length],
       ];
     }
-    return Object.entries(summary).slice(0, 4);
+    return [];
   });
 
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
@@ -70,16 +109,19 @@ export class AdminComponent implements OnInit {
   isBusinessStaff = () => this.#sessionService.isBusinessStaff();
   businessId = () => this.#sessionService.getBusinessId();
   permissions = () => this.#sessionService.getPermissions();
+  ownerBusinessId = () => this.#businessContext.activeBusinessId();
+
   dashboardTitle = () => this.isSuperAdmin()
     ? 'Panel administrativo'
     : this.isBusinessOwner()
       ? 'Panel del dueno'
       : 'Inicio del personal';
+
   dashboardDescription = () => this.isSuperAdmin()
     ? 'Vista general del estado operacional y comercial de la plataforma.'
     : this.isBusinessOwner()
-      ? 'Gestiona tus negocios y revisa el estado de aprobacion del contenido.'
-      : 'Resumen de modulos disponibles segun tus permisos.';
+      ? 'KPIs operativos, actividad reciente y estado de tu negocio.'
+      : 'Tareas del dia y accesos rapidos segun tus permisos.';
 
   ngOnInit(): void {
     if (typeof window !== 'undefined') {
@@ -96,8 +138,6 @@ export class AdminComponent implements OnInit {
 
   private syncMembershipFromContext(): void {
     this.membership.set(this.#membershipContext.membership());
-    this.membershipUsage.set(this.#membershipContext.usage());
-    this.membershipLimits.set(this.#membershipContext.limits());
   }
 
   loadDashboardData() {
@@ -110,25 +150,63 @@ export class AdminComponent implements OnInit {
     }
 
     if (this.isBusinessStaff()) {
-      this.loading.set(false);
-      if (!this.businessId()) {
-        this.error.set('Tu sesion no tiene negocio asignado. Contacta al dueño.');
-      } else if (this.permissions().length === 0) {
-        this.error.set('No tienes modulos asignados. Solicita permisos al dueño del negocio.');
-      }
-      this.summary.set({
-        businessId: this.businessId() || '-',
-        permissions: this.permissions().length,
-      });
+      this.loadStaffDashboard();
       return;
     }
 
+    this.loadOwnerDashboard();
+  }
+
+  private loadStaffDashboard(): void {
+    const businessId = this.businessId();
+    if (!businessId) {
+      this.loading.set(false);
+      this.error.set('Tu sesion no tiene negocio asignado. Contacta al dueno.');
+      return;
+    }
+    if (this.permissions().length === 0) {
+      this.error.set('No tienes modulos asignados. Solicita permisos al dueno del negocio.');
+    }
+
+    this.#dashboardService.getStaffSummary(businessId)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: response => {
+          if (response.status === false) {
+            this.error.set(response.msg ?? 'No se pudo cargar el resumen operativo.');
+            this.staffSummary.set(null);
+            return;
+          }
+          const data = this.extractData(response as ApiResponse<unknown>) as StaffDashboardSummary | null;
+          this.staffSummary.set(data);
+          if (!data && !this.error()) {
+            this.error.set('Sin datos operativos para tu negocio.');
+          }
+        },
+        error: err => {
+          this.error.set(this.#apiErrorService.getErrorMessage(err));
+          this.staffSummary.set(null);
+        },
+      });
+  }
+
+  private loadOwnerDashboard(): void {
+    const businessId = this.#businessContext.activeBusinessId();
+
     forkJoin({
       registration: this.#businessRegistration.getMine().pipe(catchError(() => of(null))),
-      summary: this.#dashboardService.getSummary(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
-      activity: this.#dashboardService.getActivity(this.#businessContext.activeBusinessId(), 10).pipe(catchError(() => of(null))),
-      events: this.#dashboardService.getEvents(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
-      vakupli: this.#dashboardService.getVakupli(this.#businessContext.activeBusinessId()).pipe(catchError(() => of(null))),
+      summary: businessId
+        ? this.#dashboardService.getSummary(businessId).pipe(catchError(() => of(null)))
+        : of(null),
+      activity: businessId
+        ? this.#dashboardService.getActivity(businessId, 10).pipe(catchError(() => of(null)))
+        : of(null),
+      events: businessId
+        ? this.#dashboardService.getEvents(businessId).pipe(catchError(() => of(null)))
+        : of(null),
+      vakupli: businessId
+        ? this.#dashboardService.getVakupli(businessId).pipe(catchError(() => of(null)))
+        : of(null),
       membershipContext: this.#membershipContext.loaded()
         ? of(null)
         : this.#membershipContext.load().pipe(catchError(() => of(null))),
@@ -140,24 +218,31 @@ export class AdminComponent implements OnInit {
           const registrationData = this.extractData(registration as ApiResponse<unknown> | null) as BusinessRegistrationStatusResponse | null;
           this.businessRegistration.set(registrationData);
           if (registrationData && String(registrationData.statusName ?? '').toLowerCase() !== 'active') {
+            this.ownerSummary.set(null);
             this.summary.set(null);
             this.activity.set([]);
             this.events.set([]);
             this.vakupli.set([]);
             return;
           }
-          this.summary.set((this.extractData(summary) as Record<string, unknown>) ?? null);
-          this.activity.set((this.extractData(activity) as unknown[]) ?? []);
-          this.events.set((this.extractData(events) as unknown[]) ?? []);
-          this.vakupli.set((this.extractData(vakupli) as unknown[]) ?? []);
+          if (!businessId) {
+            this.error.set('Selecciona un negocio en Mis negocios para ver metricas.');
+            return;
+          }
+          const summaryData = (this.extractData(summary) as OwnerDashboardSummary) ?? null;
+          this.ownerSummary.set(summaryData);
+          this.summary.set(summaryData as Record<string, unknown>);
+          this.activity.set((this.extractData(activity) as DashboardActivityItem[]) ?? []);
+          this.events.set((this.extractData(events) as DashboardEventItem[]) ?? []);
+          this.vakupli.set((this.extractData(vakupli) as DashboardVakupliItem[]) ?? []);
 
-          const hasAnyData =
-            !!this.summary() ||
-            this.activity().length > 0 ||
-            this.events().length > 0 ||
-            this.vakupli().length > 0;
+          const hasSummary = !!summaryData;
+          const hasActivity = this.activity().length > 0;
+          const hasEvents = this.events().length > 0;
 
-          if (!hasAnyData) {
+          if (!hasSummary && businessId) {
+            this.error.set('No se pudieron cargar las metricas del dashboard. Reintenta o verifica tu negocio activo.');
+          } else if (!hasSummary && !hasActivity && !hasEvents) {
             this.error.set('Sin datos actualmente.');
           }
         },
@@ -205,6 +290,21 @@ export class AdminComponent implements OnInit {
     this.loadDashboardData();
   }
 
+  eventStatusLabel(status: string | undefined): string {
+    const key = String(status ?? '').toLowerCase();
+    const labels: Record<string, string> = {
+      published: 'Publicado',
+      draft: 'Borrador',
+      cancelled: 'Cancelado',
+      active: 'Activo',
+    };
+    return labels[key] ?? (status ? String(status) : '-');
+  }
+
+  formatEventRevenue(event: DashboardEventItem): string {
+    return formatAdminMoney(event.revenue, this.ownerSummary()?.currency ?? 'COP');
+  }
+
   private metricNumber(...keys: string[]): number {
     const summary = this.summary();
     if (!summary) return 0;
@@ -216,6 +316,11 @@ export class AdminComponent implements OnInit {
       }
     }
     return 0;
+  }
+
+  private formatCount(value: unknown): string {
+    if (value === undefined || value === null || value === '') return '0';
+    return String(value);
   }
 
   itemTitle(item: unknown): string {
@@ -260,5 +365,14 @@ export class AdminComponent implements OnInit {
   membershipUsageRows() {
     return this.#membershipContext.usageRows().slice(0, 8);
   }
-}
 
+  ownerReportsLink(): string {
+    const id = this.ownerBusinessId();
+    return id ? `/owner/businesses/${id}/reports` : '/owner/businesses';
+  }
+
+  ownerReviewsLink(): string {
+    const id = this.ownerBusinessId();
+    return id ? `/owner/businesses/${id}/reviews` : '/owner/businesses';
+  }
+}

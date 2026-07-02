@@ -16,11 +16,13 @@ import {
   formatAdminMoney,
 } from '../../../core/admin-api/content-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
+import { formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 @Component({
   selector: 'app-payment-intents-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AdminEntitySearchComponent],
   templateUrl: './payment-intents-admin.component.html',
   styleUrl: './payment-intents-admin.component.scss',
 })
@@ -36,6 +38,7 @@ export class PaymentIntentsAdminComponent implements OnInit {
   readonly resourceClass = contentResourceStatusClass;
   readonly formatDate = formatAdminDate;
   readonly formatMoney = formatAdminMoney;
+  readonly businessDisplay = formatBusinessEntity;
 
   loading = signal(false);
   error = signal('');
@@ -50,6 +53,7 @@ export class PaymentIntentsAdminComponent implements OnInit {
     resourceType: '',
     status: '',
     businessId: '',
+    businessCiervoId: '',
     resourceId: '',
     fromDate: '',
     toDate: '',
@@ -57,6 +61,11 @@ export class PaymentIntentsAdminComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
+    this.filters.businessCiervoId = selection.ciervoId ?? '';
   }
 
   load(page = this.filters.page): void {
