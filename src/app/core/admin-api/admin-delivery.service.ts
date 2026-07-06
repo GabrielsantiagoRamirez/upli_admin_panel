@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
-import { AssignDeliveryResponse, BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn, DeliverySettlementAccountReview, PaginatedDeliveryOrders, SettlementAccountStatus } from './admin-delivery.models';
+import { AssignDeliveryResponse, BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn, DeliverySettlementAccountReview, HandoverRequest, PaginatedDeliveryOrders, SettlementAccountStatus } from './admin-delivery.models';
 
 export type DeliveryRecord = Record<string, unknown>;
 
@@ -64,6 +64,9 @@ export class AdminDeliveryService {
   }
   confirmPickupPin(businessId: string | number, orderId: string | number, pin: string) {
     return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/confirm-pickup-pin`), { pin });
+  }
+  handover(businessId: string | number, orderId: string | number, request: HandoverRequest) {
+    return this.#http.post<ApiResponse<DeliveryOrder>>(buildApiUrl(`businesses/${businessId}/delivery-orders/${orderId}/handover`), request);
   }
   rateOrder(orderId: string | number, rating: number, comment?: string) {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`delivery/orders/${orderId}/rate`), { rating, comment });

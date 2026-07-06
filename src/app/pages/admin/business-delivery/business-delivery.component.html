@@ -1,75 +1,279 @@
 <section class="page">
   <header class="page-header">
-    <div><p>OPERACION</p><h1>Pedidos con domicilio</h1><span>Acepta o rechaza pedidos y consulta su asignacion automatica.</span></div>
+    <div>
+      <p>OPERACION</p>
+      <h1>Pedidos</h1>
+      <span>Gestiona retiros en tienda y entregas a domicilio desde un solo panel.</span>
+    </div>
     <button type="button" class="secondary" (click)="loadOrders(); loadAvailability(); loadSettlements()">Actualizar</button>
   </header>
 
   @if (availabilityCount() !== null) {
-    <div class="notice">Domiciliarios disponibles para reclamar pedidos: {{ availabilityCount() }}. Se cuentan solo perfiles aprobados, online y con cuenta de liquidacion verificada.</div>
+    <div class="notice">Domiciliarios disponibles para reclamar pedidos: {{ availabilityCount() }}. Solo perfiles aprobados, online y con cuenta verificada.</div>
   }
 
   <div class="workspace">
     <section class="card orders">
-      <div class="heading"><h2>Pedidos</h2><span>Pagina {{ page() }} de {{ totalPages() }}</span></div>
+      <div class="heading">
+        <h2>Pedidos</h2>
+        <span>Pagina {{ page() }} de {{ totalPages() }}</span>
+      </div>
+
       <div class="filters">
         <input [(ngModel)]="filters.search" placeholder="Buscar referencia, cliente o telefono" />
         <input type="date" [(ngModel)]="filters.date" />
-        <select [(ngModel)]="filters.status"><option value="">Todos</option>@for (status of orderStatuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }</select>
+        <select [(ngModel)]="filters.status">
+          <option value="">Todos los estados</option>
+          @for (status of orderStatuses; track status) {
+            <option [value]="status">{{ statusLabel(status) }}</option>
+          }
+        </select>
         <button type="button" class="secondary" (click)="loadOrders(1)">Filtrar</button>
       </div>
-      <div class="tabs"><button type="button" class="secondary" [class.active]="filters.status === ''" (click)="setStatusFilter('')">Todos</button>@for (status of orderStatuses; track status) { <button type="button" class="secondary" [class.active]="filters.status === status" (click)="setStatusFilter(status)">{{ statusLabel(status) }}</button> }</div>
+
+      <div class="fulfillment-tabs">
+        @for (opt of fulfillmentFilters; track opt.value) {
+          <button
+            type="button"
+            class="fulfillment-tab"
+            [class.pickup]="opt.value === 'pickup'"
+            [class.delivery]="opt.value === 'delivery'"
+            [class.active]="filters.fulfillment === opt.value"
+            (click)="setFulfillmentFilter(opt.value)">
+            @if (opt.value === 'pickup') { <span class="tab-icon">🏪</span> }
+            @if (opt.value === 'delivery') { <span class="tab-icon">🛵</span> }
+            {{ opt.label }}
+          </button>
+        }
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="secondary" [class.active]="filters.status === ''" (click)="setStatusFilter('')">Todos</button>
+        @for (status of orderStatuses; track status) {
+          <button type="button" class="secondary" [class.active]="filters.status === status" (click)="setStatusFilter(status)">{{ statusLabel(status) }}</button>
+        }
+      </div>
+
       @if (loading()) { <div class="state">Cargando pedidos...</div> }
       @else if (error()) { <div class="state error">{{ error() }}</div> }
-      @else if (!orders().length) { <div class="state">No hay pedidos con domicilio.</div> }
-      @else { <div class="order-list">@for (order of orders(); track order.id) { <button type="button" class="order-row" [class.selected]="selected()?.id === order.id" (click)="selectOrder(order)"><span><strong>{{ order.reference || ('#' + order.id) }}</strong> {{ order.customerName || order.clientName || order.clientUserId }}</span><span class="status">{{ statusLabel(order.status) }}</span><small>{{ phone(order) }} - {{ order.deliveryAddress }}</small><small>{{ money(order, 'totalAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }} - {{ order.createdAt | date:'short' }}</small></button> }</div> }
-      <div class="pagination"><button class="secondary" [disabled]="page() <= 1" (click)="loadOrders(page()-1)">Anterior</button><button class="secondary" [disabled]="page() >= totalPages()" (click)="loadOrders(page()+1)">Siguiente</button></div>
+      @else if (!orders().length) { <div class="state">No hay pedidos para los filtros seleccionados.</div> }
+      @else {
+        <div class="order-list">
+          @for (order of orders(); track order.id) {
+            <button
+              type="button"
+              class="order-row"
+              [class.selected]="selected()?.id === order.id"
+              [class.pickup-row]="isPickup(order)"
+              (click)="selectOrder(order)">
+              <div class="order-main">
+                <div class="order-top">
+                  <strong>{{ order.reference || ('#' + order.id) }}</strong>
+                  <span class="fulfillment-badge" [class.pickup]="isPickup(order)" [class.delivery]="isDelivery(order)">
+                    {{ fulfillmentIcon(order) }} {{ fulfillmentLabel(order) }}
+                  </span>
+                </div>
+                <span class="customer">{{ order.customerName || order.clientName || order.clientUserId }}</span>
+                <small>
+                  @if (isDelivery(order)) { {{ phone(order) }} · {{ order.deliveryAddress }} }
+                  @else { {{ phone(order) }} · Retiro en tienda }
+                </small>
+                <small>{{ productSubtotal(order) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }} · {{ order.createdAt | date:'short' }}</small>
+              </div>
+              <span class="status" [class.pickup-status]="isPickup(order)">{{ statusLabel(order.status) }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      <div class="pagination">
+        <button class="secondary" [disabled]="page() <= 1" (click)="loadOrders(page()-1)">Anterior</button>
+        <button class="secondary" [disabled]="page() >= totalPages()" (click)="loadOrders(page()+1)">Siguiente</button>
+      </div>
     </section>
 
     <section class="card detail">
       @if (!selected()) { <div class="state">Selecciona un pedido para ver el detalle.</div> }
       @else if (detailLoading()) { <div class="state">Cargando detalle...</div> }
-      @else { @let order = selected()!;
-        <div class="heading"><h2>Pedido #{{ order.id }}</h2><span class="status large">{{ statusLabel(order.status) }}</span></div>
-        @if (isCourierSearch(order.status)) { <div class="notice">Buscando domiciliario disponible...</div> }
-        @if (hasCourier(order.status)) { <div class="notice success"><strong>Domiciliario asignado:</strong> {{ courierLabel(order) }} @if (order.courierPhone) { <span>- {{ order.courierPhone }}</span> } @if (order.courierVehicle) { <span>- {{ order.courierVehicle }}</span> }</div> }
+      @else {
+        @let order = selected()!;
+
+        <div class="heading detail-heading">
+          <div>
+            <h2>Pedido #{{ order.id }}</h2>
+            <span class="fulfillment-badge large" [class.pickup]="isPickup(order)" [class.delivery]="isDelivery(order)">
+              {{ fulfillmentIcon(order) }} {{ fulfillmentLabel(order) }}
+            </span>
+          </div>
+          <span class="status large" [class.pickup-status]="isPickup(order)">{{ statusLabel(order.status) }}</span>
+        </div>
+
+        @if (isPickup(order)) {
+          <div class="flow-track pickup-flow">
+            <div class="flow-step" [class.done]="isPickupAccepted(order.status) || isPickupPreparing(order.status) || isPickupReady(order.status) || order.status === 'delivered' || order.status === 'Delivered'">
+              <span>1</span><small>Aceptado</small>
+            </div>
+            <div class="flow-step" [class.done]="isPickupPreparing(order.status) || isPickupReady(order.status) || order.status === 'delivered'">
+              <span>2</span><small>Preparando</small>
+            </div>
+            <div class="flow-step" [class.done]="isPickupReady(order.status) || order.status === 'delivered'">
+              <span>3</span><small>Listo</small>
+            </div>
+            <div class="flow-step" [class.done]="order.status === 'delivered' || order.status === 'Delivered'">
+              <span>4</span><small>Entregado</small>
+            </div>
+          </div>
+        }
+
+        @if (isDelivery(order) && isCourierSearch(order.status)) {
+          <div class="notice">Buscando domiciliario disponible...</div>
+        }
+        @if (isDelivery(order) && hasCourier(order.status)) {
+          <div class="notice success">
+            <strong>Domiciliario asignado:</strong> {{ courierLabel(order) }}
+            @if (order.courierPhone) { <span>· {{ order.courierPhone }}</span> }
+            @if (order.courierVehicle) { <span>· {{ order.courierVehicle }}</span> }
+          </div>
+        }
+
+        @if (isPickup(order)) {
+          <section class="customer-card">
+            <h3>Cliente — retiro en tienda</h3>
+            <div class="customer-grid">
+              <div><small>Codigo Ciervo</small><strong>{{ customerCode(order) }}</strong></div>
+              <div><small>Nombre</small><strong>{{ order.customerName || order.clientName || '-' }}</strong></div>
+              <div><small>Telefono</small><strong>{{ phone(order) }}</strong></div>
+            </div>
+          </section>
+        }
+
         <dl>
           <div><dt>Referencia</dt><dd>{{ order.reference || '-' }}</dd></div>
-          <div><dt>Cliente</dt><dd>{{ order.customerName || order.clientName || order.clientUserId }}</dd></div>
-          <div><dt>Telefono</dt><dd>{{ phone(order) }}</dd></div>
+          @if (isDelivery(order)) {
+            <div><dt>Cliente</dt><dd>{{ order.customerName || order.clientName || order.clientUserId }}</dd></div>
+            <div><dt>Telefono</dt><dd>{{ phone(order) }}</dd></div>
+          }
           <div><dt>Estado</dt><dd>{{ statusLabel(order.status) }}</dd></div>
-          <div><dt>Subtotal</dt><dd>{{ money(order, 'subtotalAmount', 'productsAmount', 'productAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
-          <div><dt>Domicilio</dt><dd>{{ money(order, 'deliveryFee', 'deliveryAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
-          <div><dt>Total</dt><dd>{{ money(order, 'totalAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
-          <div><dt>Recibe negocio</dt><dd>{{ money(order, 'businessAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
-          <div><dt>Entrega</dt><dd>{{ order.deliveryAddress }}</dd></div>
+          <div><dt>Estado pago</dt><dd>{{ paymentStatusLabel(order) }}</dd></div>
+          <div><dt>Subtotal productos</dt><dd>{{ productSubtotal(order) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
+          @if (isDelivery(order)) {
+            <div><dt>Costo domicilio</dt><dd>{{ money(order, 'deliveryFee', 'deliveryAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
+          }
+          <div class="total-row"><dt>Total</dt><dd>{{ money(order, 'totalAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
+          @if (isDelivery(order)) {
+            <div><dt>Recibe negocio</dt><dd>{{ money(order, 'businessAmount') | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</dd></div>
+            <div><dt>Entrega</dt><dd>{{ order.deliveryAddress }}</dd></div>
+            <div><dt>Domiciliario</dt><dd>{{ courierLabel(order) }}</dd></div>
+            <div><dt>Distancia</dt><dd>{{ order.distanceKm || '-' }} km</dd></div>
+          }
           <div><dt>Notas</dt><dd>{{ order.notes || '-' }}</dd></div>
-          <div><dt>Domiciliario</dt><dd>{{ courierLabel(order) }}</dd></div>
-          <div><dt>Distancia</dt><dd>{{ order.distanceKm || '-' }} km</dd></div>
-          <div><dt>Estado pago</dt><dd>{{ order['paymentStatus'] || '-' }}</dd></div>
-          <div><dt>Menor (kids)</dt><dd>{{ order['childProfileId'] || '-' }}</dd></div>
+          @if (order['childProfileId']) {
+            <div><dt>Menor (kids)</dt><dd>{{ order['childProfileId'] }}</dd></div>
+          }
         </dl>
+
         @if (order.items?.length) {
-          <section class="items-box"><h3>Productos</h3>@for (item of order.items; track $index) { <div><span>{{ itemLabel(item) }} <small>x{{ itemQty(item) }}</small></span><strong>{{ itemTotalPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</strong></div><small>Unitario {{ itemUnitPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</small> }</section>
+          <section class="items-box">
+            <h3>Productos</h3>
+            @for (item of order.items; track $index) {
+              <div>
+                <span>{{ itemLabel(item) }} <small>x{{ itemQty(item) }}</small></span>
+                <strong>{{ itemTotalPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</strong>
+              </div>
+              <small>Unitario {{ itemUnitPrice(item) | currency:currencyCode(order.currency):'symbol-narrow':'1.0-0' }}</small>
+            }
+          </section>
         }
+
         @if (canManage() && isBusinessApproval(order.status)) {
           <div class="status-actions">
             <label>Notas<input [(ngModel)]="statusNotes" placeholder="Motivo o comentario interno" /></label>
-            <button type="button" class="secondary" (click)="businessDecision(true)" [disabled]="saving()">Aceptar pedido</button>
+            <button type="button" class="accept" (click)="businessDecision(true)" [disabled]="saving()">Aceptar pedido</button>
             <button type="button" class="danger" (click)="businessDecision(false)" [disabled]="saving()">Rechazar pedido</button>
           </div>
         }
-        @if (order.pickupPin) { <div class="pin"><span>PIN de recogida</span><strong>{{ order.pickupPin }}</strong><small>Comparte este PIN solo para confirmar la recogida.</small></div> }
-        @if (canManage() && (order.status === 'Assigned' || order.status === 'Accepted' || order.status === 'assigned' || order.status === 'courier_assigned' || order.status === 'accepted_by_courier' || order.status === 'ArrivedAtBusiness')) {
-          <form class="action-box" (ngSubmit)="confirmPickup()"><label>Confirmar PIN de recogida<input name="pickupPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" [(ngModel)]="pickupPin" placeholder="123456" required /></label><button type="submit" [disabled]="saving() || !pickupPin.match('^[0-9]{6}$')">Confirmar recogida</button></form>
+
+        @if (canManage() && isPickup(order)) {
+          @if (isPickupAccepted(order.status)) {
+            <div class="pickup-actions">
+              <button type="button" class="action-preparing" (click)="advancePickupStatus('preparing')" [disabled]="saving()">
+                Marcar en preparacion
+              </button>
+            </div>
+          }
+          @if (isPickupPreparing(order.status)) {
+            <div class="pickup-actions">
+              <button type="button" class="action-ready" (click)="advancePickupStatus('ready_for_pickup')" [disabled]="saving()">
+                Listo para recoger
+              </button>
+            </div>
+          }
+          @if (canConfirmHandover(order)) {
+            <section class="handover-box">
+              <h3>Confirmar entrega en mostrador</h3>
+              <p>Valida la identidad del cliente con su PIN o codigo Ciervo.</p>
+              <div class="handover-tabs">
+                <button type="button" [class.active]="handoverMode === 'pin'" (click)="handoverMode = 'pin'">PIN del cliente</button>
+                <button type="button" [class.active]="handoverMode === 'code'" (click)="handoverMode = 'code'">Codigo Ciervo</button>
+              </div>
+              <form class="handover-form" (ngSubmit)="confirmHandover()">
+                @if (handoverMode === 'pin') {
+                  <label>
+                    PIN
+                    <input name="handoverPin" inputmode="numeric" maxlength="8" [(ngModel)]="handoverPin" placeholder="PIN que dicta el cliente" required />
+                  </label>
+                } @else {
+                  <label>
+                    Codigo Ciervo
+                    <input name="handoverCiervoCode" [(ngModel)]="handoverCiervoCode" placeholder="Codigo del cliente" required />
+                  </label>
+                }
+                <button type="submit" class="action-handover" [disabled]="saving() || (handoverMode === 'pin' ? !handoverPin.trim() : !handoverCiervoCode.trim())">
+                  Confirmar entrega
+                </button>
+              </form>
+            </section>
+          }
         }
-        @if (order.conversationId) { <button type="button" (click)="openChat()">Abrir chat asociado</button> }
-        @if (canManage() && isCourierSearch(order.status)) {
-          <div class="status-actions">
-            <button type="button" class="secondary" (click)="autoAssignSelected()" [disabled]="saving()">Asignar domiciliario automaticamente</button>
-          </div>
+
+        @if (isDelivery(order)) {
+          @if (order.pickupPin) {
+            <div class="pin">
+              <span>PIN de recogida</span>
+              <strong>{{ order.pickupPin }}</strong>
+              <small>Comparte este PIN solo para confirmar la recogida del domiciliario.</small>
+            </div>
+          }
+          @if (canManage() && (order.status === 'Assigned' || order.status === 'Accepted' || order.status === 'assigned' || order.status === 'courier_assigned' || order.status === 'accepted_by_courier' || order.status === 'ArrivedAtBusiness' || order.status === 'arrived_at_business')) {
+            <form class="action-box" (ngSubmit)="confirmPickup()">
+              <label>Confirmar PIN de recogida
+                <input name="pickupPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" [(ngModel)]="pickupPin" placeholder="123456" required />
+              </label>
+              <button type="submit" [disabled]="saving() || !pickupPin.match('^[0-9]{6}$')">Confirmar recogida</button>
+            </form>
+          }
+          @if (canManage() && isCourierSearch(order.status)) {
+            <div class="status-actions">
+              <button type="button" class="secondary" (click)="autoAssignSelected()" [disabled]="saving()">Asignar domiciliario automaticamente</button>
+            </div>
+          }
         }
+
+        @if (order.conversationId) {
+          <button type="button" class="secondary chat-btn" (click)="openChat()">Abrir chat asociado</button>
+        }
+
         @if (returns().length) {
-          <section class="items-box"><h3>Devoluciones</h3>@for (ret of returns(); track ret.id ?? $index) { <div><span>{{ ret.reason || 'Devolucion' }}</span><strong>{{ ret.amount ?? '-' }} {{ ret.currency || currencyCode(order.currency) }}</strong><small>{{ ret.status || '-' }} - {{ ret.createdAt | date:'short' }}</small></div> }</section>
+          <section class="items-box">
+            <h3>Devoluciones</h3>
+            @for (ret of returns(); track ret.id ?? $index) {
+              <div>
+                <span>{{ ret.reason || 'Devolucion' }}</span>
+                <strong>{{ ret.amount ?? '-' }} {{ ret.currency || currencyCode(order.currency) }}</strong>
+                <small>{{ ret.status || '-' }} · {{ ret.createdAt | date:'short' }}</small>
+              </div>
+            }
+          </section>
         }
       }
     </section>
@@ -93,7 +297,27 @@
       @if (settlementsLoading()) { <div class="state">Cargando liquidaciones...</div> }
       @else if (!settlements().length) { <div class="state">No hay liquidaciones registradas.</div> }
       @else {
-        <div class="table-wrap"><table><thead><tr><th>Pedido</th><th>Productos</th><th>Recibe negocio</th><th>Domicilio</th><th>Comision</th><th>Estado</th><th>Moneda</th><th>Fecha</th></tr></thead><tbody>@for (item of settlements(); track item.id ?? item.orderId ?? $index) { <tr><td>{{ item.orderReference || item.orderId || item.deliveryOrderId || '-' }}</td><td>{{ settlementMoney(item, 'productsAmount', 'productAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td><td>{{ settlementMoney(item, 'businessAmount', 'businessNetAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td><td>{{ settlementMoney(item, 'deliveryFee', 'deliveryAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td><td>{{ settlementMoney(item, 'platformCommission', 'commissionAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td><td>{{ item.settlementStatus || item.paymentStatus || item.status || '-' }}</td><td>{{ currencyCode(item.currency) }}</td><td>{{ (item.paidAt || item.settlementDate || item.createdAt) | date:'short' }}</td></tr> }</tbody></table></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Pedido</th><th>Productos</th><th>Recibe negocio</th><th>Domicilio</th><th>Comision</th><th>Estado</th><th>Moneda</th><th>Fecha</th></tr>
+            </thead>
+            <tbody>
+              @for (item of settlements(); track item.id ?? item.orderId ?? $index) {
+                <tr>
+                  <td>{{ item.orderReference || item.orderId || item.deliveryOrderId || '-' }}</td>
+                  <td>{{ settlementMoney(item, 'productsAmount', 'productAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td>
+                  <td>{{ settlementMoney(item, 'businessAmount', 'businessNetAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td>
+                  <td>{{ settlementMoney(item, 'deliveryFee', 'deliveryAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td>
+                  <td>{{ settlementMoney(item, 'platformCommission', 'commissionAmount') | currency:currencyCode(item.currency):'symbol-narrow':'1.0-0' }}</td>
+                  <td>{{ item.settlementStatus || item.paymentStatus || item.status || '-' }}</td>
+                  <td>{{ currencyCode(item.currency) }}</td>
+                  <td>{{ (item.paidAt || item.settlementDate || item.createdAt) | date:'short' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       }
     </section>
   </section>

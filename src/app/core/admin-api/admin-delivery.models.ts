@@ -1,4 +1,11 @@
-export type DeliveryOrderStatus = 'PendingAssignment' | 'Assigned' | 'Accepted' | 'ArrivedAtBusiness' | 'PickedUp' | 'OnTheWay' | 'ArrivedAtCustomer' | 'Delivered' | 'Cancelled' | 'PendingBusinessApproval' | 'RejectedByBusiness' | 'PendingCourierAcceptance' | 'CourierAssigned' | 'AcceptedByCourier' | 'CourierNotFound' | 'pending_business_approval' | 'rejected_by_business' | 'pending_courier_acceptance' | 'courier_assigned' | 'accepted_by_courier' | 'courier_not_found' | 'pending' | 'accepted' | 'preparing' | 'ready_for_pickup' | 'assigned' | 'picked_up' | 'delivered' | 'cancelled' | 'rejected';
+export type FulfillmentType = 'pickup' | 'delivery';
+
+export type DeliveryOrderStatus = 'PendingAssignment' | 'Assigned' | 'Accepted' | 'ArrivedAtBusiness' | 'PickedUp' | 'OnTheWay' | 'ArrivedAtCustomer' | 'Delivered' | 'Cancelled' | 'PendingBusinessApproval' | 'RejectedByBusiness' | 'PendingCourierAcceptance' | 'CourierAssigned' | 'AcceptedByCourier' | 'CourierNotFound' | 'pending_business_approval' | 'rejected_by_business' | 'pending_courier_acceptance' | 'courier_assigned' | 'accepted_by_courier' | 'courier_not_found' | 'pending' | 'accepted' | 'business_accepted' | 'preparing' | 'ready_for_pickup' | 'assigned' | 'picked_up' | 'delivered' | 'cancelled' | 'rejected' | 'arrived_at_business' | 'on_the_way' | 'arrived_at_customer';
+
+export interface HandoverRequest {
+  pin?: string;
+  ciervoCode?: string;
+}
 
 export interface CreateDeliveryOrderRequest {
   clientUserId: number;
@@ -65,10 +72,14 @@ export interface DeliveryOrder {
   businessId?: number;
   clientUserId: number;
   reference?: string | null;
+  fulfillmentType?: FulfillmentType | null;
+  customerCiervoCode?: string | null;
   pickupAddress?: string | null;
   deliveryAddress: string;
   notes?: string | null;
   totalAmount?: number | null;
+  productSubtotal?: number | null;
+  paymentStatus?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   status: DeliveryOrderStatus;

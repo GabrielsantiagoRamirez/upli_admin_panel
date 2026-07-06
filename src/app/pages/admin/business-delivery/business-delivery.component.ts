@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminDeliveryService } from '../../../core/admin-api/admin-delivery.service';
-import { BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn } from '../../../core/admin-api/admin-delivery.models';
+import { BusinessDeliverySettlement, BusinessSettlementAccount, BusinessSettlementAccountRequest, CreateDeliveryOrderRequest, DeliveryAvailability, DeliveryOrder, DeliveryProfile, DeliveryReturn, FulfillmentType } from '../../../core/admin-api/admin-delivery.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
@@ -15,17 +15,24 @@ export class BusinessDeliveryComponent implements OnInit {
   #service = inject(AdminDeliveryService); #errors = inject(ApiErrorService); #context = inject(BusinessContextService);
   #session = inject(AdminSessionService); #route = inject(ActivatedRoute); #router = inject(Router); #alerts = inject(AlertService);
   orders = signal<DeliveryOrder[]>([]); available = signal<DeliveryProfile[]>([]); selected = signal<DeliveryOrder | null>(null);
+  allOrders = signal<DeliveryOrder[]>([]);
   availability = signal<DeliveryAvailability | null>(null); settlements = signal<BusinessDeliverySettlement[]>([]);
   returns = signal<DeliveryReturn[]>([]);
   advancedResult = signal<unknown>(null);
   loading = signal(false); detailLoading = signal(false); saving = signal(false); settlementsLoading = signal(false); error = signal('');
   page = signal(1); totalPages = signal(1); businessId = ''; selectedDeliveryProfileId: number | null = null; pickupPin = '';
-  filters = { status: '', date: '', search: '' };
+  handoverPin = ''; handoverCiervoCode = ''; handoverMode: 'pin' | 'code' = 'pin';
+  filters = { status: '', date: '', search: '', fulfillment: '' as '' | FulfillmentType };
   settlementForm: BusinessSettlementAccountRequest = { bank: '', accountType: '', accountNumber: '', accountHolder: '', documentNumber: '' };
   statusNotes = '';
   rating = 5; ratingComment = '';
   form: CreateDeliveryOrderRequest = { clientUserId: 0, reference: '', pickupAddress: '', deliveryAddress: '', notes: '', totalAmount: null, latitude: null, longitude: null };
-  readonly orderStatuses = ['pending_business_approval', 'business_accepted', 'pending_courier_acceptance', 'courier_assigned', 'accepted_by_courier', 'arrived_at_business', 'picked_up', 'on_the_way', 'arrived_at_customer', 'delivered', 'rejected_by_business', 'courier_not_found', 'cancelled'];
+  readonly orderStatuses = ['pending_business_approval', 'business_accepted', 'accepted', 'preparing', 'ready_for_pickup', 'pending_courier_acceptance', 'courier_assigned', 'accepted_by_courier', 'arrived_at_business', 'picked_up', 'on_the_way', 'arrived_at_customer', 'delivered', 'rejected_by_business', 'courier_not_found', 'cancelled'];
+  readonly fulfillmentFilters: Array<{ value: '' | FulfillmentType; label: string }> = [
+    { value: '', label: 'Todos' },
+    { value: 'pickup', label: 'Retiro' },
+    { value: 'delivery', label: 'Delivery' },
+  ];
 
   ngOnInit(): void {
     this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
@@ -37,7 +44,15 @@ export class BusinessDeliveryComponent implements OnInit {
     if (!this.canView()) { this.error.set('No tienes permiso para ver pedidos.'); return; }
     this.loading.set(true); this.error.set('');
     this.#service.getOrders(this.businessId, page, 50, this.filters).pipe(finalize(() => this.loading.set(false))).subscribe({
-      next: r => { if (r.status === false) return this.error.set(r.msg ?? r.message ?? 'No se pudieron cargar los pedidos.'); const value = r.value ?? r.data; const items = Array.isArray(value) ? value : value?.items ?? []; this.orders.set(items); this.page.set(Array.isArray(value) ? page : value?.page ?? page); this.totalPages.set(Array.isArray(value) ? 1 : value?.totalPages ?? 1); },
+      next: r => {
+        if (r.status === false) return this.error.set(r.msg ?? r.message ?? 'No se pudieron cargar los pedidos.');
+        const value = r.value ?? r.data;
+        const items = Array.isArray(value) ? value : value?.items ?? [];
+        this.allOrders.set(items);
+        this.applyFulfillmentFilter();
+        this.page.set(Array.isArray(value) ? page : value?.page ?? page);
+        this.totalPages.set(Array.isArray(value) ? 1 : value?.totalPages ?? 1);
+      },
       error: e => this.error.set(this.#errors.getErrorMessage(e)),
     });
   }
@@ -62,7 +77,8 @@ export class BusinessDeliveryComponent implements OnInit {
     });
   }
   selectOrder(order: DeliveryOrder): void {
-    this.detailLoading.set(true); this.selectedDeliveryProfileId = order.deliveryProfileId ?? null; this.pickupPin = ''; this.returns.set([]);
+    this.detailLoading.set(true); this.selectedDeliveryProfileId = order.deliveryProfileId ?? null;
+    this.pickupPin = ''; this.handoverPin = ''; this.handoverCiervoCode = ''; this.handoverMode = 'pin'; this.returns.set([]);
     this.#service.getOrder(this.businessId, order.id).pipe(finalize(() => this.detailLoading.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo cargar el pedido.'); this.selected.set((r.value ?? r.data ?? order) as DeliveryOrder); this.loadReturns(order.id); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
   }
   loadReturns(orderId: number): void {
@@ -94,8 +110,9 @@ export class BusinessDeliveryComponent implements OnInit {
     const order = this.selected(); if (!this.canManage() || !order || !this.selectedDeliveryProfileId) return;
     this.saving.set(true); this.#service.assignDelivery(this.businessId, order.id, this.selectedDeliveryProfileId).pipe(finalize(() => this.saving.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo asignar.'); const result = r.value ?? r.data; this.selected.set({ ...order, ...(result?.order ?? {}), deliveryProfileId: this.selectedDeliveryProfileId, conversationId: result?.conversationId ?? order.conversationId, pickupPin: result?.pickupPin ?? order.pickupPin, status: result?.order?.status ?? 'Assigned' }); this.#alerts.displaySuccess('Domiciliario asignado.'); this.loadOrders(); this.loadAvailable(); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
   }
-  updateStatus(status: string): void {
-    const order = this.selected(); if (!this.canManage() || !order || !confirm(`Cambiar estado a ${this.statusLabel(status)}.`)) return;
+  updateStatus(status: string, confirm = true): void {
+    const order = this.selected(); if (!this.canManage() || !order) return;
+    if (confirm && !window.confirm(`Cambiar estado a ${this.statusLabel(status)}.`)) return;
     this.saving.set(true);
     this.#service.updateOrderStatus(this.businessId, order.id, status, this.statusNotes.trim()).pipe(finalize(() => this.saving.set(false))).subscribe({
       next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo actualizar el estado.'); this.selected.set((r.value ?? r.data ?? { ...order, status }) as DeliveryOrder); this.#alerts.displaySuccess('Estado del pedido actualizado.'); this.loadOrders(); },
@@ -115,8 +132,42 @@ export class BusinessDeliveryComponent implements OnInit {
     });
   }
   confirmPickup(): void {
-    const order = this.selected(); const pin = this.pickupPin.trim(); if (!this.canManage() || !order || !/^\d{6}$/.test(pin)) return;
+    const order = this.selected(); const pin = this.pickupPin.trim(); if (!this.canManage() || !order || !this.isDelivery(order) || !/^\d{6}$/.test(pin)) return;
     this.saving.set(true); this.#service.confirmPickupPin(this.businessId, order.id, pin).pipe(finalize(() => this.saving.set(false))).subscribe({ next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? 'PIN incorrecto.'); this.selected.set((r.value ?? r.data ?? { ...order, status: 'PickedUp' }) as DeliveryOrder); this.pickupPin = ''; this.#alerts.displaySuccess('Recogida confirmada.'); this.loadOrders(); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
+  }
+  confirmHandover(): void {
+    const order = this.selected();
+    if (!this.canManage() || !order || !this.isPickup(order)) return;
+    const request = this.handoverMode === 'pin'
+      ? { pin: this.handoverPin.trim() }
+      : { ciervoCode: this.handoverCiervoCode.trim() };
+    if (this.handoverMode === 'pin' && !/^\d{4,8}$/.test(request.pin ?? '')) return;
+    if (this.handoverMode === 'code' && !request.ciervoCode) return;
+    this.saving.set(true);
+    this.#service.handover(this.businessId, order.id, request).pipe(finalize(() => this.saving.set(false))).subscribe({
+      next: r => {
+        if (r.status === false) return this.#alerts.displayError(r.msg ?? 'No se pudo confirmar la entrega.');
+        this.selected.set((r.value ?? r.data ?? { ...order, status: 'delivered' }) as DeliveryOrder);
+        this.handoverPin = ''; this.handoverCiervoCode = '';
+        this.#alerts.displaySuccess('Entrega en mostrador confirmada.');
+        this.loadOrders();
+      },
+      error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)),
+    });
+  }
+  advancePickupStatus(status: 'preparing' | 'ready_for_pickup'): void {
+    const order = this.selected();
+    if (!this.canManage() || !order || !this.isPickup(order)) return;
+    this.updateStatus(status, false);
+  }
+  setFulfillmentFilter(value: '' | FulfillmentType): void {
+    this.filters.fulfillment = value;
+    this.applyFulfillmentFilter();
+  }
+  applyFulfillmentFilter(): void {
+    const type = this.filters.fulfillment;
+    const items = this.allOrders();
+    this.orders.set(type ? items.filter(order => this.fulfillmentType(order) === type) : items);
   }
   rateSelected(): void {
     const order = this.selected(); if (!order) return;
@@ -185,6 +236,7 @@ export class BusinessDeliveryComponent implements OnInit {
       pending: 'Pendiente',
       accepted: 'Aceptado',
       business_accepted: 'Aceptado por negocio',
+      preparing: 'En preparacion',
       arrived_at_business: 'En el negocio',
       on_the_way: 'En camino',
       arrived_at_customer: 'En destino',
@@ -202,6 +254,23 @@ export class BusinessDeliveryComponent implements OnInit {
   itemTotalPrice(item: Record<string, unknown>): number { return Number(item['totalPrice'] ?? item['total'] ?? this.itemUnitPrice(item) * this.itemQty(item)); }
   phone(order: DeliveryOrder): string { return String(order.customerPhone ?? order.clientPhone ?? order.phone ?? '-'); }
   money(order: DeliveryOrder, ...keys: string[]): number { for (const key of keys) { const value = order[key]; if (value !== undefined && value !== null && value !== '') return Number(value); } return 0; }
+  productSubtotal(order: DeliveryOrder): number { return this.money(order, 'productSubtotal', 'subtotalAmount', 'productsAmount', 'productAmount'); }
+  fulfillmentType(order: DeliveryOrder): FulfillmentType {
+    const raw = String(order.fulfillmentType ?? order['fulfillmentType'] ?? 'delivery').toLowerCase();
+    return raw === 'pickup' ? 'pickup' : 'delivery';
+  }
+  isPickup(order: DeliveryOrder): boolean { return this.fulfillmentType(order) === 'pickup'; }
+  isDelivery(order: DeliveryOrder): boolean { return this.fulfillmentType(order) === 'delivery'; }
+  fulfillmentLabel(order: DeliveryOrder): string { return this.isPickup(order) ? 'Retiro' : 'Delivery'; }
+  fulfillmentIcon(order: DeliveryOrder): string { return this.isPickup(order) ? '🏪' : '🛵'; }
+  customerCode(order: DeliveryOrder): string { return String(order.customerCiervoCode ?? order['customerCiervoCode'] ?? '-'); }
+  paymentStatusLabel(order: DeliveryOrder): string { return String(order.paymentStatus ?? order['paymentStatus'] ?? '-'); }
+  isPickupAccepted(status?: string | null): boolean {
+    return ['accepted', 'business_accepted', 'Accepted'].includes(String(status ?? ''));
+  }
+  isPickupPreparing(status?: string | null): boolean { return ['preparing', 'Preparing'].includes(String(status ?? '')); }
+  isPickupReady(status?: string | null): boolean { return ['ready_for_pickup', 'ReadyForPickup'].includes(String(status ?? '')); }
+  canConfirmHandover(order: DeliveryOrder): boolean { return this.isPickup(order) && this.isPickupReady(order.status); }
   settlementMoney(item: BusinessDeliverySettlement, ...keys: string[]): number { for (const key of keys) { const value = item[key]; if (value !== undefined && value !== null && value !== '') return Number(value); } return 0; }
   currencyCode(value?: string | null): string { return value || 'COP'; }
   isBusinessApproval(status?: string | null): boolean { return ['pending_business_approval', 'PendingBusinessApproval', 'pending'].includes(String(status ?? '')); }
