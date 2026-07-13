@@ -55,18 +55,13 @@ export default class ClubRegisterComponent {
           localStorage.setItem('pending_user', JSON.stringify(formData));
           localStorage.setItem('verify_email', formData.email);
           localStorage.setItem('pending_code', res.value); // solo para pruebas
-          console.log('Datos enviados:', formData);
           // Redirigir a la vista de confirmación
           this.#router.navigate(['/confirm-email', formData.email]);
         } else {
-          console.log('Datos enviados:', formData);
-          console.log('ERROR', res);
           this.#alertService.displayError(res.msg);
         }
       },
       error: (err) => {
-        console.log('Datos enviados:', formData);
-        console.log('ERROR', err);
         this.#alertService.displayError(
           err.message || 'Error al enviar el código.'
         );

@@ -10,6 +10,20 @@ import { BusinessCategoryService } from '../../../services/business-category.ser
 import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
 import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
 import { LocationFields } from '../../../shared/locations/location-value.models';
+import { GeocodingService } from '../../../shared/locations/geocoding.service';
+import { BusinessDocumentService } from '../../../core/admin-api/business-document.service';
+import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses.service';
+import { BusinessContextService } from '../../../core/admin-api/business-context.service';
+import { accountTypesForCountry, banksForCountry } from '../../../shared/data/banks.data';
+import {
+  documentTypeLabel,
+  isPdfFile,
+  requiredDocumentsForCountry,
+} from '../../../shared/data/business-registration-requirements';
+import {
+  extractRegistrationDocuments,
+  uploadedDocumentTypes,
+} from '../../../shared/registration/registration-documents.util';
 
 @Component({
   selector: 'app-business-registration-status',
@@ -28,15 +42,39 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   #errors = inject(ApiErrorService);
   #sanitizer = inject(DomSanitizer);
   #locationCatalog = inject(LocationCatalogService);
+  #geocoding = inject(GeocodingService);
+  #documents = inject(BusinessDocumentService);
+  #businesses = inject(AdminBusinessesService);
+  #businessContext = inject(BusinessContextService);
 
   step = signal(1);
+  readonly stepLabels = [
+    'País',
+    'Datos',
+    'Documentos',
+    'Banco',
+    'Servicios',
+    'Seguridad',
+    'Enviar',
+    'Ubicación',
+  ];
   readonly categories = this.#categoryService.categories;
   loading = signal(false);
   mapLoading = signal(false);
   mapMessage = signal('');
+  documentUploadMessage = signal('');
+  holderDocumentMessage = signal('');
+  submitValidationMessage = signal('');
+  showSubmitValidation = signal(false);
+  holderDocumentUrl = '';
+  generatedCommerceId = signal('');
+  businessLocationPrefilled = false;
   mapEmbedUrl = signal<SafeResourceUrl | null>(null);
   location: LocationFields = { country: 'CO', state: '', city: '' };
   documentPayload = { documentType: '', url: '', fileName: '', notes: '' };
+  showAdminPin = true;
+  showSupervisorPin = true;
+  showCashierPin = true;
   form: Record<string, unknown> = {
     pais: 'CO',
     countryName: 'Colombia',
@@ -63,13 +101,13 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     titular: '',
     documentoTitular: '',
     marketplace: true,
-    delivery: false,
-    publicidad: false,
-    giftCard: false,
-    pagoPorPin: false,
-    pagoPorMi: false,
-    eventos: false,
-    cobrosInternacionales: false,
+    delivery: true,
+    publicidad: true,
+    giftCard: true,
+    pagoPorPin: true,
+    pagoPorMi: true,
+    eventos: true,
+    cobrosInternacionales: true,
     pinAdministrador: '',
     pinSupervisor: '',
     pinCajero: '',
@@ -87,6 +125,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     const registration = this.registration;
     if (!registration) return;
     this.form = { ...this.form, ...this.registrationToForm(registration) };
+    this.holderDocumentUrl = this.sanitizeHolderDocument(this.form['documentoTitular']);
     this.location = this.#locationCatalog.fromApiRecord({
       countryCode: String(this.form['pais'] ?? this.form['countryCode'] ?? ''),
       country: String(this.form['countryName'] ?? ''),
@@ -94,20 +133,270 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
       city: String(this.form['communeName'] ?? this.form['cityName'] ?? this.form['ciudad'] ?? this.form['city'] ?? ''),
     });
     if (!this.location.country) this.location.country = 'CO';
+    this.generatedCommerceId.set(String(registration.ciervoId ?? '').trim());
     this.refreshMapFromCoordinates();
+    this.prefillLocationFromBusiness();
+  }
+
+  stepLabel(stepNumber: number): string {
+    return this.stepLabels[stepNumber - 1] ?? `Paso ${stepNumber}`;
+  }
+
+  commerceDisplayId(): string {
+    const fromRegistration = String(this.registration?.ciervoId ?? '').trim();
+    if (fromRegistration) return fromRegistration;
+    const generated = this.generatedCommerceId().trim();
+    if (generated) return generated;
+    const businessId = this.registration?.businessId ?? this.registration?.id;
+    if (businessId) return `COM-${businessId}`;
+    return 'Se generara al guardar este paso';
+  }
+
+  documentUrlForType(documentType: string): string {
+    const uploaded = this.uploadedDocuments().find(doc => doc.documentType === documentType);
+    if (uploaded?.url) return uploaded.url;
+    if (documentType === 'documentoTitular') return this.holderDocumentUrl;
+    return '';
+  }
+
+  isDocumentUploaded(documentType: string): boolean {
+    return !!this.documentUrlForType(documentType);
+  }
+
+  validationChecklist(): Array<{ step: number; label: string; ok: boolean; detail?: string }> {
+    const items: Array<{ step: number; label: string; ok: boolean; detail?: string }> = [
+      { step: 1, label: 'País del comercio', ok: !!this.text('pais') },
+      { step: 2, label: 'Nombre comercial', ok: !!this.text('nombreComercial') },
+      { step: 2, label: 'Razón social', ok: !!this.text('razonSocial') },
+      { step: 2, label: 'Categoría', ok: this.numberOrNull(this.form['categoriaId']) !== null },
+      { step: 2, label: 'Contacto y correo', ok: !!this.text('contacto') && !!this.text('emailContacto') },
+      { step: 2, label: 'Teléfono del comercio', ok: !!this.text('telefonoContacto') },
+      { step: 4, label: 'Cuenta bancaria completa', ok: !!this.text('banco') && !!this.text('tipoCuenta') && !!this.text('numeroCuenta') && !!this.text('titular') },
+      { step: 4, label: 'Documento del titular (PDF)', ok: this.isDocumentUploaded('documentoTitular') || !!this.holderDocumentUrl },
+      { step: 6, label: 'PIN de cajero', ok: !!this.text('pinCajero') },
+      { step: 8, label: 'Ubicación en mapa', ok: this.locationReadyForSearch() && this.hasCoordinates() },
+    ];
+
+    for (const doc of this.pendingRequiredDocuments()) {
+      if (doc === 'documentoTitular') continue;
+      items.push({
+        step: 3,
+        label: this.documentLabel(doc),
+        ok: this.isDocumentUploaded(doc),
+        detail: 'Documento PDF pendiente',
+      });
+    }
+
+    for (const field of this.registration?.missingFields ?? []) {
+      items.push({ step: 2, label: field, ok: false, detail: 'Campo reportado por el backend' });
+    }
+
+    return items;
+  }
+
+  pendingValidationItems() {
+    return this.validationChecklist().filter(item => !item.ok);
+  }
+
+  goToStep(stepNumber: number): void {
+    this.step.set(stepNumber);
+    this.showSubmitValidation.set(false);
+  }
+
+  triggerDocumentUpload(documentType: string, input: HTMLInputElement): void {
+    if (!this.canEdit()) {
+      this.#alerts.displayError('Este registro ya no admite cambios.');
+      return;
+    }
+    if (!this.registration?.id && !this.registration?.businessId) {
+      this.#alerts.displayError('Guarda primero los datos del comercio (paso 2) antes de subir documentos.');
+      this.step.set(2);
+      return;
+    }
+    input.click();
   }
 
   status(): string {
     return String(this.registration?.statusName ?? 'Draft');
   }
 
+  needsOwnerAction(): boolean {
+    const status = this.status().toLowerCase();
+    return ['needschanges', 'rejected', 'pendingdocuments'].includes(status);
+  }
+
+  documentLabel(documentType: string): string {
+    return documentTypeLabel(documentType);
+  }
+
+  requiredDocuments(): string[] {
+    return requiredDocumentsForCountry(String(this.form['pais'] ?? this.location.country ?? 'CO'));
+  }
+
+  uploadedDocuments() {
+    return extractRegistrationDocuments(this.registration);
+  }
+
+  pendingRequiredDocuments(): string[] {
+    const uploaded = new Set(uploadedDocumentTypes(this.registration));
+    if (this.holderDocumentUrl) uploaded.add('documentoTitular');
+    return this.requiredDocuments().filter(type => !uploaded.has(type));
+  }
+
   canEdit(): boolean {
-    return !['Active', 'Suspended', 'InReview'].includes(this.status());
+    const status = this.status().toLowerCase();
+    return ['draft', 'pendingdocuments', 'needschanges', 'rejected'].includes(status);
+  }
+
+  openDocument(url: string): void {
+    try {
+      this.#documents.open(url);
+    } catch (error) {
+      this.#alerts.displayError(error instanceof Error ? error.message : 'No se pudo abrir el PDF.');
+    }
+  }
+
+  banksForCountry() {
+    return banksForCountry(String(this.form['pais'] ?? this.location.country ?? 'CO'));
+  }
+
+  accountTypesForCountry() {
+    return accountTypesForCountry(String(this.form['pais'] ?? this.location.country ?? 'CO'));
+  }
+
+  togglePinVisibility(field: 'admin' | 'supervisor' | 'cashier'): void {
+    if (field === 'admin') this.showAdminPin = !this.showAdminPin;
+    if (field === 'supervisor') this.showSupervisorPin = !this.showSupervisorPin;
+    if (field === 'cashier') this.showCashierPin = !this.showCashierPin;
+  }
+
+  async onHolderDocumentSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      this.#alerts.displayError('El documento del titular debe ser un archivo PDF.');
+      input.value = '';
+      return;
+    }
+
+    const id = this.registration?.id ?? this.registration?.businessId;
+    if (!id) {
+      this.#alerts.displayError('Guarda primero los datos del comercio antes de subir el PDF del titular.');
+      input.value = '';
+      return;
+    }
+
+    this.loading.set(true);
+    this.holderDocumentMessage.set('Subiendo PDF del titular...');
+    try {
+      const url = await this.#documents.uploadRegistrationDocument(
+        id,
+        file,
+        'documentoTitular',
+        this.registration?.businessId ?? null,
+      );
+      this.holderDocumentUrl = url;
+      this.form['documentoTitular'] = url;
+      this.holderDocumentMessage.set(`PDF cargado: ${file.name}. Pendiente de validacion SuperAdmin.`);
+      this.showSubmitValidation.set(false);
+      await new Promise<void>((resolve, reject) => {
+        this.#service.addDocument(id, {
+          documentType: 'documentoTitular',
+          url,
+          fileName: file.name,
+          notes: 'Documento del titular bancario para validacion SuperAdmin',
+        }).subscribe({
+          next: () => resolve(),
+          error: (error) => reject(error),
+        });
+      });
+    } catch {
+      this.holderDocumentUrl = '';
+      this.form['documentoTitular'] = '';
+      this.holderDocumentMessage.set('');
+      this.#alerts.displayError('No se pudo subir el PDF del titular.');
+    } finally {
+      this.loading.set(false);
+      input.value = '';
+    }
+  }
+
+  async onRequiredDocumentSelected(documentType: string, event: Event): Promise<void> {
+    this.documentPayload.documentType = documentType;
+    await this.onDocumentFileSelected(event);
+  }
+
+  async onDocumentFileSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    if (!isPdfFile(file)) {
+      this.#alerts.displayError('Solo se permiten archivos PDF.');
+      input.value = '';
+      return;
+    }
+
+    if (!this.documentPayload.documentType) {
+      this.#alerts.displayError('Selecciona el tipo de documento antes de subir el archivo.');
+      input.value = '';
+      return;
+    }
+
+    const id = this.registration?.id ?? this.registration?.businessId;
+    if (!id) {
+      this.#alerts.displayError('No encontramos el comercio en registro para adjuntar el documento.');
+      input.value = '';
+      return;
+    }
+
+    this.loading.set(true);
+    this.documentUploadMessage.set('Subiendo archivo...');
+    try {
+      const url = await this.#documents.uploadRegistrationDocument(
+        id,
+        file,
+        this.documentPayload.documentType,
+        this.registration?.businessId ?? null,
+      );
+      this.documentPayload.url = url;
+      this.documentPayload.fileName = file.name;
+      this.documentUploadMessage.set(`PDF cargado: ${file.name}`);
+      await new Promise<void>((resolve, reject) => {
+        this.#service.addDocument(id, {
+          documentType: this.documentPayload.documentType,
+          url,
+          fileName: file.name,
+          notes: 'Documento PDF cargado por el dueno',
+        }).subscribe({
+          next: () => resolve(),
+          error: (error) => reject(error),
+        });
+      });
+      this.documentUploadMessage.set(`PDF cargado correctamente: ${this.documentLabel(this.documentPayload.documentType)}`);
+      this.documentPayload = { documentType: '', url: '', fileName: '', notes: '' };
+      this.showSubmitValidation.set(false);
+      this.changed.emit();
+    } catch {
+      this.documentPayload.url = '';
+      this.documentPayload.fileName = '';
+      this.documentUploadMessage.set('');
+      this.#alerts.displayError('No se pudo subir el PDF.');
+    } finally {
+      this.loading.set(false);
+      input.value = '';
+    }
   }
 
   async save(): Promise<void> {
     const id = this.registration?.id ?? this.registration?.businessId;
     if (!id || !this.canEdit()) return;
+    if (this.step() === 6 && !String(this.registration?.ciervoId ?? '').trim()) {
+      this.ensureGeneratedCommerceId();
+    }
     if (this.step() === 8 && this.locationReadyForSearch() && !this.hasCoordinates()) {
       await this.searchAddressOnMap(false);
       if (!this.hasCoordinates()) {
@@ -116,7 +405,9 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
       }
     }
     this.loading.set(true);
+    const commerceId = this.ensureGeneratedCommerceId();
     const payload = {
+      ciervoId: commerceId.startsWith('COM-') ? undefined : commerceId,
       nombreComercial: this.text('nombreComercial'),
       razonSocial: this.text('razonSocial'),
       businessDescription: this.text('businessDescription'),
@@ -139,7 +430,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
         tipoCuenta: this.text('tipoCuenta'),
         numeroCuenta: this.text('numeroCuenta'),
         titular: this.text('titular'),
-        documentoTitular: this.text('documentoTitular'),
+        documentoTitular: this.holderDocumentUrl || this.sanitizeHolderDocument(this.form['documentoTitular']),
       },
       services: {
         marketplace: this.form['marketplace'] === true,
@@ -165,6 +456,8 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
       next: response => {
         this.loading.set(false);
         if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo guardar.');
+        const saved = (response.value ?? response.data ?? null) as BusinessRegistrationStatusResponse | null;
+        if (saved?.ciervoId) this.generatedCommerceId.set(String(saved.ciervoId));
         this.#alerts.displaySuccess('Registro actualizado.');
         this.changed.emit();
       },
@@ -197,15 +490,92 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   submit(force = false): void {
     const id = this.registration?.id ?? this.registration?.businessId;
     if (!id) return;
+
+    const pendingValidation = this.pendingValidationItems();
+    if (!force && pendingValidation.length) {
+      this.showSubmitValidation.set(true);
+      this.submitValidationMessage.set(
+        `Completa toda la documentacion y los datos antes de enviar. Faltan ${pendingValidation.length} requisito(s).`
+      );
+      this.#alerts.displayError(this.submitValidationMessage());
+      this.step.set(7);
+      return;
+    }
+
+    if (!force) {
+      const pendingDocs = this.pendingRequiredDocuments();
+      const pendingFields = this.registration?.missingFields ?? [];
+      if (pendingDocs.length || pendingFields.length) {
+        this.showSubmitValidation.set(true);
+        this.submitValidationMessage.set(
+          `Completa la documentacion antes de enviar. Faltan: ${[
+            ...pendingDocs.map(type => this.documentLabel(type)),
+            ...pendingFields,
+          ].join(', ')}`
+        );
+        this.#alerts.displayError(this.submitValidationMessage());
+        this.step.set(7);
+        return;
+      }
+    }
+
     this.loading.set(true);
-    this.#service.submit(id, force).subscribe({
+    this.#service.getRequirements(id).subscribe({
       next: response => {
-        this.loading.set(false);
-        if (response.status === false) return this.#alerts.displayError(response.msg ?? 'No se pudo enviar a revision.');
-        this.#alerts.displaySuccess('Comercio enviado a revision.');
-        this.changed.emit();
+        if (response.status === false && !force) {
+          this.loading.set(false);
+          this.#alerts.displayError(response.msg ?? 'No se pudieron validar los requisitos.');
+          return;
+        }
+
+        const requirements = (response.value ?? response.data ?? {}) as BusinessRegistrationStatusResponse;
+        const missingDocs = requirements.missingDocuments ?? this.registration?.missingDocuments ?? [];
+        const missingFields = requirements.missingFields ?? this.registration?.missingFields ?? [];
+
+        if (!force && (missingDocs.length || missingFields.length)) {
+          this.loading.set(false);
+          this.showSubmitValidation.set(true);
+          this.submitValidationMessage.set(
+            `Documentacion incompleta. Faltan: ${[...missingDocs, ...missingFields].join(', ')}`
+          );
+          this.#alerts.displayError(this.submitValidationMessage());
+          this.step.set(7);
+          return;
+        }
+
+        this.#service.submit(id, force).subscribe({
+          next: submitResponse => {
+            this.loading.set(false);
+            if (submitResponse.status === false) {
+              return this.#alerts.displayError(submitResponse.msg ?? 'No se pudo enviar a revision.');
+            }
+            this.#alerts.displaySuccess('Comercio enviado a revision del SuperAdmin.');
+            this.changed.emit();
+          },
+          error: error => {
+            this.loading.set(false);
+            this.#alerts.displayError(this.#errors.getErrorMessage(error));
+          },
+        });
       },
       error: error => {
+        if (force) {
+          this.#service.submit(id, true).subscribe({
+            next: submitResponse => {
+              this.loading.set(false);
+              if (submitResponse.status === false) {
+                return this.#alerts.displayError(submitResponse.msg ?? 'No se pudo enviar a revision.');
+              }
+              this.#alerts.displaySuccess('Comercio enviado a revision.');
+              this.changed.emit();
+            },
+            error: submitError => {
+              this.loading.set(false);
+              this.#alerts.displayError(this.#errors.getErrorMessage(submitError));
+            },
+          });
+          return;
+        }
         this.loading.set(false);
         this.#alerts.displayError(this.#errors.getErrorMessage(error));
       },
@@ -257,15 +627,15 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
       tipoCuenta: bank['tipoCuenta'] ?? bank['bankAccountType'] ?? '',
       numeroCuenta: bank['numeroCuenta'] ?? bank['bankAccountNumber'] ?? '',
       titular: bank['titular'] ?? bank['bankAccountHolder'] ?? '',
-      documentoTitular: bank['documentoTitular'] ?? bank['bankAccountHolderDocument'] ?? '',
-      marketplace: services['marketplace'] ?? true,
-      delivery: services['delivery'] ?? false,
-      publicidad: services['publicidad'] ?? services['advertising'] ?? false,
-      giftCard: services['giftCard'] ?? false,
-      pagoPorPin: services['pagoPorPin'] ?? services['pinPayment'] ?? false,
-      pagoPorMi: services['pagoPorMi'] ?? services['miPayment'] ?? false,
-      eventos: services['eventos'] ?? services['events'] ?? false,
-      cobrosInternacionales: services['cobrosInternacionales'] ?? services['internationalCharges'] ?? false,
+      documentoTitular: this.sanitizeHolderDocument(bank['documentoTitular'] ?? bank['bankAccountHolderDocument'] ?? bank['holderDocumentUrl']),
+      marketplace: this.serviceFlag(services, 'marketplace'),
+      delivery: this.serviceFlag(services, 'delivery'),
+      publicidad: this.serviceFlag(services, 'publicidad', ['advertising']),
+      giftCard: this.serviceFlag(services, 'giftCard'),
+      pagoPorPin: this.serviceFlag(services, 'pagoPorPin', ['pinPayment']),
+      pagoPorMi: this.serviceFlag(services, 'pagoPorMi', ['miPayment']),
+      eventos: this.serviceFlag(services, 'eventos', ['events']),
+      cobrosInternacionales: this.serviceFlag(services, 'cobrosInternacionales', ['internationalCharges']),
       pinAdministrador: security['pinAdministrador'] ?? security['adminPin'] ?? '',
       pinSupervisor: security['pinSupervisor'] ?? security['supervisorPin'] ?? '',
       pinCajero: security['pinCajero'] ?? security['cashierPin'] ?? '',
@@ -274,13 +644,15 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     };
   }
 
-  onLocationChange(next: LocationFields): void {
+  onLocationChange(next: LocationFields, resetCoordinates = true): void {
     this.location = next;
     Object.assign(this.form, this.#locationCatalog.toRegistrationApi(next));
-    this.form['latitude'] = null;
-    this.form['longitude'] = null;
-    this.mapEmbedUrl.set(null);
-    this.mapMessage.set('');
+    if (resetCoordinates) {
+      this.form['latitude'] = null;
+      this.form['longitude'] = null;
+      this.mapEmbedUrl.set(null);
+      this.mapMessage.set('');
+    }
   }
 
   selectedCountry() {
@@ -296,7 +668,10 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
   }
 
   onCountryChange(): void {
-    this.onLocationChange(this.#locationCatalog.resetDependentFields('country', this.location));
+    const country = String(this.form['pais'] ?? 'CO');
+    this.onLocationChange(this.#locationCatalog.resetDependentFields('country', { ...this.location, country }));
+    this.form['banco'] = '';
+    this.form['tipoCuenta'] = '';
   }
 
   onStateChange(): void {
@@ -317,52 +692,46 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
 
   async searchAddressOnMap(showErrors = true): Promise<void> {
     if (!this.locationReadyForSearch()) {
-      if (showErrors) this.mapMessage.set('Selecciona departamento/region, ciudad/comuna y escribe la direccion puntual.');
+      if (showErrors) {
+        this.mapMessage.set('Primero selecciona país, departamento/región, ciudad/comuna y escribe la dirección puntual.');
+        this.#alerts.displayError('Completa país, región, ciudad y dirección antes de buscar en el mapa.');
+      }
       return;
     }
 
     this.mapLoading.set(true);
-    this.mapMessage.set('Buscando ubicacion...');
-    const query = [
-      this.text('direccion'),
-      this.selectedCityName(),
-      this.selectedState()?.name,
-      this.selectedCountry()?.name,
-    ].filter(Boolean).join(', ');
+    this.mapMessage.set('Buscando ubicación...');
+    const result = await this.#geocoding.searchAddress({
+      addressLine: this.text('direccion'),
+      city: this.location.city || this.selectedCityName(),
+      state: this.location.state || this.selectedState()?.name,
+      countryCode: this.location.country,
+      countryName: this.selectedCountry()?.name,
+    });
 
-    try {
-      const params = new URLSearchParams({
-        format: 'jsonv2',
-        q: query,
-        limit: '1',
-        countrycodes: this.location.country.toLowerCase(),
-      });
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
-        headers: { Accept: 'application/json' },
-      });
-      const results = await response.json() as Array<{ lat?: string; lon?: string; display_name?: string }>;
-      const first = results[0];
-      if (!first?.lat || !first?.lon) {
-        this.form['latitude'] = null;
-        this.form['longitude'] = null;
-        this.mapEmbedUrl.set(null);
-        this.mapMessage.set('No encontre esa direccion. Ajusta la direccion puntual y vuelve a buscar.');
-        return;
-      }
-      this.setCoordinates(Number(first.lat), Number(first.lon));
-      this.mapMessage.set(`Ubicacion detectada: ${first.display_name ?? query}`);
-    } catch {
+    if (!result) {
       this.form['latitude'] = null;
       this.form['longitude'] = null;
       this.mapEmbedUrl.set(null);
-      this.mapMessage.set('No se pudo consultar el mapa. Intenta de nuevo en unos segundos.');
-    } finally {
+      this.mapMessage.set('No encontré esa dirección. Revisa país, región, comuna y dirección puntual.');
       this.mapLoading.set(false);
+      return;
     }
+
+    this.setCoordinates(result.latitude, result.longitude);
+    this.mapMessage.set(`Ubicación detectada: ${result.displayName}`);
+    this.mapLoading.set(false);
   }
 
   private text(key: string): string {
     return String(this.form[key] ?? '').trim();
+  }
+
+  private sanitizeHolderDocument(value: unknown): string {
+    const text = String(value ?? '').trim();
+    if (!text) return '';
+    if (text.includes('@') && !/^https?:\/\//i.test(text)) return '';
+    return text;
   }
 
   private numberOrNull(value: unknown): number | null {
@@ -371,8 +740,8 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     return Number.isFinite(parsed) ? parsed : null;
   }
 
-  private locationReadyForSearch(): boolean {
-    return !!this.text('direccion') && !!this.selectedState() && !!this.selectedCityName() && !!this.selectedCountry();
+  locationReadyForSearch(): boolean {
+    return !!this.text('direccion') && !!this.location.country && !!this.location.state && !!this.location.city;
   }
 
   private hasCoordinates(): boolean {
@@ -412,5 +781,74 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
 
   private normalizedLocationPayload(): Record<string, string | undefined> {
     return this.#locationCatalog.toRegistrationApi(this.location);
+  }
+
+  private serviceFlag(services: Record<string, unknown>, key: string, aliases: string[] = []): boolean {
+    if (services[key] !== undefined) return services[key] === true;
+    for (const alias of aliases) {
+      if (services[alias] !== undefined) return services[alias] === true;
+    }
+    return true;
+  }
+
+  private ensureGeneratedCommerceId(): string {
+    const existing = String(this.registration?.ciervoId ?? this.generatedCommerceId() ?? '').trim();
+    if (existing) return existing;
+    const country = String(this.form['pais'] ?? 'CO').toUpperCase();
+    const suffix = `${Date.now().toString(36).toUpperCase()}${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+    const generated = `${country}-COM-${suffix}`;
+    this.generatedCommerceId.set(generated);
+    return generated;
+  }
+
+  private prefillLocationFromBusiness(): void {
+    if (this.businessLocationPrefilled) return;
+    const businessId = this.registration?.businessId ?? this.#businessContext.activeBusinessId();
+    if (!businessId) return;
+
+    this.#businesses.getBusinessById(businessId).subscribe({
+      next: response => {
+        const business = (response.value ?? response.data ?? null) as Record<string, unknown> | null;
+        if (!business) return;
+        this.applyBusinessLocation(business);
+        this.businessLocationPrefilled = true;
+      },
+      error: () => {
+        this.businessLocationPrefilled = true;
+      },
+    });
+  }
+
+  private applyBusinessLocation(business: Record<string, unknown>): void {
+    const hasRegistrationAddress = !!this.text('direccion');
+    const hasRegistrationCoords = this.hasCoordinates();
+
+    if (!hasRegistrationAddress) {
+      this.form['direccion'] = String(business['address'] ?? business['businessAddress'] ?? '').trim();
+    }
+
+    const businessLocation = this.#locationCatalog.fromApiRecord({
+      countryCode: String(business['countryCode'] ?? business['country'] ?? this.form['pais'] ?? 'CO'),
+      country: String(business['country'] ?? ''),
+      state: String(business['state'] ?? business['departmentName'] ?? ''),
+      city: String(business['city'] ?? ''),
+    });
+
+    if (!this.location.state || !this.location.city) {
+      this.onLocationChange({
+        country: businessLocation.country || this.location.country,
+        state: businessLocation.state || this.location.state,
+        city: businessLocation.city || this.location.city,
+      }, false);
+    }
+
+    if (!hasRegistrationCoords) {
+      const lat = this.numberOrNull(business['latitude']);
+      const lng = this.numberOrNull(business['longitude']);
+      if (lat !== null && lng !== null) {
+        this.setCoordinates(lat, lng);
+        this.mapMessage.set('Ubicacion precargada desde tu comercio. Puedes ajustarla si lo necesitas.');
+      }
+    }
   }
 }

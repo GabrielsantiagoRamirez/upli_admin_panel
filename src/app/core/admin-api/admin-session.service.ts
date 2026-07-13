@@ -28,12 +28,12 @@ export class AdminSessionService {
 
   getToken(): string | null {
     const session = this.getSession();
-    return session?.accessToken ?? session?.token ?? session?.authToken ?? null;
+    return this.sanitizeToken(session?.accessToken ?? session?.token ?? session?.authToken ?? null);
   }
 
   getRefreshToken(): string | null {
     const session = this.getSession();
-    return session?.refreshToken ?? null;
+    return this.sanitizeToken(session?.refreshToken ?? null);
   }
 
   getRole(): string | number | null {
@@ -166,7 +166,14 @@ export class AdminSessionService {
 
   private firstString(...values: unknown[]): string | undefined {
     const value = this.firstValue(...values);
-    return value === undefined ? undefined : String(value);
+    if (value === undefined) return undefined;
+    return this.sanitizeToken(String(value)) ?? undefined;
+  }
+
+  private sanitizeToken(value: string | null | undefined): string | null {
+    if (value === undefined || value === null) return null;
+    const sanitized = String(value).replace(/[\r\n]+/g, '').trim();
+    return sanitized || null;
   }
 
   private toNumberIfNumeric(value: unknown): unknown {

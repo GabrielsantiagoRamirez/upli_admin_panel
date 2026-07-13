@@ -33,6 +33,17 @@ export class BusinessRegistrationService {
     return this.#http.post<ApiResponse<BusinessRegistrationStatusResponse>>(buildApiUrl(`business-registration/${id}/documents`), payload);
   }
 
+  uploadDocumentFile(id: number | string, file: File, documentType: string) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('documentType', documentType);
+    formData.append('fileName', file.name);
+    return this.#http.post<ApiResponse<BusinessRegistrationStatusResponse>>(
+      buildApiUrl(`business-registration/${id}/documents/upload`),
+      formData
+    );
+  }
+
   getRequirements(id: number | string) {
     return this.#http.get<ApiResponse<BusinessRegistrationStatusResponse>>(buildApiUrl(`business-registration/${id}/requirements`));
   }

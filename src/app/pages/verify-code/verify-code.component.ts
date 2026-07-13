@@ -10,6 +10,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { UserService } from '../../services/user.service';
 import { inject } from '@angular/core';
+import { buildApiUrl } from '../../core/admin-api/api-url.util';
 
 
 @Component({
@@ -47,27 +48,23 @@ export class VerifyCodeComponent {
     };
 
     this.http
-      .post<{ msg: string }>('http://localhost:5298/api/auth/verify-code', body)
+      .post<{ msg: string }>(buildApiUrl('auth/verify-code'), body)
       .subscribe({
         next: (res) => {
           this.message = res.msg;
           this.success = true;
 
-          // 🟢 GUARDAR USUARIO VERIFICADO
-          const storedEmail = this.email;
           this.userService.setStoreUser({
-            id: 0, // Pon el ID real si lo tienes en la respuesta
-            name: '', // Aquí falta el name si no lo tienes en respuesta
-            authToken: '', // También asegúrate de obtener el token si aplica
-            role: 1, // RolEnum.ClubUser
+            id: 0,
+            name: '',
+            authToken: '',
+            role: 1,
           });
 
           localStorage.removeItem('verify_email');
-          console.log('Redirigiendo a /club-profile');
           this.router.navigate(['/club-profile']);
         },
         error: (err) => {
-          console.log('Error recibido:', err);
           this.message = err?.error || 'Error verificando el código';
           this.success = false;
         },

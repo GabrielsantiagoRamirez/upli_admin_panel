@@ -51,14 +51,28 @@
       <div><dt>Puede recibir pagos</dt><dd>{{ selected()?.canReceivePayments ? 'Si' : 'No' }}</dd></div>
       <div><dt>Siguiente paso</dt><dd>{{ selected()?.nextStep || '-' }}</dd></div>
       <div><dt>Notas revision</dt><dd>{{ selected()?.reviewNotes || '-' }}</dd></div>
+      <div><dt>Pais</dt><dd>{{ selected()?.countryCode || selected()?.['pais'] || '-' }}</dd></div>
     </dl>
     <div class="missing"><strong>Campos faltantes</strong>@for (field of selected()?.missingFields || []; track field) { <span>{{ field }}</span> }</div>
-    <div class="missing"><strong>Documentos faltantes</strong>@for (doc of selected()?.missingDocuments || []; track doc) { <span>{{ doc }}</span> }</div>
-    <label>Motivo / notas de revision<textarea rows="3" [(ngModel)]="reviewNotes"></textarea></label>
+    <div class="missing"><strong>Documentos faltantes</strong>@for (doc of selected()?.missingDocuments || []; track doc) { <span>{{ documentLabel(doc) }}</span> }</div>
+    @if (uploadedDocuments().length) {
+    <div class="uploaded-docs">
+      <strong>Documentos cargados (PDF)</strong>
+      <ul>
+        @for (doc of uploadedDocuments(); track doc.documentType + doc.url) {
+        <li>
+          <span>{{ documentLabel(doc.documentType) }}</span>
+          <button type="button" class="ghost-btn small" (click)="openDocument(doc.url)">Ver PDF</button>
+        </li>
+        }
+      </ul>
+    </div>
+    }
+    <label>Observaciones para el dueno<textarea rows="4" [(ngModel)]="reviewNotes" placeholder="Indica que documentos PDF faltan o estan incorrectos..."></textarea></label>
     <div class="admin-actions">
-      <button type="button" (click)="act('approve')">Aprobar</button>
-      <button type="button" class="ghost-btn" (click)="act('requestChanges')">Solicitar cambios</button>
-      <button type="button" class="danger-btn" (click)="act('reject')">Rechazar</button>
+      <button type="button" (click)="act('approve')">Aprobar registro</button>
+      <button type="button" class="ghost-btn" (click)="act('requestChanges')">Enviar observaciones y devolver</button>
+      <button type="button" class="danger-btn" (click)="act('reject')">Rechazar registro</button>
       <button type="button" class="danger-btn" (click)="act('suspend')">Suspender</button>
     </div>
     <pre class="admin-json">{{ selected() | json }}</pre>

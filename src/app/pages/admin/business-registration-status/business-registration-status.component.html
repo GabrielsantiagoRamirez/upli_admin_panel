@@ -1,7 +1,7 @@
 <section class="registration-shell">
   <header class="admin-card">
     <p class="module-kicker">REGISTRO DE COMERCIO</p>
-    <h2>{{ registration?.ciervoId || 'Comercio en registro' }}</h2>
+    <h2>{{ registration?.ciervoId || commerceDisplayId() || 'Comercio en registro' }}</h2>
     <div class="status-grid">
       <span>Estado: <strong>{{ status() }}</strong></span>
       <span>Verificación: <strong>{{ registration?.verificationLevel || '-' }}</strong></span>
@@ -10,14 +10,30 @@
       <span>Publica: <strong>{{ registration?.canPublish ? 'Sí' : 'No' }}</strong></span>
       <span>Pagos: <strong>{{ registration?.canReceivePayments ? 'Sí' : 'No' }}</strong></span>
     </div>
-    @if (registration?.reviewNotes) { <p class="review-notes">{{ registration?.reviewNotes }}</p> }
+    @if (needsOwnerAction() && registration?.reviewNotes) {
+    <div class="owner-action-banner">
+      <strong>Observaciones del SuperAdmin</strong>
+      <p>{{ registration?.reviewNotes }}</p>
+      <p>Corrige la documentacion PDF
+        @if (registration?.missingDocuments?.length) {
+        los documentos faltantes
+        } @else {
+        los datos solicitados
+        }
+        y vuelve a enviar a revision.</p>
+    </div>
+    }
+    @if (registration?.reviewNotes && !needsOwnerAction()) { <p class="review-notes">{{ registration?.reviewNotes }}</p> }
     @if (registration?.nextStep) { <p>{{ registration?.nextStep }}</p> }
   </header>
 
   <section class="admin-card">
     <div class="steps">
       @for (item of [1,2,3,4,5,6,7,8]; track item) {
-      <button type="button" [class.active]="step() === item" (click)="step.set(item)">{{ item }}</button>
+      <button type="button" [class.active]="step() === item" (click)="step.set(item)" [title]="stepLabel(item)">
+        <span class="step-number">{{ item }}</span>
+        <span class="step-name">{{ stepLabel(item) }}</span>
+      </button>
       }
     </div>
 
@@ -28,7 +44,7 @@
     </div>
     <div class="form-grid">
       <label>País
-        <select [(ngModel)]="form['pais']" (ngModelChange)="onCountryChange()">
+        <select [(ngModel)]="form['pais']" (ngModelChange)="onCountryChange()" [disabled]="!canEdit()">
           <option value="CO">Colombia</option>
           <option value="CL">Chile</option>
         </select>
@@ -40,93 +56,205 @@
       <p>Los datos existentes se precargan desde tu registro; completa solo lo que falte.</p>
     </div>
     <div class="form-grid">
-      <label>Nombre comercial<input [(ngModel)]="form['nombreComercial']" /></label>
-      <label>Razón social<input [(ngModel)]="form['razonSocial']" /></label>
-      <label class="wide">Descripción del negocio<input [(ngModel)]="form['businessDescription']" /></label>
+      <label>Nombre comercial<input [(ngModel)]="form['nombreComercial']" [readonly]="!canEdit()" /></label>
+      <label>Razón social<input [(ngModel)]="form['razonSocial']" [readonly]="!canEdit()" /></label>
+      <label class="wide">Descripción del negocio<input [(ngModel)]="form['businessDescription']" [readonly]="!canEdit()" /></label>
       <label>Categoría
-        <select [(ngModel)]="form['categoriaId']">
+        <select [(ngModel)]="form['categoriaId']" [disabled]="!canEdit()">
           <option [ngValue]="null">Seleccionar categoría</option>
           @for (category of categories(); track category.id) {
           <option [ngValue]="category.id">{{ category.name }}</option>
           }
         </select>
       </label>
-      <label>Contacto<input [(ngModel)]="form['contacto']" /></label>
-      <label>Email contacto<input [(ngModel)]="form['emailContacto']" /></label>
-      <label>Teléfono del comercio<input [(ngModel)]="form['telefonoContacto']" /></label>
+      <label>Contacto (nombre)<input [(ngModel)]="form['contacto']" placeholder="Nombre de la persona de contacto" [readonly]="!canEdit()" /></label>
+      <label>Email contacto<input type="email" [(ngModel)]="form['emailContacto']" placeholder="correo@comercio.com" [readonly]="!canEdit()" /></label>
+      <label>Teléfono del comercio<input [(ngModel)]="form['telefonoContacto']" [readonly]="!canEdit()" /></label>
     </div>
     } @else if (step() === 3) {
-    <div class="missing">
-      <h3>Documentos faltantes</h3>
-      @for (doc of registration?.missingDocuments || []; track doc) { <span>{{ doc }}</span> }
+    <div class="step-title">
+      <h3>Documentacion legal (solo PDF)</h3>
+      <p>Sube cada documento desde su tarjeta. El SuperAdmin revisara cada PDF antes de aprobar.</p>
     </div>
-    <div class="form-grid">
-      <label>Tipo documento
-        <select [(ngModel)]="documentPayload.documentType">
-          <option value="">Seleccionar</option>
-          <option value="nit">NIT</option>
-          <option value="rut">RUT</option>
-          <option value="camaraComercio">Cámara de Comercio</option>
-          <option value="identificacionRepresentante">Identificación representante</option>
-          <option value="certificado">Certificado</option>
-          <option value="logoComercio">Logo comercio</option>
-          <option value="otro">Otro</option>
-        </select>
-      </label>
-      <label>URL documento<input [(ngModel)]="documentPayload.url" /></label>
-      <label>Nombre archivo<input [(ngModel)]="documentPayload.fileName" /></label>
-      <label>Notas<input [(ngModel)]="documentPayload.notes" /></label>
-      <button type="button" (click)="addDocument()" [disabled]="loading() || !documentPayload.documentType">Registrar documento</button>
+    @if (needsOwnerAction()) {
+    <div class="owner-action-banner compact">
+      <strong>Debes corregir la documentacion</strong>
+      @if (registration?.missingDocuments?.length) {
+      <p>Faltan: @for (doc of registration?.missingDocuments || []; track doc) { <span>{{ documentLabel(doc) }}</span> }</p>
+      }
     </div>
+    }
+    <div class="document-upload-grid">
+      @for (doc of requiredDocuments(); track doc) {
+      <article class="document-upload-card" [class.done]="isDocumentUploaded(doc)">
+        <div class="document-upload-head">
+          <strong>{{ documentLabel(doc) }}</strong>
+          <span class="doc-status" [class.done]="isDocumentUploaded(doc)">
+            {{ isDocumentUploaded(doc) ? 'Cargado' : 'Pendiente' }}
+          </span>
+        </div>
+        <p class="doc-help">Archivo PDF obligatorio para continuar con el registro.</p>
+        <div class="document-upload-actions">
+          @if (isDocumentUploaded(doc)) {
+          <button type="button" class="ghost-btn small" (click)="openDocument(documentUrlForType(doc))">Ver PDF</button>
+          }
+          <input
+            #docInput
+            type="file"
+            accept=".pdf,application/pdf"
+            class="hidden-file-input"
+            (change)="onRequiredDocumentSelected(doc, $event)"
+            [disabled]="loading() || !canEdit()"
+          />
+          <button type="button" class="upload-btn" (click)="triggerDocumentUpload(doc, docInput)" [disabled]="loading() || !canEdit()">
+            {{ isDocumentUploaded(doc) ? 'Reemplazar PDF' : 'Subir PDF' }}
+          </button>
+        </div>
+      </article>
+      }
+    </div>
+    @if (documentUploadMessage()) {
+    <div class="upload-feedback">{{ documentUploadMessage() }}</div>
+    }
     } @else if (step() === 4) {
     <div class="step-title">
       <h3>Cuenta bancaria</h3>
+      <p>Completa los datos bancarios y sube el PDF del titular de la cuenta.</p>
     </div>
     <div class="form-grid">
-      <label>Banco<input [(ngModel)]="form['banco']" /></label>
-      <label>Tipo cuenta<input [(ngModel)]="form['tipoCuenta']" /></label>
-      <label>Número cuenta<input [(ngModel)]="form['numeroCuenta']" /></label>
-      <label>Titular<input [(ngModel)]="form['titular']" /></label>
-      <label>Documento titular<input [(ngModel)]="form['documentoTitular']" /></label>
+      <label>Banco
+        <select [(ngModel)]="form['banco']" [disabled]="!canEdit()">
+          <option value="">Seleccionar banco</option>
+          @for (bank of banksForCountry(); track bank.code) {
+          <option [value]="bank.name">{{ bank.name }}</option>
+          }
+        </select>
+      </label>
+      <label>Tipo cuenta
+        <select [(ngModel)]="form['tipoCuenta']" [disabled]="!canEdit()">
+          <option value="">Seleccionar tipo</option>
+          @for (type of accountTypesForCountry(); track type) {
+          <option [value]="type">{{ type }}</option>
+          }
+        </select>
+      </label>
+      <label>Número cuenta<input [(ngModel)]="form['numeroCuenta']" [readonly]="!canEdit()" /></label>
+      <label>Titular de la cuenta<input [(ngModel)]="form['titular']" placeholder="Nombre del titular bancario" [readonly]="!canEdit()" /></label>
     </div>
+
+    <article class="document-upload-card holder-card wide" [class.done]="isDocumentUploaded('documentoTitular')">
+      <div class="document-upload-head">
+        <strong>Documento del titular bancario (PDF)</strong>
+        <span class="doc-status" [class.done]="isDocumentUploaded('documentoTitular')">
+          {{ isDocumentUploaded('documentoTitular') ? 'Cargado' : 'Pendiente' }}
+        </span>
+      </div>
+      <p class="doc-help">Sube aqui el PDF del titular. El SuperAdmin lo validara antes de habilitar pagos.</p>
+      <div class="document-upload-actions">
+        @if (isDocumentUploaded('documentoTitular')) {
+        <button type="button" class="ghost-btn small" (click)="openDocument(documentUrlForType('documentoTitular'))">Ver PDF</button>
+        }
+        <input
+          #holderInput
+          type="file"
+          accept=".pdf,application/pdf"
+          class="hidden-file-input"
+          (change)="onHolderDocumentSelected($event)"
+          [disabled]="loading() || !canEdit()"
+        />
+        <button type="button" class="upload-btn" (click)="triggerDocumentUpload('documentoTitular', holderInput)" [disabled]="loading() || !canEdit()">
+          {{ isDocumentUploaded('documentoTitular') ? 'Reemplazar PDF del titular' : 'Subir PDF del titular' }}
+        </button>
+      </div>
+      @if (holderDocumentMessage()) { <small class="upload-feedback">{{ holderDocumentMessage() }}</small> }
+    </article>
     } @else if (step() === 5) {
     <div class="step-title">
       <h3>Servicios</h3>
+      <p>Todos los servicios vienen seleccionados por defecto. Puedes desmarcar los que no uses.</p>
     </div>
     <div class="checks">
-      <label><input type="checkbox" [(ngModel)]="form['marketplace']" /> Marketplace</label>
-      <label><input type="checkbox" [(ngModel)]="form['delivery']" /> Delivery</label>
-      <label><input type="checkbox" [(ngModel)]="form['publicidad']" /> Publicidad</label>
-      <label><input type="checkbox" [(ngModel)]="form['giftCard']" /> Gift Card</label>
-      <label><input type="checkbox" [(ngModel)]="form['pagoPorPin']" /> Pago por PIN</label>
-      <label><input type="checkbox" [(ngModel)]="form['pagoPorMi']" /> Pago por Mi</label>
-      <label><input type="checkbox" [(ngModel)]="form['eventos']" /> Eventos</label>
-      <label><input type="checkbox" [(ngModel)]="form['cobrosInternacionales']" /> Cobros internacionales</label>
+      <label><input type="checkbox" [(ngModel)]="form['marketplace']" [disabled]="!canEdit()" /> Marketplace</label>
+      <label><input type="checkbox" [(ngModel)]="form['delivery']" [disabled]="!canEdit()" /> Delivery</label>
+      <label><input type="checkbox" [(ngModel)]="form['publicidad']" [disabled]="!canEdit()" /> Publicidad</label>
+      <label><input type="checkbox" [(ngModel)]="form['giftCard']" [disabled]="!canEdit()" /> Gift Card</label>
+      <label><input type="checkbox" [(ngModel)]="form['pagoPorPin']" [disabled]="!canEdit()" /> Pago por PIN</label>
+      <label><input type="checkbox" [(ngModel)]="form['pagoPorMi']" [disabled]="!canEdit()" /> Pago por Mi</label>
+      <label><input type="checkbox" [(ngModel)]="form['eventos']" [disabled]="!canEdit()" /> Eventos</label>
+      <label><input type="checkbox" [(ngModel)]="form['cobrosInternacionales']" [disabled]="!canEdit()" /> Cobros internacionales</label>
     </div>
     } @else if (step() === 6) {
     <div class="step-title">
       <h3>Seguridad</h3>
+      <p>El ID del comercio se genera automaticamente. Compartelo con clientes para pagar en la app.</p>
     </div>
     <div class="form-grid">
-      <label>PIN administrador<input [(ngModel)]="form['pinAdministrador']" /></label>
-      <label>PIN supervisor<input [(ngModel)]="form['pinSupervisor']" /></label>
-      <label>PIN cajero<input [(ngModel)]="form['pinCajero']" /></label>
-      <label class="check-inline"><input type="checkbox" [(ngModel)]="form['twoFactorEnabled']" /> 2FA</label>
-      <label>Dispositivos permitidos<input [(ngModel)]="form['dispositivosPermitidos']" placeholder="POS-CAJA-1, POS-BARRA" /></label>
+      <label>ID comercio (Ciervo)
+        <input type="text" [ngModel]="commerceDisplayId()" readonly />
+        <small class="help-text">Se genera automaticamente y no se puede modificar manualmente.</small>
+      </label>
+      <label>PIN comercio (cajero)
+        <input type="text" [(ngModel)]="form['pinCajero']" autocomplete="off" inputmode="numeric" [readonly]="!canEdit()" />
+        <small class="help-text">Siempre visible para cobros con PIN desde la app.</small>
+      </label>
+      <label>PIN administrador (registro interno)
+        <input type="password" [(ngModel)]="form['pinAdministrador']" autocomplete="new-password" [readonly]="!canEdit()" />
+        <small class="help-text">Solo para control SuperAdmin de quien inicia sesion.</small>
+      </label>
+      <label>PIN supervisor (registro interno)
+        <input type="password" [(ngModel)]="form['pinSupervisor']" autocomplete="new-password" [readonly]="!canEdit()" />
+      </label>
+      <label class="check-inline"><input type="checkbox" [(ngModel)]="form['twoFactorEnabled']" [disabled]="!canEdit()" /> 2FA</label>
+      <label class="wide">Dispositivos permitidos (opcional)
+        <input [(ngModel)]="form['dispositivosPermitidos']" placeholder="POS-CAJA-1, TABLET-BARRA" [readonly]="!canEdit()" />
+        <small class="help-text">Opcional. Separa equipos con comas si quieres restringir quien usa los PIN.</small>
+      </label>
     </div>
     } @else if (step() === 7) {
-    <div class="missing">
-      <h3>Campos faltantes</h3>
-      @for (field of registration?.missingFields || []; track field) { <span>{{ field }}</span> }
+    <div class="step-title">
+      <h3>Enviar a revision</h3>
+      <p>Revisa el checklist. Si falta algo, ve al paso correspondiente, completa la informacion y vuelve aqui.</p>
     </div>
+
+    <div class="validation-panel" [class.has-errors]="pendingValidationItems().length > 0">
+      <div class="validation-panel-head">
+        <strong>Checklist de envio</strong>
+        <span>{{ pendingValidationItems().length === 0 ? 'Listo para enviar' : pendingValidationItems().length + ' pendiente(s)' }}</span>
+      </div>
+      <ul class="validation-list">
+        @for (item of validationChecklist(); track item.step + item.label) {
+        <li [class.ok]="item.ok" [class.pending]="!item.ok">
+          <span>{{ item.ok ? '✓' : '!' }}</span>
+          <div>
+            <strong>{{ item.label }}</strong>
+            @if (!item.ok) {
+            <small>{{ item.detail || ('Ir al paso ' + item.step) }}</small>
+            }
+          </div>
+          @if (!item.ok) {
+          <button type="button" class="ghost-btn small" (click)="goToStep(item.step)">Ir al paso {{ item.step }}</button>
+          }
+        </li>
+        }
+      </ul>
+    </div>
+
+    @if (showSubmitValidation() && submitValidationMessage()) {
+    <div class="owner-action-banner compact">
+      <strong>No puedes enviar todavia</strong>
+      <p>{{ submitValidationMessage() }}</p>
+    </div>
+    }
+
     <div class="admin-actions">
-      <button type="button" (click)="submit(false)" [disabled]="loading()">Enviar a revisión</button>
-      <button type="button" class="ghost-btn" (click)="submit(true)" [disabled]="loading()">Enviar forzado</button>
+      <button type="button" (click)="submit(false)" [disabled]="loading()">
+        Enviar a revision del SuperAdmin
+      </button>
     </div>
     } @else {
     <div class="step-title">
       <h3>Ubicación</h3>
-      <p>Selecciona ubicación desde catálogo y escribe solo la dirección puntual.</p>
+      <p>Si ya registraste la ubicacion del comercio, la precargamos aqui. Completa o ajusta los datos antes de buscar en el mapa.</p>
     </div>
     <div class="form-grid">
       <div class="wide">
@@ -137,20 +265,23 @@
           (locationChange)="onLocationChange($event)"
         />
       </div>
-      <label class="wide">Dirección puntual<input [(ngModel)]="form['direccion']" placeholder="Calle 85 # 12-34, local 2" /></label>
+      <label class="wide">Dirección puntual<input [(ngModel)]="form['direccion']" placeholder="Calle 85 # 12-34, local 2" (blur)="searchAddressOnMap(false)" [readonly]="!canEdit()" /></label>
       <div class="map-panel wide">
         <div class="map-copy">
           <h4>Verifica la ubicación</h4>
-          <p>Buscamos la dirección con el país, departamento/región y ciudad seleccionados.</p>
+          <p>Primero selecciona pais, departamento/región y ciudad. Luego escribe la direccion puntual y presiona buscar en el mapa.</p>
         </div>
-        <button type="button" class="ghost-btn" (click)="searchAddressOnMap()" [disabled]="mapLoading()">
+        <button type="button" class="ghost-btn" (click)="searchAddressOnMap()" [disabled]="mapLoading() || !locationReadyForSearch()">
           {{ mapLoading() ? 'Buscando...' : 'Buscar en mapa' }}
         </button>
+        @if (!locationReadyForSearch()) {
+        <small class="map-hint">Completa pais, region, ciudad y direccion para habilitar la busqueda.</small>
+        }
         <div class="map-canvas">
           @if (mapEmbedUrl()) {
           <iframe title="Mapa de ubicación del comercio" [src]="mapEmbedUrl()" loading="lazy"></iframe>
           } @else {
-          <span>Busca la dirección para previsualizar el punto.</span>
+          <span>Completa los datos de ubicacion y busca la direccion para previsualizar el punto.</span>
           }
         </div>
         @if (mapMessage()) { <small>{{ mapMessage() }}</small> }

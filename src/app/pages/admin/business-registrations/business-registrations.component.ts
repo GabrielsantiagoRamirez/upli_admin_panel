@@ -5,6 +5,9 @@ import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { BusinessRegistrationStatusResponse } from '../../../core/admin-api/business-registration.models';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { AlertService } from '../../../services/alert.service';
+import { BusinessDocumentService } from '../../../core/admin-api/business-document.service';
+import { documentTypeLabel } from '../../../shared/data/business-registration-requirements';
+import { extractRegistrationDocuments } from '../../../shared/registration/registration-documents.util';
 import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
 import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
 import { LocationFields } from '../../../shared/locations/location-value.models';
@@ -21,6 +24,7 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #locationCatalog = inject(LocationCatalogService);
+  #documents = inject(BusinessDocumentService);
 
   loading = signal(false);
   error = signal('');
@@ -76,13 +80,18 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
     const selected = this.selected();
     const id = selected ? this.idOf(selected) : null;
     if (!id) return;
-    const needsNotes = action !== 'approve';
+    const needsNotes = action === 'reject' || action === 'requestChanges' || action === 'suspend';
     const notes = this.reviewNotes.trim();
     if (needsNotes && !notes) {
-      this.#alerts.displayError('Escribe el motivo para continuar.');
+      this.#alerts.displayError('Escribe las observaciones para el dueno antes de continuar.');
       return;
     }
-    if (!confirm('Confirmar accion sobre este comercio.')) return;
+    const confirmMessage = action === 'requestChanges'
+      ? 'Se devolvera el registro al dueno con tus observaciones para que corrija la documentacion.'
+      : action === 'reject'
+        ? 'Se rechazara el registro. El dueno debera corregir y volver a enviar.'
+        : 'Confirmar accion sobre este registro.';
+    if (!confirm(confirmMessage)) return;
     const request$ = action === 'approve'
       ? this.#service.approve(id, notes || undefined)
       : action === 'reject'
@@ -109,6 +118,22 @@ export class AdminBusinessRegistrationsComponent implements OnInit {
 
   idOf(item: BusinessRegistrationStatusResponse): string | number | null {
     return item.id ?? item.businessId ?? null;
+  }
+
+  documentLabel(documentType: string): string {
+    return documentTypeLabel(documentType);
+  }
+
+  uploadedDocuments(item: BusinessRegistrationStatusResponse | null = this.selected()) {
+    return extractRegistrationDocuments(item);
+  }
+
+  openDocument(url: string): void {
+    try {
+      this.#documents.open(url);
+    } catch (error) {
+      this.#alerts.displayError(error instanceof Error ? error.message : 'No se pudo abrir el PDF.');
+    }
   }
 
   onFilterLocationChange(next: LocationFields): void {

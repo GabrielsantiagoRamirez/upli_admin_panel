@@ -9,7 +9,7 @@
   },
   "/api": {
     "target": "https://ciervo-backend-613568140358.southamerica-east1.run.app",
-    "secure": false,
+    "secure": true,
     "changeOrigin": true
   }
 }

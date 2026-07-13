@@ -6,7 +6,7 @@ const path = require('path');
 
 const CDP_PORT = Number(process.env.CDP_PORT || 9444);
 const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:4201';
-const API_URL = process.env.API_URL || 'https://ciervo-backend-613568140358.southamerica-east1.run.app/api';
+const API_URL = process.env.API_URL || 'https://api.ciervo.club/api';
 const OUT_DIR = path.join(process.cwd(), 'validation-artifacts');
 
 const SUPERADMIN = {

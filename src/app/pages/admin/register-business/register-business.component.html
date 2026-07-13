@@ -11,6 +11,17 @@
 
     <p class="subtitle">Crea tu cuenta de dueño. Podrás iniciar sesión de inmediato y completar los datos del comercio desde el panel.</p>
 
+    <div class="form-grid country-block">
+      <label class="wide">País del comercio *
+        <select name="country" [(ngModel)]="location.country" (ngModelChange)="onCountryChange()" required>
+          <option value="">Seleccionar país</option>
+          <option value="CO">Colombia</option>
+          <option value="CL">Chile</option>
+        </select>
+        <small class="help-text">El SuperAdmin filtra solicitudes por país. Define documentos y bancos disponibles.</small>
+      </label>
+    </div>
+
     <div class="form-grid">
       <label>Nombre del dueño<input name="name" [(ngModel)]="payload.name" autocomplete="given-name" required /></label>
       <label>Apellido<input name="lastname" [(ngModel)]="payload.lastname" autocomplete="family-name" /></label>

@@ -7,6 +7,8 @@
       <small>
         @if (isSuperAdmin()) {
         Revision, aprobacion y activacion de comercios creados por los dueños.
+        } @else if (webPlansDisabled()) {
+        Crea y administra tus comercios. Todas las funcionalidades web estan incluidas.
         } @else {
         Crea y administra tus comercios. Puedes tener hasta {{ businessLimit() ?? 'el limite de tu plan' }} comercios.
         }
@@ -16,12 +18,13 @@
   </header>
 
   @if (canUseGlobalManagement()) {
-  <section class="admin-card filters">
-    <div class="filter-group wide-field">
+  <section class="admin-card filters-grid business-filters">
+    <div class="filter-group filter-search">
       <label>Buscar comercio</label>
       <input type="text" placeholder="Nombre, ciudad, documento o ID..." [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
     </div>
     <app-location-selector
+      class="filter-location"
       [country]="filterLocation.country"
       [state]="filterLocation.state"
       [city]="filterLocation.city"
@@ -77,6 +80,23 @@
     }
 
     <fieldset class="readonly-fieldset" [disabled]="!canEditBusinesses() || hasReachedBusinessLimit()">
+      @if (!selectedBusinessId && isBusinessAdmin()) {
+      <div class="form-section">
+        <h4>Pais del comercio</h4>
+        <div class="editor-grid">
+          <div class="filter-group wide-field">
+            <label>Pais *</label>
+            <select [(ngModel)]="businessLocation.country" (ngModelChange)="onCountryChange()" [class.invalid]="showLocationFieldError('country')">
+              <option value="">Seleccionar pais</option>
+              <option value="CO">Colombia</option>
+              <option value="CL">Chile</option>
+            </select>
+            @if (showLocationFieldError('country')) { <small class="field-error">Selecciona el pais del comercio.</small> }
+            <small class="help-text">El SuperAdmin filtra solicitudes por pais. Define bancos y documentos requeridos.</small>
+          </div>
+        </div>
+      </div>
+      }
       <div class="form-section">
         <h4>Informacion basica</h4>
         <div class="editor-grid">
@@ -202,24 +222,24 @@
         <h4>Documentos</h4>
         <div class="editor-grid">
           <div class="filter-group wide-field">
-            <label>Documento legal del comercio</label>
-            <input #documentInput type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" (change)="onDocumentSelected($event)" />
-            <button type="button" class="ghost-btn upload-btn" (click)="documentInput.click()">Seleccionar documento</button>
+            <label>Documento legal del comercio (PDF)</label>
+            <input #documentInput type="file" accept=".pdf,application/pdf" (change)="onDocumentSelected($event)" />
+            <button type="button" class="ghost-btn upload-btn" (click)="documentInput.click()">Seleccionar PDF desde tu PC</button>
             <small class="help-text">
               @if (selectedDocumentFile) {
               Listo para subir: {{ selectedDocumentFile.name }}
               } @else if (hasDocument(businessPayload)) {
               Documento cargado.
               } @else {
-              Sin documento cargado.
+              Sin documento cargado. Solo PDF.
               }
             </small>
           </div>
-          <div class="filter-group wide-field">
-            <label>URL guardada del documento</label>
-            <input type="url" [(ngModel)]="businessPayload.identityDocument" placeholder="https://..." />
-            <small class="help-text">Este campo se completa con la URL que devuelva el backend al subir el archivo. Puedes usar una URL publica solo como respaldo temporal.</small>
+          @if (hasDocument(businessPayload)) {
+          <div class="filter-group">
+            <button type="button" class="ghost-btn" (click)="documentDownload(businessPayload)">Ver PDF</button>
           </div>
+          }
         </div>
       </div>
 
@@ -229,23 +249,37 @@
         <div class="editor-grid">
           <div class="filter-group">
             <label>Banco</label>
-            <input type="text" [(ngModel)]="businessPayload.bankName" placeholder="Bancolombia, Banco de Chile..." />
+            <select [(ngModel)]="businessPayload.bankName">
+              <option value="">Seleccionar banco</option>
+              @for (bank of banksForSelectedCountry(); track bank.code) {
+              <option [value]="bank.name">{{ bank.name }}</option>
+              }
+            </select>
           </div>
           <div class="filter-group">
             <label>Tipo cuenta</label>
-            <input type="text" [(ngModel)]="businessPayload.bankAccountType" placeholder="Ahorros, corriente..." />
+            <select [(ngModel)]="businessPayload.bankAccountType">
+              <option value="">Seleccionar tipo</option>
+              @for (type of accountTypesForSelectedCountry(); track type) {
+              <option [value]="type">{{ type }}</option>
+              }
+            </select>
           </div>
           <div class="filter-group">
             <label>Numero cuenta</label>
             <input type="text" [(ngModel)]="businessPayload.bankAccountNumber" />
           </div>
           <div class="filter-group">
-            <label>Titular</label>
-            <input type="text" [(ngModel)]="businessPayload.bankAccountHolder" />
+            <label>Titular de la cuenta</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountHolder" placeholder="Nombre del titular bancario" />
           </div>
-          <div class="filter-group">
-            <label>Documento titular</label>
-            <input type="text" [(ngModel)]="businessPayload.bankAccountHolderDocument" />
+          <div class="filter-group wide-field">
+            <label>Documento del titular (PDF)</label>
+            <input #holderDocumentInput type="file" accept=".pdf,application/pdf" (change)="onHolderDocumentSelected($event)" />
+            <button type="button" class="ghost-btn upload-btn" (click)="holderDocumentInput.click()">Seleccionar PDF del titular</button>
+            @if (holderDocumentMessage) { <small class="help-text">{{ holderDocumentMessage }}</small> }
+            @if (businessPayload.holderDocumentUrl) { <small class="help-text">Documento cargado y pendiente de validacion SuperAdmin.</small> }
+            <small class="help-text">Solo PDF. El SuperAdmin validara este documento antes de habilitar pagos.</small>
           </div>
         </div>
       </div>
@@ -265,27 +299,41 @@
       </div>
 
       <div class="form-section">
-        <h4>Seguridad</h4>
+        <h4>Cobros con PIN</h4>
         <div class="editor-grid">
           <div class="filter-group">
-            <label>PIN administrador</label>
-            <input type="password" [(ngModel)]="businessPayload.adminPin" />
+            <label>ID comercio</label>
+            <input type="text" [ngModel]="selectedBusinessId || 'Se asigna al crear el comercio'" readonly />
+            <small class="help-text">Comparte este ID con clientes para pagar en la app.</small>
           </div>
           <div class="filter-group">
-            <label>PIN supervisor</label>
-            <input type="password" [(ngModel)]="businessPayload.supervisorPin" />
+            <label>PIN comercio (cajero)</label>
+            <input type="text" [(ngModel)]="businessPayload.cashierPin" autocomplete="off" inputmode="numeric" />
+            <small class="help-text">Siempre visible para cobros con PIN desde la app.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Seguridad interna</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>PIN administrador (registro interno)</label>
+            <input type="password" [(ngModel)]="businessPayload.adminPin" autocomplete="new-password" />
+            <small class="help-text">Solo para control SuperAdmin de quien inicia sesion.</small>
           </div>
           <div class="filter-group">
-            <label>PIN cajero</label>
-            <input type="password" [(ngModel)]="businessPayload.cashierPin" />
+            <label>PIN supervisor (registro interno)</label>
+            <input type="password" [(ngModel)]="businessPayload.supervisorPin" autocomplete="new-password" />
           </div>
           <label class="check-row">
             <input type="checkbox" [(ngModel)]="businessPayload.twoFactorEnabled" />
             <span>2FA</span>
           </label>
           <div class="filter-group wide-field">
-            <label>Dispositivos permitidos</label>
+            <label>Dispositivos permitidos (opcional)</label>
             <input type="text" [(ngModel)]="businessPayload.allowedDevices" placeholder="POS-CAJA-1, POS-BARRA" />
+            <small class="help-text">Solo si quieres limitar qué equipos usan los PIN del negocio. Ejemplos: caja principal, tablet barra. Sepáralos con comas. Puedes dejarlo vacío.</small>
           </div>
         </div>
       </div>

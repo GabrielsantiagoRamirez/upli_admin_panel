@@ -6,6 +6,7 @@ import { BusinessMembershipContextService } from './business-membership-context.
 import { AdminSessionService } from './admin-session.service';
 import { AlertService } from '../../services/alert.service';
 import { ApiErrorResponse } from './api-response.models';
+import { isWebPlanEnforcementDisabled } from './web-commercial.config';
 
 @Injectable({
   providedIn: 'root',
@@ -32,7 +33,7 @@ export class AdminApiErrorHandler {
   }
 
   fail(error: unknown): void {
-    if (this.isPlanLimitError(error)) {
+    if (this.isPlanLimitError(error) && !isWebPlanEnforcementDisabled()) {
       const message = this.#errors.getErrorMessage(error);
       const upgradePath = this.#membership.membershipUpgradePath();
       if (upgradePath && this.#session.isBusinessOwner()) {

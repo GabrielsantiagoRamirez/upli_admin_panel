@@ -1,4 +1,8 @@
-<div class="location-selector" [class.location-selector--inline]="layout === 'inline'">
+<div
+  class="location-selector"
+  [class.location-selector--inline]="layout === 'inline'"
+  [class.location-selector--filter]="filterMode"
+>
   <div class="location-field">
     <label>País@if (!filterMode) { *}</label>
     <select

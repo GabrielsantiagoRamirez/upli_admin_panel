@@ -10,6 +10,7 @@ import { AdminBusinessesService } from '../../../core/admin-api/admin-businesses
 import { NotificationBadgeService } from '../../../core/admin-api/notification-badge.service';
 import { SecureShipmentBadgeService } from '../../../core/admin-api/secure-shipment-badge.service';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
+import { isWebPlanEnforcementDisabled } from '../../../core/admin-api/web-commercial.config';
 
 interface AdminMenuItem {
   label: string;
@@ -139,7 +140,7 @@ export class AdminLayoutComponent {
       const businessId = this.ownerBusinessId();
       const items: AdminMenuItem[] = [
         { label: 'Inicio', path: '/owner/dashboard', icon: 'D' },
-        { label: 'Mi membresia', path: '/owner/membership', icon: 'M' },
+        ...(isWebPlanEnforcementDisabled() ? [] : [{ label: 'Mi membresia', path: '/owner/membership', icon: 'M' }]),
         { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true, featureKey: 'notifications' },
         { label: 'Mis negocios', path: '/owner/businesses', icon: 'N' },
         { label: 'Crear negocio', path: '/owner/businesses/new', icon: '+' },
@@ -219,7 +220,8 @@ export class AdminLayoutComponent {
   isBusinessOwner = () => this.#sessionService.isBusinessOwner();
   hasOwnerBusiness = () => !!this.ownerBusinessId();
   currentBusinessId = () => this.#sessionService.isBusinessStaff() ? this.#sessionService.getBusinessId() : this.ownerBusinessId();
-  shouldShowBusinessContext = () => this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff();
+  shouldShowBusinessContext = () =>
+    (this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff()) && !!this.currentBusinessId();
   roleLabel = () => this.#sessionService.isBusinessStaff() ? 'Personal' : this.#sessionService.isBusinessOwner() ? 'Dueno' : 'Superadministrador';
   businessContextTitle = () => this.currentBusinessId()
     ? `${this.currentBusinessName() || 'Negocio'} #${this.currentBusinessId()}`

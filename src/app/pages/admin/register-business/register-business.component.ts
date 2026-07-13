@@ -8,6 +8,7 @@ import { AlertService } from '../../../services/alert.service';
 import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
 import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
 import { LocationFields } from '../../../shared/locations/location-value.models';
+import { GeocodingService } from '../../../shared/locations/geocoding.service';
 import { BusinessCategoryService } from '../../../services/business-category.service';
 
 @Component({
@@ -24,6 +25,7 @@ export class RegisterBusinessComponent implements OnInit {
   #errors = inject(ApiErrorService);
   #alerts = inject(AlertService);
   #router = inject(Router);
+  #geocoding = inject(GeocodingService);
 
   loading = signal(false);
   geocoding = signal(false);
@@ -31,7 +33,7 @@ export class RegisterBusinessComponent implements OnInit {
   locationError = signal('');
   readonly categories = this.#categoryService.categories;
 
-  location: LocationFields = { country: 'CO', state: '', city: '' };
+  location: LocationFields = { country: '', state: '', city: '' };
 
   payload = {
     name: '',
@@ -55,6 +57,10 @@ export class RegisterBusinessComponent implements OnInit {
   async register(): Promise<void> {
     if (!this.payload.name || !this.payload.email || !this.payload.password || !this.payload.businessName) {
       this.#alerts.displayError('Completa nombre, correo, contraseña y nombre comercial.');
+      return;
+    }
+    if (!this.location.country) {
+      this.locationError.set('Selecciona el país del comercio.');
       return;
     }
     if (!this.#locationCatalog.isComplete(this.location)) {
@@ -97,41 +103,38 @@ export class RegisterBusinessComponent implements OnInit {
 
     this.geocoding.set(true);
     this.geocodeMessage.set('Buscando ubicación...');
-    const countryName = this.#locationCatalog.getCountryName(this.location.country);
-    const query = [address, this.location.city, this.location.state, countryName].filter(Boolean).join(', ');
+    const result = await this.#geocoding.searchAddress({
+      addressLine: address,
+      city: this.location.city,
+      state: this.location.state,
+      countryCode: this.location.country,
+      countryName: this.#locationCatalog.getCountryName(this.location.country),
+    });
 
-    try {
-      const params = new URLSearchParams({
-        format: 'jsonv2',
-        q: query,
-        limit: '1',
-        countrycodes: this.location.country.toLowerCase(),
-      });
-      const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
-        headers: { Accept: 'application/json' },
-      });
-      const results = await response.json() as Array<{ lat?: string; lon?: string; display_name?: string }>;
-      const first = results[0];
-      if (!first?.lat || !first?.lon) {
-        this.payload.latitude = null;
-        this.payload.longitude = null;
-        this.geocodeMessage.set('No pude encontrar coordenadas para esa dirección.');
-        return;
-      }
-      this.payload.latitude = Number(first.lat);
-      this.payload.longitude = Number(first.lon);
-      this.geocodeMessage.set(`Ubicación detectada: ${first.display_name ?? query}`);
-    } catch {
+    if (!result) {
       this.payload.latitude = null;
       this.payload.longitude = null;
-      this.geocodeMessage.set('No se pudo calcular la ubicación. Puedes continuar y completarla luego.');
-    } finally {
+      this.geocodeMessage.set('No encontré coordenadas para esa dirección. Revisa región, comuna y dirección puntual.');
       this.geocoding.set(false);
+      return;
     }
+
+    this.payload.latitude = result.latitude;
+    this.payload.longitude = result.longitude;
+    this.geocodeMessage.set(`Ubicación detectada: ${result.displayName}`);
+    this.geocoding.set(false);
   }
 
   onLocationChange(next: LocationFields): void {
     this.location = next;
+    this.payload.latitude = null;
+    this.payload.longitude = null;
+    this.geocodeMessage.set('');
+    this.locationError.set('');
+  }
+
+  onCountryChange(): void {
+    this.location = { country: this.location.country, state: '', city: '' };
     this.payload.latitude = null;
     this.payload.longitude = null;
     this.geocodeMessage.set('');

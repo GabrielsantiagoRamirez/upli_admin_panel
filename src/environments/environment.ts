@@ -1,4 +1,5 @@
 export const environment = {
+    production: true,
     firebase: {
         apiKey: "AIzaSyC-ssBA5gFfUtlmHe4nV5AmpoXQgvR1s-A",
         authDomain: "ciervoclub-70a3c.firebaseapp.com",
@@ -12,6 +13,8 @@ export const environment = {
     CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/',
     CDNMediaToken: '',
 
-    // Temporal mientras migramos backend
-    apiUrl: 'https://ciervo-backend-613568140358.southamerica-east1.run.app'
+    apiUrl: 'https://api.ciervo.club',
+    apiBaseUrl: 'https://api.ciervo.club',
+    landingUrl: 'https://ciervo.club',
+    adminUrl: 'https://admin.ciervo.club',
 };

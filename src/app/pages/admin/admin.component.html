@@ -100,6 +100,7 @@
   </section>
 
   <section class="extra-grid">
+    @if (!webPlansDisabled()) {
     <article class="admin-card">
       <h3>Plan actual</h3>
       <p><strong>{{ membershipPlanLabel() }}</strong></p>
@@ -126,6 +127,7 @@
       </ul>
       }
     </article>
+    }
     <article class="admin-card shortcuts-card">
       <h3>Analitica del negocio</h3>
       <p>Reportes, reseñas de clientes y estado de contenido.</p>

@@ -23,6 +23,7 @@ import { formatAdminDate, formatAdminMoney } from '../../core/admin-api/content-
 import { BusinessRegistrationStatusComponent } from './business-registration-status/business-registration-status.component';
 import { BusinessRegistrationStatusResponse } from '../../core/admin-api/business-registration.models';
 import { BusinessRegistrationService } from '../../core/admin-api/business-registration.service';
+import { isWebPlanEnforcementDisabled } from '../../core/admin-api/web-commercial.config';
 
 @Component({
   selector: 'app-admin',
@@ -375,4 +376,6 @@ export class AdminComponent implements OnInit {
     const id = this.ownerBusinessId();
     return id ? `/owner/businesses/${id}/reviews` : '/owner/businesses';
   }
+
+  webPlansDisabled = () => isWebPlanEnforcementDisabled();
 }

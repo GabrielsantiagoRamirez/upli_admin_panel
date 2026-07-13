@@ -20,10 +20,34 @@ function isAuthEndpoint(url: string): boolean {
   return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token)$/i.test(url);
 }
 
+function isPublicRegistrationEndpoint(url: string): boolean {
+  return /\/business-(owner-requests|categories)(\/|$|\?)/i.test(url);
+}
+
+function shouldAttachAdminToken(url: string, token: string | null, isApiRequest: boolean): boolean {
+  return Boolean(
+    token &&
+    isApiRequest &&
+    !isAuthEndpoint(url) &&
+    !isPublicRegistrationEndpoint(url)
+  );
+}
+
+function forceLogout(sessionService: AdminSessionService, router: Router): void {
+  sessionService.clearSession();
+  router.navigate(['/login']);
+}
+
+function sanitizeHeaderValue(value: string): string {
+  return value.replace(/[\r\n]+/g, '').trim();
+}
+
 function withBearer(req: HttpRequest<unknown>, token: string): HttpRequest<unknown> {
+  const sanitized = sanitizeHeaderValue(token);
+  if (!sanitized) return req;
   return req.clone({
     setHeaders: {
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${sanitized}`,
     },
   });
 }
@@ -40,19 +64,18 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const token = sessionService.getToken();
   const apiRoot = normalizeApiRoot(environment.apiUrl);
   const isApiRequest = req.url.startsWith(apiRoot) || req.url.startsWith('/api/');
-  const shouldAttachToken = Boolean(token && isApiRequest && !isAuthEndpoint(req.url));
+  const shouldAttachToken = shouldAttachAdminToken(req.url, token, isApiRequest);
 
   const handle = (request: typeof req) => next(request).pipe(
     catchError((error) => {
       const status = Number(error?.status ?? 0);
-      if (status !== 401 || !isApiRequest || isAuthEndpoint(req.url)) {
+      if (status !== 401 || !isApiRequest || isAuthEndpoint(req.url) || !shouldAttachToken) {
         return throwError(() => error);
       }
 
       const refreshToken = sessionService.getRefreshToken();
       if (!refreshToken) {
-        sessionService.clearSession();
-        router.navigate(['/login']);
+        forceLogout(sessionService, router);
         return throwError(() => error);
       }
 
@@ -74,16 +97,14 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
         switchMap((response) => {
           const session = extractSession(response);
           if (!session?.accessToken) {
-            sessionService.clearSession();
-            router.navigate(['/login']);
+            forceLogout(sessionService, router);
             return throwError(() => error);
           }
           sessionService.setSession(session);
           return next(withBearer(req, session.accessToken));
         }),
         catchError((refreshError) => {
-          sessionService.clearSession();
-          router.navigate(['/login']);
+          forceLogout(sessionService, router);
           return throwError(() => refreshError);
         })
       );

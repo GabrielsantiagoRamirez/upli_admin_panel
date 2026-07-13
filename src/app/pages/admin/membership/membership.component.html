@@ -3,10 +3,23 @@
     <div>
       <p class="module-kicker">MEMBRESÍA</p>
       <h1>Mi membresía</h1>
-      <p>Plan business, uso, límites y checkout según precios del backend.</p>
+      @if (webPlansDisabled()) {
+        <p>En la web todas las funcionalidades estan incluidas. La monetizacion activa es publicidad y campañas promocionadas.</p>
+      } @else {
+        <p>Plan business, uso, límites y checkout según precios del backend.</p>
+      }
     </div>
     <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
   </header>
+
+  @if (webPlansDisabled()) {
+    <section class="admin-card checkout-banner">
+      <p>
+        <strong>Modelo web sin planes:</strong> no hay suscripciones mensuales ni limites por plan en el panel web.
+        Todos los modulos estan habilitados. La monetizacion web es por publicidad (incluye el 1% sobre inversion en ads).
+      </p>
+    </section>
+  }
 
   @if (pendingCheckout()) {
     <section class="admin-card checkout-banner">
@@ -114,7 +127,11 @@
           <p>Precios y moneda local estimada provienen del backend. El checkout no envía montos desde el panel.</p>
         </div>
       </div>
-      @if (!plans().length) {
+      @if (webPlansDisabled()) {
+        <div class="admin-empty-state">
+          Los planes mensuales no aplican en la web. Esta seccion permanece disponible para cuando se reactive el modelo por suscripcion.
+        </div>
+      } @else if (!plans().length) {
         <div class="admin-empty-state">No hay planes business disponibles.</div>
       } @else {
         <div class="plans-grid">

@@ -16,6 +16,7 @@ import {
   extractCanUse,
   isFeatureEnabled,
 } from './business-membership.util';
+import { isWebPlanEnforcementDisabled } from './web-commercial.config';
 
 @Injectable({
   providedIn: 'root',
@@ -95,12 +96,14 @@ export class BusinessMembershipContextService {
   }
 
   hasModule(moduleKey: string): boolean {
+    if (isWebPlanEnforcementDisabled()) return true;
     if (!this.appliesToSession()) return true;
     if (!this.loaded()) return true;
     return isFeatureEnabled(this.features(), moduleKey);
   }
 
   canCreateResource(resource: MembershipCreateResource | string): boolean {
+    if (isWebPlanEnforcementDisabled()) return true;
     if (!this.appliesToSession()) return true;
     if (!this.loaded()) return true;
     return canUseFromCache(this.canCreateCache(), resource, this.usageRows());
@@ -113,6 +116,7 @@ export class BusinessMembershipContextService {
   }
 
   isUsageBlocked(resource: string): boolean {
+    if (isWebPlanEnforcementDisabled()) return false;
     const row = this.usageRows().find(item =>
       item.key === resource
       || item.key === `${resource}.active`

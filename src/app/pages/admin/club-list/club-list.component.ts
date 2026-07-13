@@ -2,6 +2,7 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { firstValueFrom } from 'rxjs';
 import { AlertService } from '../../../services/alert.service';
 import { Club } from '../../../interfaces/club';
 import { StorageService } from '../../../services/storage.service';
@@ -24,7 +25,11 @@ import { AdminMembershipsService } from '../../../core/admin-api/admin-membershi
 import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
+import { isWebPlanEnforcementDisabled } from '../../../core/admin-api/web-commercial.config';
 import { BusinessFinancialPanelComponent } from '../business-financial-panel/business-financial-panel.component';
+import { GeocodingService } from '../../../shared/locations/geocoding.service';
+import { accountTypesForCountry, banksForCountry } from '../../../shared/data/banks.data';
+import { BusinessDocumentService } from '../../../core/admin-api/business-document.service';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -34,6 +39,7 @@ interface BusinessForm extends BusinessPayload {
   bankAccountNumber?: string;
   bankAccountHolder?: string;
   bankAccountHolderDocument?: string;
+  holderDocumentUrl?: string;
   marketplace?: boolean;
   delivery?: boolean;
   advertising?: boolean;
@@ -91,9 +97,15 @@ export class ClubListComponent implements OnInit {
   #apiErrorHandler = inject(AdminApiErrorHandler);
   #businessRegistrationService = inject(BusinessRegistrationService);
   #locationCatalog = inject(LocationCatalogService);
+  #geocoding = inject(GeocodingService);
+  #documents = inject(BusinessDocumentService);
   #http = inject(HttpClient);
   #sanitizer = inject(DomSanitizer);
   #router = inject(Router);
+
+  showAdminPin = true;
+  showSupervisorPin = true;
+  showCashierPin = true;
 
   protected clubList = signal<Club[]>([]);
   protected clubListFiltered = signal<Club[]>([]);
@@ -108,6 +120,8 @@ export class ClubListComponent implements OnInit {
   selectedBusinessId = '';
   selectedBusiness?: Club;
   selectedDocumentFile?: File;
+  selectedHolderDocumentFile?: File;
+  holderDocumentMessage = '';
   logoMedia: MediaItem | null = null;
   coverMedia: MediaItem | null = null;
   galleryMedia: MediaItem[] = [];
@@ -152,6 +166,7 @@ export class ClubListComponent implements OnInit {
   canUseGlobalManagement = () => this.isSuperAdmin();
   hasReachedBusinessLimit = () => this.isBusinessAdmin() && !this.#membershipContext.canCreateResource('businesses') && !this.selectedBusinessId;
   pageTitle = () => this.isSuperAdmin() ? 'Negocios registrados' : 'Mis comercios';
+  webPlansDisabled = () => isWebPlanEnforcementDisabled();
 
   ngOnInit(): void {
     this.loadBusinessCategories();
@@ -239,6 +254,22 @@ export class ClubListComponent implements OnInit {
 
   onCountryChange(): void {
     this.onBusinessLocationChange(this.#locationCatalog.resetDependentFields('country', this.businessLocation));
+    this.businessPayload.bankName = '';
+    this.businessPayload.bankAccountType = '';
+  }
+
+  banksForSelectedCountry() {
+    return banksForCountry(this.businessLocation.country);
+  }
+
+  accountTypesForSelectedCountry() {
+    return accountTypesForCountry(this.businessLocation.country);
+  }
+
+  togglePinVisibility(field: 'admin' | 'supervisor' | 'cashier'): void {
+    if (field === 'admin') this.showAdminPin = !this.showAdminPin;
+    if (field === 'supervisor') this.showSupervisorPin = !this.showSupervisorPin;
+    if (field === 'cashier') this.showCashierPin = !this.showCashierPin;
   }
 
   onStateChange(): void {
@@ -312,12 +343,37 @@ export class ClubListComponent implements OnInit {
     if (this.isBusinessAdmin()) {
       this.#businessRegistrationService.createRegistration(this.buildRegistrationPayload()).subscribe({
         next: (response) => {
-          this.loading.set(false);
           if (response.status === false || response.success === false) {
+            this.loading.set(false);
             this.#alertService.displayError(response.msg ?? response.message ?? 'No se pudo crear el registro.');
             return;
           }
-          this.#alertService.displaySuccess('Registro creado. Completa documentos y envialo a revision desde el panel.');
+
+          const created = (response.value ?? response.data ?? response) as Record<string, unknown>;
+          const registrationId = created['id'] ?? created['registrationId'];
+          const businessId = created['businessId'] ?? created['id'];
+          const registrationKey = registrationId !== undefined && registrationId !== null && registrationId !== ''
+            ? String(registrationId)
+            : '';
+          const businessKey = businessId !== undefined && businessId !== null && businessId !== ''
+            ? String(businessId)
+            : '';
+
+          this.loading.set(false);
+          this.#alertService.displaySuccess(
+            businessKey
+              ? `Comercio creado correctamente. ID comercio: ${businessKey}`
+              : 'Registro creado correctamente.'
+          );
+
+          if (businessKey) {
+            this.#adminSessionService.updateSession({ businessId: businessKey });
+            this.#businessContext.setSelectedBusinessId(businessKey);
+          }
+
+          const legalDocument = this.selectedDocumentFile;
+          const holderDocument = this.selectedHolderDocumentFile;
+          void this.uploadPendingDocuments(registrationKey, businessKey, legalDocument, holderDocument);
           this.resetBusinessForm();
           this.getBusinesses();
         },
@@ -424,7 +480,7 @@ export class ClubListComponent implements OnInit {
       legalName: String(this.getValue(source, 'legalName', 'businessLegalName', 'razonSocial') ?? ''),
     };
     this.businessLocation = this.#locationCatalog.fromApiRecord(normalized);
-    this.scheduleDays = this.createDefaultSchedule();
+    this.applyScheduleString(normalized.schedule ?? '');
     this.mapSearch = normalized.address ?? '';
     this.syncMapFromPayload();
   }
@@ -444,6 +500,8 @@ export class ClubListComponent implements OnInit {
     this.mapMessage = '';
     this.syncMapFromPayload();
     this.selectedDocumentFile = undefined;
+    this.selectedHolderDocumentFile = undefined;
+    this.holderDocumentMessage = '';
     this.logoMedia = null;
     this.coverMedia = null;
     this.galleryMedia = [];
@@ -452,7 +510,69 @@ export class ClubListComponent implements OnInit {
 
   onDocumentSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedDocumentFile = input.files?.[0];
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      this.#alertService.displayError('El documento legal debe ser un archivo PDF.');
+      input.value = '';
+      this.selectedDocumentFile = undefined;
+      return;
+    }
+
+    this.selectedDocumentFile = file;
+    this.businessPayload.identityDocument = '';
+  }
+
+  onHolderDocumentSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      this.#alertService.displayError('El documento del titular debe ser un archivo PDF.');
+      input.value = '';
+      this.selectedHolderDocumentFile = undefined;
+      this.holderDocumentMessage = '';
+      return;
+    }
+
+    this.selectedHolderDocumentFile = file;
+    this.holderDocumentMessage = `PDF listo: ${file.name}. Se enviara a revision del SuperAdmin al guardar.`;
+  }
+
+  private async uploadPendingDocuments(
+    registrationId: string,
+    businessId: string,
+    legalDocument?: File,
+    holderDocument?: File,
+  ): Promise<void> {
+    if (!registrationId && !businessId) return;
+
+    try {
+      if (legalDocument && businessId) {
+        await this.#documents.uploadBusinessDocument(businessId, legalDocument);
+      }
+
+      if (holderDocument && registrationId) {
+        const url = await this.#documents.uploadRegistrationDocument(
+          registrationId,
+          holderDocument,
+          'documentoTitular',
+          businessId || null,
+        );
+        await firstValueFrom(this.#businessRegistrationService.addDocument(registrationId, {
+          documentType: 'documentoTitular',
+          url,
+          fileName: holderDocument.name,
+          notes: 'Documento del titular bancario para validacion SuperAdmin',
+        }));
+      }
+    } catch {
+      this.#alertService.displayError('El comercio se creo, pero uno o mas documentos quedaron pendientes. Sube los PDF desde Documentos.');
+    }
   }
 
   documentDownload(club: Club | BusinessForm) {
@@ -462,22 +582,15 @@ export class ClubListComponent implements OnInit {
       return;
     }
 
-    if (/^https?:\/\//i.test(documentPath)) {
-      window.open(documentPath, '_blank', 'noopener');
-      return;
+    try {
+      this.#documents.open(documentPath);
+    } catch (error) {
+      this.#alertService.displayError(error instanceof Error ? error.message : 'No se pudo abrir el documento.');
     }
-
-    this.#alertService.loadingStatus(true);
-    this.#storageService.downloadFile(documentPath).then((url: string) => {
-      window.open(url, '_blank', 'noopener');
-      this.#alertService.displaySuccess('Documento abierto correctamente.');
-    }).catch((error) => {
-      this.#alertService.displayError('Error al abrir el documento: ' + error.message);
-    }).finally(() => this.#alertService.loadingStatus(false));
   }
 
   hasDocument(club?: Club | BusinessForm): boolean {
-    return !!this.getDocumentPath(club);
+    return this.#documents.isValidReference(this.getDocumentPath(club));
   }
 
   primaryOwnerName(club: Club): string {
@@ -535,46 +648,32 @@ export class ClubListComponent implements OnInit {
     this.syncScheduleString();
   }
 
-  searchAddressOnMap(): void {
-    const query = [
-      this.businessPayload.address,
-      this.businessPayload.city,
-      this.businessPayload.state,
-      this.businessPayload.country,
-    ].filter(Boolean).join(', ');
-
-    if (!query.trim()) {
-      this.mapMessage = 'Escribe la direccion y selecciona ciudad para buscar en el mapa.';
+  async searchAddressOnMap(): Promise<void> {
+    const addressLine = (this.mapSearch || this.businessPayload.address || '').trim();
+    if (!addressLine || !this.businessLocation.city) {
+      this.mapMessage = 'Escribe la dirección y selecciona ciudad/comuna para buscar en el mapa.';
       return;
     }
 
     this.mapLoading = true;
-    this.mapMessage = 'Buscando ubicacion...';
-    this.#http
-      .get<GeocodeResult[]>('https://nominatim.openstreetmap.org/search', {
-        params: {
-          q: query,
-          format: 'json',
-          limit: 1,
-        },
-      })
-      .subscribe({
-        next: (results) => {
-          this.mapLoading = false;
-          const result = results[0];
-          if (!result) {
-            this.mapMessage = 'No encontramos esa direccion. Puedes ajustar la ubicacion manualmente en avanzado.';
-            return;
-          }
-          this.setCoordinates(Number(result.lat), Number(result.lon));
-          this.mapSearch = result.display_name ?? query;
-          this.mapMessage = 'Ubicacion encontrada. El mapa muestra la zona mas cercana a la direccion.';
-        },
-        error: () => {
-          this.mapLoading = false;
-          this.mapMessage = 'No se pudo consultar el mapa. Puedes ingresar coordenadas en avanzado.';
-        },
-      });
+    this.mapMessage = 'Buscando ubicación...';
+    const result = await this.#geocoding.searchAddress({
+      addressLine,
+      city: this.businessLocation.city,
+      state: this.businessLocation.state,
+      countryCode: this.businessLocation.country,
+      countryName: this.#locationCatalog.getCountryName(this.businessLocation.country),
+    });
+
+    this.mapLoading = false;
+    if (!result) {
+      this.mapMessage = 'No encontramos esa dirección. Revisa país, región, comuna y dirección puntual.';
+      return;
+    }
+
+    this.setCoordinates(result.latitude, result.longitude);
+    this.mapSearch = result.displayName;
+    this.mapMessage = 'Ubicación encontrada. El mapa muestra la zona más cercana a la dirección.';
   }
 
   useManualCoordinates(): void {
@@ -681,6 +780,7 @@ export class ClubListComponent implements OnInit {
       bankAccountNumber: '',
       bankAccountHolder: '',
       bankAccountHolderDocument: '',
+      holderDocumentUrl: '',
       marketplace: true,
       delivery: false,
       advertising: false,
@@ -717,7 +817,7 @@ export class ClubListComponent implements OnInit {
         tipoCuenta: String(this.businessPayload.bankAccountType ?? '').trim(),
         numeroCuenta: String(this.businessPayload.bankAccountNumber ?? '').trim(),
         titular: String(this.businessPayload.bankAccountHolder ?? '').trim(),
-        documentoTitular: String(this.businessPayload.bankAccountHolderDocument ?? '').trim(),
+        documentoTitular: String(this.businessPayload.holderDocumentUrl ?? this.businessPayload.bankAccountHolderDocument ?? '').trim(),
       },
       services: {
         marketplace: this.businessPayload.marketplace === true,
@@ -751,6 +851,57 @@ export class ClubListComponent implements OnInit {
       };
       return result;
     }, {} as Record<string, ScheduleDayValue>);
+  }
+
+  private applyScheduleString(schedule: string): void {
+    this.scheduleDays = this.createDefaultSchedule();
+    const trimmed = schedule?.trim();
+    if (!trimmed) return;
+
+    const segments = trimmed.split(/\s*\/\s*/);
+    for (const segment of segments) {
+      const match = segment.trim().match(/^(.+?)\s+(\d{1,2}:\d{2}\s*(?:AM|PM))\s*-\s*(\d{1,2}:\d{2}\s*(?:AM|PM))$/i);
+      if (!match) continue;
+      const [, dayPart, openRaw, closeRaw] = match;
+      const open = this.parseDisplayTimeToInput(openRaw);
+      const close = this.parseDisplayTimeToInput(closeRaw);
+      for (const key of this.expandDayKeys(dayPart.trim())) {
+        if (this.scheduleDays[key]) {
+          this.scheduleDays[key] = { active: true, open, close };
+        }
+      }
+    }
+  }
+
+  private expandDayKeys(dayPart: string): string[] {
+    const shortToKey = Object.fromEntries(
+      this.weekDays.map(day => [day.short.toLowerCase(), day.key]),
+    );
+    if (dayPart.includes('-')) {
+      const [start, end] = dayPart.split('-').map(part => part.trim().toLowerCase());
+      const startIdx = this.weekDays.findIndex(day => day.short.toLowerCase() === start);
+      const endIdx = this.weekDays.findIndex(day => day.short.toLowerCase() === end);
+      if (startIdx >= 0 && endIdx >= 0) {
+        const keys: string[] = [];
+        for (let index = startIdx; index <= endIdx; index += 1) {
+          keys.push(this.weekDays[index].key);
+        }
+        return keys;
+      }
+    }
+    const key = shortToKey[dayPart.toLowerCase()];
+    return key ? [key] : [];
+  }
+
+  private parseDisplayTimeToInput(value: string): string {
+    const match = value.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return value.trim();
+    let hour = Number(match[1]);
+    const minute = match[2];
+    const period = match[3].toUpperCase();
+    if (period === 'PM' && hour !== 12) hour += 12;
+    if (period === 'AM' && hour === 12) hour = 0;
+    return `${String(hour).padStart(2, '0')}:${minute}`;
   }
 
   private syncScheduleString(): void {

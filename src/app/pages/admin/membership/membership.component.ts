@@ -11,6 +11,7 @@ import { AdminPaymentsService } from '../../../core/admin-api/admin-payments.ser
 import { PaymentIntent } from '../../../core/admin-api/admin-payments.models';
 import { paymentStatusClass, paymentStatusLabel } from '../../../core/admin-api/payment-status.util';
 import { AlertService } from '../../../services/alert.service';
+import { isWebPlanEnforcementDisabled } from '../../../core/admin-api/web-commercial.config';
 
 @Component({
   selector: 'app-owner-membership',
@@ -47,6 +48,7 @@ export class OwnerMembershipComponent implements OnInit, OnDestroy {
   nearLimitRows = computed(() => this.usageRows().filter(row => row.limit && row.limit > 0 && row.current / row.limit >= 0.8));
   planFeatureRows = computed(() => this.#membershipContext.planFeatureRows());
   paidPublishFeatureRows = computed(() => this.#membershipContext.paidPublishFeatureRows());
+  webPlansDisabled = () => isWebPlanEnforcementDisabled();
 
   ngOnInit(): void {
     this.load();
@@ -81,6 +83,10 @@ export class OwnerMembershipComponent implements OnInit, OnDestroy {
   }
 
   subscribeToPlan(plan: MembershipPlan): void {
+    if (isWebPlanEnforcementDisabled()) {
+      this.#alerts.displayError('Los planes mensuales no estan disponibles en la web. Todas las funcionalidades estan incluidas.');
+      return;
+    }
     const planId = this.planNumericId(plan);
     if (!planId) {
       this.#alerts.displayError('Plan sin ID válido.');
