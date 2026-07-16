@@ -62,8 +62,12 @@
       <label>Categoría
         <select [(ngModel)]="form['categoriaId']" [disabled]="!canEdit()">
           <option [ngValue]="null">Seleccionar categoría</option>
-          @for (category of categories(); track category.id) {
-          <option [ngValue]="category.id">{{ category.name }}</option>
+          @for (group of categoryGroups(); track group.bucket) {
+          <optgroup [label]="group.label">
+            @for (category of group.items; track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </optgroup>
           }
         </select>
       </label>

@@ -69,6 +69,16 @@ interface ScheduleDayValue {
   close: string;
 }
 
+type AmenityField =
+  | 'open24Hours'
+  | 'acceptsCiervoPayments'
+  | 'hasDelivery'
+  | 'requiresReservation'
+  | 'isFamilyFriendly'
+  | 'isPetFriendly'
+  | 'isAccessible'
+  | 'hasParking';
+
 interface GeocodeResult {
   lat: string;
   lon: string;
@@ -109,7 +119,18 @@ export class ClubListComponent implements OnInit {
 
   protected clubList = signal<Club[]>([]);
   protected clubListFiltered = signal<Club[]>([]);
-  protected categories = this.#businessCategoryService.categories;
+  protected categoryGroups = this.#businessCategoryService.categoryGroups;
+
+  readonly amenityFields: Array<{ key: AmenityField; label: string }> = [
+    { key: 'open24Hours', label: 'Abierto 24 horas' },
+    { key: 'acceptsCiervoPayments', label: 'Acepta pagos CIERVO' },
+    { key: 'hasDelivery', label: 'Tiene delivery' },
+    { key: 'requiresReservation', label: 'Requiere / ofrece reserva' },
+    { key: 'isFamilyFriendly', label: 'Apto familias' },
+    { key: 'isPetFriendly', label: 'Pet friendly' },
+    { key: 'isAccessible', label: 'Accesible' },
+    { key: 'hasParking', label: 'Estacionamiento' },
+  ];
   private storageBasePathImages = 'clubs/images/';
   loading = signal<boolean>(false);
   error = signal<string>('');
@@ -178,6 +199,32 @@ export class ClubListComponent implements OnInit {
 
   loadBusinessCategories(): void {
     this.#businessCategoryService.load().subscribe();
+  }
+
+  experienceBucketLabel(categoryId?: number | null): string {
+    return this.#businessCategoryService.getBucketLabel(
+      this.#businessCategoryService.getBucket(categoryId)
+    );
+  }
+
+  activeAmenityLabels(source?: Club | BusinessForm | null): string[] {
+    if (!source) return [];
+    return this.amenityFields
+      .filter((field) => !!source[field.key])
+      .map((field) => field.label);
+  }
+
+  onOpen24HoursToggle(): void {
+    if (!this.businessPayload.open24Hours) return;
+    for (const day of this.weekDays) {
+      this.scheduleDays[day.key] = { active: true, open: '00:00', close: '00:00' };
+    }
+    this.sameScheduleForSelectedDays = true;
+    this.syncScheduleString();
+  }
+
+  onAmenityChange(field: AmenityField): void {
+    if (field === 'open24Hours') this.onOpen24HoursToggle();
   }
 
   getBusinesses() {
@@ -478,6 +525,14 @@ export class ClubListComponent implements OnInit {
       identityDocument: normalized.identityDocument ?? '',
       statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
       legalName: String(this.getValue(source, 'legalName', 'businessLegalName', 'razonSocial') ?? ''),
+      open24Hours: this.toBoolean(this.getValue(source, 'open24Hours', 'OPEN_24_HOURS'), false),
+      acceptsCiervoPayments: this.toBoolean(this.getValue(source, 'acceptsCiervoPayments', 'ACCEPTS_CIERVO_PAYMENTS'), true),
+      hasDelivery: this.toBoolean(this.getValue(source, 'hasDelivery', 'HAS_DELIVERY'), false),
+      requiresReservation: this.toBoolean(this.getValue(source, 'requiresReservation', 'REQUIRES_RESERVATION'), false),
+      isFamilyFriendly: this.toBoolean(this.getValue(source, 'isFamilyFriendly', 'IS_FAMILY_FRIENDLY'), false),
+      isPetFriendly: this.toBoolean(this.getValue(source, 'isPetFriendly', 'IS_PET_FRIENDLY'), false),
+      isAccessible: this.toBoolean(this.getValue(source, 'isAccessible', 'IS_ACCESSIBLE'), false),
+      hasParking: this.toBoolean(this.getValue(source, 'hasParking', 'HAS_PARKING'), false),
     };
     this.businessLocation = this.#locationCatalog.fromApiRecord(normalized);
     this.applyScheduleString(normalized.schedule ?? '');
@@ -731,6 +786,14 @@ export class ClubListComponent implements OnInit {
       category: this.toNullableNumber(this.businessPayload.category) ?? undefined,
       identityDocument: this.businessPayload.identityDocument?.trim(),
       statusId: Number(this.businessPayload.statusId),
+      open24Hours: !!this.businessPayload.open24Hours,
+      acceptsCiervoPayments: this.businessPayload.acceptsCiervoPayments !== false,
+      hasDelivery: !!this.businessPayload.hasDelivery,
+      requiresReservation: !!this.businessPayload.requiresReservation,
+      isFamilyFriendly: !!this.businessPayload.isFamilyFriendly,
+      isPetFriendly: !!this.businessPayload.isPetFriendly,
+      isAccessible: !!this.businessPayload.isAccessible,
+      hasParking: !!this.businessPayload.hasParking,
     };
   }
 
@@ -775,6 +838,14 @@ export class ClubListComponent implements OnInit {
       identityDocument: '',
       statusId: StatusEnum.Created,
       legalName: '',
+      open24Hours: false,
+      acceptsCiervoPayments: true,
+      hasDelivery: false,
+      requiresReservation: false,
+      isFamilyFriendly: false,
+      isPetFriendly: false,
+      isAccessible: false,
+      hasParking: false,
       bankName: '',
       bankAccountType: '',
       bankAccountNumber: '',
@@ -999,6 +1070,14 @@ export class ClubListComponent implements OnInit {
       score: this.toNullableNumber(this.getValue(club, 'score', 'SCORE')) ?? undefined,
       likes: this.toNullableNumber(this.getValue(club, 'likes', 'LIKES')) ?? undefined,
       category: this.toNullableNumber(this.getValue(club, 'category', 'CATEGORY')) ?? undefined,
+      open24Hours: this.toBoolean(this.getValue(club, 'open24Hours', 'OPEN_24_HOURS'), false),
+      acceptsCiervoPayments: this.toBoolean(this.getValue(club, 'acceptsCiervoPayments', 'ACCEPTS_CIERVO_PAYMENTS'), true),
+      hasDelivery: this.toBoolean(this.getValue(club, 'hasDelivery', 'HAS_DELIVERY'), false),
+      requiresReservation: this.toBoolean(this.getValue(club, 'requiresReservation', 'REQUIRES_RESERVATION'), false),
+      isFamilyFriendly: this.toBoolean(this.getValue(club, 'isFamilyFriendly', 'IS_FAMILY_FRIENDLY'), false),
+      isPetFriendly: this.toBoolean(this.getValue(club, 'isPetFriendly', 'IS_PET_FRIENDLY'), false),
+      isAccessible: this.toBoolean(this.getValue(club, 'isAccessible', 'IS_ACCESSIBLE'), false),
+      hasParking: this.toBoolean(this.getValue(club, 'hasParking', 'HAS_PARKING'), false),
       identityDocument: this.getValue(club, 'identityDocument', 'IDENTITY_DOCUMENT', 'storagePath') as string | undefined,
       statusId: this.toNullableNumber(this.getValue(club, 'statusId', 'STATUS_ID')) ?? undefined,
       approvalStatus: this.toNullableNumber(this.getValue(club, 'approvalStatus', 'APPROVAL_STATUS')) ?? undefined,
@@ -1033,6 +1112,16 @@ export class ClubListComponent implements OnInit {
     if (value === undefined || value === null || value === '') return null;
     const numberValue = Number(value);
     return Number.isFinite(numberValue) ? numberValue : null;
+  }
+
+  private toBoolean(value: unknown, fallback = false): boolean {
+    if (value === undefined || value === null || value === '') return fallback;
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    const normalized = String(value).trim().toLowerCase();
+    if (['true', '1', 'yes', 'si', 'sí'].includes(normalized)) return true;
+    if (['false', '0', 'no'].includes(normalized)) return false;
+    return fallback;
   }
 
   private getValue(source: unknown, ...keys: string[]): unknown {

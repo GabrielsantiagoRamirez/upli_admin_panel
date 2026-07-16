@@ -1,4 +1,15 @@
-export interface AdminBusiness {
+export interface BusinessDiscoveryAmenities {
+  open24Hours?: boolean;
+  acceptsCiervoPayments?: boolean;
+  hasDelivery?: boolean;
+  requiresReservation?: boolean;
+  isFamilyFriendly?: boolean;
+  isPetFriendly?: boolean;
+  isAccessible?: boolean;
+  hasParking?: boolean;
+}
+
+export interface AdminBusiness extends BusinessDiscoveryAmenities {
   id?: number | string;
   creationDate?: string;
   name?: string;
@@ -24,7 +35,7 @@ export interface AdminBusiness {
   [key: string]: unknown;
 }
 
-export interface BusinessPayload {
+export interface BusinessPayload extends BusinessDiscoveryAmenities {
   name: string;
   description?: string;
   phone?: string;

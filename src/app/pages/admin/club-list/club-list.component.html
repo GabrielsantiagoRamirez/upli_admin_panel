@@ -35,8 +35,12 @@
       <label>Categoria</label>
       <select [(ngModel)]="filters.category" (ngModelChange)="applyFilters()">
         <option [ngValue]="0">Todas</option>
-        @for (item of categories(); track item.id) {
-        <option [ngValue]="item.id">{{ item.name }}</option>
+        @for (group of categoryGroups(); track group.bucket) {
+        <optgroup [label]="group.label">
+          @for (item of group.items; track item.id) {
+          <option [ngValue]="item.id">{{ item.name }}</option>
+          }
+        </optgroup>
         }
       </select>
     </div>
@@ -117,38 +121,64 @@
             <label>Categoria</label>
             <select [(ngModel)]="businessPayload.category">
               <option [ngValue]="undefined">Seleccionar categoria</option>
-              @for (item of categories(); track item.id) {
-              <option [ngValue]="item.id">{{ item.name }}</option>
+              @for (group of categoryGroups(); track group.bucket) {
+              <optgroup [label]="group.label">
+                @for (item of group.items; track item.id) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+                }
+              </optgroup>
               }
             </select>
+            @if (experienceBucketLabel(businessPayload.category)) {
+            <span class="bucket-badge">{{ experienceBucketLabel(businessPayload.category) }}</span>
+            }
           </div>
           <div class="filter-group">
             <label>Horario generado</label>
             <input type="text" [(ngModel)]="businessPayload.schedule" readonly placeholder="Se genera automaticamente" />
           </div>
         </div>
-        <div class="schedule-builder">
+        <div class="schedule-builder" [class.schedule-ignored]="businessPayload.open24Hours">
           <label class="schedule-toggle">
-            <input type="checkbox" [(ngModel)]="sameScheduleForSelectedDays" (ngModelChange)="onSameScheduleToggle()" />
+            <input type="checkbox" [(ngModel)]="sameScheduleForSelectedDays" (ngModelChange)="onSameScheduleToggle()" [disabled]="!!businessPayload.open24Hours" />
             <span>Mismo horario para todos los dias seleccionados</span>
           </label>
+          @if (businessPayload.open24Hours) {
+          <small class="help-text">Abierto 24 horas: el horario parcial se ignora para discovery 24h.</small>
+          }
           <div class="schedule-days">
             @for (day of weekDays; track day.key) {
             <div class="schedule-day" [class.closed]="!scheduleDays[day.key].active">
               <label class="day-active">
-                <input type="checkbox" [(ngModel)]="scheduleDays[day.key].active" (ngModelChange)="toggleScheduleDay(day.key)" />
+                <input type="checkbox" [(ngModel)]="scheduleDays[day.key].active" (ngModelChange)="toggleScheduleDay(day.key)" [disabled]="!!businessPayload.open24Hours" />
                 <span>{{ day.label }}</span>
               </label>
               <div class="time-fields">
-                <input type="time" [(ngModel)]="scheduleDays[day.key].open" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays" />
-                <input type="time" [(ngModel)]="scheduleDays[day.key].close" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays" />
+                <input type="time" [(ngModel)]="scheduleDays[day.key].open" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours" />
+                <input type="time" [(ngModel)]="scheduleDays[day.key].close" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours" />
               </div>
-              <button type="button" class="mini-btn" (click)="copyScheduleToActiveDays(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays">
+              <button type="button" class="mini-btn" (click)="copyScheduleToActiveDays(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours">
                 Copiar
               </button>
             </div>
             }
           </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Disponibilidad y atributos</h4>
+        <div class="amenity-grid">
+          @for (field of amenityFields; track field.key) {
+          <label class="amenity-toggle">
+            <input
+              type="checkbox"
+              [(ngModel)]="businessPayload[field.key]"
+              (ngModelChange)="onAmenityChange(field.key)"
+            />
+            <span>{{ field.label }}</span>
+          </label>
+          }
         </div>
       </div>
 
@@ -365,6 +395,13 @@
         <span>Estado actual: {{ selectedBusiness.statusId ?? '-' }}</span>
         <span>Dueño: {{ primaryOwnerName(selectedBusiness) }}</span>
       </div>
+      @if (activeAmenityLabels(selectedBusiness).length) {
+      <div class="amenity-chips">
+        @for (label of activeAmenityLabels(selectedBusiness); track label) {
+        <span class="amenity-chip">{{ label }}</span>
+        }
+      </div>
+      }
     </div>
 
     @if (selectedBusinessId) {
@@ -420,8 +457,18 @@
           <p>{{ item.address }}</p>
           <div class="badge-row">
             <span class="admin-badge">{{ item.category ?? 0 | category }}</span>
+            @if (experienceBucketLabel(item.category)) {
+            <span class="admin-badge bucket">{{ experienceBucketLabel(item.category) }}</span>
+            }
             <span class="admin-badge muted">{{ item.country || '-' }} / {{ item.state || '-' }} / {{ item.city || '-' }}</span>
           </div>
+          @if (activeAmenityLabels(item).length) {
+          <div class="amenity-chips compact">
+            @for (label of activeAmenityLabels(item); track label) {
+            <span class="amenity-chip">{{ label }}</span>
+            }
+          </div>
+          }
         </div>
       </div>
 

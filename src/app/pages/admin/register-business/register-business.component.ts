@@ -31,7 +31,7 @@ export class RegisterBusinessComponent implements OnInit {
   geocoding = signal(false);
   geocodeMessage = signal('');
   locationError = signal('');
-  readonly categories = this.#categoryService.categories;
+  readonly categoryGroups = this.#categoryService.categoryGroups;
 
   location: LocationFields = { country: '', state: '', city: '' };
 

@@ -58,7 +58,7 @@ export class BusinessRegistrationStatusComponent implements OnChanges, OnInit {
     'Enviar',
     'Ubicación',
   ];
-  readonly categories = this.#categoryService.categories;
+  readonly categoryGroups = this.#categoryService.categoryGroups;
   loading = signal(false);
   mapLoading = signal(false);
   mapMessage = signal('');
