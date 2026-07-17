@@ -1,0 +1,212 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">CIERVO MOVE · TARIFAS</p>
+    <h1>Gestión de tarifas</h1>
+    <p class="auto-note">
+      Configura la tarifa por país / ciudad / categoría. Cada viaje futuro toma una instantánea de la
+      config vigente (los históricos no cambian).
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <div class="admin-toolbar">
+      <input type="text" [(ngModel)]="filterCountry" placeholder="País (CO, CL...)" />
+      <button type="button" (click)="load()">Filtrar</button>
+      <button type="button" (click)="newFare()">Nueva tarifa</button>
+    </div>
+  </section>
+
+  @if (showEditor()) {
+  <section class="admin-card">
+    <div class="section-head">
+      <h3>{{ editorTitle() }}</h3>
+      <button type="button" class="ghost-btn" (click)="closeEditor()">Cerrar</button>
+    </div>
+
+    <div class="admin-form-grid">
+      <label>País
+        <input type="text" [(ngModel)]="form.countryCode" placeholder="CO" [disabled]="!!editingId()" />
+      </label>
+      <label>Ciudad (opcional)
+        <input type="text" [(ngModel)]="form.city" placeholder="Todas / Bogota" [disabled]="!!editingId()" />
+      </label>
+      <label>Categoría
+        <select [(ngModel)]="form.vehicleCategory" [disabled]="!!editingId()">
+          @for (opt of categoryOptions; track opt.value) {
+          <option [ngValue]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+      <label>Moneda
+        <input type="text" [(ngModel)]="form.currency" placeholder="COP" />
+      </label>
+
+      <label>Tarifa base
+        <input type="number" [(ngModel)]="form.baseFare" />
+      </label>
+      <label>$/min de espera
+        <input type="number" [(ngModel)]="form.waitMinuteRate" />
+      </label>
+      <label>Recargo aeropuerto
+        <input type="number" [(ngModel)]="form.airportSurcharge" />
+      </label>
+      <label>Redondeo
+        <input type="number" [(ngModel)]="form.roundingUnit" />
+      </label>
+
+      <label>Recargo nocturno (%)
+        <input type="number" step="0.01" [(ngModel)]="form.nightSurchargePct" />
+      </label>
+      <label>Recargo lluvia (%)
+        <input type="number" step="0.01" [(ngModel)]="form.rainSurchargePct" />
+      </label>
+      <label>Alta demanda mín (%)
+        <input type="number" step="0.01" [(ngModel)]="form.highDemandMinPct" />
+      </label>
+      <label>Alta demanda máx (%)
+        <input type="number" step="0.01" [(ngModel)]="form.highDemandMaxPct" />
+      </label>
+
+      <label>Comisión plataforma (%)
+        <input type="number" step="0.01" [(ngModel)]="form.commissionPct" />
+      </label>
+      <label>Cashback pasajero (%)
+        <input type="number" step="0.01" [(ngModel)]="form.cashbackPct" />
+      </label>
+      <label>Oferta mín (%)
+        <input type="number" step="0.01" [(ngModel)]="form.minOfferPct" />
+      </label>
+      <label>Oferta máx (%)
+        <input type="number" step="0.01" [(ngModel)]="form.maxOfferPct" />
+      </label>
+
+      <label>Máx contraofertas
+        <input type="number" [(ngModel)]="form.maxCounterOffers" />
+      </label>
+      <label>Segundos de respuesta
+        <input type="number" [(ngModel)]="form.responseSeconds" />
+      </label>
+      <label>Expiración solicitud (s)
+        <input type="number" [(ngModel)]="form.requestExpirySeconds" />
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" [(ngModel)]="form.isActive" /> Activa
+      </label>
+    </div>
+
+    <h4>Bandas de distancia</h4>
+    <p class="auto-note">Deben ser contiguas y crecientes. La última puede quedar abierta (sin "hasta").</p>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Desde (km)</th><th>Hasta (km)</th><th>$ / km</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (band of form.bands; track $index) {
+          <tr>
+            <td><input type="number" [(ngModel)]="band.fromKm" /></td>
+            <td><input type="number" [(ngModel)]="band.toKm" placeholder="∞ (abierta)" /></td>
+            <td><input type="number" [(ngModel)]="band.perKm" /></td>
+            <td><button type="button" class="small danger-btn" (click)="removeBand($index)">Quitar</button></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="admin-actions">
+      <button type="button" class="ghost-btn" (click)="addBand()">Agregar banda</button>
+      <button type="button" (click)="save()" [disabled]="saving()">{{ saving() ? 'Guardando...' : 'Guardar tarifa' }}</button>
+    </div>
+  </section>
+  }
+
+  <section class="admin-card">
+    <h3>Tarifas configuradas</h3>
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando tarifas...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (fares().length === 0) {
+    <div class="admin-empty-state">Sin tarifas configuradas para este país.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>País / Ciudad</th><th>Categoría</th><th>Base</th><th>Comisión</th>
+            <th>Cashback</th><th>Bandas</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (fare of fares(); track fare.id ?? fare.vehicleCategory) {
+          <tr>
+            <td><strong>{{ fare.countryCode }}</strong><br /><small>{{ fare.city || 'Todas las ciudades' }}</small></td>
+            <td>{{ categoryLabel(fare.vehicleCategory, fare.vehicleCategoryName) }}</td>
+            <td>{{ formatMoney(fare.baseFare, fare.currency) }}</td>
+            <td>{{ formatPct(fare.commissionPct) }}</td>
+            <td>{{ formatPct(fare.cashbackPct) }}</td>
+            <td>
+              @for (band of fare.bands ?? []; track $index) {
+              <div><small>{{ bandLabel(band) }}: {{ formatMoney(band.perKm, fare.currency) }}</small></div>
+              }
+            </td>
+            <td>
+              <span class="admin-badge" [ngClass]="fare.isActive ? 'status-approved' : 'status-cancelled'">
+                {{ fare.isActive ? 'Activa' : 'Inactiva' }}
+              </span>
+            </td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small ghost-btn" (click)="editFare(fare)">Editar</button>
+                <button type="button" class="small" (click)="toggleActive(fare)">
+                  {{ fare.isActive ? 'Desactivar' : 'Activar' }}
+                </button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  <section class="admin-card">
+    <h3>Vista previa de tarifa</h3>
+    <p class="auto-note">Simula una tarifa con la configuración vigente (POST /v1/move/fare/calculate).</p>
+    <div class="admin-form-grid">
+      <label>País<input type="text" [(ngModel)]="preview.countryCode" /></label>
+      <label>Ciudad (opcional)<input type="text" [(ngModel)]="preview.city" /></label>
+      <label>Categoría
+        <select [(ngModel)]="preview.vehicleCategory">
+          @for (opt of categoryOptions; track opt.value) {
+          <option [ngValue]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+      <label>Distancia (km)<input type="number" [(ngModel)]="preview.distanceKm" /></label>
+      <label>Duración (min)<input type="number" [(ngModel)]="preview.durationMinutes" /></label>
+      <label>Espera (min)<input type="number" [(ngModel)]="preview.waitMinutes" /></label>
+      <label>Alta demanda (%)<input type="number" step="0.01" [(ngModel)]="preview.highDemandPct" /></label>
+      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isNight" /> Nocturno</label>
+      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isRain" /> Lluvia</label>
+      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isAirport" /> Aeropuerto</label>
+    </div>
+    <div class="admin-actions">
+      <button type="button" (click)="runPreview()" [disabled]="previewLoading()">
+        {{ previewLoading() ? 'Calculando...' : 'Calcular' }}
+      </button>
+    </div>
+
+    @if (previewError()) {
+    <div class="admin-empty-state">{{ previewError() }}</div>
+    } @else if (previewResult()) {
+    <div class="detail-grid preview-result">
+      <span><strong>Sugerida:</strong> {{ formatMoney(previewResult()?.suggestedFare, previewResult()?.currency ?? 'COP') }}</span>
+      <span><strong>Mínima:</strong> {{ formatMoney(previewResult()?.minFare, previewResult()?.currency ?? 'COP') }}</span>
+      <span><strong>Máxima:</strong> {{ formatMoney(previewResult()?.maxFare, previewResult()?.currency ?? 'COP') }}</span>
+    </div>
+    <pre class="admin-json">{{ previewResult() | json }}</pre>
+    }
+  </section>
+</section>

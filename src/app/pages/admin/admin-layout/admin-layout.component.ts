@@ -133,6 +133,8 @@ export class AdminLayoutComponent {
         { label: 'Generar QR', path: '/admin/qr-generator', icon: 'G' },
         { label: 'No financieros', path: '/admin/non-financial', icon: 'Q' },
         { label: 'Auditoría', path: '/admin/audit', icon: 'L' },
+        { label: 'Tarifas', path: '/admin/move/fares', icon: '$', section: 'CIERVO MOVE' },
+        { label: 'Conductores', path: '/admin/move/drivers', icon: 'C', section: 'CIERVO MOVE' },
       ];
     }
 

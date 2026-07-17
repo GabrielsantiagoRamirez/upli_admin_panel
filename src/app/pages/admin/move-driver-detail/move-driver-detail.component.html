@@ -1,0 +1,139 @@
+<section class="module-page">
+  <header class="admin-card">
+    <div class="detail-header-row">
+      <button type="button" class="ghost-btn back-btn" (click)="goBack()">Volver</button>
+      <div>
+        <p class="module-kicker">CIERVO MOVE · CONDUCTOR</p>
+        <h1>Ficha del conductor</h1>
+      </div>
+    </div>
+  </header>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando conductor...</p></section>
+  } @else if (error()) {
+  <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+  @if (driver(); as d) {
+
+  <section class="admin-card">
+    <div class="section-head">
+      <h3>{{ d.fullName || 'Conductor' }}</h3>
+      <span class="admin-badge" [ngClass]="driverStatusClass(d.status)">
+        {{ driverStatusLabel(d.status, d.statusName) }}
+      </span>
+    </div>
+    <div class="detail-grid">
+      <span><strong>ID público:</strong> {{ d.publicId || d.id }}</span>
+      <span><strong>Teléfono:</strong> {{ d.phone || '-' }}</span>
+      <span><strong>Ubicación:</strong> {{ d.countryCode || '-' }} / {{ d.city || '-' }}</span>
+      <span><strong>Rating:</strong> {{ d.ratingAvg ? (d.ratingAvg | number: '1.1-1') : '-' }} ({{ d.ratingCount ?? 0 }})</span>
+      <span><strong>Viajes:</strong> {{ d.tripsCompleted ?? 0 }}</span>
+      <span><strong>En línea:</strong> {{ d.isOnline ? 'Sí' : 'No' }}</span>
+      <span><strong>Ubicación GPS:</strong> {{ d.currentLat ?? '-' }}, {{ d.currentLng ?? '-' }}</span>
+      <span><strong>Actualizado:</strong> {{ formatDate(d.locationUpdatedAt) }}</span>
+      @if (d.statusReason) { <span><strong>Motivo estado:</strong> {{ d.statusReason }}</span> }
+    </div>
+    <div class="operate-banner" [ngClass]="canOperate() ? 'ok' : 'warn'">
+      {{ canOperate()
+        ? 'Este conductor puede operar (perfil aprobado y vehículo activo).'
+        : 'No puede operar aún: requiere perfil Aprobado y al menos un vehículo Activo.' }}
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h3>Acción sobre el conductor</h3>
+    <div class="admin-form-grid">
+      <label>Acción
+        <select [(ngModel)]="reviewAction">
+          @for (opt of actionOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+      <label class="admin-wide-field">Motivo / nota
+        <input type="text" [(ngModel)]="reviewReason" placeholder="Motivo (obligatorio al rechazar/suspender/bloquear)" />
+      </label>
+    </div>
+    <div class="admin-actions">
+      <button type="button" (click)="submitDriverReview()" [disabled]="busy()">Aplicar acción</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h3>Documentos</h3>
+    @if ((d.documents ?? []).length === 0) {
+    <div class="admin-empty-state">Sin documentos cargados.</div>
+    } @else {
+    <div class="doc-grid">
+      @for (doc of d.documents ?? []; track doc.id) {
+      <div class="doc-card">
+        <div class="doc-head">
+          <strong>{{ documentTypeLabel(doc.documentType, doc.documentTypeName) }}</strong>
+          <span class="admin-badge" [ngClass]="documentStatusClass(doc.status)">
+            {{ documentStatusLabel(doc.status, doc.statusName) }}
+          </span>
+        </div>
+        @if (doc.fileUrl) {
+          @if (isImage(doc.fileUrl)) {
+          <a [href]="doc.fileUrl" target="_blank" rel="noopener">
+            <img [src]="doc.fileUrl" alt="Documento" class="doc-thumb" />
+          </a>
+          } @else {
+          <a [href]="doc.fileUrl" target="_blank" rel="noopener" class="doc-link">Ver archivo</a>
+          }
+        } @else {
+        <p class="auto-note">Sin archivo</p>
+        }
+        <small>N°: {{ doc.documentNumber || '-' }}</small>
+        @if (doc.expiresAt) { <small>Vence: {{ formatDate(doc.expiresAt) }}</small> }
+        @if (doc.reviewNotes) { <small class="doc-notes">Notas: {{ doc.reviewNotes }}</small> }
+        <div class="admin-actions">
+          <button type="button" class="small" (click)="reviewDocument(doc, 'approve')" [disabled]="busy()">Aprobar</button>
+          <button type="button" class="small danger-btn" (click)="reviewDocument(doc, 'reject')" [disabled]="busy()">Rechazar</button>
+        </div>
+      </div>
+      }
+    </div>
+    }
+  </section>
+
+  <section class="admin-card">
+    <h3>Vehículos</h3>
+    @if ((d.vehicles ?? []).length === 0) {
+    <div class="admin-empty-state">Sin vehículos registrados.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Placa</th><th>Categoría</th><th>Marca / Modelo</th><th>Año</th>
+            <th>Color</th><th>Asientos</th><th>Estado</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (v of d.vehicles ?? []; track v.id) {
+          <tr>
+            <td><strong>{{ v.plate }}</strong>@if (v.isDefault) { <br /><small>Principal</small> }</td>
+            <td>{{ vehicleCategoryLabel(v.category, v.categoryName) }}</td>
+            <td>{{ v.brand || '-' }} {{ v.model || '' }}</td>
+            <td>{{ v.year || '-' }}</td>
+            <td>{{ v.color || '-' }}</td>
+            <td>{{ v.seats ?? '-' }}</td>
+            <td><span class="admin-badge" [ngClass]="vehicleStatusClass(v.status)">{{ vehicleStatusLabel(v.status, v.statusName) }}</span></td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="reviewVehicle(v, 'approve')" [disabled]="busy()">Aprobar</button>
+                <button type="button" class="small danger-btn" (click)="reviewVehicle(v, 'reject')" [disabled]="busy()">Rechazar</button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+  }
+</section>

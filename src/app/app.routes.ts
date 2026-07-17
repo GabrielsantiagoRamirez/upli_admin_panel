@@ -86,6 +86,30 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'move/fares',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/move-fares/move-fares.component').then(
+            (m) => m.MoveFaresComponent
+          ),
+      },
+      {
+        path: 'move/drivers',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/move-drivers/move-drivers.component').then(
+            (m) => m.MoveDriversComponent
+          ),
+      },
+      {
+        path: 'move/drivers/:id',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/move-driver-detail/move-driver-detail.component').then(
+            (m) => m.MoveDriverDetailComponent
+          ),
+      },
+      {
         path: 'business-registrations',
         canActivate: [superAdminGuard],
         loadComponent: () =>

@@ -1,0 +1,74 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">CIERVO MOVE · CONDUCTORES</p>
+    <h1>Revisión de conductores</h1>
+    <p class="auto-note">
+      Bandeja de onboarding. Un conductor solo puede operar cuando su perfil está
+      <strong>Aprobado</strong> y tiene al menos un vehículo <strong>Activo</strong>.
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">Todos los estados</option>
+        @for (opt of statusOptions; track opt.value) {
+        <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input [(ngModel)]="filters.countryCode" name="countryCode" placeholder="País (CO, CL...)" />
+      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando conductores...</p></div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (drivers().length === 0) {
+    <div class="admin-empty-state">Sin conductores para los filtros seleccionados.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Conductor</th><th>Ubicación</th><th>Estado</th><th>Vehículos activos</th>
+            <th>Docs pendientes</th><th>Viajes</th><th>Rating</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (driver of drivers(); track driver.id) {
+          <tr>
+            <td>
+              <strong>{{ driver.fullName || '-' }}</strong><br />
+              <small>{{ driver.phone || '-' }}</small>
+            </td>
+            <td>{{ driver.countryCode || '-' }} / {{ driver.city || '-' }}</td>
+            <td>
+              <span class="admin-badge" [ngClass]="statusClass(driver.status)">
+                {{ statusLabel(driver.status, driver.statusName) }}
+              </span>
+              @if (driver.isOnline) { <br /><small class="online-dot">En línea</small> }
+            </td>
+            <td>{{ vehiclesActive(driver) }}</td>
+            <td>{{ docsPending(driver) }}</td>
+            <td>{{ driver.tripsCompleted ?? 0 }}</td>
+            <td>{{ driver.ratingAvg ? (driver.ratingAvg | number: '1.1-1') : '-' }} ({{ driver.ratingCount ?? 0 }})</td>
+            <td>
+              <a class="button small" [routerLink]="['/admin/move/drivers', driver.id]">Detalle</a>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="(filters.page ?? 1) <= 1" (click)="load((filters.page ?? 1) - 1)">Anterior</button>
+      <span>Página {{ filters.page }} de {{ totalPages() }} · {{ total() }} conductores</span>
+      <button type="button" class="ghost-btn" [disabled]="(filters.page ?? 1) >= totalPages()" (click)="load((filters.page ?? 1) + 1)">Siguiente</button>
+    </div>
+    }
+  </section>
+</section>
