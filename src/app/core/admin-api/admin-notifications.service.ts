@@ -204,9 +204,9 @@ export class AdminNotificationsService {
     return this.#http.post<ApiResponse<Record<string, unknown>>>(buildApiUrl('admin/notifications/broadcast'), payload);
   }
 
-  listScheduled(page = 1, pageSize = 30) {
-    const params = new HttpParams().set('page', page).set('pageSize', pageSize);
-    return this.#http.get<ApiResponse<Paged<ScheduledNotification>>>(buildApiUrl('admin/notifications/scheduled'), { params });
+  listScheduled(limit = 50) {
+    const params = new HttpParams().set('limit', Math.min(500, Math.max(1, limit)));
+    return this.#http.get<ApiResponse<ScheduledNotification[]>>(buildApiUrl('admin/notifications/scheduled'), { params });
   }
 
   cancelScheduled(id: number | string) {

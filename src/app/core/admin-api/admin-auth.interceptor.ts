@@ -17,7 +17,7 @@ function normalizeApiRoot(raw: string): string {
 let refreshRequest$: Observable<ApiResponse<AdminSession> | AdminSession> | null = null;
 
 function isAuthEndpoint(url: string): boolean {
-  return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token)$/i.test(url);
+  return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token|logout)$/i.test(url);
 }
 
 function isPublicRegistrationEndpoint(url: string): boolean {
@@ -34,8 +34,11 @@ function shouldAttachAdminToken(url: string, token: string | null, isApiRequest:
 }
 
 function forceLogout(sessionService: AdminSessionService, router: Router): void {
+  const returnUrl = router.url.startsWith('/') && !router.url.startsWith('//') && !router.url.startsWith('/login')
+    ? router.url
+    : null;
   sessionService.clearSession();
-  router.navigate(['/login']);
+  router.navigate(['/login'], { queryParams: returnUrl ? { returnUrl } : undefined });
 }
 
 function sanitizeHeaderValue(value: string): string {
@@ -52,19 +55,51 @@ function withBearer(req: HttpRequest<unknown>, token: string): HttpRequest<unkno
   });
 }
 
+function withCorrelationId(req: HttpRequest<unknown>): HttpRequest<unknown> {
+  if (req.headers.has('X-Correlation-ID')) return req;
+  const correlationId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  return req.clone({ setHeaders: { 'X-Correlation-ID': correlationId } });
+}
+
 function extractSession(response: ApiResponse<AdminSession> | AdminSession): AdminSession | null {
   const apiResponse = response as ApiResponse<AdminSession>;
   return apiResponse.value ?? apiResponse.data ?? response as AdminSession ?? null;
+}
+
+function refreshSession(
+  http: HttpClient,
+  sessionService: AdminSessionService
+): Observable<ApiResponse<AdminSession> | AdminSession> {
+  const refreshToken = sessionService.getRefreshToken();
+  if (!refreshToken) return throwError(() => new Error('No hay refresh token.'));
+  if (!refreshRequest$) {
+    refreshRequest$ = http
+      .post<ApiResponse<AdminSession> | AdminSession>(
+        buildApiUrl('auth/refresh-token'),
+        { refreshToken }
+      )
+      .pipe(
+        shareReplay(1),
+        finalize(() => {
+          refreshRequest$ = null;
+        })
+      );
+  }
+  return refreshRequest$;
 }
 
 export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const sessionService = inject(AdminSessionService);
   const router = inject(Router);
   const http = inject(HttpClient);
-  const token = sessionService.getToken();
+  const isMasterContext = router.url === '/master' || router.url.startsWith('/master/');
+  const token = isMasterContext ? null : sessionService.getToken();
   const apiRoot = normalizeApiRoot(environment.apiUrl);
   const isApiRequest = req.url.startsWith(apiRoot) || req.url.startsWith('/api/');
   const shouldAttachToken = shouldAttachAdminToken(req.url, token, isApiRequest);
+  const correlatedRequest = isApiRequest ? withCorrelationId(req) : req;
 
   const handle = (request: typeof req) => next(request).pipe(
     catchError((error) => {
@@ -73,35 +108,20 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      const refreshToken = sessionService.getRefreshToken();
-      if (!refreshToken) {
+      if (!sessionService.getRefreshToken()) {
         forceLogout(sessionService, router);
         return throwError(() => error);
       }
 
-      if (!refreshRequest$) {
-        refreshRequest$ = http
-          .post<ApiResponse<AdminSession> | AdminSession>(
-            buildApiUrl('auth/refresh-token'),
-            { refreshToken }
-          )
-          .pipe(
-            shareReplay(1),
-            finalize(() => {
-              refreshRequest$ = null;
-            })
-          );
-      }
-
-      return refreshRequest$.pipe(
+      return refreshSession(http, sessionService).pipe(
         switchMap((response) => {
           const session = extractSession(response);
           if (!session?.accessToken) {
             forceLogout(sessionService, router);
             return throwError(() => error);
           }
-          sessionService.setSession(session);
-          return next(withBearer(req, session.accessToken));
+          sessionService.updateSession(session);
+          return next(withBearer(correlatedRequest, session.accessToken));
         }),
         catchError((refreshError) => {
           forceLogout(sessionService, router);
@@ -111,9 +131,33 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
     })
   );
 
-  if (!shouldAttachToken) {
-    return handle(req);
+  const canRestoreSession = isApiRequest
+    && !isMasterContext
+    && !token
+    && !!sessionService.getRefreshToken()
+    && !isAuthEndpoint(req.url)
+    && !isPublicRegistrationEndpoint(req.url);
+  if (canRestoreSession) {
+    return refreshSession(http, sessionService).pipe(
+      switchMap((response) => {
+        const session = extractSession(response);
+        if (!session?.accessToken) {
+          forceLogout(sessionService, router);
+          return throwError(() => new Error('La renovación no devolvió access token.'));
+        }
+        sessionService.updateSession(session);
+        return handle(withBearer(correlatedRequest, session.accessToken));
+      }),
+      catchError((error) => {
+        forceLogout(sessionService, router);
+        return throwError(() => error);
+      })
+    );
   }
 
-  return handle(withBearer(req, token as string));
+  if (!shouldAttachToken) {
+    return handle(correlatedRequest);
+  }
+
+  return handle(withBearer(correlatedRequest, token as string));
 };

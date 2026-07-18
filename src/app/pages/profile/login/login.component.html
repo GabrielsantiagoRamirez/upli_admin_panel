@@ -6,9 +6,12 @@
             <span class="inputPlaceholder">Usuario</span>
         </div>
         <div class="inputBox">
-            <input [type]="showPasswordAction() ? 'password' : 'text'" formControlName="password">
+            <input [type]="showPasswordAction() ? 'text' : 'password'" formControlName="password">
             <span class="inputPlaceholder">Contraseña</span>
         </div>
+        <button type="button" (click)="showPassword()">
+            {{ showPasswordAction() ? 'Ocultar contraseña' : 'Mostrar contraseña' }}
+        </button>
         <button type="submit" [disabled]="formLogin.invalid">Ingresar</button>
     </form>
 </div>

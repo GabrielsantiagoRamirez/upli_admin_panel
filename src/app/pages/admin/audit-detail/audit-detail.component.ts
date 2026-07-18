@@ -1,10 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AdminAuditService } from '../../../core/admin-api/admin-audit.service';
 import { AuditLog } from '../../../core/admin-api/admin-audit.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { redactSensitiveData } from '../../../core/admin-api/admin-redaction.util';
 
 @Component({
   selector: 'app-admin-audit-detail',
@@ -24,6 +25,7 @@ export class AdminAuditDetailComponent implements OnInit {
   loading = signal(false);
   error = signal('');
   log = signal<AuditLog | null>(null);
+  safeLog = computed(() => redactSensitiveData(this.log()));
 
   ngOnInit(): void {
     this.id = this.#route.snapshot.paramMap.get('id') ?? '';

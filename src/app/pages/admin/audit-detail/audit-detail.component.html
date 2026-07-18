@@ -25,8 +25,8 @@
   </section>
 
   <section class="admin-card">
-    <h3>Detalle completo</h3>
-    <pre class="admin-json">{{ log() | json }}</pre>
+    <h3>Detalle completo (datos sensibles redactados)</h3>
+    <pre class="admin-json">{{ safeLog() | json }}</pre>
   </section>
   }
 </section>

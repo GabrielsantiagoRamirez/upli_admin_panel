@@ -6,7 +6,6 @@ import { AdminReviewsService } from '../../../core/admin-api/admin-reviews.servi
 import { AdminReviewItem } from '../../../core/admin-api/admin-reviews.models';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { formatAdminDate } from '../../../core/admin-api/content-status.util';
-import { AlertService } from '../../../services/alert.service';
 
 @Component({
   selector: 'app-admin-moderation',
@@ -18,12 +17,10 @@ import { AlertService } from '../../../services/alert.service';
 export class AdminModerationComponent implements OnInit {
   #reviewsService = inject(AdminReviewsService);
   #apiErrorService = inject(ApiErrorService);
-  #alertService = inject(AlertService);
 
   readonly formatDate = formatAdminDate;
 
   loading = signal(false);
-  actionLoading = signal(false);
   error = signal('');
   pendingReviews = signal<AdminReviewItem[]>([]);
   totalPages = signal(1);
@@ -65,24 +62,6 @@ export class AdminModerationComponent implements OnInit {
         this.error.set(this.#apiErrorService.getErrorMessage(err));
         this.pendingReviews.set([]);
       },
-    });
-  }
-
-  moderate(reviewId: number | string, status: 'active' | 'hidden'): void {
-    if (!confirm(status === 'active' ? 'Aprobar esta reseña.' : 'Ocultar esta reseña.')) return;
-    this.actionLoading.set(true);
-    this.#reviewsService.moderateReview(reviewId, { status }).pipe(
-      finalize(() => this.actionLoading.set(false)),
-    ).subscribe({
-      next: response => {
-        if (response.status === false) {
-          this.#alertService.displayError(response.msg ?? 'No se pudo moderar la reseña.');
-          return;
-        }
-        this.#alertService.displaySuccess(status === 'active' ? 'Reseña aprobada.' : 'Reseña ocultada.');
-        this.load();
-      },
-      error: err => this.#alertService.displayError(this.#apiErrorService.getErrorMessage(err)),
     });
   }
 

@@ -1,0 +1,136 @@
+<section class="kids-qr-page">
+  <header class="admin-card hero">
+    <div>
+      <p class="kicker">ENTERPRISE · KIDS QR</p>
+      <h1>Supervisión Kids QR</h1>
+      <p>Consulta operativa de sesiones y aprobaciones. Esta superficie no permite aprobar, rechazar ni ejecutar pagos.</p>
+    </div>
+    <form class="take-form" (ngSubmit)="load()">
+      <label for="kidsQrTake">Registros por lista</label>
+      <input id="kidsQrTake" name="take" type="number" min="1" max="500" [(ngModel)]="take" />
+      <button type="submit" [disabled]="loading()">Actualizar</button>
+    </form>
+  </header>
+
+  <section class="metrics" aria-label="Métricas de los últimos 30 días">
+    <article class="admin-card"><span>Aprobadas</span><strong>{{ metrics().approved }}</strong><small>Incluye Approved y PaymentSuccess</small></article>
+    <article class="admin-card"><span>Rechazadas</span><strong>{{ metrics().rejected }}</strong><small>Últimos 30 días</small></article>
+    <article class="admin-card"><span>Pendientes</span><strong>{{ metrics().pending }}</strong><small>Últimos 30 días</small></article>
+    <article class="admin-card"><span>Fallidas</span><strong>{{ metrics().failed }}</strong><small>Últimos 30 días</small></article>
+  </section>
+
+  @if (error()) { <div class="admin-card message error" role="alert">{{ error() }}</div> }
+  @if (success()) { <div class="admin-card message success" role="status">{{ success() }}</div> }
+
+  <nav class="tabs" aria-label="Vistas Kids QR">
+    <button type="button" [class.active]="tab() === 'sessions'" [attr.aria-current]="tab() === 'sessions' ? 'page' : null" (click)="setTab('sessions')">
+      Sesiones ({{ sessions().length }})
+    </button>
+    <button type="button" [class.active]="tab() === 'approvals'" [attr.aria-current]="tab() === 'approvals' ? 'page' : null" (click)="setTab('approvals')">
+      Aprobaciones ({{ approvals().length }})
+    </button>
+  </nav>
+
+  @if (loading()) {
+    <section class="admin-card loading" aria-live="polite"><div class="admin-loader"></div><p>Cargando supervisión…</p></section>
+  } @else if (tab() === 'sessions') {
+    <section class="admin-card">
+      <div class="status-chips" aria-label="Filtrar sesiones por estado">
+        <button type="button" [class.active]="selectedStatus() === null" (click)="setStatus(null)">Todos</button>
+        @for (status of statuses; track status.value) {
+          <button type="button" [class.active]="selectedStatus() === status.value" (click)="setStatus(status.value)">
+            {{ status.label }}
+          </button>
+        }
+      </div>
+      @if (!filteredSessions().length) {
+        <div class="empty">No hay sesiones para el filtro seleccionado.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Sesión</th><th>Menor</th><th>Comercio</th><th>Monto</th><th>Estado</th><th>Aprobación</th><th>Creada</th><th>Acción</th></tr></thead>
+            <tbody>
+              @for (row of filteredSessions(); track row.publicSessionId) {
+                <tr>
+                  <td><code>{{ row.publicSessionId }}</code></td>
+                  <td>{{ row.childProfileId }}</td>
+                  <td>{{ row.businessId }}</td>
+                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                  <td><span class="status" [attr.data-status]="row.status">{{ sessionStatusLabel(row.status) }}</span></td>
+                  <td>{{ row.approvalRequired ? 'Requerida' : 'No requerida' }}</td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td>
+                    <button type="button" class="danger"
+                      [disabled]="isTerminal(row.status) || !!expiringSessionId()"
+                      [attr.title]="isTerminal(row.status) ? 'La sesión ya está en estado terminal' : 'Expirar sesión'"
+                      (click)="expire(row)">
+                      {{ expiringSessionId() === row.publicSessionId ? 'Expirando…' : 'Expirar' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else {
+    <section class="admin-card">
+      @if (!approvals().length) {
+        <div class="empty">No hay aprobaciones Kids QR.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Aprobación</th><th>Menor</th><th>Tutor</th><th>Comercio</th><th>Monto</th><th>Estado</th><th>Creada</th><th></th></tr></thead>
+            <tbody>
+              @for (row of approvals(); track row.id) {
+                <tr>
+                  <td><code>{{ row.publicApprovalId }}</code></td>
+                  <td>{{ row.childProfileId }}</td>
+                  <td>{{ row.guardianUserId }}</td>
+                  <td>{{ row.businessId }}</td>
+                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                  <td><span class="status">{{ approvalStatusLabel(row.status) }}</span></td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td><button type="button" class="ghost" (click)="openApproval(row)">Ver detalle</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (selectedApproval(); as detail) {
+    <div class="modal-backdrop" (click)="closeApproval()">
+      <section class="admin-card detail-modal" role="dialog" aria-modal="true" aria-labelledby="approval-detail-title" (click)="$event.stopPropagation()">
+        <header>
+          <div><p class="kicker">SOLO LECTURA</p><h2 id="approval-detail-title">Detalle de aprobación</h2></div>
+          <button type="button" class="close" aria-label="Cerrar detalle" (click)="closeApproval()">×</button>
+        </header>
+        <dl>
+          <div><dt>ID público</dt><dd>{{ detail.publicApprovalId }}</dd></div>
+          <div><dt>Sesión interna</dt><dd>{{ detail.kidsPaymentSessionId }}</dd></div>
+          <div><dt>Menor</dt><dd>{{ detail.childProfileId }}</dd></div>
+          <div><dt>Tutor</dt><dd>{{ detail.guardianUserId }}</dd></div>
+          <div><dt>Comercio</dt><dd>{{ detail.businessId }}</dd></div>
+          <div><dt>Monto</dt><dd>{{ formatMoney(detail.amount, detail.currency) }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ approvalStatusLabel(detail.status) }}</dd></div>
+          <div><dt>Biometría</dt><dd>{{ detail.biometricUsed ? 'Utilizada' : 'No utilizada' }}</dd></div>
+          <div><dt>Creada</dt><dd>{{ formatDate(detail.createdAt) }}</dd></div>
+          <div><dt>Aprobada</dt><dd>{{ formatDate(detail.approvedAt) }}</dd></div>
+          <div><dt>Rechazada</dt><dd>{{ formatDate(detail.rejectedAt) }}</dd></div>
+          <div><dt>Expira</dt><dd>{{ formatDate(detail.expiresAt) }}</dd></div>
+          @if (detail.rejectionReason) { <div class="wide"><dt>Motivo de rechazo</dt><dd>{{ detail.rejectionReason }}</dd></div> }
+          @if (detail.deviceInfo) { <div class="wide restricted"><dt>Dispositivo · dato restringido Enterprise</dt><dd>{{ detail.deviceInfo }}</dd></div> }
+          @if (detail.ipAddress) { <div class="restricted"><dt>IP · dato restringido Enterprise</dt><dd>{{ detail.ipAddress }}</dd></div> }
+          @if (detail.latitude !== null && detail.latitude !== undefined && detail.longitude !== null && detail.longitude !== undefined) {
+            <div class="restricted"><dt>Ubicación · dato restringido Enterprise</dt><dd>{{ detail.latitude }}, {{ detail.longitude }}</dd></div>
+          }
+        </dl>
+        <footer><button type="button" (click)="closeApproval()">Cerrar</button></footer>
+      </section>
+    </div>
+  }
+</section>

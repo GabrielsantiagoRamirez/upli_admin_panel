@@ -1,0 +1,36 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · CATÁLOGO</p><h1>Películas</h1><p>Catálogo administrable por Enterprise y por el Owner de cada comercio.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> }
+  @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card toolbar">
+      <label>Comercio <input type="number" min="1" [(ngModel)]="businessId" [disabled]="isOwner" /></label>
+      <button type="button" (click)="applyBusiness()">Cargar</button>
+      <button type="button" (click)="create()">Nueva película</button>
+    </section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (editorOpen) {
+      <section class="movie-card">
+        <h2>{{ editingId ? 'Editar película' : 'Nueva película' }}</h2>
+        <div class="form-grid">
+          <label>Comercio propietario <input type="number" min="1" [(ngModel)]="form.ownerBusinessId" [disabled]="isOwner" /></label>
+          <label>Título <input maxlength="180" [(ngModel)]="form.title" /></label>
+          <label>Edad mínima <input type="number" min="0" max="21" [(ngModel)]="form.minimumAge" /></label>
+          <label>Duración (min) <input type="number" min="1" max="600" [(ngModel)]="form.durationMinutes" /></label>
+          <label>Idioma <input maxlength="40" [(ngModel)]="form.language" /></label>
+          <label>Imagen URL <input type="url" maxlength="500" [(ngModel)]="form.imageUrl" /></label>
+          <label>Estado <select [(ngModel)]="form.status">@for (option of statusOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></label>
+          <label class="wide">Descripción <textarea maxlength="2000" rows="4" [(ngModel)]="form.description"></textarea></label>
+        </div>
+        <div class="actions"><button type="button" class="secondary" (click)="editorOpen=false">Cancelar</button><button type="button" (click)="save()" [disabled]="saving()">{{ saving() ? 'Guardando…' : 'Guardar' }}</button></div>
+      </section>
+    }
+    <section class="movie-card">
+      @if (loading()) { <p>Cargando…</p> } @else if (!movies().length) { <p class="empty">No hay películas para este filtro.</p> } @else {
+        <div class="table-wrap"><table><thead><tr><th>Título</th><th>Propietario</th><th>Edad</th><th>Duración</th><th>Idioma</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+          @for (movie of movies(); track movie.id) { <tr><td>{{ movie.title }}</td><td>{{ movie.ownerBusinessId ?? 'Plataforma' }}</td><td>{{ movie.minimumAge }}</td><td>{{ movie.durationMinutes }} min</td><td>{{ movie.language }}</td><td>{{ statusLabel(movie.status) }}</td><td><button type="button" class="small" (click)="edit(movie)">Editar</button><button type="button" class="small danger" (click)="archive(movie)" [disabled]="movie.status === 3">Archivar</button></td></tr> }
+        </tbody></table></div>
+      }
+      <div class="pager"><button (click)="changePage(-1)" [disabled]="page === 1">Anterior</button><span>{{ page }} / {{ totalPages }}</span><button (click)="changePage(1)" [disabled]="page === totalPages">Siguiente</button></div>
+    </section>
+  }
+</section>

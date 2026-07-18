@@ -1,0 +1,3 @@
+@use '../shared/movie-page';
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1rem; }
+dt { color: #9cabbc; } dd { margin: 0; }

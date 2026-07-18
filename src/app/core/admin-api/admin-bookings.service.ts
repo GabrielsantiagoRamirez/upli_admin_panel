@@ -8,6 +8,17 @@ import { buildApiUrl } from './api-url.util';
 export class AdminBookingsService {
   #http = inject(HttpClient);
 
+  getAdminBookings() {
+    return this.#http.get<ApiResponse<AdminBooking[]>>(buildApiUrl('admin/bookings'));
+  }
+
+  updateAdminBookingStatus(bookingId: number | string, status: string) {
+    return this.#http.put<ApiResponse<AdminBooking>>(
+      buildApiUrl(`bookings/${bookingId}/status`),
+      { status }
+    );
+  }
+
   getBookings(businessId: number | string, filters: BookingFilters = {}) {
     let params = new HttpParams();
     Object.entries(filters).forEach(([key, value]) => { if (value !== undefined && value !== '') params = params.set(key, value); });

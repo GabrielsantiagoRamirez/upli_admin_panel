@@ -171,8 +171,6 @@
         <label>Busqueda <input [(ngModel)]="query" /></label>
         <button type="button" (click)="execute('chat.search')">Buscar chat</button>
         @if (isSuperAdmin()) {
-          <label>Mensaje ID <input [(ngModel)]="messageId" /></label>
-          <button type="button" (click)="execute('chat.moderate')">Moderar mensaje</button>
         }
       </div>
     </aside>

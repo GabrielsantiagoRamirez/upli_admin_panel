@@ -78,7 +78,6 @@ export class NonFinancialComponent implements OnInit {
   alertId = '';
   moderationItemId = '';
   conversationId = '';
-  messageId = '';
   reportType = 'overview';
   jsonPayload = '{}';
   qrRaw = '';
@@ -230,7 +229,6 @@ export class NonFinancialComponent implements OnInit {
       if (action === 'moderation.approve') return this.require(this.moderationItemId, 'Item') && this.run(() => this.#api.approveModeration(this.moderationItemId));
       if (action === 'moderation.reject') return this.require(this.moderationItemId, 'Item') && this.run(() => this.#api.rejectModeration(this.moderationItemId, this.reason || 'Rechazado desde panel'));
       if (action === 'chat.search') return this.require(this.conversationId, 'Conversacion') && this.run(() => this.#api.searchChat(this.conversationId, this.query));
-      if (action === 'chat.moderate') return this.require(this.messageId, 'Mensaje') && this.run(() => this.#api.moderateChatMessage(this.messageId, payload));
       if (action === 'notifications.save') return this.run(() => this.#api.updateNotificationsPreferences(payload));
       if (action === 'notifications.preferences') return this.run(() => this.#api.getNotificationsPreferences());
       if (action === 'notifications.list') return this.run(() => this.#api.listNotifications());

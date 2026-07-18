@@ -2,13 +2,22 @@ import { Injectable } from '@angular/core';
 import { AdminSession } from './admin-auth.models';
 
 const ADMIN_SESSION_KEY = 'ciervo_admin_session';
+const ADMIN_REFRESH_TOKEN_KEY = 'ciervo_admin_refresh_token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AdminSessionService {
+  private accessToken: string | null = null;
+
   setSession(session: AdminSession): void {
-    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(this.normalizeSession(session)));
+    const normalized = this.normalizeSession(session);
+    this.accessToken = this.sanitizeToken(normalized.accessToken ?? normalized.token ?? normalized.authToken);
+    const refreshToken = this.sanitizeToken(normalized.refreshToken);
+    if (refreshToken) sessionStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
+
+    const safeSession = this.withoutTokens(normalized);
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(safeSession));
   }
 
   updateSession(patch: Partial<AdminSession>): void {
@@ -20,20 +29,29 @@ export class AdminSessionService {
     const raw = localStorage.getItem(ADMIN_SESSION_KEY);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as AdminSession;
+      const stored = JSON.parse(raw) as AdminSession;
+      const legacyRefreshToken = this.sanitizeToken(this.normalizeSession(stored).refreshToken);
+      if (!this.getRefreshToken() && legacyRefreshToken) {
+        sessionStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, legacyRefreshToken);
+      }
+      const safeSession = this.withoutTokens(stored);
+      localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(safeSession));
+      return {
+        ...safeSession,
+        accessToken: this.accessToken ?? undefined,
+        refreshToken: this.getRefreshToken() ?? undefined,
+      };
     } catch {
       return null;
     }
   }
 
   getToken(): string | null {
-    const session = this.getSession();
-    return this.sanitizeToken(session?.accessToken ?? session?.token ?? session?.authToken ?? null);
+    return this.accessToken;
   }
 
   getRefreshToken(): string | null {
-    const session = this.getSession();
-    return this.sanitizeToken(session?.refreshToken ?? null);
+    return this.sanitizeToken(sessionStorage.getItem(ADMIN_REFRESH_TOKEN_KEY));
   }
 
   getRole(): string | number | null {
@@ -70,20 +88,20 @@ export class AdminSessionService {
   }
 
   clearSession(): void {
+    this.accessToken = null;
     localStorage.removeItem(ADMIN_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
   }
 
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return !!(this.getToken() || this.getRefreshToken());
   }
 
   isSuperAdmin(): boolean {
     const session = this.getSession();
     if (!session) return false;
     const accountKind = String(session.accountKind ?? '').toLowerCase();
-    return accountKind === 'platformadmin' || accountKind === 'superadmin'
-      || String(session.roleName ?? session.role ?? '').toLowerCase() === 'superadmin'
-      || Number(session.roleId) === 3;
+    return accountKind === 'platformadmin' || Number(session.roleId) === 3;
   }
 
   isClient(): boolean {
@@ -174,6 +192,24 @@ export class AdminSessionService {
     if (value === undefined || value === null) return null;
     const sanitized = String(value).replace(/[\r\n]+/g, '').trim();
     return sanitized || null;
+  }
+
+  private withoutTokens(session: AdminSession): AdminSession {
+    const safe = { ...session } as Record<string, unknown>;
+    const tokenKeys = new Set([
+      'token',
+      'jwt',
+      'accesstoken',
+      'access_token',
+      'authtoken',
+      'auth_token',
+      'refreshtoken',
+      'refresh_token',
+    ]);
+    Object.keys(safe).forEach((key) => {
+      if (tokenKeys.has(key.toLowerCase())) delete safe[key];
+    });
+    return safe as AdminSession;
   }
 
   private toNumberIfNumeric(value: unknown): unknown {

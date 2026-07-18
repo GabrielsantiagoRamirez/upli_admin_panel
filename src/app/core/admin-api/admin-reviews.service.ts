@@ -4,7 +4,6 @@ import { ApiResponse } from './api-response.models';
 import {
   AdminReviewsFilters,
   AdminReviewsPage,
-  ModerateReviewRequest,
 } from './admin-reviews.models';
 import { buildApiUrl } from './api-url.util';
 
@@ -25,13 +24,6 @@ export class AdminReviewsService {
     return this.#http.get<ApiResponse<AdminReviewsPage>>(
       buildApiUrl('admin/reviews'),
       { params }
-    );
-  }
-
-  moderateReview(id: number | string, payload: ModerateReviewRequest) {
-    return this.#http.post<ApiResponse<unknown>>(
-      buildApiUrl(`reviews/${id}/moderate`),
-      payload
     );
   }
 }

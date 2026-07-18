@@ -23,6 +23,7 @@ import {
 } from '../../../core/admin-api/move-status.util';
 import { formatAdminDate } from '../../../core/admin-api/content-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { isApiFailure } from '../../../core/admin-api/api-response.models';
 import { AlertService } from '../../../services/alert.service';
 
 @Component({
@@ -58,6 +59,9 @@ export class MoveDriverDetailComponent implements OnInit {
 
   reviewAction: MoveDriverReviewAction = 'approve';
   reviewReason = '';
+  kidsReason = '';
+
+  isApproved = computed(() => Number(this.driver()?.status) === 2);
 
   canOperate = computed(() => {
     const d = this.driver();
@@ -98,13 +102,14 @@ export class MoveDriverDetailComponent implements OnInit {
       this.#alert.displayError('Indica el motivo para esta acción.');
       return;
     }
+    if (!this.confirmMutation(this.reviewAction, this.id, this.driver()?.statusName)) return;
     this.busy.set(true);
     this.#api
       .reviewDriver(this.id, { action: this.reviewAction, reason: this.reviewReason.trim() || undefined })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
         next: (response) => {
-          if (response.status === false && response.success === false) {
+          if (isApiFailure(response)) {
             this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo aplicar la acción.');
             return;
           }
@@ -116,14 +121,49 @@ export class MoveDriverDetailComponent implements OnInit {
       });
   }
 
+  setKidsEligibility(enabled: boolean): void {
+    if (enabled && !this.isApproved()) {
+      this.#alert.displayError('El conductor debe estar Aprobado antes de habilitarlo para viajes Kids.');
+      return;
+    }
+    if (enabled && !this.kidsReason.trim()) {
+      this.#alert.displayError('Indica el motivo (p. ej. antecedentes verificados) para habilitar Kids.');
+      return;
+    }
+    if (!this.confirmMutation(enabled ? 'habilitar Kids' : 'deshabilitar Kids', this.id, this.driver()?.statusName)) return;
+    this.busy.set(true);
+    this.#api
+      .setKidsEligibility(this.id, { isKidsEligible: enabled, reason: this.kidsReason.trim() || undefined })
+      .pipe(finalize(() => this.busy.set(false)))
+      .subscribe({
+        next: (response) => {
+          if (isApiFailure(response)) {
+            this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo actualizar la habilitación Kids.');
+            return;
+          }
+          const value = (response.value ?? response.data ?? null) as MoveDriverProfileDto | null;
+          if (value) this.driver.set(value);
+          this.#alert.displaySuccess(enabled ? 'Conductor habilitado para viajes Kids.' : 'Conductor deshabilitado para viajes Kids.');
+          if (enabled) this.kidsReason = '';
+          if (!value) this.load();
+        },
+        error: (err) => this.#alert.displayError(this.#errors.getErrorMessage(err)),
+      });
+  }
+
   reviewDocument(doc: MoveDocumentDto, action: 'approve' | 'reject'): void {
     const notes = action === 'reject' ? (prompt('Notas de rechazo (opcional):') ?? undefined) : undefined;
+    if (!this.confirmMutation(action, doc.id, doc.statusName)) return;
     this.busy.set(true);
     this.#api
       .reviewDocument(doc.id, { action, notes })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
-        next: () => {
+        next: (response) => {
+          if (isApiFailure(response)) {
+            this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo revisar el documento.');
+            return;
+          }
           this.#alert.displaySuccess(action === 'approve' ? 'Documento aprobado.' : 'Documento rechazado.');
           this.load();
         },
@@ -133,12 +173,17 @@ export class MoveDriverDetailComponent implements OnInit {
 
   reviewVehicle(vehicle: MoveVehicleDto, action: 'approve' | 'reject'): void {
     const notes = action === 'reject' ? (prompt('Notas de rechazo (opcional):') ?? undefined) : undefined;
+    if (!this.confirmMutation(action, vehicle.id, vehicle.statusName)) return;
     this.busy.set(true);
     this.#api
       .reviewVehicle(vehicle.id, { action, notes })
       .pipe(finalize(() => this.busy.set(false)))
       .subscribe({
-        next: () => {
+        next: (response) => {
+          if (isApiFailure(response)) {
+            this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo revisar el vehículo.');
+            return;
+          }
           this.#alert.displaySuccess(action === 'approve' ? 'Vehículo aprobado (Activo).' : 'Vehículo rechazado.');
           this.load();
         },
@@ -149,5 +194,10 @@ export class MoveDriverDetailComponent implements OnInit {
   isImage(url?: string): boolean {
     if (!url) return false;
     return /\.(png|jpe?g|gif|webp|bmp)(\?|$)/i.test(url);
+  }
+
+  private confirmMutation(action: string, id: number | string, currentStatus?: string): boolean {
+    const status = currentStatus ? ` Estado actual: ${currentStatus}.` : '';
+    return window.confirm(`Confirma "${action}" para el recurso ${id}.${status}`);
   }
 }

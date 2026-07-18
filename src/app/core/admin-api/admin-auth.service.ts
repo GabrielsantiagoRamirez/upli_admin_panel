@@ -1,12 +1,12 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, Observable, of, switchMap, tap, throwError } from 'rxjs';
+import { catchError, finalize, Observable, of, switchMap, tap, throwError } from 'rxjs';
 import { AdminLoginRequest, AdminRefreshTokenRequest, AdminSession } from './admin-auth.models';
-import { ApiResponse } from './api-response.models';
+import { ApiResponse, isApiFailure } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
 import { AdminSessionService } from './admin-session.service';
 
-/** Rutas de login que el backend puede usar (unificado o por rol). */
+/** Un solo formulario; compatibilidad con login unificado y endpoints por rol. */
 const PANEL_LOGIN_PATHS = [
   'auth/login',
   'auth/business/login',
@@ -22,10 +22,6 @@ export class AdminAuthService {
   #sessionService = inject(AdminSessionService);
 
   login(request: AdminLoginRequest): Observable<ApiResponse<AdminSession> | AdminSession> {
-    return this.panelLogin(request);
-  }
-
-  panelLogin(request: AdminLoginRequest): Observable<ApiResponse<AdminSession> | AdminSession> {
     const body = { email: request.email, user: request.email, password: request.password };
     return this.#tryLoginPaths(body, [...PANEL_LOGIN_PATHS], 0);
   }
@@ -36,13 +32,18 @@ export class AdminAuthService {
     index: number,
   ): Observable<ApiResponse<AdminSession> | AdminSession> {
     if (index >= paths.length) {
-      return throwError(() => ({ status: 401, message: 'Credenciales invalidas o cuenta no autorizada para el panel.' }));
+      return throwError(() => ({
+        status: 401,
+        message: 'Credenciales inválidas o cuenta no autorizada para el panel.',
+      }));
     }
-    const path = paths[index];
-    return this.#http.post<ApiResponse<AdminSession> | AdminSession>(buildApiUrl(path), body).pipe(
+
+    return this.#http
+      .post<ApiResponse<AdminSession> | AdminSession>(buildApiUrl(paths[index]), body)
+      .pipe(
       switchMap(response => {
         const apiResponse = response as ApiResponse<AdminSession>;
-        if (apiResponse.status === false || apiResponse.success === false) {
+        if (isApiFailure(apiResponse)) {
           return throwError(() => ({ status: 401, message: apiResponse.msg ?? apiResponse.message ?? 'Login rechazado.' }));
         }
         const session = this.#extractSession(response);
@@ -50,11 +51,7 @@ export class AdminAuthService {
           return throwError(() => ({ status: 401, message: 'Sin token en respuesta.' }));
         }
         this.#sessionService.setSession(session);
-        if (this.#sessionService.isClient()) {
-          this.#sessionService.clearSession();
-          return throwError(() => ({ status: 403, message: 'Las cuentas de cliente no pueden acceder al panel administrativo.' }));
-        }
-        if (!this.#sessionService.canAccessAdminPanel()) {
+        if (this.#sessionService.isClient() || !this.#sessionService.canAccessAdminPanel()) {
           this.#sessionService.clearSession();
           return throwError(() => ({ status: 403, message: 'Rol no autorizado para el panel administrativo.' }));
         }
@@ -77,7 +74,7 @@ export class AdminAuthService {
 
   #persistSession(response: ApiResponse<AdminSession> | AdminSession): void {
     const session = this.#extractSession(response);
-    if (session?.accessToken) this.#sessionService.setSession(session);
+    if (session?.accessToken) this.#sessionService.updateSession(session);
   }
 
   refreshToken(request: AdminRefreshTokenRequest): Observable<ApiResponse<AdminSession> | AdminSession> {
@@ -86,16 +83,15 @@ export class AdminAuthService {
       .pipe(tap(response => this.#persistSession(response)));
   }
 
-  adminLogin(request: AdminLoginRequest): Observable<ApiResponse<AdminSession>> {
-    return this.login(request) as Observable<ApiResponse<AdminSession>>;
-  }
-
-  businessLogin(request: AdminLoginRequest): Observable<ApiResponse<AdminSession>> {
-    return this.login(request) as Observable<ApiResponse<AdminSession>>;
-  }
-
-  logout(): void {
-    this.#sessionService.clearSession();
+  logout(): Observable<unknown> {
+    const refreshToken = this.#sessionService.getRefreshToken();
+    if (!refreshToken) {
+      this.#sessionService.clearSession();
+      return of(null);
+    }
+    return this.#http
+      .post(buildApiUrl('auth/logout'), { refreshToken })
+      .pipe(finalize(() => this.#sessionService.clearSession()));
   }
 
   isAuthenticated(): boolean {

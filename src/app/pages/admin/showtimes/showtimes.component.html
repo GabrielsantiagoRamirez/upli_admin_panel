@@ -1,0 +1,20 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · PROGRAMACIÓN</p><h1>Funciones</h1><p>Las fechas se envían como instantes ISO inequívocos. Solapamientos e inventario se verifican en backend.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> } @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card toolbar"><label>GUID cine <input type="text" autocomplete="off" placeholder="00000000-0000-0000-0000-000000000000" [(ngModel)]="cinemaId" /></label><button (click)="applyCinema()">Cargar</button><button (click)="create()" [disabled]="!cinemaId">Nueva función</button></section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (editorOpen) { <section class="movie-card"><h2>{{ editingId ? 'Editar función' : 'Nueva función' }}</h2><div class="form-grid">
+      <label>Película <select [(ngModel)]="form.movieId"><option value="">Selecciona</option>@for (movie of movies(); track movie.id) { <option [ngValue]="movie.id">{{ movie.title }}{{ movie.status === 2 ? '' : ' (no publicada)' }}</option> }</select></label>
+      <label>Sala <select [(ngModel)]="form.hallId"><option value="">Selecciona</option>@for (hall of halls(); track hall.id) { <option [ngValue]="hall.id">{{ hall.name }}</option> }</select></label>
+      <label>Inicio <input type="datetime-local" [(ngModel)]="form.startsAt" /></label><label>Fin <input type="datetime-local" [(ngModel)]="form.endsAt" /></label>
+      <label>Moneda <input maxlength="3" [(ngModel)]="form.currency" placeholder="COP" /></label><label>Precio base <input type="number" min="0.01" step="0.01" [(ngModel)]="form.basePrice" /></label>
+      <label>Estado <select [(ngModel)]="form.status">@for (option of statusOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></label>
+    </div><div class="actions"><button class="secondary" (click)="editorOpen=false">Cancelar</button><button (click)="save()" [disabled]="saving()">Guardar</button></div></section> }
+    <section class="movie-card">@if (loading()) { <p>Cargando…</p> } @else if (!showtimes().length) { <p class="empty">No hay funciones.</p> } @else {
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Película</th><th>Sala</th><th>Inicio</th><th>Fin</th><th>Precio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+        @for (showtime of showtimes(); track showtime.id) { <tr><td>{{ showtime.id }}</td><td>{{ showtime.movieTitle || showtime.movieId }}</td><td>{{ showtime.hallName || showtime.hallId }}</td><td>{{ showtime.startsAt | date:'medium' }}</td><td>{{ showtime.endsAt | date:'medium' }}</td><td>{{ showtime.basePrice | currency:showtime.currency }}</td><td>{{ statusLabel(showtime.status) }}</td><td><button class="small" (click)="edit(showtime)">Editar</button><button class="small danger" (click)="cancel(showtime)" [disabled]="showtime.status === 4 || showtime.status === 5">Cancelar</button></td></tr> }
+      </tbody></table></div> }
+      <div class="pager"><button (click)="changePage(-1)" [disabled]="page === 1">Anterior</button><span>{{ page }} / {{ totalPages }}</span><button (click)="changePage(1)" [disabled]="page === totalPages">Siguiente</button></div>
+    </section>
+  }
+</section>

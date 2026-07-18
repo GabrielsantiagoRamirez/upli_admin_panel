@@ -44,8 +44,8 @@ export class AdminUsersService {
 
   updateStatus(id: number | string, payload: UpdateUserStatusRequest) {
     return this.#http.put<ApiResponse<AdminUser>>(
-      buildApiUrl(`admin/users/${id}/status?statusId=${payload.statusId}`),
-      {}
+      buildApiUrl(`admin/users/${id}/status`),
+      payload
     );
   }
 

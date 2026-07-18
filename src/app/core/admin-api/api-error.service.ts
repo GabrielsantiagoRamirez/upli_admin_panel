@@ -9,15 +9,50 @@ export class ApiErrorService {
   getErrorMessage(error: unknown): string {
     if (error instanceof HttpErrorResponse) {
       const payload = error.error as ApiErrorResponse | string | null;
-      if (typeof payload === 'string' && payload) return payload;
+      if (typeof payload === 'string' && payload) {
+        return this.withCorrelationId(payload, this.getCorrelationId(error));
+      }
       if (payload && typeof payload === 'object') {
         const planLimitMessage = this.getPlanLimitMessage(payload);
-        if (planLimitMessage) return planLimitMessage;
-        return payload.msg || payload.message || payload.title || this.getFallbackMessage(error.status);
+        if (planLimitMessage) {
+          return this.withCorrelationId(planLimitMessage, this.getCorrelationId(error, payload));
+        }
+
+        const message = error.status >= 500
+          ? this.getFallbackMessage(error.status)
+          : this.getValidationMessage(payload)
+            || payload.detail
+            || payload.title
+            || payload.msg
+            || payload.message
+            || payload.errorCode
+            || this.getFallbackMessage(error.status);
+        return this.withCorrelationId(message, this.getCorrelationId(error, payload));
       }
-      return this.getFallbackMessage(error.status);
+      return this.withCorrelationId(this.getFallbackMessage(error.status), this.getCorrelationId(error));
     }
     return 'Error inesperado.';
+  }
+
+  private getValidationMessage(payload: ApiErrorResponse): string {
+    if (!payload.errors || typeof payload.errors !== 'object') return '';
+    const messages = Object.values(payload.errors)
+      .flatMap((values) => Array.isArray(values) ? values : [])
+      .map((value) => String(value).trim())
+      .filter(Boolean);
+    return [...new Set(messages)].join(' ');
+  }
+
+  private getCorrelationId(error: HttpErrorResponse, payload?: ApiErrorResponse): string {
+    return String(
+      payload?.correlationId
+      ?? error.headers?.get('X-Correlation-ID')
+      ?? ''
+    ).trim();
+  }
+
+  private withCorrelationId(message: string, correlationId: string): string {
+    return correlationId ? `${message} ID de correlación: ${correlationId}` : message;
   }
 
   private getPlanLimitMessage(payload: ApiErrorResponse): string {
@@ -64,6 +99,10 @@ export class ApiErrorService {
     if (status === 401) return 'Tu sesion expiro. Inicia sesion nuevamente.';
     if (status === 403) return 'No tienes permisos para consultar esta informacion.';
     if (status === 404) return 'No hay datos disponibles actualmente.';
+    if (status === 409) return 'La operación entra en conflicto con el estado actual. Actualiza e intenta de nuevo.';
+    if (status === 410) return 'El recurso ya no está disponible.';
+    if (status === 422) return 'No fue posible procesar la operación solicitada.';
+    if (status === 429) return 'Se alcanzó el límite de solicitudes. Espera antes de intentar nuevamente.';
     if (status >= 500) return 'El servidor no pudo procesar la solicitud. Intenta mas tarde.';
     return 'No fue posible completar la solicitud.';
   }

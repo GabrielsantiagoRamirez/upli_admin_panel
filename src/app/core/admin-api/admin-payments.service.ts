@@ -4,17 +4,14 @@ import { ApiResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
 import {
   AdminWalletCard,
-  ExchangeRatesResponse,
   NfcChargeRequest,
   NfcChargeResponse,
   NfcValidateRequest,
   NfcValidateResponse,
   PayWithPinRequest,
   PaymentConfig,
-  CreateRefundRequest,
   PaymentIntent,
   PaymentListFilters,
-  PaymentRefund,
   PaymentSummary,
   PaymentWebhookEvent,
   PinPaymentResponse,
@@ -28,7 +25,7 @@ export class AdminPaymentsService {
   #http = inject(HttpClient);
 
   getPaymentConfig() {
-    return this.#http.get<ApiResponse<PaymentConfig>>(buildApiUrl('payments/config'));
+    return this.#http.get<ApiResponse<PaymentConfig>>(buildApiUrl('admin/payments/providers/config'));
   }
 
   getPaymentIntent(paymentIntentId: string | number) {
@@ -72,22 +69,6 @@ export class AdminPaymentsService {
 
   reprocessWebhookEvent(eventId: string | number) {
     return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/payments/webhook-events/${eventId}/reprocess`), {});
-  }
-
-  getPaymentRefunds(paymentIntentId: string | number) {
-    return this.#http.get<ApiResponse<PaymentRefund[]>>(buildApiUrl(`payments/${paymentIntentId}/refunds`));
-  }
-
-  createRefund(paymentIntentId: string | number, payload: CreateRefundRequest) {
-    return this.#http.post<ApiResponse<PaymentRefund>>(buildApiUrl(`payments/${paymentIntentId}/refund`), payload);
-  }
-
-  getExchangeRates() {
-    return this.#http.get<ApiResponse<ExchangeRatesResponse>>(buildApiUrl('admin/exchange-rates'));
-  }
-
-  refreshExchangeRates() {
-    return this.#http.post<ApiResponse<ExchangeRatesResponse>>(buildApiUrl('admin/exchange-rates/refresh'), {});
   }
 
   getAdminWalletCards(filters: Record<string, string | number | undefined> = {}) {

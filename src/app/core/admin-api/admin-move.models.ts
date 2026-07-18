@@ -1,5 +1,5 @@
 // Modelos y enums del módulo CIERVO MOVE (panel admin).
-// Basado en docs/CIERVO_ADMIN_FRONTEND_ADAPTATION.md.
+// Fuente contractual vigente: docs/Admin_Update.md.
 
 export enum MoveDriverStatus {
   PendingReview = 1,
@@ -105,34 +105,6 @@ export interface MoveFareSetActiveRequest {
   isActive: boolean;
 }
 
-/** Simulación de tarifa con la config vigente. */
-export interface MoveFareCalculateRequest {
-  countryCode: string;
-  city?: string | null;
-  vehicleCategory: number;
-  distanceKm: number;
-  durationMinutes?: number;
-  waitMinutes?: number;
-  isNight?: boolean;
-  isRain?: boolean;
-  isAirport?: boolean;
-  highDemandPct?: number;
-}
-
-export interface MoveFareCalculateResult {
-  suggestedFare?: number;
-  minFare?: number;
-  maxFare?: number;
-  baseFare?: number;
-  distanceFare?: number;
-  waitFare?: number;
-  surchargeAmount?: number;
-  currency?: string;
-  commissionPct?: number;
-  cashbackPct?: number;
-  [key: string]: unknown;
-}
-
 export interface MoveVehicleDto {
   id: number | string;
   category: number;
@@ -161,25 +133,26 @@ export interface MoveDocumentDto {
 }
 
 export interface MoveDriverProfileDto {
-  id: number | string;
-  publicId?: string;
-  userId?: number | string;
+  id: number;
+  publicId: string;
+  userId: number;
   fullName?: string;
   phone?: string;
-  countryCode?: string;
+  countryCode: string;
   city?: string;
   status: number;
-  statusName?: string;
+  statusName: string;
   statusReason?: string;
-  ratingAvg?: number;
-  ratingCount?: number;
-  tripsCompleted?: number;
-  isOnline?: boolean;
+  ratingAvg: number;
+  ratingCount: number;
+  tripsCompleted: number;
+  isOnline: boolean;
+  isKidsEligible: boolean;
   currentLat?: number;
   currentLng?: number;
   locationUpdatedAt?: string;
-  vehicles?: MoveVehicleDto[];
-  documents?: MoveDocumentDto[];
+  vehicles: MoveVehicleDto[];
+  documents: MoveDocumentDto[];
 }
 
 export interface MoveDriverReviewRequest {
@@ -190,6 +163,11 @@ export interface MoveDriverReviewRequest {
 export interface MoveItemReviewRequest {
   action: MoveItemReviewAction;
   notes?: string;
+}
+
+export interface MoveKidsEligibilityRequest {
+  isKidsEligible: boolean;
+  reason?: string;
 }
 
 export interface MoveDriverFilters {

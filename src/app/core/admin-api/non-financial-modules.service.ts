@@ -256,10 +256,6 @@ export class NonFinancialModulesService {
     return this.#http.get<ApiResponse<ModuleRecord[]>>(buildApiUrl(`chat/conversations/${conversationId}/search`), { params });
   }
 
-  moderateChatMessage(messageId: string | number, payload: ModuleRecord) {
-    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/chat/messages/${messageId}/moderate`), payload);
-  }
-
   report(type: string) {
     return this.#http.get<ApiResponse<ModuleRecord>>(buildApiUrl(`admin/reports/${type}`));
   }

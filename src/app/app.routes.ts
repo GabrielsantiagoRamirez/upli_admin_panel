@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
 import { businessOwnerGuard, businessStaffGuard, staffPermissionGuard, superAdminGuard } from './core/admin-api/super-admin.guard';
+import { masterGuard } from './core/admin-api/master.guard';
 
 export const routes: Routes = [
   {
@@ -29,6 +30,78 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
   {
+    path: 'master/login',
+    loadComponent: () =>
+      import('./pages/profile/login/login.component').then((m) => m.LoginComponent),
+    data: { showFooter: false },
+  },
+  {
+    path: 'movie/reservations/:resourceId',
+    canActivate: [masterGuard],
+    loadComponent: () =>
+      import('./pages/master/movie-reservation-deep-link.component').then(
+        (m) => m.MovieReservationDeepLinkComponent
+      ),
+    data: { showFooter: false },
+  },
+  {
+    path: 'master',
+    canActivate: [masterGuard],
+    loadComponent: () =>
+      import('./pages/master/master-layout.component').then((m) => m.MasterLayoutComponent),
+    data: { showFooter: false },
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./pages/master/master-dashboard.component').then((m) => m.MasterDashboardComponent),
+      },
+      {
+        path: 'kids',
+        loadComponent: () =>
+          import('./pages/master/master-kids-list.component').then((m) => m.MasterKidsListComponent),
+      },
+      {
+        path: 'kids/:kidId',
+        loadComponent: () =>
+          import('./pages/master/master-kid-detail.component').then((m) => m.MasterKidDetailComponent),
+      },
+      {
+        path: 'kids/:kidId/devices',
+        loadComponent: () =>
+          import('./pages/master/master-kid-devices.component').then((m) => m.MasterKidDevicesComponent),
+      },
+      {
+        path: 'kids/:kidId/rules',
+        loadComponent: () =>
+          import('./pages/master/master-kid-rules.component').then((m) => m.MasterKidRulesComponent),
+      },
+      {
+        path: 'kids/:kidId/security',
+        loadComponent: () =>
+          import('./pages/master/master-kid-security.component').then((m) => m.MasterKidSecurityComponent),
+      },
+      {
+        path: 'payment-requests',
+        loadComponent: () =>
+          import('./pages/master/master-payment-requests.component').then((m) => m.MasterPaymentRequestsComponent),
+      },
+      {
+        path: 'audit',
+        loadComponent: () =>
+          import('./pages/master/master-kids-audit.component').then((m) => m.MasterKidsAuditComponent),
+      },
+      {
+        path: 'movie/history',
+        loadComponent: () =>
+          import('./pages/master/master-movie-history.component').then(
+            (m) => m.MasterMovieHistoryComponent
+          ),
+      },
+    ],
+  },
+  {
     path: 'admin',
     canActivate: [AuthGuardService, superAdminGuard],
     data: { role: [RolEnum.Admin], showFooter: false },
@@ -45,7 +118,49 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () =>
-          import('./pages/admin/admin.component').then((m) => m.AdminComponent),
+          import('./pages/admin/enterprise-dashboard/enterprise-dashboard.component').then(
+            (m) => m.EnterpriseDashboardComponent
+          ),
+      },
+      {
+        path: 'kids/qr-sessions',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/kids-qr-supervision/kids-qr-supervision.component').then(
+            (m) => m.KidsQrSupervisionComponent
+          ),
+      },
+      {
+        path: 'movie/movies',
+        loadComponent: () =>
+          import('./pages/admin/movies/movies.component').then((m) => m.MoviesComponent),
+      },
+      {
+        path: 'movie/cinemas',
+        loadComponent: () =>
+          import('./pages/admin/cinemas/cinemas.component').then((m) => m.CinemasComponent),
+      },
+      {
+        path: 'movie/cinemas/:cinemaId/halls',
+        loadComponent: () =>
+          import('./pages/admin/halls/halls.component').then((m) => m.HallsComponent),
+      },
+      {
+        path: 'movie/cinemas/:cinemaId/showtimes',
+        loadComponent: () =>
+          import('./pages/admin/showtimes/showtimes.component').then((m) => m.ShowtimesComponent),
+      },
+      {
+        path: 'movie/halls/:hallId/seats',
+        loadComponent: () =>
+          import('./pages/admin/seats/seats.component').then((m) => m.SeatsComponent),
+      },
+      {
+        path: 'movie/scanner',
+        loadComponent: () =>
+          import('./pages/admin/movie-qr-scanner/movie-qr-scanner.component').then(
+            (m) => m.MovieQrScannerComponent
+          ),
       },
       {
         path: 'notifications',
@@ -456,6 +571,38 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         loadComponent: () => import('./pages/admin/admin.component').then((m) => m.AdminComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/movies',
+        loadComponent: () =>
+          import('./pages/admin/movies/movies.component').then((m) => m.MoviesComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/cinemas',
+        loadComponent: () =>
+          import('./pages/admin/cinemas/cinemas.component').then((m) => m.CinemasComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/cinemas/:cinemaId/halls',
+        loadComponent: () =>
+          import('./pages/admin/halls/halls.component').then((m) => m.HallsComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/cinemas/:cinemaId/showtimes',
+        loadComponent: () =>
+          import('./pages/admin/showtimes/showtimes.component').then((m) => m.ShowtimesComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/halls/:hallId/seats',
+        loadComponent: () =>
+          import('./pages/admin/seats/seats.component').then((m) => m.SeatsComponent),
+      },
+      {
+        path: 'businesses/:businessId/movie/scanner',
+        loadComponent: () =>
+          import('./pages/admin/movie-qr-scanner/movie-qr-scanner.component').then(
+            (m) => m.MovieQrScannerComponent
+          ),
       },
       {
         path: 'businesses',

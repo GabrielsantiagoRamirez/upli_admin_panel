@@ -34,7 +34,7 @@
       <table class="admin-table">
         <thead>
           <tr>
-            <th>Conductor</th><th>Ubicación</th><th>Estado</th><th>Vehículos activos</th>
+            <th>Conductor</th><th>Ubicación</th><th>Estado</th><th>Kids</th><th>Vehículos activos</th>
             <th>Docs pendientes</th><th>Viajes</th><th>Rating</th><th>Acciones</th>
           </tr>
         </thead>
@@ -52,10 +52,15 @@
               </span>
               @if (driver.isOnline) { <br /><small class="online-dot">En línea</small> }
             </td>
+            <td>
+              <span class="admin-badge" [ngClass]="driver.isKidsEligible ? 'status-approved' : 'status-muted'">
+                {{ driver.isKidsEligible ? 'Sí' : 'No' }}
+              </span>
+            </td>
             <td>{{ vehiclesActive(driver) }}</td>
             <td>{{ docsPending(driver) }}</td>
-            <td>{{ driver.tripsCompleted ?? 0 }}</td>
-            <td>{{ driver.ratingAvg ? (driver.ratingAvg | number: '1.1-1') : '-' }} ({{ driver.ratingCount ?? 0 }})</td>
+            <td>{{ driver.tripsCompleted }}</td>
+            <td>{{ driver.ratingAvg | number: '1.1-1' }} ({{ driver.ratingCount }})</td>
             <td>
               <a class="button small" [routerLink]="['/admin/move/drivers', driver.id]">Detalle</a>
             </td>

@@ -1,0 +1,14 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · LAYOUT</p><h1>Asientos</h1><p>El reemplazo es total. Filas duplicadas se comparan sin distinguir mayúsculas.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> } @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card toolbar"><label>GUID sala <input type="text" autocomplete="off" placeholder="00000000-0000-0000-0000-000000000000" [(ngModel)]="hallId" /></label><label>Capacidad de sala <input type="number" min="1" max="1000" [(ngModel)]="capacity" /></label><button (click)="applyHall()">Cargar</button><button (click)="addSeat()">Agregar asiento</button></section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    <section class="movie-card">@if (loading()) { <p>Cargando…</p> } @else {
+      <p>{{ seats().length }} / {{ capacity }} asientos</p>
+      <div class="table-wrap"><table><thead><tr><th>Fila</th><th>Número</th><th>Tipo</th><th>Estado</th><th></th></tr></thead><tbody>
+        @for (seat of seats(); track $index) { <tr><td><input maxlength="12" [(ngModel)]="seat.row" /></td><td><input type="number" min="1" max="1000" [(ngModel)]="seat.number" /></td><td><select [(ngModel)]="seat.type">@for (option of typeOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></td><td><select [(ngModel)]="seat.status">@for (option of statusOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></td><td><button class="small danger" (click)="removeSeat($index)">Quitar</button></td></tr> }
+      </tbody></table></div>
+      <div class="actions"><button (click)="replace()" [disabled]="saving() || !seats().length">{{ saving() ? 'Reemplazando…' : 'Reemplazar layout' }}</button></div>
+    }</section>
+  }
+</section>

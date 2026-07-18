@@ -14,14 +14,14 @@ export class AdminPaymentIntentsService {
 
   list(filters: AdminPaymentIntentFilters = {}) {
     return this.#http.get<ApiResponse<PagedResult<AdminPaymentIntentSummary> | AdminPaymentIntentSummary[]>>(
-      buildApiUrl('admin/payment-intents'),
+      buildApiUrl('admin/payments/intents'),
       { params: this.toParams(filters) }
     );
   }
 
   getById(paymentIntentId: number | string) {
     return this.#http.get<ApiResponse<AdminPaymentIntentSummary>>(
-      buildApiUrl(`admin/payment-intents/${paymentIntentId}`)
+      buildApiUrl(`admin/payments/${paymentIntentId}`)
     );
   }
 

@@ -1,0 +1,15 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · SALAS</p><h1>Salas de cine</h1><p>La versión de layout la incrementa el backend; no funciona como bloqueo de concurrencia.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> } @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card toolbar"><label>GUID del cine <input type="text" autocomplete="off" placeholder="00000000-0000-0000-0000-000000000000" [(ngModel)]="cinemaId" /></label><button (click)="applyCinema()">Cargar</button><button (click)="create()" [disabled]="!cinemaId">Nueva sala</button></section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (editorOpen) { <section class="movie-card"><h2>{{ editingId ? 'Editar sala' : 'Nueva sala' }}</h2><div class="form-grid">
+      <label>Nombre <input maxlength="80" [(ngModel)]="form.name" /></label><label>Capacidad <input type="number" min="1" max="1000" [(ngModel)]="form.capacity" /></label>
+      <label>Versión de layout <input type="number" min="1" [(ngModel)]="form.layoutVersion" readonly /></label>
+      <label>Estado <select [(ngModel)]="form.status">@for (option of statusOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></label>
+    </div><div class="actions"><button class="secondary" (click)="editorOpen=false">Cancelar</button><button (click)="save()" [disabled]="saving()">Guardar</button></div></section> }
+    <section class="movie-card">@if (loading()) { <p>Cargando…</p> } @else if (!halls().length) { <p class="empty">No hay salas.</p> } @else {
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Capacidad</th><th>Layout</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for (hall of halls(); track hall.id) { <tr><td>{{ hall.id }}</td><td>{{ hall.name }}</td><td>{{ hall.capacity }}</td><td>v{{ hall.layoutVersion }}</td><td>{{ hall.status === 1 ? 'Activa' : 'Inactiva' }}</td><td><a class="small" [routerLink]="seatsRoute(hall.id)">Asientos</a><button class="small" (click)="edit(hall)">Editar</button><button class="small danger" (click)="deactivate(hall)" [disabled]="hall.status === 2">Inactivar</button></td></tr> }</tbody></table></div>
+    }</section>
+  }
+</section>

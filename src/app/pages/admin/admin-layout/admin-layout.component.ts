@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { filter, finalize } from 'rxjs';
+import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
 import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { MEMBERSHIP_REFRESH_EVENT } from '../../../core/admin-api/business-membership.util';
@@ -33,6 +34,7 @@ interface AdminMenuItem {
   styleUrl: './admin-layout.component.scss',
 })
 export class AdminLayoutComponent {
+  #auth = inject(AdminAuthService);
   #sessionService = inject(AdminSessionService);
   #membershipContext = inject(BusinessMembershipContextService);
   #businessContext = inject(BusinessContextService);
@@ -93,6 +95,10 @@ export class AdminLayoutComponent {
     if (this.#sessionService.isSuperAdmin()) {
       return [
         { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
+        { label: 'Películas', path: '/admin/movie/movies', icon: 'P', section: 'CIERVO MOVIE' },
+        { label: 'Cines y funciones', path: '/admin/movie/cinemas', icon: 'C', section: 'CIERVO MOVIE' },
+        { label: 'Escáner admisión', path: '/admin/movie/scanner', icon: 'Q', section: 'CIERVO MOVIE' },
+        { label: 'Supervisión Kids QR', path: '/admin/kids/qr-sessions', icon: 'K', section: 'KIDS' },
         { label: 'Notificaciones', path: '/admin/notifications', icon: 'N' },
         { label: 'Membresias', path: '/admin/memberships', icon: 'M' },
         { label: 'Usuarios', path: '/admin/users', icon: 'U' },
@@ -142,6 +148,9 @@ export class AdminLayoutComponent {
       const businessId = this.ownerBusinessId();
       const items: AdminMenuItem[] = [
         { label: 'Inicio', path: '/owner/dashboard', icon: 'D' },
+        { label: 'Películas', path: this.ownerPath(businessId, 'movie/movies'), icon: 'P', requiresBusiness: true, section: 'CIERVO MOVIE' },
+        { label: 'Cines y funciones', path: this.ownerPath(businessId, 'movie/cinemas'), icon: 'C', requiresBusiness: true, section: 'CIERVO MOVIE' },
+        { label: 'Escáner admisión', path: this.ownerPath(businessId, 'movie/scanner'), icon: 'Q', requiresBusiness: true, section: 'CIERVO MOVIE' },
         ...(isWebPlanEnforcementDisabled() ? [] : [{ label: 'Mi membresia', path: '/owner/membership', icon: 'M' }]),
         { label: 'Notificaciones', path: this.ownerPath(businessId, 'notifications'), icon: 'N', requiresBusiness: true, featureKey: 'notifications' },
         { label: 'Mis negocios', path: '/owner/businesses', icon: 'N' },
@@ -250,10 +259,13 @@ export class AdminLayoutComponent {
   }
 
   logout() {
-    this.#sessionService.clearSession();
-    this.#businessContext.clear();
-    this.#membershipContext.clear();
-    this.#router.navigate(['/login']);
+    this.#auth.logout()
+      .pipe(finalize(() => {
+        this.#businessContext.clear();
+        this.#membershipContext.clear();
+        this.#router.navigate(['/login']);
+      }))
+      .subscribe({ error: () => undefined });
   }
 
   private ownerPath(businessId: string, module: string): string {

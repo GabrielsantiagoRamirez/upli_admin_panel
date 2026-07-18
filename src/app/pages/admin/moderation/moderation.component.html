@@ -1,8 +1,8 @@
 <section class="module-page">
   <header class="admin-card hero">
     <p class="module-kicker">MODERATION</p>
-    <h1>Moderacion de reseñas</h1>
-    <p>Aprueba o oculta reseñas de clientes antes de que se publiquen en los negocios.</p>
+    <h1>Reseñas</h1>
+    <p>Consulta administrativa. El backend actual no expone acciones de moderación.</p>
   </header>
 
   <section class="admin-card">
@@ -46,12 +46,6 @@
             <span class="admin-badge">{{ review.status || filters.status }}</span>
           </div>
         </div>
-        @if ((filters.status === 'pending' || review.status === 'pending') && review.id != null) {
-        <div class="actions">
-          <button type="button" class="small" [disabled]="actionLoading()" (click)="moderate(review.id, 'active')">Aprobar</button>
-          <button type="button" class="small danger-btn" [disabled]="actionLoading()" (click)="moderate(review.id, 'hidden')">Ocultar</button>
-        </div>
-        }
       </article>
       }
     </div>

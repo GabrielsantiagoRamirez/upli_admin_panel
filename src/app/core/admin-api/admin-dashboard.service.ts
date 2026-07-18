@@ -8,6 +8,7 @@ import {
   SuperAdminDashboardSummary,
   DashboardVakupliItem,
   StaffDashboardSummary,
+  AdminEnterpriseDashboard,
 } from './admin-dashboard.models';
 import { buildApiUrl } from './api-url.util';
 
@@ -31,9 +32,13 @@ export class AdminDashboardService {
     );
   }
 
-  getAdminReport(type: string) {
-    return this.#http.get<ApiResponse<Record<string, unknown>>>(
-      buildApiUrl(`admin/reports/${type}`)
+  getEnterpriseDashboard(page = 1, pageSize = 25) {
+    const params = new HttpParams()
+      .set('page', String(Math.max(1, Math.trunc(page))))
+      .set('pageSize', String(Math.min(200, Math.max(1, Math.trunc(pageSize)))));
+    return this.#http.get<ApiResponse<AdminEnterpriseDashboard>>(
+      buildApiUrl('v1/admin/dashboard'),
+      { params }
     );
   }
 

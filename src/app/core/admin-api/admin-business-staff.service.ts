@@ -59,8 +59,8 @@ export class AdminBusinessStaffService {
 
   updateStatus(id: number | string, payload: UpdateBusinessStaffStatusRequest) {
     return this.#http.put<ApiResponse<BusinessStaff>>(
-      buildApiUrl(`admin/staff/${id}/status?statusId=${payload.statusId}`),
-      {}
+      buildApiUrl(`admin/staff/${id}/status`),
+      payload
     );
   }
 
@@ -70,8 +70,8 @@ export class AdminBusinessStaffService {
     payload: UpdateBusinessStaffStatusRequest
   ) {
     return this.#http.put<ApiResponse<BusinessStaff>>(
-      buildApiUrl(`admin/businesses/${businessId}/staff/${userId}/status?statusId=${payload.statusId}`),
-      {}
+      buildApiUrl(`admin/businesses/${businessId}/staff/${userId}/status`),
+      payload
     );
   }
 

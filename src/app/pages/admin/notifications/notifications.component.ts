@@ -239,13 +239,13 @@ export class AdminNotificationsComponent implements OnInit {
 
   loadScheduled(page = this.scheduledPage()): void {
     if (!this.isSuperAdmin()) return;
-    this.#api.listScheduled(page).subscribe({
+    this.#api.listScheduled(50).subscribe({
       next: response => {
         if (response.status === false) return this.error.set(response.msg ?? 'No se pudieron cargar programadas.');
         const value = response.value ?? response.data;
-        this.scheduled.set(value?.items ?? []);
-        this.scheduledPage.set(value?.page ?? page);
-        this.scheduledTotalPages.set(value?.totalPages ?? 1);
+        this.scheduled.set(Array.isArray(value) ? value : []);
+        this.scheduledPage.set(page);
+        this.scheduledTotalPages.set(1);
       },
       error: error => this.error.set(this.#errors.getErrorMessage(error)),
     });

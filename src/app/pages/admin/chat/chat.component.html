@@ -187,9 +187,6 @@
                     <div class="message-header">
                       <span class="msg-badge" [ngClass]="parsed.typeClass">{{ parsed.typeLabel }}</span>
                       <span class="message-author">{{ roleLabel(message.senderRole) }} · #{{ message.senderUserId }}</span>
-                      @if (isSuperAdmin()) {
-                        <button type="button" class="moderate-btn" [disabled]="moderatingId() === message.id" (click)="moderateMessage(message)">Moderar</button>
-                      }
                     </div>
 
                     @if (parsed.kind === 'location') {

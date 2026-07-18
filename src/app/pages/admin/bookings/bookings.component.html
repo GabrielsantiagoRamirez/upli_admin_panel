@@ -1,9 +1,11 @@
 <section class="module-page">
-  <header class="admin-card"><p class="module-kicker">RESERVAS</p><h1>Reservas conectadas</h1><p>Consulta, crea y opera reservas del negocio.</p></header>
+  <header class="admin-card"><p class="module-kicker">RESERVAS</p><h1>Reservas conectadas</h1><p>{{ isSuperAdmin() ? 'Consulta agregada y actualización de estado.' : 'Consulta, crea y opera reservas del negocio.' }}</p></header>
   <section class="admin-card">
     <h3>Negocio y filtros</h3>
     <div class="filters">
-      @if (isSuperAdmin()) { <input [(ngModel)]="selectedBusinessId" placeholder="Negocio ID" /> }
+      @if (isSuperAdmin()) {
+      <button type="button" (click)="loadBookings()">Actualizar</button>
+      } @else {
       <input [(ngModel)]="filters.code" placeholder="RSV-*" />
       <input [(ngModel)]="filters.client" placeholder="Cliente" />
       <input [(ngModel)]="filters.phone" placeholder="Telefono" />
@@ -11,6 +13,7 @@
       <input type="date" [(ngModel)]="filters.date" />
       <button type="button" (click)="loadBookings()">Filtrar</button>
       <button type="button" class="ghost-btn" (click)="searchCode()">Buscar codigo exacto</button>
+      }
     </div>
     @if (loading()) { <div class="loading-wrap"><div class="admin-loader"></div><p>Procesando...</p></div> }
     @if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
@@ -21,7 +24,7 @@
           <td>{{ booking.bookingDate | date:'medium' }}</td><td>{{ bookingTypeLabel(booking.bookingType) }}</td><td>{{ booking.peopleCount }}</td><td>{{ booking.totalAmount ?? '-' }} {{ booking.currency }}</td><td><span class="admin-badge">{{ statusLabel(booking.status) }}</span></td><td>{{ booking.conversationId || '-' }}</td>
           <td><div class="admin-actions">
             @for (action of actions(booking.status); track action) { <button type="button" class="small" [class.danger-btn]="action === 'reject' || action === 'cancel' || action === 'no-show'" (click)="transition(booking, action)">{{ actionLabel(action) }}</button> }
-            @if (canEdit()) {
+            @if (canEdit() && !isSuperAdmin()) {
               <button type="button" class="small" (click)="setDirectStatus(booking, 'confirmed')">Confirmar</button>
               <button type="button" class="small danger-btn" (click)="setDirectStatus(booking, 'rejected')">Rechazar</button>
               <button type="button" class="small danger-btn" (click)="setDirectStatus(booking, 'cancelled')">Cancelar</button>
@@ -58,11 +61,19 @@
     </div><button (click)="createBooking()" [disabled]="loading() || !createPayload.clientUserId || !createPayload.bookingDate">Crear reserva</button>
   </section> }
 
+  @if (!isSuperAdmin()) {
   <section class="admin-card"><h3>Opciones de reserva de evento</h3><div class="filters"><input [(ngModel)]="eventForOptions" placeholder="Evento ID" /><button (click)="loadOptions()">Consultar opciones</button></div>
     @if (bookingOptions().length) { <div class="readonly-summary">@for (option of bookingOptions(); track option.id) { <span>{{ option.name }} - {{ bookingTypeLabel(option.type) }} - {{ option.capacity }} personas - {{ option.price }} {{ option.currency }} - disponibles {{ option.availableQuantity }}</span> }</div> }
     @if (canCreateOptions()) { <div class="form-grid"><label>Tipo<select [(ngModel)]="optionPayload.type"><option value="General">General</option><option value="Ticket">Entrada</option><option value="Table">Mesa</option><option value="Box">Palco</option><option value="SpecialService">Servicio especial</option></select></label><label>Nombre<input [(ngModel)]="optionPayload.name" /></label><label>Capacidad<input type="number" [(ngModel)]="optionPayload.capacity" /></label><label>Cantidad<input type="number" [(ngModel)]="optionPayload.availableQuantity" /></label><label>Precio<input type="number" [(ngModel)]="optionPayload.price" /></label><label>Moneda<input [(ngModel)]="optionPayload.currency" /></label></div><button (click)="createOption()" [disabled]="!eventForOptions || !optionPayload.name">Crear opcion</button> }
   </section>
+  }
   @if (selectedBooking()) { <section class="admin-card"><h3>{{ selectedBooking()?.publicCode }}</h3>
+    @if (!isSuperAdmin()) {
     <app-ciervo-qr-result-card [record]="selectedBooking()" title="QR de la reserva" />
-    <pre class="admin-json">{{ selectedBooking() | json }}</pre></section> }
+    }
+    <div class="readonly-summary">
+      <span>Cliente: {{ selectedBooking()?.clientName || selectedBooking()?.clientUserId }}</span>
+      <span>Negocio: {{ selectedBooking()?.businessName || selectedBooking()?.businessId }}</span>
+      <span>Estado: {{ statusLabel(selectedBooking()?.status || '') }}</span>
+    </div></section> }
 </section>

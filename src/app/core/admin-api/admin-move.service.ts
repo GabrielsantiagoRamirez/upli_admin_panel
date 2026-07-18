@@ -1,17 +1,16 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ApiResponse } from './api-response.models';
+import { ApiResponse, PagedResponse } from './api-response.models';
 import { buildApiUrl } from './api-url.util';
 import {
   MoveDriverFilters,
   MoveDriverProfileDto,
   MoveDriverReviewRequest,
-  MoveFareCalculateRequest,
-  MoveFareCalculateResult,
   MoveFareConfigDto,
   MoveFareSetActiveRequest,
   MoveFareUpsertRequest,
   MoveItemReviewRequest,
+  MoveKidsEligibilityRequest,
 } from './admin-move.models';
 
 @Injectable({
@@ -38,16 +37,9 @@ export class AdminMoveService {
     );
   }
 
-  calculateFare(payload: MoveFareCalculateRequest) {
-    return this.#http.post<ApiResponse<MoveFareCalculateResult>>(
-      buildApiUrl('v1/move/fare/calculate'),
-      payload
-    );
-  }
-
   // --- CONDUCTORES ---
   getDrivers(filters: MoveDriverFilters = {}) {
-    return this.#http.get<ApiResponse<MoveDriverProfileDto[]>>(buildApiUrl('v1/admin/move/drivers'), {
+    return this.#http.get<ApiResponse<PagedResponse<MoveDriverProfileDto>>>(buildApiUrl('v1/admin/move/drivers'), {
       params: this.toParams(filters),
     });
   }
@@ -61,6 +53,13 @@ export class AdminMoveService {
   reviewDriver(driverId: number | string, payload: MoveDriverReviewRequest) {
     return this.#http.post<ApiResponse<MoveDriverProfileDto>>(
       buildApiUrl(`v1/admin/move/drivers/${driverId}/review`),
+      payload
+    );
+  }
+
+  setKidsEligibility(driverId: number | string, payload: MoveKidsEligibilityRequest) {
+    return this.#http.post<ApiResponse<MoveDriverProfileDto>>(
+      buildApiUrl(`v1/admin/move/drivers/${driverId}/kids-eligibility`),
       payload
     );
   }

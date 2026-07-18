@@ -259,31 +259,20 @@ export class AdminComponent implements OnInit {
   }
 
   private loadSuperAdminDashboard(): void {
-    const reportTypes = ['overview', 'growth', 'events', 'bookings', 'businesses', 'delivery', 'rewards'];
-    forkJoin({
-      legacy: this.#dashboardService.getSuperAdminSummary().pipe(catchError(() => of(null))),
-      reports: forkJoin(
-        Object.fromEntries(reportTypes.map(type => [
-          type,
-          this.#dashboardService.getAdminReport(type).pipe(catchError(() => of(null))),
-        ]))
-      ),
-    })
+    this.#dashboardService.getSuperAdminSummary()
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe(({ legacy, reports }) => {
-        const legacyData = (this.extractData(legacy as ApiResponse<unknown> | null) as Record<string, unknown>) ?? {};
-        const normalizedReports = reportTypes.map(type => ({
-          type,
-          data: (this.extractData((reports as Record<string, ApiResponse<unknown> | null>)[type]) as Record<string, unknown>) ?? null,
-        }));
-        const overview = normalizedReports.find(report => report.type === 'overview')?.data ?? {};
-        this.executiveReports.set(normalizedReports);
-        this.summary.set({ ...legacyData, ...overview });
+      .subscribe({
+        next: legacy => {
+        const legacyData = (this.extractData(legacy as ApiResponse<unknown>) as Record<string, unknown>) ?? {};
+        this.executiveReports.set([]);
+        this.summary.set(legacyData);
         this.recentOwners.set(this.toArray(legacyData['recentOwners'] ?? legacyData['latestOwners']));
         this.recentStaff.set(this.toArray(legacyData['staffCreatedByOwners'] ?? legacyData['recentStaff'] ?? legacyData['latestStaff']));
         this.businessesWithoutOwner.set(this.toArray(legacyData['businessesWithoutOwner']));
         this.recentAuditLogs.set(this.toArray(legacyData['recentAuditLogs'] ?? legacyData['latestAuditLogs'] ?? legacyData['auditLogs']));
         if (!Object.keys(this.summary() ?? {}).length) this.error.set('Sin metricas ejecutivas disponibles actualmente.');
+        },
+        error: error => this.error.set(this.#apiErrorService.getErrorMessage(error)),
       });
   }
 

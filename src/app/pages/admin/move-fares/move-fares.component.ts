@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AdminMoveService } from '../../../core/admin-api/admin-move.service';
 import { extractApiItems } from '../../../core/admin-api/admin-list.util';
 import {
   MoveFareBand,
-  MoveFareCalculateRequest,
-  MoveFareCalculateResult,
   MoveFareConfigDto,
   MoveFareUpsertRequest,
 } from '../../../core/admin-api/admin-move.models';
@@ -19,6 +18,7 @@ import {
 import { formatAdminMoney } from '../../../core/admin-api/content-status.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
+import { isApiFailure } from '../../../core/admin-api/api-response.models';
 
 @Component({
   selector: 'app-move-fares',
@@ -31,6 +31,8 @@ export class MoveFaresComponent implements OnInit {
   #api = inject(AdminMoveService);
   #errors = inject(ApiErrorService);
   #alert = inject(AlertService);
+  #route = inject(ActivatedRoute);
+  #router = inject(Router);
 
   readonly categoryOptions = MOVE_VEHICLE_CATEGORY_OPTIONS;
   readonly categoryLabel = moveVehicleCategoryLabel;
@@ -39,6 +41,7 @@ export class MoveFaresComponent implements OnInit {
 
   loading = signal(false);
   saving = signal(false);
+  activeFareId = signal<number | string | null>(null);
   error = signal('');
   fares = signal<MoveFareConfigDto[]>([]);
 
@@ -48,30 +51,20 @@ export class MoveFaresComponent implements OnInit {
 
   form: MoveFareUpsertRequest = this.emptyForm();
 
-  // Vista previa
-  preview: MoveFareCalculateRequest = {
-    countryCode: 'CO',
-    city: null,
-    vehicleCategory: 2,
-    distanceKm: 8,
-    durationMinutes: 15,
-    waitMinutes: 0,
-    isNight: false,
-    isRain: false,
-    isAirport: false,
-    highDemandPct: 0,
-  };
-  previewLoading = signal(false);
-  previewResult = signal<MoveFareCalculateResult | null>(null);
-  previewError = signal('');
-
   editorTitle = computed(() => (this.editingId() ? 'Editar tarifa' : 'Nueva tarifa'));
 
   ngOnInit(): void {
+    this.filterCountry = this.#route.snapshot.queryParamMap.get('countryCode') ?? this.filterCountry;
     this.load();
   }
 
   load(): void {
+    this.filterCountry = this.filterCountry.trim().toUpperCase();
+    void this.#router.navigate([], {
+      relativeTo: this.#route,
+      queryParams: { countryCode: this.filterCountry || null },
+      replaceUrl: true,
+    });
     this.loading.set(true);
     this.error.set('');
     this.#api
@@ -79,7 +72,7 @@ export class MoveFaresComponent implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (response) => {
-          if (response.status === false && response.success === false) {
+          if (isApiFailure(response)) {
             this.error.set(response.msg ?? response.message ?? 'No se pudieron cargar las tarifas.');
             this.fares.set([]);
             return;
@@ -162,22 +155,20 @@ export class MoveFaresComponent implements OnInit {
   }
 
   save(): void {
+    const formError = this.validateForm();
+    if (formError) {
+      this.#alert.displayError(formError);
+      return;
+    }
     const bandError = this.validateBands(this.form.bands);
     if (bandError) {
       this.#alert.displayError(bandError);
       return;
     }
-    if (!this.form.countryCode?.trim()) {
-      this.#alert.displayError('El país (countryCode) es obligatorio.');
-      return;
-    }
-    if (!this.form.currency?.trim()) {
-      this.#alert.displayError('La moneda (currency) es obligatoria.');
-      return;
-    }
-
     const payload: MoveFareUpsertRequest = {
       ...this.form,
+      countryCode: this.form.countryCode.trim().toUpperCase(),
+      currency: this.form.currency.trim().toUpperCase(),
       city: this.form.city?.trim() ? this.form.city.trim() : null,
       bands: this.form.bands.map((b) => ({
         fromKm: Number(b.fromKm),
@@ -192,7 +183,7 @@ export class MoveFaresComponent implements OnInit {
       .pipe(finalize(() => this.saving.set(false)))
       .subscribe({
         next: (response) => {
-          if (response.status === false && response.success === false) {
+          if (isApiFailure(response)) {
             this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo guardar la tarifa.');
             return;
           }
@@ -207,8 +198,18 @@ export class MoveFaresComponent implements OnInit {
   toggleActive(fare: MoveFareConfigDto): void {
     if (fare.id === undefined || fare.id === null) return;
     const next = !fare.isActive;
-    this.#api.setFareActive(fare.id, { isActive: next }).subscribe({
-      next: () => {
+    const action = next ? 'activar' : 'desactivar';
+    if (!window.confirm(`Confirma ${action} la tarifa ${fare.id} (${fare.countryCode}/${fare.city || 'todas'})`)) return;
+    this.activeFareId.set(fare.id);
+    this.#api
+      .setFareActive(fare.id, { isActive: next })
+      .pipe(finalize(() => this.activeFareId.set(null)))
+      .subscribe({
+      next: (response) => {
+        if (isApiFailure(response)) {
+          this.#alert.displayError(response.msg ?? response.message ?? 'No se pudo actualizar la tarifa.');
+          return;
+        }
         this.#alert.displaySuccess(next ? 'Tarifa activada.' : 'Tarifa desactivada.');
         this.load();
       },
@@ -216,32 +217,59 @@ export class MoveFaresComponent implements OnInit {
     });
   }
 
-  runPreview(): void {
-    this.previewLoading.set(true);
-    this.previewError.set('');
-    this.previewResult.set(null);
-    const payload: MoveFareCalculateRequest = {
-      ...this.preview,
-      city: this.preview.city?.trim() ? this.preview.city.trim() : null,
-      vehicleCategory: Number(this.preview.vehicleCategory),
-      distanceKm: Number(this.preview.distanceKm),
-    };
-    this.#api
-      .calculateFare(payload)
-      .pipe(finalize(() => this.previewLoading.set(false)))
-      .subscribe({
-        next: (response) => {
-          const value = (response.value ?? response.data ?? null) as MoveFareCalculateResult | null;
-          this.previewResult.set(value);
-          if (!value) this.previewError.set(response.msg ?? response.message ?? 'Sin resultado.');
-        },
-        error: (err) => this.previewError.set(this.#errors.getErrorMessage(err)),
-      });
-  }
-
   bandLabel(band: MoveFareBand): string {
     const to = band.toKm === null || band.toKm === undefined ? '∞' : `${band.toKm}`;
     return `${band.fromKm}–${to} km`;
+  }
+
+  private validateForm(): string {
+    if (!/^[A-Za-z]{2,3}$/.test(this.form.countryCode.trim())) return 'El país debe tener 2 o 3 letras.';
+    if (!/^[A-Za-z]{3}$/.test(this.form.currency.trim())) return 'La moneda debe tener exactamente 3 letras.';
+
+    const nonNegativeFields: Array<[string, number]> = [
+      ['tarifa base', this.form.baseFare],
+      ['espera', this.form.waitMinuteRate],
+      ['recargo aeropuerto', this.form.airportSurcharge],
+      ['redondeo', this.form.roundingUnit],
+    ];
+    for (const [label, value] of nonNegativeFields) {
+      if (!Number.isFinite(Number(value)) || Number(value) < 0) return `El valor de ${label} no es válido.`;
+    }
+    if (Number(this.form.roundingUnit) <= 0) return 'El redondeo debe ser mayor que cero.';
+
+    const percentageFields: Array<[string, number]> = [
+      ['recargo nocturno', this.form.nightSurchargePct],
+      ['recargo por lluvia', this.form.rainSurchargePct],
+      ['alta demanda mínima', this.form.highDemandMinPct],
+      ['alta demanda máxima', this.form.highDemandMaxPct],
+      ['comisión', this.form.commissionPct],
+      ['cashback', this.form.cashbackPct],
+    ];
+    for (const [label, value] of percentageFields) {
+      if (!Number.isFinite(Number(value)) || Number(value) < 0 || Number(value) > 1) {
+        return `${label} debe ser un decimal entre 0 y 1.`;
+      }
+    }
+    if (Number(this.form.highDemandMinPct) > Number(this.form.highDemandMaxPct)) {
+      return 'Alta demanda mínima no puede superar la máxima.';
+    }
+    if (Number(this.form.minOfferPct) < -1 || Number(this.form.maxOfferPct) > 1
+      || Number(this.form.minOfferPct) > Number(this.form.maxOfferPct)) {
+      return 'Los límites de oferta deben estar entre -1 y 1, con mínimo menor o igual al máximo.';
+    }
+
+    const integerFields: Array<[string, number]> = [
+      ['máximo de contraofertas', this.form.maxCounterOffers],
+      ['segundos de respuesta', this.form.responseSeconds],
+      ['expiración de solicitud', this.form.requestExpirySeconds],
+    ];
+    for (const [label, value] of integerFields) {
+      if (!Number.isInteger(Number(value)) || Number(value) < 0) return `${label} debe ser un entero válido.`;
+    }
+    if (Number(this.form.responseSeconds) <= 0 || Number(this.form.requestExpirySeconds) <= 0) {
+      return 'Los tiempos deben ser mayores que cero.';
+    }
+    return '';
   }
 
   private emptyForm(): MoveFareUpsertRequest {

@@ -1,8 +1,3 @@
-export interface ModerateReviewRequest {
-  status: 'active' | 'hidden' | string;
-  reason?: string;
-}
-
 export interface AdminReviewItem {
   id?: number | string;
   businessId?: number | string;

@@ -44,8 +44,8 @@ export class AdminBusinessOwnersService {
 
   updateStatus(id: number | string, payload: UpdateBusinessOwnerStatusRequest) {
     return this.#http.put<ApiResponse<BusinessOwner>>(
-      buildApiUrl(`admin/business-owners/${id}/status?statusId=${payload.statusId}`),
-      {}
+      buildApiUrl(`admin/business-owners/${id}/status`),
+      payload
     );
   }
 
@@ -60,6 +60,12 @@ export class AdminBusinessOwnersService {
     return this.#http.put<ApiResponse<unknown>>(
       buildApiUrl(`admin/businesses/${businessId}/owner/${userId}`),
       {}
+    );
+  }
+
+  removeOwner(businessId: number | string, userId: number | string) {
+    return this.#http.delete<ApiResponse<unknown>>(
+      buildApiUrl(`admin/businesses/${businessId}/owner/${userId}`)
     );
   }
 

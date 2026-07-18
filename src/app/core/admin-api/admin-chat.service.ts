@@ -64,8 +64,4 @@ export class AdminChatService {
   closeAdminConversation(conversationId: string | number) {
     return this.#http.post<ApiResponse<boolean>>(buildApiUrl(`admin/chat/conversations/${conversationId}/close`), {});
   }
-
-  moderateMessage(messageId: string | number, note?: string) {
-    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`admin/chat/messages/${messageId}/moderate`), { note: note ?? '' });
-  }
 }

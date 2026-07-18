@@ -12,7 +12,6 @@ import {
   PaymentChannelPreset,
   PaymentIntent,
   PaymentListFilters,
-  PaymentRefund,
   PaymentSummary,
   PaymentWebhookEvent,
 } from '../../../core/admin-api/admin-payments.models';
@@ -86,9 +85,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
   readonly businessDisplay = formatBusinessEntity;
 
   channelPreset = signal<PaymentChannelPreset>('all');
-  refunds = signal<PaymentRefund[]>([]);
-  refundAmount = '';
-  refundReason = '';
 
   filters: PaymentListFilters = {
     page: 1,
@@ -163,7 +159,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     this.superTab.set(tab);
     this.filters.page = 1;
     this.selectedIntent.set(null);
-    this.refunds.set([]);
     this.load();
   }
 
@@ -238,7 +233,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
         this.selectedIntent.set((response.value ?? response.data ?? intent) as PaymentIntent);
         this.reconcileProviderPaymentId = String(this.selectedIntent()?.providerPaymentId ?? '');
         this.syncProviderPaymentId = this.reconcileProviderPaymentId;
-        this.loadRefunds(id);
       },
       error: err => {
         this.actionLoading.set(false);
@@ -249,55 +243,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
 
   closeDetail(): void {
     this.selectedIntent.set(null);
-    this.refunds.set([]);
-  }
-
-  loadRefunds(paymentIntentId: string | number): void {
-    this.#paymentsService.getPaymentRefunds(paymentIntentId).subscribe({
-      next: response => {
-        if (response.status === false) {
-          this.refunds.set([]);
-          return;
-        }
-        const data = response.value ?? response.data ?? [];
-        this.refunds.set(Array.isArray(data) ? data : []);
-      },
-      error: () => this.refunds.set([]),
-    });
-  }
-
-  submitRefund(): void {
-    const intent = this.selectedIntent();
-    const id = intent?.paymentIntentId ?? intent?.id;
-    const reason = this.refundReason.trim();
-    if (!id || !reason) {
-      this.#alerts.displayError('Indica motivo de reembolso.');
-      return;
-    }
-    this.actionLoading.set(true);
-    const payload = {
-      reason,
-      idempotencyKey: crypto.randomUUID(),
-      ...(this.refundAmount.trim() ? { amount: Number(this.refundAmount) } : {}),
-    };
-    this.#paymentsService.createRefund(id, payload).subscribe({
-      next: response => {
-        this.actionLoading.set(false);
-        if (response.status === false || response.success === false) {
-          this.#alerts.displayError(response.message ?? response.msg ?? 'No se pudo crear el reembolso.');
-          return;
-        }
-        this.#alerts.displaySuccess('Reembolso registrado.');
-        this.refundAmount = '';
-        this.refundReason = '';
-        this.loadRefunds(id);
-        this.openDetail({ paymentIntentId: id });
-      },
-      error: err => {
-        this.actionLoading.set(false);
-        this.#alerts.displayError(this.#apiErrorService.getErrorMessage(err));
-      },
-    });
   }
 
   syncProvider(): void {
@@ -307,6 +252,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
       this.#alerts.displayError('Indica providerPaymentId.');
       return;
     }
+    if (!window.confirm(`Sincronizar el pago ${id} con el proveedor ${this.syncProviderPaymentId.trim()}?`)) return;
     this.actionLoading.set(true);
     this.#paymentsService.syncProviderPayment(id, this.syncProviderPaymentId.trim()).subscribe({
       next: response => this.afterAdminAction(response, 'Sincronización enviada.'),
@@ -324,6 +270,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
       this.#alerts.displayError('Indica providerPaymentId.');
       return;
     }
+    if (!window.confirm(`Reconciliar el pago ${id} con el proveedor ${this.reconcileProviderPaymentId.trim()}?`)) return;
     this.actionLoading.set(true);
     this.#paymentsService.reconcilePayment(id, this.reconcileProviderPaymentId.trim()).subscribe({
       next: response => this.afterAdminAction(response, 'Conciliación enviada.'),
@@ -337,6 +284,7 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
   reprocessWebhook(event: PaymentWebhookEvent): void {
     const eventId = event.eventId ?? event.id;
     if (!eventId) return;
+    if (!window.confirm(`Reprocesar el evento webhook ${eventId}?`)) return;
     this.actionLoading.set(true);
     this.#paymentsService.reprocessWebhookEvent(eventId).subscribe({
       next: response => {
@@ -347,25 +295,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
         }
         this.#alerts.displaySuccess('Evento en cola de reproceso.');
         this.load();
-      },
-      error: err => {
-        this.actionLoading.set(false);
-        this.#alerts.displayError(this.#apiErrorService.getErrorMessage(err));
-      },
-    });
-  }
-
-  refreshExchangeRates(): void {
-    this.actionLoading.set(true);
-    this.#paymentsService.refreshExchangeRates().subscribe({
-      next: response => {
-        this.actionLoading.set(false);
-        if (response.status === false || response.success === false) {
-          this.#alerts.displayError(response.message ?? response.msg ?? 'No se pudieron refrescar las tasas.');
-          return;
-        }
-        this.exchangeRates.set((response.value ?? response.data ?? null) as ExchangeRatesResponse | null);
-        this.#alerts.displaySuccess('Tasas actualizadas desde el proveedor.');
       },
       error: err => {
         this.actionLoading.set(false);
@@ -414,8 +343,6 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     } else if (tab === 'webhooks') {
       const webhookParams = { ...this.filters, ...this.webhookFilters };
       request$ = this.#paymentsService.getAdminWebhookEvents(webhookParams);
-    } else if (tab === 'exchange-rates') {
-      request$ = this.#paymentsService.getExchangeRates();
     } else {
       request$ = this.#paymentsService.getAdminPayments(this.filters);
     }

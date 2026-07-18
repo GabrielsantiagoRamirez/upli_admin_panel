@@ -58,7 +58,6 @@ export class OwnerChatComponent implements OnInit {
   businessId = '';
   draftMessage = '';
   sending = signal(false);
-  moderatingId = signal<number | null>(null);
   superView = signal<SuperAdminView>('explorer');
   dashboardStats = signal<ChatDashboardStats | null>(null);
   adminFilters: AdminChatFilters = { page: 1, pageSize: 50, businessId: '', userId: '', status: '', type: '' };
@@ -218,27 +217,6 @@ export class OwnerChatComponent implements OnInit {
         this.#alertService.displaySuccess('Conversación cerrada.');
       },
       error: error => this.#alertService.displayError(this.#apiErrorService.getErrorMessage(error)),
-    });
-  }
-
-  moderateMessage(message: ChatMessage): void {
-    if (!this.isSuperAdmin()) return;
-    const note = window.prompt('Motivo de moderación (opcional):') ?? '';
-    this.moderatingId.set(message.id);
-    this.#chatService.moderateMessage(message.id, note).subscribe({
-      next: response => {
-        this.moderatingId.set(null);
-        if (response.status === false) {
-          this.#alertService.displayError(response.msg ?? 'No se pudo moderar el mensaje.');
-          return;
-        }
-        this.messages.update(items => items.filter(item => item.id !== message.id));
-        this.#alertService.displaySuccess('Mensaje moderado.');
-      },
-      error: error => {
-        this.moderatingId.set(null);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(error));
-      },
     });
   }
 

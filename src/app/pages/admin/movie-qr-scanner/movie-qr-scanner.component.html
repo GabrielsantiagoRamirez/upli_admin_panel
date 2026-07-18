@@ -1,0 +1,9 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · ADMISIÓN</p><h1>Consumir QR</h1><p>El token permanece únicamente en memoria y se limpia después de cada intento.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> }
+  @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card"><label>Token leído del QR <input type="password" autocomplete="off" minlength="20" [(ngModel)]="token" (keyup.enter)="consume()" /></label><div class="actions"><button (click)="consume()" [disabled]="consuming()">{{ consuming() ? 'Consumiendo…' : 'Consumir admisión' }}</button></div></section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (result(); as admission) { <section class="movie-card"><h2>Admisión consumida</h2><dl><dt>QR ID</dt><dd>{{ admission.qrId }}</dd><dt>Reserva ID</dt><dd>{{ admission.reservationId }}</dd><dt>Consumido</dt><dd>{{ admission.consumedAt | date:'medium' }}</dd></dl></section> }
+  }
+</section>

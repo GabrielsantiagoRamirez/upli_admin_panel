@@ -54,29 +54,29 @@
         <input type="number" [(ngModel)]="form.roundingUnit" />
       </label>
 
-      <label>Recargo nocturno (%)
+      <label>Recargo nocturno (decimal; 0.15 = 15%)
         <input type="number" step="0.01" [(ngModel)]="form.nightSurchargePct" />
       </label>
-      <label>Recargo lluvia (%)
+      <label>Recargo lluvia (decimal; 0.10 = 10%)
         <input type="number" step="0.01" [(ngModel)]="form.rainSurchargePct" />
       </label>
-      <label>Alta demanda mín (%)
+      <label>Alta demanda mín (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.highDemandMinPct" />
       </label>
-      <label>Alta demanda máx (%)
+      <label>Alta demanda máx (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.highDemandMaxPct" />
       </label>
 
-      <label>Comisión plataforma (%)
+      <label>Comisión plataforma (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.commissionPct" />
       </label>
-      <label>Cashback pasajero (%)
+      <label>Cashback pasajero (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.cashbackPct" />
       </label>
-      <label>Oferta mín (%)
+      <label>Oferta mín (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.minOfferPct" />
       </label>
-      <label>Oferta máx (%)
+      <label>Oferta máx (decimal)
         <input type="number" step="0.01" [(ngModel)]="form.maxOfferPct" />
       </label>
 
@@ -158,7 +158,7 @@
             <td>
               <div class="admin-actions">
                 <button type="button" class="small ghost-btn" (click)="editFare(fare)">Editar</button>
-                <button type="button" class="small" (click)="toggleActive(fare)">
+                <button type="button" class="small" (click)="toggleActive(fare)" [disabled]="activeFareId() !== null">
                   {{ fare.isActive ? 'Desactivar' : 'Activar' }}
                 </button>
               </div>
@@ -168,45 +168,6 @@
         </tbody>
       </table>
     </div>
-    }
-  </section>
-
-  <section class="admin-card">
-    <h3>Vista previa de tarifa</h3>
-    <p class="auto-note">Simula una tarifa con la configuración vigente (POST /v1/move/fare/calculate).</p>
-    <div class="admin-form-grid">
-      <label>País<input type="text" [(ngModel)]="preview.countryCode" /></label>
-      <label>Ciudad (opcional)<input type="text" [(ngModel)]="preview.city" /></label>
-      <label>Categoría
-        <select [(ngModel)]="preview.vehicleCategory">
-          @for (opt of categoryOptions; track opt.value) {
-          <option [ngValue]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </label>
-      <label>Distancia (km)<input type="number" [(ngModel)]="preview.distanceKm" /></label>
-      <label>Duración (min)<input type="number" [(ngModel)]="preview.durationMinutes" /></label>
-      <label>Espera (min)<input type="number" [(ngModel)]="preview.waitMinutes" /></label>
-      <label>Alta demanda (%)<input type="number" step="0.01" [(ngModel)]="preview.highDemandPct" /></label>
-      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isNight" /> Nocturno</label>
-      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isRain" /> Lluvia</label>
-      <label class="checkbox-field"><input type="checkbox" [(ngModel)]="preview.isAirport" /> Aeropuerto</label>
-    </div>
-    <div class="admin-actions">
-      <button type="button" (click)="runPreview()" [disabled]="previewLoading()">
-        {{ previewLoading() ? 'Calculando...' : 'Calcular' }}
-      </button>
-    </div>
-
-    @if (previewError()) {
-    <div class="admin-empty-state">{{ previewError() }}</div>
-    } @else if (previewResult()) {
-    <div class="detail-grid preview-result">
-      <span><strong>Sugerida:</strong> {{ formatMoney(previewResult()?.suggestedFare, previewResult()?.currency ?? 'COP') }}</span>
-      <span><strong>Mínima:</strong> {{ formatMoney(previewResult()?.minFare, previewResult()?.currency ?? 'COP') }}</span>
-      <span><strong>Máxima:</strong> {{ formatMoney(previewResult()?.maxFare, previewResult()?.currency ?? 'COP') }}</span>
-    </div>
-    <pre class="admin-json">{{ previewResult() | json }}</pre>
     }
   </section>
 </section>

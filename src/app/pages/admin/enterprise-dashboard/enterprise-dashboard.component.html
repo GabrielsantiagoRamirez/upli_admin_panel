@@ -1,0 +1,124 @@
+<section class="enterprise-page">
+  <header class="admin-card hero">
+    <div>
+      <p class="kicker">ADMINISTRADOR ENTERPRISE</p>
+      <h1>Dashboard de plataforma</h1>
+      <p>Salud agregada de módulos, outbox y actividad auditada. Los indicadores no habilitan acceso a entidades individuales.</p>
+    </div>
+    <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
+  </header>
+
+  @if (loading() && !dashboard()) {
+    <section class="admin-card loading" aria-live="polite">
+      <div class="admin-loader"></div>
+      <p>Cargando dashboard Enterprise…</p>
+    </section>
+  } @else if (error() && !dashboard()) {
+    <section class="admin-card error-state" role="alert">
+      <p>{{ error() }}</p>
+      <button type="button" (click)="load()">Reintentar</button>
+    </section>
+  } @else {
+  @if (dashboard(); as data) {
+    <p class="generated">Generado {{ formatDate(data.generatedAt) }}</p>
+
+    <section class="module-grid" aria-label="Indicadores por módulo">
+      @for (item of data.modules; track item.module) {
+        <article class="admin-card module-card">
+          <div class="module-title">
+            <h2>{{ item.module }}</h2>
+            <strong>{{ item.total }}</strong>
+          </div>
+          <svg class="module-chart" viewBox="0 0 100 42" role="img"
+            [attr.aria-label]="item.module + ': total ' + item.total + ', activos ' + item.active + ', pendientes ' + item.pending + ', fallidos ' + item.failed">
+            <title>{{ item.module }}: distribución de indicadores</title>
+            <desc>Total {{ item.total }}, activos {{ item.active }}, pendientes {{ item.pending }}, fallidos {{ item.failed }}.</desc>
+            <rect class="track" x="0" y="2" width="100" height="7" rx="3.5" />
+            <rect class="bar total" x="0" y="2" [attr.width]="moduleWidth(item, 'total')" height="7" rx="3.5" />
+            <rect class="track" x="0" y="12" width="100" height="7" rx="3.5" />
+            <rect class="bar active" x="0" y="12" [attr.width]="moduleWidth(item, 'active')" height="7" rx="3.5" />
+            <rect class="track" x="0" y="22" width="100" height="7" rx="3.5" />
+            <rect class="bar pending" x="0" y="22" [attr.width]="moduleWidth(item, 'pending')" height="7" rx="3.5" />
+            <rect class="track" x="0" y="32" width="100" height="7" rx="3.5" />
+            <rect class="bar failed" x="0" y="32" [attr.width]="moduleWidth(item, 'failed')" height="7" rx="3.5" />
+          </svg>
+          <dl class="legend">
+            <div><dt class="active-dot">Activos</dt><dd>{{ item.active }}</dd></div>
+            <div><dt class="pending-dot">Pendientes</dt><dd>{{ item.pending }}</dd></div>
+            <div><dt class="failed-dot">Fallidos</dt><dd>{{ item.failed }}</dd></div>
+          </dl>
+        </article>
+      } @empty {
+        <article class="admin-card empty">No hay métricas de módulos.</article>
+      }
+    </section>
+
+    <section class="admin-card outbox-card">
+      <div>
+        <p class="kicker">PROCESAMIENTO ASÍNCRONO</p>
+        <h2>Outbox</h2>
+      </div>
+      <div class="outbox-kpis">
+        <div><span>Pendientes</span><strong>{{ data.outbox.pending }}</strong></div>
+        <div><span>Procesando</span><strong>{{ data.outbox.processing }}</strong></div>
+        <div><span>Procesados</span><strong>{{ data.outbox.processed }}</strong></div>
+        <div><span>Dead letter</span><strong>{{ data.outbox.deadLetter }}</strong></div>
+      </div>
+      <div class="stacked-chart" role="img"
+        [attr.aria-label]="'Outbox: ' + data.outbox.pending + ' pendientes, ' + data.outbox.processing + ' procesando, ' + data.outbox.processed + ' procesados y ' + data.outbox.deadLetter + ' dead letter'">
+        <span class="pending" [style.width.%]="outboxPercent(data.outbox.pending)"></span>
+        <span class="processing" [style.width.%]="outboxPercent(data.outbox.processing)"></span>
+        <span class="processed" [style.width.%]="outboxPercent(data.outbox.processed)"></span>
+        <span class="dead" [style.width.%]="outboxPercent(data.outbox.deadLetter)"></span>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-heading">
+        <div>
+          <p class="kicker">AUDITORÍA</p>
+          <h2>Actividad reciente</h2>
+        </div>
+        <span>{{ data.audit.total }} registros</span>
+      </div>
+      @if (!data.audit.items.length) {
+        <div class="empty">No hay actividad auditada en esta página.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Acción</th><th>Recurso</th><th>Actor</th><th>Fecha</th></tr></thead>
+            <tbody>
+              @for (row of data.audit.items; track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td><strong>{{ row.action }}</strong></td>
+                  <td>{{ row.resourceType }} @if (row.resourceId) { · {{ row.resourceId }} }</td>
+                  <td>{{ row.actorUserId ?? 'Sistema' }} @if (row.actorRoleId) { (rol {{ row.actorRoleId }}) }</td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+      <nav class="pager" aria-label="Paginación de auditoría">
+        <button type="button" [disabled]="loading() || data.audit.page <= 1" (click)="load(data.audit.page - 1)">Anterior</button>
+        <span>Página {{ data.audit.page }} de {{ data.audit.totalPages || 1 }}</span>
+        <button type="button" [disabled]="loading() || data.audit.page >= data.audit.totalPages" (click)="load(data.audit.page + 1)">Siguiente</button>
+      </nav>
+    </section>
+
+    @if (legacyMetrics().length) {
+      <details class="admin-card legacy">
+        <summary>Resumen administrativo compatible (legacy)</summary>
+        <p>Indicadores temporales de negocios y usuarios durante la migración.</p>
+        <div class="legacy-grid">
+          @for (metric of legacyMetrics(); track metric.label) {
+            <div><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></div>
+          }
+        </div>
+      </details>
+    }
+  }
+  }
+</section>

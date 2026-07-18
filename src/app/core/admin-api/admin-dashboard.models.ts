@@ -85,3 +85,35 @@ export interface SuperAdminDashboardSummary {
   auditLogs?: unknown[];
   [key: string]: unknown;
 }
+
+export interface AdminEnterpriseModuleMetric {
+  module: string;
+  total: number;
+  active: number;
+  pending: number;
+  failed: number;
+}
+
+export interface AdminEnterpriseOutboxMetric {
+  pending: number;
+  processing: number;
+  processed: number;
+  deadLetter: number;
+}
+
+export interface AdminEnterpriseAuditItem {
+  id: number;
+  actorUserId?: number | null;
+  actorRoleId?: number | null;
+  action: string;
+  resourceType: string;
+  resourceId?: string | null;
+  createdAt: string;
+}
+
+export interface AdminEnterpriseDashboard {
+  generatedAt: string;
+  modules: AdminEnterpriseModuleMetric[];
+  outbox: AdminEnterpriseOutboxMetric;
+  audit: import('./api-response.models').PagedResponse<AdminEnterpriseAuditItem>;
+}

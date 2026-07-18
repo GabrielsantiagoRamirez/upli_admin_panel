@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { InputComponent } from '../../../components/input/input.component';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../services/alert.service';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
@@ -23,6 +23,7 @@ export class LoginComponent {
   #apiErrorService = inject(ApiErrorService);
   #sessionService = inject(AdminSessionService);
   #membershipContext = inject(BusinessMembershipContextService);
+  #route = inject(ActivatedRoute);
   #router = inject(Router);
 
   form: FormGroup = inject(FormBuilder).group({
@@ -67,17 +68,23 @@ export class LoginComponent {
       this.#alertService.displayError('Esta cuenta no tiene acceso al panel administrativo.');
       return;
     }
+
     const navigate = () => {
+      const returnUrl = this.validReturnUrl();
+      if (returnUrl) {
+        void this.#router.navigateByUrl(returnUrl);
+        return;
+      }
       if (this.#sessionService.isSuperAdmin()) {
-        this.#router.navigate(['/admin/dashboard']);
+        void this.#router.navigate(['/admin/dashboard']);
         return;
       }
       if (this.#sessionService.isBusinessOwner()) {
-        this.#router.navigate(['/owner/dashboard']);
+        void this.#router.navigate(['/owner/dashboard']);
         return;
       }
       if (this.#sessionService.isBusinessStaff()) {
-        this.#router.navigate(['/staff']);
+        void this.#router.navigate(['/staff']);
         return;
       }
       this.#sessionService.clearSession();
@@ -87,12 +94,21 @@ export class LoginComponent {
 
     if (this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff()) {
       this.#membershipContext.load().subscribe({
-        next: () => navigate(),
-        error: () => navigate(),
+        next: navigate,
+        error: navigate,
       });
       return;
     }
     navigate();
+  }
+
+  private validReturnUrl(): string | null {
+    const returnUrl = this.#route.snapshot.queryParamMap.get('returnUrl');
+    if (!returnUrl?.startsWith('/') || returnUrl.startsWith('//') || returnUrl.startsWith('/login')) return null;
+    if (this.#sessionService.isSuperAdmin() && returnUrl.startsWith('/admin/')) return returnUrl;
+    if (this.#sessionService.isBusinessOwner() && returnUrl.startsWith('/owner/')) return returnUrl;
+    if (this.#sessionService.isBusinessStaff() && (returnUrl === '/staff' || returnUrl.startsWith('/staff/'))) return returnUrl;
+    return null;
   }
 
 }

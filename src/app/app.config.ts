@@ -8,6 +8,7 @@ import { getStorage, provideStorage } from '@angular/fire/storage';
 import { initializeApp, provideFirebaseApp } from '@angular/fire/app';
 import { environment } from '../environments/environment';
 import { adminAuthInterceptor } from './core/admin-api/admin-auth.interceptor';
+import { masterAuthInterceptor } from './core/admin-api/master-auth.interceptor';
 import { globalLoadingInterceptor } from './core/global-loading.interceptor';
 
 
@@ -18,7 +19,7 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({
         scrollPositionRestoration: "top",
       })),
-    provideHttpClient(withInterceptors([globalLoadingInterceptor, adminAuthInterceptor])),
+    provideHttpClient(withInterceptors([globalLoadingInterceptor, adminAuthInterceptor, masterAuthInterceptor])),
     provideAnimationsAsync(),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideStorage(() => getStorage()),
