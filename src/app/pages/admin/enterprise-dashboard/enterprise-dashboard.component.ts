@@ -1,5 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SUPERADMIN_NAV_HUBS } from '../admin-module-hub/admin-module-hub.config';
 import { forkJoin, of } from 'rxjs';
 import { catchError, finalize } from 'rxjs/operators';
 import {
@@ -15,7 +17,7 @@ import { formatAdminDate } from '../../../core/admin-api/content-status.util';
 @Component({
   selector: 'app-enterprise-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink],
   templateUrl: './enterprise-dashboard.component.html',
   styleUrl: './enterprise-dashboard.component.scss',
 })
@@ -25,6 +27,7 @@ export class EnterpriseDashboardComponent implements OnInit {
 
   readonly formatDate = formatAdminDate;
   readonly pageSize = 25;
+  readonly navHubs = SUPERADMIN_NAV_HUBS;
 
   loading = signal(false);
   error = signal('');

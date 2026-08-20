@@ -123,6 +123,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'hub/:hubId',
+        loadComponent: () =>
+          import('./pages/admin/admin-module-hub/admin-module-hub.component').then(
+            (m) => m.AdminModuleHubComponent
+          ),
+      },
+      {
         path: 'kids/qr-sessions',
         canActivate: [superAdminGuard],
         loadComponent: () =>

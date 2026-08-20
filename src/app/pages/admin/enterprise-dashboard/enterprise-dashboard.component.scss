@@ -1,4 +1,28 @@
 .enterprise-page { display: grid; gap: 1rem; }
+.nav-index-hint { margin: 0; color: var(--ciervo-text-muted); font-size: 0.9rem; }
+.nav-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+.nav-hub-card {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  background: rgba(212, 175, 55, 0.04);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.nav-hub-card strong { font-size: 0.95rem; }
+.nav-hub-card span { color: var(--ciervo-text-muted); font-size: 0.82rem; line-height: 1.35; }
+.nav-hub-card:hover {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.08);
+}
 .hero, .section-heading, .module-title { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
 .hero h1, .hero p, h2 { margin-top: 0; }
 .hero p:not(.kicker), .generated, .legacy > p { color: var(--ciervo-text-muted); }

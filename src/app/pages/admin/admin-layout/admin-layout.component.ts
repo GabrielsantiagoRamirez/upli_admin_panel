@@ -93,54 +93,23 @@ export class AdminLayoutComponent {
     this.#membershipContext.loaded();
     this.#membershipContext.features();
     if (this.#sessionService.isSuperAdmin()) {
+      /*
+       * Menú simplificado: cada hub agrupa vistas que antes aparecían sueltas.
+       * Las rutas individuales siguen activas; ver admin-module-hub.config.ts.
+       */
       return [
         { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
-        { label: 'Películas', path: '/admin/movie/movies', icon: 'P', section: 'CIERVO MOVIE' },
-        { label: 'Cines y funciones', path: '/admin/movie/cinemas', icon: 'C', section: 'CIERVO MOVIE' },
-        { label: 'Escáner admisión', path: '/admin/movie/scanner', icon: 'Q', section: 'CIERVO MOVIE' },
-        { label: 'Supervisión Kids QR', path: '/admin/kids/qr-sessions', icon: 'K', section: 'KIDS' },
-        { label: 'Notificaciones', path: '/admin/notifications', icon: 'N' },
-        { label: 'Membresias', path: '/admin/memberships', icon: 'M' },
-        { label: 'Usuarios', path: '/admin/users', icon: 'U' },
-        { label: 'Solicitudes comercios', path: '/admin/business-registrations', icon: 'R' },
-        { label: 'Negocios', path: '/admin/businesses', icon: 'N' },
-        { label: 'Aprobaciones', path: '/admin/approvals', icon: 'A' },
-        { label: 'Auditoría de contenido', path: '/admin/content-audit', icon: 'C' },
-        { label: 'Moderacion reseñas', path: '/admin/reviews', icon: '★' },
-        { label: 'Auto-publicaciones', path: '/admin/auto-publications', icon: 'P' },
-        { label: 'Payment Intents', path: '/admin/payment-intents', icon: 'I' },
-        { label: 'Monetización', path: '/admin/monetization', icon: '$' },
-        { label: 'Comisiones productos', path: '/admin/product-commissions', icon: '%' },
-        { label: 'Servicios', path: '/admin/services', icon: 'S' },
-        { label: 'Eventos', path: '/admin/events', icon: 'E' },
-        { label: 'Productos', path: '/admin/products', icon: 'P' },
-        { label: 'Promociones', path: '/admin/promotions', icon: 'M' },
-        { label: 'Descuentos', path: '/admin/discounts', icon: '%' },
-        { label: 'Ads auditoria', path: '/admin/ads', icon: 'R' },
-        { label: 'Bonos', path: '/admin/bonuses', icon: 'B' },
-        { label: 'Favoritos', path: '/admin/favorite-stats', icon: 'F' },
-        { label: 'Reservas', path: '/admin/bookings', icon: 'B' },
-        { label: 'Pagos', path: '/admin/payments', icon: '$', section: 'Finanzas' },
-        { label: 'Kids pagos', path: '/admin/kids-payments', icon: 'K', section: 'Finanzas' },
-        { label: 'Family Payments', path: '/admin/family-payments', icon: 'F', section: 'Finanzas' },
-        { label: 'Vakuply', path: '/admin/vakupli', icon: 'V' },
-        { label: 'Envíos seguros', path: '/admin/secure-shipments', icon: 'E' },
-        { label: 'Auditoría financiera', path: '/admin/financial-audit', icon: 'F', section: 'Finanzas' },
-        { label: 'Recibos globales', path: '/admin/receipts', icon: 'R', section: 'Finanzas' },
-        { label: 'Historial financiero', path: '/admin/financial-history', icon: 'H', section: 'Finanzas' },
-        { label: 'Paga por mí', path: '/admin/pay-for-me', icon: 'P', section: 'Finanzas' },
-        { label: 'Aprobaciones pago', path: '/admin/payment-approvals', icon: 'A', section: 'Finanzas' },
-        { label: 'Config. delivery', path: '/admin/delivery-config', icon: 'D' },
-        { label: 'Botones chat', path: '/admin/chat-buttons', icon: 'B' },
-        { label: 'Chat', path: '/admin/chat', icon: 'C' },
+        { label: 'CIERVO Movie', path: '/admin/hub/movie', icon: 'P', section: 'PRODUCTOS CIERVO' },
+        { label: 'Supervisión Kids QR', path: '/admin/kids/qr-sessions', icon: 'K', section: 'PRODUCTOS CIERVO' },
+        { label: 'CIERVO MOVE', path: '/admin/hub/move', icon: 'M', section: 'PRODUCTOS CIERVO' },
+        { label: 'Plataforma', path: '/admin/hub/platform', icon: 'U', section: 'ADMINISTRACIÓN' },
+        { label: 'Moderación', path: '/admin/hub/moderation', icon: 'A', section: 'ADMINISTRACIÓN' },
+        { label: 'Marketplace', path: '/admin/hub/marketplace', icon: 'K', section: 'COMERCIO' },
+        { label: 'Comercio y eventos', path: '/admin/hub/commerce', icon: 'S', section: 'COMERCIO' },
+        { label: 'Finanzas', path: '/admin/hub/finances', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
+        { label: 'Operaciones', path: '/admin/hub/operations', icon: 'O', section: 'OPERACIONES' },
+        { label: 'Auditoría', path: '/admin/hub/audit', icon: 'L', section: 'FINANZAS Y AUDITORÍA' },
         { label: 'Mi perfil', path: '/admin/profile', icon: 'P' },
-        { label: 'Domiciliarios', path: '/admin/delivery', icon: 'D' },
-        { label: 'Escanear QR', path: '/admin/qr-scanner', icon: 'Q' },
-        { label: 'Generar QR', path: '/admin/qr-generator', icon: 'G' },
-        { label: 'No financieros', path: '/admin/non-financial', icon: 'Q' },
-        { label: 'Auditoría', path: '/admin/audit', icon: 'L' },
-        { label: 'Tarifas', path: '/admin/move/fares', icon: '$', section: 'CIERVO MOVE' },
-        { label: 'Conductores', path: '/admin/move/drivers', icon: 'C', section: 'CIERVO MOVE' },
       ];
     }
 
@@ -247,8 +216,10 @@ export class AdminLayoutComponent {
   isDisabled = (item: AdminMenuItem) => this.#sessionService.isBusinessOwner() && !!item.requiresBusiness && !this.hasOwnerBusiness();
   notificationBadge = () => this.#notificationBadges.unreadTotal();
   secureShipmentDisputeBadge = () => this.#secureShipmentBadges.openDisputes();
-  isNotificationsItem = (item: AdminMenuItem) => item.path.includes('/notifications');
-  isSecureShipmentItem = (item: AdminMenuItem) => item.path === '/admin/secure-shipments';
+  isNotificationsItem = (item: AdminMenuItem) =>
+    item.path.includes('/notifications') || item.path === '/admin/hub/platform';
+  isSecureShipmentItem = (item: AdminMenuItem) =>
+    item.path === '/admin/secure-shipments' || item.path === '/admin/hub/operations';
 
   toggleSidebar() {
     this.sidebarOpen = !this.sidebarOpen;

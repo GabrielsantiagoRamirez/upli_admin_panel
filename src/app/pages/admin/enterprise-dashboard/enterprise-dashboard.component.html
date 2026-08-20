@@ -8,6 +8,24 @@
     <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
   </header>
 
+  <section class="admin-card nav-index">
+    <div class="section-heading">
+      <div>
+        <p class="kicker">MAPA DEL PANEL</p>
+        <h2>¿Dónde está cada cosa?</h2>
+        <p class="nav-index-hint">El menú lateral está agrupado por áreas. Entra a un módulo y verás todos sus accesos.</p>
+      </div>
+    </div>
+    <div class="nav-hub-grid">
+      @for (hub of navHubs; track hub.path) {
+        <a [routerLink]="hub.path" class="nav-hub-card">
+          <strong>{{ hub.label }}</strong>
+          <span>{{ hub.description }}</span>
+        </a>
+      }
+    </div>
+  </section>
+
   @if (loading() && !dashboard()) {
     <section class="admin-card loading" aria-live="polite">
       <div class="admin-loader"></div>

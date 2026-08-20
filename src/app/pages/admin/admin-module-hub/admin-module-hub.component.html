@@ -1,0 +1,26 @@
+<section class="hub-page">
+  @if (hub(); as config) {
+    <header class="admin-card hero">
+      <div>
+        <p class="kicker">SUPERADMIN · ÍNDICE</p>
+        <h1>{{ config.title }}</h1>
+        <p>{{ config.subtitle }}</p>
+      </div>
+      <a routerLink="/admin/dashboard" class="back-link">← Inicio</a>
+    </header>
+
+    <section class="link-grid" [attr.aria-label]="'Accesos de ' + config.title">
+      @for (link of config.links; track link.path) {
+        <a [routerLink]="link.path" class="admin-card hub-link">
+          <strong>{{ link.label }}</strong>
+          <span>{{ link.description }}</span>
+        </a>
+      }
+    </section>
+  } @else {
+    <section class="admin-card error-state">
+      <p>El módulo solicitado no existe o fue movido.</p>
+      <a routerLink="/admin/dashboard">Volver al inicio</a>
+    </section>
+  }
+</section>
