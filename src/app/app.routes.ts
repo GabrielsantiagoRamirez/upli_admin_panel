@@ -3,6 +3,7 @@ import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
 import { businessOwnerGuard, businessStaffGuard, staffPermissionGuard, superAdminGuard } from './core/admin-api/super-admin.guard';
 import { masterGuard } from './core/admin-api/master.guard';
+import { moveOnboardingFeatureGuard } from './core/admin-api/move-onboarding-feature.guard';
 
 export const routes: Routes = [
   {
@@ -14,6 +15,14 @@ export const routes: Routes = [
     path: 'login',
     loadComponent: () =>
       import('./pages/admin/login/login.component').then((m) => m.LoginComponent),
+    data: { showFooter: false },
+  },
+  {
+    path: 'recover-password',
+    loadComponent: () =>
+      import('./pages/admin/password-recovery/password-recovery.component').then(
+        (m) => m.PasswordRecoveryComponent
+      ),
     data: { showFooter: false },
   },
   {
@@ -97,6 +106,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/master/master-movie-history.component').then(
             (m) => m.MasterMovieHistoryComponent
+          ),
+      },
+      {
+        path: 'movie',
+        loadComponent: () =>
+          import('./pages/master/master-movie-client.component').then(
+            (m) => m.MasterMovieClientComponent
           ),
       },
     ],
@@ -224,8 +240,16 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'move/drivers/:driverId/onboarding',
+        canActivate: [superAdminGuard, moveOnboardingFeatureGuard],
+        loadComponent: () =>
+          import('./pages/admin/move-driver-detail/move-driver-detail.component').then(
+            (m) => m.MoveDriverDetailComponent
+          ),
+      },
+      {
         path: 'move/drivers/:id',
-        canActivate: [superAdminGuard],
+        canActivate: [superAdminGuard, moveOnboardingFeatureGuard],
         loadComponent: () =>
           import('./pages/admin/move-driver-detail/move-driver-detail.component').then(
             (m) => m.MoveDriverDetailComponent
@@ -316,6 +340,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'organizer-tickets',
+        loadComponent: () =>
+          import('./pages/admin/organizer-tickets/organizer-tickets.component').then(
+            (m) => m.OrganizerTicketsComponent
+          ),
+      },
+      {
         path: 'bookings',
         loadComponent: () =>
           import('./pages/admin/bookings/bookings.component').then(
@@ -332,11 +363,17 @@ export const routes: Routes = [
       },
       {
         path: 'promotions',
+        canActivate: [superAdminGuard],
         loadComponent: () =>
-          import('./pages/admin/generic-resource/generic-resource.component').then(
-            (m) => m.AdminGenericResourceComponent
+          import('./pages/admin/promotions/promotions.component').then((m) => m.PromotionsComponent),
+      },
+      {
+        path: 'marketplace',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/marketplace-dashboard/marketplace-dashboard.component').then(
+            (m) => m.MarketplaceDashboardComponent
           ),
-        data: { resource: 'promotions' },
       },
       {
         path: 'discounts',
@@ -477,6 +514,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'mercadopago-funds',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/mercadopago-funds/mercadopago-funds-admin.component').then(
+            (m) => m.MercadopagoFundsAdminComponent
+          ),
+      },
+      {
         path: 'product-commissions',
         canActivate: [superAdminGuard],
         loadComponent: () =>
@@ -551,6 +596,13 @@ export const routes: Routes = [
       {
         path: 'non-financial',
         loadComponent: () => import('./pages/admin/non-financial/non-financial.component').then((m) => m.NonFinancialComponent),
+      },
+      {
+        path: 'movie-scanner',
+        loadComponent: () =>
+          import('./pages/admin/movie-qr-scanner/movie-qr-scanner.component').then(
+            (m) => m.MovieQrScannerComponent
+          ),
       },
       {
         path: 'qr-scanner',
@@ -647,12 +699,26 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent),
       },
       {
+        path: 'businesses/:businessId/organizer-tickets',
+        loadComponent: () =>
+          import('./pages/admin/organizer-tickets/organizer-tickets.component').then(
+            (m) => m.OrganizerTicketsComponent
+          ),
+      },
+      {
         path: 'businesses/:businessId/bookings',
         loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent),
       },
       {
         path: 'businesses/:businessId/payments',
         loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent),
+      },
+      {
+        path: 'businesses/:businessId/mercadopago-funds',
+        loadComponent: () =>
+          import('./pages/admin/mercadopago-funds/mercadopago-funds-business.component').then(
+            (m) => m.MercadopagoFundsBusinessComponent
+          ),
       },
       {
         path: 'businesses/:businessId/chat',
@@ -700,8 +766,14 @@ export const routes: Routes = [
       },
       {
         path: 'businesses/:businessId/promotions',
-        loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent),
-        data: { resource: 'promotions' },
+        loadComponent: () => import('./pages/admin/promotions/promotions.component').then((m) => m.PromotionsComponent),
+      },
+      {
+        path: 'businesses/:businessId/marketplace',
+        loadComponent: () =>
+          import('./pages/admin/marketplace-dashboard/marketplace-dashboard.component').then(
+            (m) => m.MarketplaceDashboardComponent
+          ),
       },
       {
         path: 'businesses/:businessId/discounts',
@@ -719,6 +791,13 @@ export const routes: Routes = [
       {
         path: 'businesses/:businessId/insights',
         loadComponent: () => import('./pages/admin/business-insights/business-insights.component').then((m) => m.BusinessInsightsComponent),
+      },
+      {
+        path: 'businesses/:businessId/enterprise',
+        loadComponent: () =>
+          import('./pages/admin/business-enterprise-panel/business-enterprise-panel.component').then(
+            (m) => m.BusinessEnterprisePanelComponent
+          ),
       },
       { path: 'family-chat', loadComponent: () => import('./pages/admin/family-chat/family-chat.component').then(m => m.FamilyChatComponent) },
       { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
@@ -744,8 +823,24 @@ export const routes: Routes = [
       },
       { path: 'services', loadComponent: () => import('./pages/admin/services/services.component').then((m) => m.AdminServicesComponent) },
       { path: 'events', loadComponent: () => import('./pages/admin/events/events.component').then((m) => m.AdminEventsComponent) },
+      {
+        path: 'organizer-tickets',
+        canActivate: [staffPermissionGuard('events.view', 'events.create', 'events.edit', 'tickets.validate')],
+        loadComponent: () =>
+          import('./pages/admin/organizer-tickets/organizer-tickets.component').then(
+            (m) => m.OrganizerTicketsComponent
+          ),
+      },
       { path: 'bookings', loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent) },
       { path: 'payments', canActivate: [staffPermissionGuard('payments.view')], loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
+      {
+        path: 'mercadopago-funds',
+        canActivate: [staffPermissionGuard('payments.view')],
+        loadComponent: () =>
+          import('./pages/admin/mercadopago-funds/mercadopago-funds-business.component').then(
+            (m) => m.MercadopagoFundsBusinessComponent
+          ),
+      },
       {
         path: 'chat',
         canActivate: [staffPermissionGuard('chat.view', 'chat.edit')],
@@ -755,6 +850,13 @@ export const routes: Routes = [
       { path: 'profile', loadComponent: () => import('./pages/admin/profile/admin-profile.component').then(m => m.AdminProfileComponent) },
       { path: 'delivery', loadComponent: () => import('./pages/admin/business-delivery/business-delivery.component').then((m) => m.BusinessDeliveryComponent) },
       { path: 'non-financial', loadComponent: () => import('./pages/admin/non-financial/non-financial.component').then((m) => m.NonFinancialComponent) },
+      {
+        path: 'movie-scanner',
+        loadComponent: () =>
+          import('./pages/admin/movie-qr-scanner/movie-qr-scanner.component').then(
+            (m) => m.MovieQrScannerComponent
+          ),
+      },
       {
         path: 'qr-scanner',
         canActivate: [staffPermissionGuard('qr.scan', 'qr.validate', 'qr.redeem', 'events.checkin', 'tickets.validate', 'benefits.redeem', 'giftcards.redeem', 'bookings.validate')],
@@ -773,7 +875,8 @@ export const routes: Routes = [
       { path: 'ads', loadComponent: () => import('./pages/admin/ads/ads.component').then((m) => m.AdminAdsComponent) },
       { path: 'bonuses', loadComponent: () => import('./pages/admin/bonuses/bonuses.component').then((m) => m.BonusesComponent) },
       { path: 'products', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'products' } },
-      { path: 'promotions', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'promotions' } },
+      { path: 'promotions', loadComponent: () => import('./pages/admin/promotions/promotions.component').then((m) => m.PromotionsComponent) },
+      { path: 'marketplace', loadComponent: () => import('./pages/admin/marketplace-dashboard/marketplace-dashboard.component').then((m) => m.MarketplaceDashboardComponent) },
       { path: 'discounts', loadComponent: () => import('./pages/admin/generic-resource/generic-resource.component').then((m) => m.AdminGenericResourceComponent), data: { resource: 'discounts' } },
     ],
   },

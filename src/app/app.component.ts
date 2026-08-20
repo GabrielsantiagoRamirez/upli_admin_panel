@@ -99,8 +99,12 @@ export class AppComponent {
       url.includes('/owner') ||
       url.includes('/staff') ||
       url.includes('/login') ||
-      url.includes('/register-business');
-    const isAdminLogin = url.includes('/login') || url.includes('/register-business');
+      url.includes('/register-business') ||
+      url.includes('/recover-password');
+    const isAdminLogin =
+      url.includes('/login') ||
+      url.includes('/register-business') ||
+      url.includes('/recover-password');
     this.#document.body.classList.toggle('ciervo-admin-route', this.isAdminRoute);
     this.#document.body.classList.toggle('ciervo-admin-login-route', isAdminLogin);
     this.showHeader = !this.isAdminRoute;

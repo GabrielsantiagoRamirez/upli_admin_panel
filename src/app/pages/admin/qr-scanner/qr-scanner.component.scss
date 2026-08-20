@@ -49,6 +49,12 @@
   color: var(--gold);
 }
 
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .page-header h1 {
   margin: 5px 0;
   color: var(--text);
@@ -294,10 +300,33 @@ th {
   .result-grid {
     grid-template-columns: 1fr;
   }
+
+  .video-box {
+    aspect-ratio: 3 / 4;
+    max-height: min(62dvh, 520px);
+  }
+
+  .camera-panel {
+    order: -1;
+  }
 }
 
 @media (max-width: 560px) {
-  .page-header,
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .page-header .secondary,
+  .page-header .link-btn {
+    width: 100%;
+  }
+
   .panel-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -306,5 +335,29 @@ th {
   .button-row,
   dl {
     grid-template-columns: 1fr;
+  }
+
+  .button-row button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .panel.raw {
+    display: none;
+  }
+
+  .history .table-wrap {
+    margin-inline: -4px;
+  }
+
+  textarea {
+    min-height: 88px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .video-box {
+    aspect-ratio: 16 / 9;
+    max-height: 48dvh;
   }
 }

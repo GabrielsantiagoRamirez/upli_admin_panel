@@ -18,7 +18,13 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: .7rem; border-bottom: 1px solid #2c3848; text-align: left; }
 .error, .notice { padding: .9rem; border-radius: 8px; }
 .error { color: #ffdce0; background: #672832; }
-.notice { color: #fff2c5; background: #59491f; }
+.notice { color: var(--ciervo-gold-soft, #e8c547); background: rgba(212, 175, 55, 0.12); border: 1px solid rgba(212, 175, 55, 0.28); }
 .empty { color: #9cabbc; }
 .pager { justify-content: center; margin-top: 1rem; }
-@media (max-width: 640px) { .movie-card { padding: .9rem; } th, td { padding: .5rem; } }
+@media (max-width: 640px) {
+  .movie-card { padding: .9rem; }
+  th, td { padding: .5rem; }
+  .toolbar, .actions, .pager { width: 100%; }
+  .toolbar button, .actions button { flex: 1 1 auto; min-width: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+}

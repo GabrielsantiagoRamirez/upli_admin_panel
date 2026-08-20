@@ -27,9 +27,17 @@ import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.ha
 import { BusinessRegistrationService } from '../../../core/admin-api/business-registration.service';
 import { isWebPlanEnforcementDisabled } from '../../../core/admin-api/web-commercial.config';
 import { BusinessFinancialPanelComponent } from '../business-financial-panel/business-financial-panel.component';
+import { CiervoQrDisplayComponent } from '../../../shared/ciervo-qr-display/ciervo-qr-display.component';
+import { CiervoQrShareContactsComponent } from '../../../shared/ciervo-qr-share-contacts/ciervo-qr-share-contacts.component';
 import { GeocodingService } from '../../../shared/locations/geocoding.service';
 import { accountTypesForCountry, banksForCountry } from '../../../shared/data/banks.data';
 import { BusinessDocumentService } from '../../../core/admin-api/business-document.service';
+import {
+  ACCEPTED_PAYMENT_METHOD_OPTIONS,
+  BusinessDeliveryCoverage,
+  BusinessOperationalStatus,
+  BusinessSocialLinks,
+} from '../../../core/admin-api/admin-enabled-modules.models';
 
 interface BusinessForm extends BusinessPayload {
   id?: number | string;
@@ -53,6 +61,17 @@ interface BusinessForm extends BusinessPayload {
   cashierPin?: string;
   twoFactorEnabled?: boolean;
   allowedDevices?: string;
+  phonesText?: string;
+  emailsText?: string;
+  socialInstagram?: string;
+  socialFacebook?: string;
+  socialTiktok?: string;
+  socialX?: string;
+  socialWebsite?: string;
+  coverageRadiusKm?: number | null;
+  coverageMinOrderAmount?: number | null;
+  coverageEtaMin?: number | null;
+  coverageEtaMax?: number | null;
 }
 
 type BusinessField = keyof BusinessForm;
@@ -87,7 +106,7 @@ interface GeocodeResult {
 
 @Component({
   selector: 'app-club-list',
-  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent, LocationSelectorComponent, BusinessFinancialPanelComponent],
+  imports: [CommonModule, FormsModule, NgOptimizedImage, CategoryPipe, MediaUploaderComponent, LocationSelectorComponent, BusinessFinancialPanelComponent, CiervoQrDisplayComponent, CiervoQrShareContactsComponent],
   templateUrl: './club-list.component.html',
   styleUrl: './club-list.component.scss'
 })
@@ -131,6 +150,13 @@ export class ClubListComponent implements OnInit {
     { key: 'isAccessible', label: 'Accesible' },
     { key: 'hasParking', label: 'Estacionamiento' },
   ];
+  readonly paymentMethodOptions = ACCEPTED_PAYMENT_METHOD_OPTIONS;
+  readonly operationalStatusOptions: Array<{ value: BusinessOperationalStatus; label: string }> = [
+    { value: 'open', label: 'Abierto' },
+    { value: 'closed', label: 'Cerrado' },
+    { value: 'paused', label: 'Pausado' },
+  ];
+  promoVideoMedia: MediaItem | null = null;
   private storageBasePathImages = 'clubs/images/';
   loading = signal<boolean>(false);
   error = signal<string>('');
@@ -225,6 +251,17 @@ export class ClubListComponent implements OnInit {
 
   onAmenityChange(field: AmenityField): void {
     if (field === 'open24Hours') this.onOpen24HoursToggle();
+  }
+
+  isPaymentMethodSelected(method: string): boolean {
+    return (this.businessPayload.acceptedPaymentMethods ?? []).includes(method);
+  }
+
+  togglePaymentMethod(method: string): void {
+    const current = new Set(this.businessPayload.acceptedPaymentMethods ?? []);
+    if (current.has(method)) current.delete(method);
+    else current.add(method);
+    this.businessPayload.acceptedPaymentMethods = Array.from(current);
   }
 
   getBusinesses() {
@@ -493,6 +530,13 @@ export class ClubListComponent implements OnInit {
     this.#router.navigate(['/owner/businesses', club.id, module]);
   }
 
+  businessQrPayload(club: Club | null | undefined): string {
+    if (!club?.id) return '';
+    const explicit = String(club.qrCode ?? '').trim();
+    if (explicit) return explicit;
+    return `ciervo://business/${club.id}`;
+  }
+
   selectBusinessForEdit(club: Club): void {
     const normalized = this.normalizeBusiness(club);
     if (!normalized) return;
@@ -503,11 +547,26 @@ export class ClubListComponent implements OnInit {
     }
     this.selectedDocumentFile = undefined;
     const source = club as unknown as Record<string, unknown>;
-    this.logoMedia = this.toMedia(source['logo'] ?? source['logoMedia'], source['logoId'], source['logoUrl']);
-    this.coverMedia = this.toMedia(source['cover'] ?? source['coverMedia'], source['coverId'], source['coverUrl']);
-    const gallery = source['gallery'] ?? source['media'];
-    this.galleryMedia = Array.isArray(gallery) ? gallery.map(item => this.toMedia(item)).filter((item): item is MediaItem => !!item) : [];
+    this.logoMedia = this.toMedia(source['logo'] ?? source['logoMedia'], source['logoId'] ?? source['logoMediaId'], source['logoUrl']);
+    this.coverMedia = this.toMedia(
+      source['cover'] ?? source['coverMedia'] ?? source['banner'],
+      source['coverId'] ?? source['bannerMediaId'],
+      source['coverUrl'],
+    );
+    this.promoVideoMedia = this.toMedia(source['promoVideo'], source['promoVideoMediaId']);
+    const gallery = source['gallery'] ?? source['media'] ?? source['photoMediaIds'];
+    this.galleryMedia = Array.isArray(gallery)
+      ? gallery.map(item => typeof item === 'object' ? this.toMedia(item) : this.toMedia(null, item)).filter((item): item is MediaItem => !!item)
+      : [];
     this.submitted = false;
+    const social = (source['socialLinks'] && typeof source['socialLinks'] === 'object'
+      ? source['socialLinks'] as BusinessSocialLinks
+      : {}) as BusinessSocialLinks;
+    const coverage = (source['deliveryCoverage'] && typeof source['deliveryCoverage'] === 'object'
+      ? source['deliveryCoverage'] as BusinessDeliveryCoverage
+      : {}) as BusinessDeliveryCoverage;
+    const phones = Array.isArray(source['phones']) ? source['phones'].map(String) : [];
+    const emails = Array.isArray(source['emails']) ? source['emails'].map(String) : [];
     this.businessPayload = {
       id: normalized.id,
       name: normalized.name ?? '',
@@ -521,23 +580,53 @@ export class ClubListComponent implements OnInit {
       country: normalized.country ?? '',
       state: normalized.state ?? '',
       city: normalized.city ?? '',
-      category: this.toNullableNumber(normalized.category) ?? undefined,
+      category: this.toNullableNumber(normalized.category) ?? this.toNullableNumber(source['categoryId']) ?? undefined,
+      categoryId: this.toNullableNumber(source['categoryId'] ?? normalized.category) ?? undefined,
       identityDocument: normalized.identityDocument ?? '',
       statusId: Number(normalized.statusId ?? StatusEnum.Enabled),
       legalName: String(this.getValue(source, 'legalName', 'businessLegalName', 'razonSocial') ?? ''),
       open24Hours: this.toBoolean(this.getValue(source, 'open24Hours', 'OPEN_24_HOURS'), false),
       acceptsCiervoPayments: this.toBoolean(this.getValue(source, 'acceptsCiervoPayments', 'ACCEPTS_CIERVO_PAYMENTS'), true),
-      hasDelivery: this.toBoolean(this.getValue(source, 'hasDelivery', 'HAS_DELIVERY'), false),
       requiresReservation: this.toBoolean(this.getValue(source, 'requiresReservation', 'REQUIRES_RESERVATION'), false),
       isFamilyFriendly: this.toBoolean(this.getValue(source, 'isFamilyFriendly', 'IS_FAMILY_FRIENDLY'), false),
       isPetFriendly: this.toBoolean(this.getValue(source, 'isPetFriendly', 'IS_PET_FRIENDLY'), false),
       isAccessible: this.toBoolean(this.getValue(source, 'isAccessible', 'IS_ACCESSIBLE'), false),
       hasParking: this.toBoolean(this.getValue(source, 'hasParking', 'HAS_PARKING'), false),
+      phonesText: phones.join(', ') || (normalized.phone ?? ''),
+      emailsText: emails.join(', '),
+      socialInstagram: social.instagram ?? '',
+      socialFacebook: social.facebook ?? '',
+      socialTiktok: social.tiktok ?? '',
+      socialX: social.x ?? '',
+      socialWebsite: social.website ?? '',
+      acceptedPaymentMethods: Array.isArray(source['acceptedPaymentMethods'])
+        ? source['acceptedPaymentMethods'].map(String)
+        : ['wallet', 'qr', 'nfc'],
+      operationalStatus: (String(source['operationalStatus'] ?? 'open') as BusinessOperationalStatus),
+      operationalStatusManualOverride: source['operationalStatusManualOverride'] === true,
+      coverageRadiusKm: coverage.radiusKm ?? null,
+      coverageMinOrderAmount: coverage.minOrderAmount ?? null,
+      coverageEtaMin: coverage.estimatedMinutesMin ?? null,
+      coverageEtaMax: coverage.estimatedMinutesMax ?? null,
+      subcategoryIds: Array.isArray(source['subcategoryIds'])
+        ? source['subcategoryIds'].map(Number).filter(Number.isFinite)
+        : [],
+      ...(() => {
+        const flags = this.resolveServiceFlags(source, String(normalized.id ?? ''));
+        return {
+          ...flags,
+          hasDelivery: this.toBoolean(this.getValue(source, 'hasDelivery', 'HAS_DELIVERY'), false) || flags.delivery,
+        };
+      })(),
     };
     this.businessLocation = this.#locationCatalog.fromApiRecord(normalized);
     this.applyScheduleString(normalized.schedule ?? '');
+    if (source['scheduleJson']) this.applyScheduleJson(source['scheduleJson']);
     this.mapSearch = normalized.address ?? '';
     this.syncMapFromPayload();
+    if (!this.isSuperAdmin() && this.selectedBusinessId) {
+      this.#businessContext.loadEnabledModules(this.selectedBusinessId).subscribe();
+    }
   }
 
   resetBusinessForm(): void {
@@ -559,6 +648,7 @@ export class ClubListComponent implements OnInit {
     this.holderDocumentMessage = '';
     this.logoMedia = null;
     this.coverMedia = null;
+    this.promoVideoMedia = null;
     this.galleryMedia = [];
     this.submitted = false;
   }
@@ -740,6 +830,7 @@ export class ClubListComponent implements OnInit {
     if (id && this.isBusinessAdmin()) {
       this.#adminSessionService.updateSession({ businessId: id });
       this.#businessContext.setSelectedBusinessId(id);
+      this.#businessContext.loadEnabledModules(id).subscribe();
     }
     if (id && this.selectedDocumentFile) {
       this.#adminBusinessesService.uploadDocument(id, this.selectedDocumentFile).subscribe({
@@ -764,6 +855,9 @@ export class ClubListComponent implements OnInit {
   private finishSuccessfulSave(message: string): void {
     this.loading.set(false);
     this.#alertService.displaySuccess(message);
+    if (this.selectedBusinessId) {
+      this.cacheServiceFlags(this.selectedBusinessId, this.buildServicesPayload());
+    }
     if (this.canEditBusinesses()) this.resetBusinessForm();
     this.getBusinesses();
   }
@@ -771,29 +865,61 @@ export class ClubListComponent implements OnInit {
   private buildBusinessPayload(): BusinessPayload {
     this.syncScheduleString();
     const location = this.#locationCatalog.toBusinessApi(this.businessLocation);
+    const phones = this.splitList(this.businessPayload.phonesText);
+    const emails = this.splitList(this.businessPayload.emailsText);
+    const socialLinks: BusinessSocialLinks = {
+      instagram: this.businessPayload.socialInstagram?.trim() || null,
+      facebook: this.businessPayload.socialFacebook?.trim() || null,
+      tiktok: this.businessPayload.socialTiktok?.trim() || null,
+      x: this.businessPayload.socialX?.trim() || null,
+      website: this.businessPayload.socialWebsite?.trim() || null,
+    };
+    const deliveryCoverage: BusinessDeliveryCoverage = {
+      radiusKm: this.toNullableNumber(this.businessPayload.coverageRadiusKm),
+      minOrderAmount: this.toNullableNumber(this.businessPayload.coverageMinOrderAmount),
+      estimatedMinutesMin: this.toNullableNumber(this.businessPayload.coverageEtaMin),
+      estimatedMinutesMax: this.toNullableNumber(this.businessPayload.coverageEtaMax),
+      polygon: null,
+    };
+    const categoryId = this.toNullableNumber(this.businessPayload.category) ?? undefined;
     return {
       name: this.businessPayload.name.trim(),
       description: this.businessPayload.description?.trim(),
-      phone: this.businessPayload.phone?.trim(),
+      phone: phones[0] || this.businessPayload.phone?.trim(),
       whatsapp: this.businessPayload.whatsapp?.trim(),
       schedule: this.businessPayload.schedule?.trim(),
+      scheduleJson: this.buildScheduleJson(),
       address: this.businessPayload.address.trim(),
       latitude: this.toNullableNumber(this.businessPayload.latitude),
       longitude: this.toNullableNumber(this.businessPayload.longitude),
       country: location.country,
       state: location.state,
       city: location.city,
-      category: this.toNullableNumber(this.businessPayload.category) ?? undefined,
+      category: categoryId,
+      categoryId,
       identityDocument: this.businessPayload.identityDocument?.trim(),
       statusId: Number(this.businessPayload.statusId),
       open24Hours: !!this.businessPayload.open24Hours,
       acceptsCiervoPayments: this.businessPayload.acceptsCiervoPayments !== false,
-      hasDelivery: !!this.businessPayload.hasDelivery,
+      hasDelivery: !!this.businessPayload.hasDelivery || !!this.businessPayload.delivery,
       requiresReservation: !!this.businessPayload.requiresReservation,
       isFamilyFriendly: !!this.businessPayload.isFamilyFriendly,
       isPetFriendly: !!this.businessPayload.isPetFriendly,
       isAccessible: !!this.businessPayload.isAccessible,
       hasParking: !!this.businessPayload.hasParking,
+      phones,
+      emails,
+      socialLinks,
+      acceptedPaymentMethods: this.businessPayload.acceptedPaymentMethods ?? [],
+      deliveryCoverage,
+      operationalStatus: this.businessPayload.operationalStatus || 'open',
+      operationalStatusManualOverride: !!this.businessPayload.operationalStatusManualOverride,
+      subcategoryIds: this.businessPayload.subcategoryIds ?? [],
+      logoMediaId: this.logoMedia?.id != null ? Number(this.logoMedia.id) : null,
+      bannerMediaId: this.coverMedia?.id != null ? Number(this.coverMedia.id) : null,
+      promoVideoMediaId: this.promoVideoMedia?.id != null ? Number(this.promoVideoMedia.id) : null,
+      photoMediaIds: this.galleryMedia.map(item => Number(item.id)).filter(Number.isFinite),
+      services: this.buildServicesPayload(),
     };
   }
 
@@ -846,6 +972,21 @@ export class ClubListComponent implements OnInit {
       isPetFriendly: false,
       isAccessible: false,
       hasParking: false,
+      phonesText: '',
+      emailsText: '',
+      socialInstagram: '',
+      socialFacebook: '',
+      socialTiktok: '',
+      socialX: '',
+      socialWebsite: '',
+      acceptedPaymentMethods: ['wallet', 'qr', 'nfc'],
+      operationalStatus: 'open',
+      operationalStatusManualOverride: false,
+      coverageRadiusKm: null,
+      coverageMinOrderAmount: null,
+      coverageEtaMin: null,
+      coverageEtaMax: null,
+      subcategoryIds: [],
       bankName: '',
       bankAccountType: '',
       bankAccountNumber: '',
@@ -890,16 +1031,7 @@ export class ClubListComponent implements OnInit {
         titular: String(this.businessPayload.bankAccountHolder ?? '').trim(),
         documentoTitular: String(this.businessPayload.holderDocumentUrl ?? this.businessPayload.bankAccountHolderDocument ?? '').trim(),
       },
-      services: {
-        marketplace: this.businessPayload.marketplace === true,
-        delivery: this.businessPayload.delivery === true,
-        publicidad: this.businessPayload.advertising === true,
-        giftCard: this.businessPayload.giftCard === true,
-        pagoPorPin: this.businessPayload.pinPayment === true,
-        pagoPorMi: this.businessPayload.miPayment === true,
-        eventos: this.businessPayload.events === true,
-        cobrosInternacionales: this.businessPayload.internationalCharges === true,
-      },
+      services: this.buildServicesPayload(),
       security: {
         pinAdministrador: String(this.businessPayload.adminPin ?? '').trim(),
         pinSupervisor: String(this.businessPayload.supervisorPin ?? '').trim(),
@@ -911,6 +1043,90 @@ export class ClubListComponent implements OnInit {
           .filter(Boolean),
       },
     };
+  }
+
+  private buildServicesPayload(): Record<string, boolean> {
+    return {
+      marketplace: this.businessPayload.marketplace === true,
+      delivery: this.businessPayload.delivery === true || this.businessPayload.hasDelivery === true,
+      publicidad: this.businessPayload.advertising === true,
+      advertising: this.businessPayload.advertising === true,
+      giftCard: this.businessPayload.giftCard === true,
+      pagoPorPin: this.businessPayload.pinPayment === true,
+      pinPayment: this.businessPayload.pinPayment === true,
+      pagoPorMi: this.businessPayload.miPayment === true,
+      miPayment: this.businessPayload.miPayment === true,
+      eventos: this.businessPayload.events === true,
+      events: this.businessPayload.events === true,
+      cobrosInternacionales: this.businessPayload.internationalCharges === true,
+      internationalCharges: this.businessPayload.internationalCharges === true,
+    };
+  }
+
+  private resolveServiceFlags(source: Record<string, unknown>, businessId: string): Pick<
+    BusinessForm,
+    'marketplace' | 'delivery' | 'advertising' | 'giftCard' | 'pinPayment' | 'miPayment' | 'events' | 'internationalCharges'
+  > {
+    const services = (
+      source['services']
+      ?? source['Services']
+      ?? source['enabledServices']
+      ?? source['EnabledServices']
+      ?? {}
+    ) as Record<string, unknown>;
+    const cached = this.readCachedServiceFlags(businessId);
+    const flag = (keys: string[], fallback: boolean): boolean => {
+      for (const key of keys) {
+        if (services[key] !== undefined) return services[key] === true;
+        if (source[key] !== undefined) return source[key] === true;
+      }
+      if (cached) {
+        for (const key of keys) {
+          if (cached[key] !== undefined) return cached[key] === true;
+        }
+      }
+      return fallback;
+    };
+
+    const delivery = flag(['delivery', 'hasDelivery', 'HAS_DELIVERY'], false);
+    return {
+      marketplace: flag(['marketplace'], true),
+      delivery,
+      advertising: flag(['advertising', 'publicidad'], false),
+      giftCard: flag(['giftCard'], false),
+      pinPayment: flag(['pinPayment', 'pagoPorPin'], false),
+      miPayment: flag(['miPayment', 'pagoPorMi'], false),
+      events: flag(['events', 'eventos'], false),
+      internationalCharges: flag(['internationalCharges', 'cobrosInternacionales'], false),
+    };
+  }
+
+  private cacheServiceFlags(businessId: string, services: Record<string, boolean>): void {
+    if (!businessId || typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem(this.serviceFlagsStorageKey(businessId), JSON.stringify(services));
+    } catch {
+      // ignore quota / private mode
+    }
+  }
+
+  private readCachedServiceFlags(businessId: string): Record<string, boolean> | null {
+    if (!businessId || typeof localStorage === 'undefined') return null;
+    try {
+      const raw = localStorage.getItem(this.serviceFlagsStorageKey(businessId));
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      if (!parsed || typeof parsed !== 'object') return null;
+      return Object.fromEntries(
+        Object.entries(parsed).map(([key, value]) => [key, value === true])
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  private serviceFlagsStorageKey(businessId: string): string {
+    return `ciervo.business.services.${businessId}`;
   }
 
   private createDefaultSchedule(): Record<string, ScheduleDayValue> {
@@ -942,6 +1158,54 @@ export class ClubListComponent implements OnInit {
         }
       }
     }
+  }
+
+  private applyScheduleJson(value: unknown): void {
+    if (!value || typeof value !== 'object') return;
+    const map: Record<string, string> = {
+      monday: 'mon', tuesday: 'tue', wednesday: 'wed', thursday: 'thu',
+      friday: 'fri', saturday: 'sat', sunday: 'sun',
+      mon: 'mon', tue: 'tue', wed: 'wed', thu: 'thu', fri: 'fri', sat: 'sat', sun: 'sun',
+    };
+    const raw = value as Record<string, unknown>;
+    for (const [dayName, slots] of Object.entries(raw)) {
+      const key = map[dayName.toLowerCase()];
+      if (!key || !this.scheduleDays[key]) continue;
+      if (slots === true || slots === 'open') {
+        this.scheduleDays[key] = { active: true, open: '00:00', close: '00:00' };
+        continue;
+      }
+      if (!Array.isArray(slots) || slots.length === 0) {
+        this.scheduleDays[key] = { ...this.scheduleDays[key], active: false };
+        continue;
+      }
+      const first = slots[0] as Record<string, unknown>;
+      const open = String(first['from'] ?? first['open'] ?? '18:00');
+      const close = String(first['to'] ?? first['close'] ?? '03:00');
+      this.scheduleDays[key] = { active: true, open, close };
+    }
+    this.syncScheduleString();
+  }
+
+  private buildScheduleJson(): Record<string, Array<{ from: string; to: string }>> {
+    const dayNames: Record<string, string> = {
+      mon: 'monday', tue: 'tuesday', wed: 'wednesday', thu: 'thursday',
+      fri: 'friday', sat: 'saturday', sun: 'sunday',
+    };
+    const result: Record<string, Array<{ from: string; to: string }>> = {};
+    for (const day of this.weekDays) {
+      const value = this.scheduleDays[day.key];
+      const name = dayNames[day.key];
+      result[name] = value?.active ? [{ from: value.open, to: value.close }] : [];
+    }
+    return result;
+  }
+
+  private splitList(value?: string | null): string[] {
+    return String(value ?? '')
+      .split(/[,;\n]+/)
+      .map(item => item.trim())
+      .filter(Boolean);
   }
 
   private expandDayKeys(dayPart: string): string[] {
@@ -1082,6 +1346,8 @@ export class ClubListComponent implements OnInit {
       statusId: this.toNullableNumber(this.getValue(club, 'statusId', 'STATUS_ID')) ?? undefined,
       approvalStatus: this.toNullableNumber(this.getValue(club, 'approvalStatus', 'APPROVAL_STATUS')) ?? undefined,
       approvalStatusName: this.getValue(club, 'approvalStatusName', 'APPROVAL_STATUS_NAME') as string | undefined,
+      ciervoId: this.getValue(club, 'ciervoId', 'CIERVO_ID') as string | undefined,
+      qrCode: this.getValue(club, 'qrCode', 'QR_CODE') as string | undefined,
     };
   }
 

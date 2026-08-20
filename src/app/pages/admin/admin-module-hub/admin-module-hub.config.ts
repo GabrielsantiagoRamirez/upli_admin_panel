@@ -85,6 +85,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
     subtitle: 'Pagos, monetización, recibos e historial económico.',
     links: [
       { label: 'Pagos', path: '/admin/payments', description: 'Transacciones y cobros de la plataforma.' },
+      { label: 'Fondos Mercado Pago', path: '/admin/mercadopago-funds', description: 'Resumen MP por país, solicitante y saldo plataforma.' },
       { label: 'Kids pagos', path: '/admin/kids-payments', description: 'Pagos del módulo Kids.' },
       { label: 'Family Payments', path: '/admin/family-payments', description: 'Pagos familiares y cuentas vinculadas.' },
       { label: 'Payment Intents', path: '/admin/payment-intents', description: 'Intenciones de pago pendientes o fallidas.' },

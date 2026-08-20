@@ -11,7 +11,11 @@ export class AdminFavoritesService {
   getStats(filters: FavoriteStatsFilters = {}) {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(filters)) {
-      if (value !== undefined && value !== null && value !== '') params = params.set(key, String(value));
+      if (value === undefined || value === null || value === '') continue;
+      const paramKey = key === 'category' ? 'categoryId' : key;
+      if (paramKey === 'categoryId' || paramKey !== 'category') {
+        params = params.set(paramKey, String(value));
+      }
     }
     return this.#http.get<ApiResponse<FavoriteStatsSummary>>(buildApiUrl('admin/favorite-businesses/stats'), { params });
   }

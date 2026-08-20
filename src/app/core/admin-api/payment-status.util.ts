@@ -4,18 +4,24 @@ const LABELS: Record<string, string> = {
   pending: 'Pendiente',
   processing: 'Procesando',
   approved: 'Aprobado',
+  succeeded: 'Exitoso',
   rejected: 'Rechazado',
+  failed: 'Fallido',
   cancelled: 'Cancelado',
   expired: 'Expirado',
+  requires_external_action: 'Acción externa',
 };
 
 const CSS: Record<string, string> = {
   pending: 'status-pending',
   processing: 'status-processing',
   approved: 'status-approved',
+  succeeded: 'status-approved',
   rejected: 'status-rejected',
+  failed: 'status-rejected',
   cancelled: 'status-cancelled',
   expired: 'status-expired',
+  requires_external_action: 'status-pending',
 };
 
 export function paymentStatusLabel(status: PaymentIntentStatus | undefined | null): string {

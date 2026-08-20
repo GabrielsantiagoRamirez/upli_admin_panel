@@ -1,22 +1,30 @@
 .qr-display {
   display: grid;
-  gap: 10px;
+  gap: 0.75rem;
   justify-items: center;
+  width: 100%;
 }
 
-img {
-  border-radius: 8px;
-  background: #fff;
-  padding: 8px;
+.qr-image {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .placeholder {
   display: grid;
   place-items: center;
   border: 1px dashed rgba(212, 175, 55, 0.4);
-  border-radius: 8px;
+  border-radius: 12px;
   color: #bdb4a3;
   font-weight: 700;
+  background: rgba(0, 0, 0, 0.25);
 }
 
 .payload {
@@ -28,16 +36,41 @@ img {
   text-align: center;
 }
 
-.copy {
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  background: transparent;
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  justify-content: center;
+}
+
+.action {
+  margin: 0;
+  width: auto;
+  height: auto;
+  min-height: 36px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.12);
   color: #f7f0df;
-  border-radius: 6px;
-  padding: 6px 12px;
+  border-radius: 8px;
   cursor: pointer;
+  box-shadow: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.action.ghost {
+  background: transparent;
+}
+
+.action:hover,
+.action:focus-visible {
+  border-color: rgba(212, 175, 55, 0.9);
+  background: rgba(212, 175, 55, 0.2);
 }
 
 .error {
   color: #ffb4b4;
   margin: 0;
+  text-align: center;
 }

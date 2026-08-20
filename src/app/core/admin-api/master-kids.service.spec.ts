@@ -45,13 +45,46 @@ describe('MasterKidsService', () => {
     request.flush(new Blob(['id,kidId']));
   });
 
-  it('consulta payment session por public ID codificado y cursor', () => {
-    service.paymentSessionEvents('public/session', 12, 100).subscribe();
+  it('consulta polling Kids por endpoint canónico, ID codificado y cursor', () => {
+    service.paymentSessionEvents('payment/session', 12, 100).subscribe();
     const request = http.expectOne(r =>
-      r.url.endsWith('/api/v1/kids/payment-sessions/public%2Fsession/events/poll')
+      r.url.endsWith('/api/kids/payments/payment%2Fsession/events/poll')
     );
     expect(request.request.params.get('cursor')).toBe('12');
     expect(request.request.params.get('take')).toBe('100');
     request.flush({ status: true, value: { nextCursor: 12, hasMore: false, items: [] } });
+  });
+
+  it('incluye categoría y paginación en business candidates', () => {
+    service.businessCandidates(12, 'cine', 'Bogotá', 7, 3, 20).subscribe();
+    const request = http.expectOne(r => r.url.endsWith('/api/kids/12/business-candidates'));
+    expect(request.request.params.get('query')).toBe('cine');
+    expect(request.request.params.get('city')).toBe('Bogotá');
+    expect(request.request.params.get('categoryId')).toBe('7');
+    expect(request.request.params.get('page')).toBe('3');
+    expect(request.request.params.get('pageSize')).toBe('20');
+    request.flush({ status: true, value: { page: 3, pageSize: 20, total: 0, totalPages: 0, items: [] } });
+  });
+
+  it('usa contratos documentados de tarjeta y NFC', () => {
+    service.cardStatus(12).subscribe();
+    const status = http.expectOne(r => r.url.endsWith('/api/kids/12/card/status'));
+    expect(status.request.method).toBe('GET');
+    status.flush({ status: true, value: { status: 'Active' } });
+
+    service.disableCard(12).subscribe();
+    const disableCard = http.expectOne(r => r.url.endsWith('/api/kids/12/card/disable'));
+    expect(disableCard.request.method).toBe('POST');
+    disableCard.flush({ status: true, value: {} });
+
+    service.blockPhysicalNfc(12, 'card/34').subscribe();
+    const blockNfc = http.expectOne(r => r.url.endsWith('/api/guardians/children/12/nfc/physical/card%2F34/block'));
+    expect(blockNfc.request.method).toBe('POST');
+    blockNfc.flush({ status: true });
+
+    service.enableNfc(12, 34).subscribe();
+    const enableNfc = http.expectOne(r => r.url.endsWith('/api/v1/master/kids/12/nfc/34/enable'));
+    expect(enableNfc.request.method).toBe('POST');
+    enableNfc.flush({ status: true });
   });
 });

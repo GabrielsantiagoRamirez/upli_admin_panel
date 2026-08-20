@@ -66,4 +66,37 @@ describe('AdminAuthService login unificado', () => {
 
     expect(session.isSuperAdmin()).toBeTrue();
   });
+
+  it('no multiplica intentos cuando el login unificado rechaza credenciales', () => {
+    const errors: unknown[] = [];
+    service.login({ email: 'invalid@ciervo.test', password: 'wrong' })
+      .subscribe({ error: error => errors.push(error) });
+    http.expectOne(req => req.url.endsWith('/api/auth/login'))
+      .flush({}, { status: 401, statusText: 'Unauthorized' });
+
+    expect(errors.length).toBe(1);
+    http.expectNone(req => /\/api\/auth\/(business|staff|admin)\/login$/.test(req.url));
+  });
+
+  it('solicita OTP de recuperacion con email', () => {
+    service.requestPasswordRecovery('user@ciervo.test').subscribe();
+    const request = http.expectOne(req => req.url.endsWith('/api/auth/request-password-recovery'));
+    expect(request.request.body).toEqual({ email: 'user@ciervo.test' });
+    request.flush({ status: true, value: { sent: true } });
+  });
+
+  it('confirma recuperacion con user, code y newPassword', () => {
+    service.recoverPassword({
+      email: 'user@ciervo.test',
+      code: '482913',
+      newPassword: 'NuevaClave123',
+    }).subscribe();
+    const request = http.expectOne(req => req.url.endsWith('/api/auth/recover-password'));
+    expect(request.request.body).toEqual({
+      user: 'user@ciervo.test',
+      code: '482913',
+      newPassword: 'NuevaClave123',
+    });
+    request.flush({ status: true, value: null });
+  });
 });

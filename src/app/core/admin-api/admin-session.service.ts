@@ -3,6 +3,9 @@ import { AdminSession } from './admin-auth.models';
 
 const ADMIN_SESSION_KEY = 'ciervo_admin_session';
 const ADMIN_REFRESH_TOKEN_KEY = 'ciervo_admin_refresh_token';
+const ADMIN_LAST_ACTIVITY_KEY = 'ciervo_admin_last_activity';
+/** Cierre automático solo tras 30 min sin actividad (minimizar/reabrir no debe cerrar). */
+export const ADMIN_INACTIVITY_LIMIT_MS = 30 * 60 * 1000;
 
 @Injectable({
   providedIn: 'root',
@@ -14,15 +17,23 @@ export class AdminSessionService {
     const normalized = this.normalizeSession(session);
     this.accessToken = this.sanitizeToken(normalized.accessToken ?? normalized.token ?? normalized.authToken);
     const refreshToken = this.sanitizeToken(normalized.refreshToken);
-    if (refreshToken) sessionStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
+    if (refreshToken) this.persistRefreshToken(refreshToken);
 
     const safeSession = this.withoutTokens(normalized);
     localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(safeSession));
+    this.touchActivity();
   }
 
   updateSession(patch: Partial<AdminSession>): void {
     const current = this.getSession() ?? {};
     this.setSession({ ...current, ...patch });
+  }
+
+  /** Actualiza metadatos de perfil sin renovar tokens ni reiniciar actividad. */
+  patchSessionMeta(patch: Partial<AdminSession>): void {
+    const current = this.getSession() ?? {};
+    const merged = this.withoutTokens({ ...current, ...patch });
+    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(merged));
   }
 
   getSession(): AdminSession | null {
@@ -32,7 +43,7 @@ export class AdminSessionService {
       const stored = JSON.parse(raw) as AdminSession;
       const legacyRefreshToken = this.sanitizeToken(this.normalizeSession(stored).refreshToken);
       if (!this.getRefreshToken() && legacyRefreshToken) {
-        sessionStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, legacyRefreshToken);
+        this.persistRefreshToken(legacyRefreshToken);
       }
       const safeSession = this.withoutTokens(stored);
       localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(safeSession));
@@ -51,7 +62,37 @@ export class AdminSessionService {
   }
 
   getRefreshToken(): string | null {
-    return this.sanitizeToken(sessionStorage.getItem(ADMIN_REFRESH_TOKEN_KEY));
+    // localStorage sobrevive minimizar/recargar en mobile; sessionStorage legacy como fallback.
+    const fromLocal = this.sanitizeToken(localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY));
+    if (fromLocal) return fromLocal;
+    const fromSession = this.sanitizeToken(sessionStorage.getItem(ADMIN_REFRESH_TOKEN_KEY));
+    if (fromSession) {
+      this.persistRefreshToken(fromSession);
+      return fromSession;
+    }
+    return null;
+  }
+
+  touchActivity(): void {
+    localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(Date.now()));
+  }
+
+  getLastActivityAt(): number | null {
+    const raw = localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY);
+    if (!raw) return null;
+    const value = Number(raw);
+    return Number.isFinite(value) && value > 0 ? value : null;
+  }
+
+  isInactive(limitMs = ADMIN_INACTIVITY_LIMIT_MS): boolean {
+    if (!this.getRefreshToken() && !this.getToken()) return false;
+    const last = this.getLastActivityAt();
+    if (last == null) {
+      // Sesiones antiguas sin marca: no expulsar; arrancar el reloj ahora.
+      this.touchActivity();
+      return false;
+    }
+    return Date.now() - last > limitMs;
   }
 
   getRole(): string | number | null {
@@ -90,10 +131,16 @@ export class AdminSessionService {
   clearSession(): void {
     this.accessToken = null;
     localStorage.removeItem(ADMIN_SESSION_KEY);
+    localStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
+    localStorage.removeItem(ADMIN_LAST_ACTIVITY_KEY);
     sessionStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
   }
 
   isAuthenticated(): boolean {
+    if (this.isInactive()) {
+      this.clearSession();
+      return false;
+    }
     return !!(this.getToken() || this.getRefreshToken());
   }
 
@@ -125,7 +172,7 @@ export class AdminSessionService {
     const accountKind = String(session.accountKind ?? '').toLowerCase();
     const businessRoleId = Number(session.businessRoleId ?? 0);
     return accountKind === 'businessowner' || accountKind === 'owner' || businessRoleId === 1
-      || (Number(session.roleId) === 2 && accountKind.includes('business'));
+      || accountKind === 'businessuserowner';
   }
 
   isBusinessAdmin(): boolean {
@@ -134,6 +181,11 @@ export class AdminSessionService {
 
   canAccessAdminPanel(): boolean {
     return this.isAuthenticated() && (this.isSuperAdmin() || this.isBusinessOwner() || this.isBusinessStaff());
+  }
+
+  private persistRefreshToken(refreshToken: string): void {
+    localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
+    sessionStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
   }
 
   private normalizeSession(session: AdminSession): AdminSession {
@@ -161,6 +213,20 @@ export class AdminSessionService {
     const businessRoleId = this.firstValue(session.businessRoleId, record['business_role_id'], record['BUSINESS_ROLE_ID']);
     const permissions = this.firstValue(session.permissions, record['permissions'], record['PERMISSIONS']);
     const permissionsJson = this.firstValue(session.permissionsJson, record['permissions_json'], record['PERMISSIONS_JSON']);
+    const ciervoId = this.firstString(
+      session.ciervoId,
+      session.ciervoUserCode,
+      session.ciervoCode,
+      record['ciervo_id'],
+      record['ciervoUserCode'],
+      record['CiervoId']
+    );
+    const username = this.firstString(
+      session.username,
+      session.userName,
+      record['user_name'],
+      record['Username']
+    );
 
     return {
       ...session,
@@ -175,6 +241,9 @@ export class AdminSessionService {
       accountKind: accountKind ?? session.accountKind,
       permissions: Array.isArray(permissions) ? permissions as string[] : session.permissions,
       permissionsJson: permissionsJson as string | string[] | undefined,
+      ciervoId: ciervoId ?? session.ciervoId,
+      ciervoUserCode: ciervoId ?? session.ciervoUserCode,
+      username: username?.replace(/^@+/, '') ?? session.username,
     };
   }
 

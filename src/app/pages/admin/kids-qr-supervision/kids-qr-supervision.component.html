@@ -35,14 +35,14 @@
     <section class="admin-card loading" aria-live="polite"><div class="admin-loader"></div><p>Cargando supervisión…</p></section>
   } @else if (tab() === 'sessions') {
     <section class="admin-card">
-      <div class="status-chips" aria-label="Filtrar sesiones por estado">
-        <button type="button" [class.active]="selectedStatus() === null" (click)="setStatus(null)">Todos</button>
-        @for (status of statuses; track status.value) {
-          <button type="button" [class.active]="selectedStatus() === status.value" (click)="setStatus(status.value)">
-            {{ status.label }}
-          </button>
-        }
-      </div>
+      <label class="filter-field">Estado sesión
+        <select [(ngModel)]="selectedStatusModel" name="sessionStatus" (ngModelChange)="setStatus($event)">
+          <option [ngValue]="null">Todos</option>
+          @for (status of statuses; track status.value) {
+            <option [ngValue]="status.value">{{ status.label }}</option>
+          }
+        </select>
+      </label>
       @if (!filteredSessions().length) {
         <div class="empty">No hay sesiones para el filtro seleccionado.</div>
       } @else {
@@ -53,8 +53,16 @@
               @for (row of filteredSessions(); track row.publicSessionId) {
                 <tr>
                   <td><code>{{ row.publicSessionId }}</code></td>
-                  <td>{{ row.childProfileId }}</td>
-                  <td>{{ row.businessId }}</td>
+                  <td>
+                    @let child = childDisplay(row);
+                    <strong>{{ child.title }}</strong>
+                    @if (child.subtitle) { <small>{{ child.subtitle }}</small> }
+                  </td>
+                  <td>
+                    @let business = businessDisplay(row);
+                    <strong>{{ business.title }}</strong>
+                    @if (business.subtitle) { <small>{{ business.subtitle }}</small> }
+                  </td>
                   <td>{{ formatMoney(row.amount, row.currency) }}</td>
                   <td><span class="status" [attr.data-status]="row.status">{{ sessionStatusLabel(row.status) }}</span></td>
                   <td>{{ row.approvalRequired ? 'Requerida' : 'No requerida' }}</td>
@@ -86,9 +94,21 @@
               @for (row of approvals(); track row.id) {
                 <tr>
                   <td><code>{{ row.publicApprovalId }}</code></td>
-                  <td>{{ row.childProfileId }}</td>
-                  <td>{{ row.guardianUserId }}</td>
-                  <td>{{ row.businessId }}</td>
+                  <td>
+                    @let child = childDisplay(row);
+                    <strong>{{ child.title }}</strong>
+                    @if (child.subtitle) { <small>{{ child.subtitle }}</small> }
+                  </td>
+                  <td>
+                    @let tutor = guardianDisplay(row);
+                    <strong>{{ tutor.title }}</strong>
+                    @if (tutor.subtitle) { <small>{{ tutor.subtitle }}</small> }
+                  </td>
+                  <td>
+                    @let business = businessDisplay(row);
+                    <strong>{{ business.title }}</strong>
+                    @if (business.subtitle) { <small>{{ business.subtitle }}</small> }
+                  </td>
                   <td>{{ formatMoney(row.amount, row.currency) }}</td>
                   <td><span class="status">{{ approvalStatusLabel(row.status) }}</span></td>
                   <td>{{ formatDate(row.createdAt) }}</td>

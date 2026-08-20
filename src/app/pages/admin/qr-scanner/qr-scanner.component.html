@@ -41,9 +41,9 @@
       <label>Modo de redencion
         <select [(ngModel)]="mode">
           <option value="qr">QR universal</option>
+          <option value="ticketValidate">Ticket CIERVO (puerta)</option>
           <option value="ciervoPin">PIN CIERVO (cobro)</option>
           <option value="eventCheckin">Registro de entrada a evento</option>
-          <option value="ticketValidate">Validar entrada de evento</option>
         </select>
       </label>
       @if (mode === 'ciervoPin') {
@@ -57,10 +57,13 @@
           <input [(ngModel)]="code" inputmode="numeric" maxlength="6" placeholder="482910" />
         </label>
       }
-      @if (mode === 'eventCheckin' || mode === 'ticketValidate') {
+      @if (mode === 'eventCheckin') {
         <label>Evento ID
           <input [(ngModel)]="eventId" placeholder="123" />
         </label>
+      }
+      @if (mode === 'ticketValidate') {
+        <p class="hint">Valida QR `CIERVO-TICKET-...` o token de cine via POST /api/v1/tickets/validate.</p>
       }
       <div class="button-row">
         @if (mode === 'ciervoPin') {
@@ -89,10 +92,10 @@
         <dl>
           <div><dt>Canal</dt><dd>{{ field('channel') }}</dd></div>
           <div><dt>Tipo</dt><dd>{{ field('type', 'qrType', 'ownerType') }}</dd></div>
-          <div><dt>Estado</dt><dd>{{ field('status', 'qrStatus', 'state') }}</dd></div>
-          <div><dt>Recurso</dt><dd>{{ field('title', 'name', 'resourceName', 'ownerName') }}</dd></div>
-          <div><dt>Dueno / cliente</dt><dd>{{ field('ownerName', 'clientName', 'holderName', 'userName') }}</dd></div>
-          <div><dt>Expiracion</dt><dd>{{ field('expiresAt', 'expirationDate', 'expiresOn') }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ field('status', 'qrStatus', 'state', 'ticketStatus') }}</dd></div>
+          <div><dt>Ticket</dt><dd>{{ field('ticketId', 'title', 'name', 'resourceName', 'ownerName') }}</dd></div>
+          <div><dt>Titular</dt><dd>{{ field('holder', 'ownerName', 'clientName', 'holderName', 'userName') }}</dd></div>
+          <div><dt>Entrada</dt><dd>{{ field('entryTime', 'expiresAt', 'expirationDate', 'expiresOn') }}</dd></div>
           <div><dt>Puede redimir</dt><dd>{{ canRedeem() ? 'Si' : 'No' }}</dd></div>
         </dl>
       } @else {

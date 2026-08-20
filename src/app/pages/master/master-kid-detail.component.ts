@@ -6,7 +6,7 @@ import { finalize } from 'rxjs';
 import { ApiErrorService } from '../../core/admin-api/api-error.service';
 import { ChildProfile, ChildProfileRequest } from '../../core/admin-api/master-kids.models';
 import { MasterKidsService } from '../../core/admin-api/master-kids.service';
-import { apiValue } from '../../core/admin-api/master-kids.util';
+import { apiValue, contextualKidsError, isKidsConflict } from '../../core/admin-api/master-kids.util';
 
 @Component({
   selector:'app-master-kid-detail',standalone:true,imports:[CommonModule,FormsModule,RouterLink],
@@ -30,9 +30,13 @@ import { apiValue } from '../../core/admin-api/master-kids.util';
         <button type="button" class="danger" (click)="remove()" [disabled]="busy()">Dar de baja</button>
       </form>
       <nav>
-        <a [routerLink]="['/master/kids', k.id, 'devices']">Dispositivos</a>
         <a [routerLink]="['/master/kids', k.id, 'rules']">Reglas</a>
-        <a [routerLink]="['/master/kids', k.id, 'security']">Seguridad</a>
+        @if (k.isPrimaryGuardian) {
+          <a [routerLink]="['/master/kids', k.id, 'devices']">Dispositivos</a>
+          <a [routerLink]="['/master/kids', k.id, 'security']">Seguridad</a>
+        } @else {
+          <span title="Solo el tutor Master puede operar esta sección">Dispositivos y seguridad no disponibles</span>
+        }
       </nav>
       @if (k.isPrimaryGuardian) {
         <section class="panel">
@@ -66,7 +70,7 @@ export class MasterKidDetailComponent implements OnInit,OnDestroy {
   readonly id=this.route.snapshot.paramMap.get('kidId')??''; form:ChildProfileRequest={firstName:'',lastName:'',birthDate:'',relationshipType:1,isPrimaryGuardian:false};
   username='';pin='';secondaryUserId='';
   ngOnInit():void{this.load();} ngOnDestroy():void{this.clearSecrets();}
-  load():void{this.api.child(this.id).subscribe({next:r=>{try{const k=apiValue(r);this.kid.set(k);this.form={firstName:k.firstName,lastName:k.lastName,birthDate:k.birthDate.slice(0,10),relationshipType:k.relationshipType,documentType:k.documentType??undefined,documentNumber:k.documentNumber??undefined,isPrimaryGuardian:k.isPrimaryGuardian};}catch(e){this.error.set(String(e));}},error:e=>this.fail(e)});}
+  load():void{this.api.child(this.id).subscribe({next:r=>{try{const k=apiValue(r);this.kid.set(k);this.form={firstName:k.firstName,lastName:k.lastName,birthDate:k.birthDate.slice(0,10),relationshipType:k.relationshipType,documentType:k.documentType??undefined,documentNumber:k.documentNumber??undefined,isPrimaryGuardian:k.isPrimaryGuardian};}catch(e){this.error.set(String(e));}},error:e=>this.fail(e,false)});}
   save():void{this.run(this.api.updateChild(this.id,this.form),()=>this.load());}
   remove():void{if(confirm('¿Dar de baja este menor?'))this.run(this.api.deleteChild(this.id),()=>void this.router.navigate(['/master/kids']));}
   createAccount():void{if(this.pin.length<4)return;const body={username:this.username,pin:this.pin,loginMethod:'PIN'};this.run(this.api.createAccount(this.id,body),()=>{this.clearSecrets();this.load();});}
@@ -76,5 +80,5 @@ export class MasterKidDetailComponent implements OnInit,OnDestroy {
   removeSecondary():void{if(this.secondaryUserId&&confirm('¿Retirar este administrador secundario?'))this.run(this.api.removeSecondaryAdmin(this.id,this.secondaryUserId),()=>this.secondaryUserId='');}
   private run(obs:ReturnType<MasterKidsService['deleteChild']>,done:()=>void=()=>this.load()):void{this.busy.set(true);this.error.set('');obs.pipe(finalize(()=>this.busy.set(false))).subscribe({next:()=>done(),error:e=>this.fail(e)});}
   private clearSecrets():void{this.pin='';this.username='';}
-  private fail(e:unknown):void{this.error.set(this.errors.getErrorMessage(e));}
+  private fail(e:unknown,reloadOnConflict=true):void{const fallback=this.errors.getErrorMessage(e);this.error.set(contextualKidsError(e,'actualizar el menor',fallback));if(reloadOnConflict&&isKidsConflict(e))this.load();}
 }

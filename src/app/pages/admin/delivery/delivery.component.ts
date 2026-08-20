@@ -174,6 +174,17 @@ export class AdminDeliveryComponent implements OnInit {
     return Number(this.accountValue(item, 'id', 'accountId')) || null;
   }
 
+  settlementStatusLabel(item: DeliverySettlementAccountReview): string {
+    const label = this.accountValue(item, 'verificationStatusName');
+    if (label && label !== '-') return String(label);
+    const raw = String(this.accountValue(item, 'verificationStatus', 'status') ?? '').trim();
+    const normalized = raw.toLowerCase();
+    if (normalized === 'approved') return 'Aprobada';
+    if (normalized === 'pending') return 'Pendiente';
+    if (normalized === 'rejected') return 'Rechazada';
+    return raw || '—';
+  }
+
   isPending(item: DeliveryRecord): boolean {
     const status = String(this.value(item, 'status', 'statusName')).toLowerCase().replace(/[_\s-]/g, '');
     if (['approved', 'rejected', 'suspended', 'active'].some(value => status.includes(value))) return false;

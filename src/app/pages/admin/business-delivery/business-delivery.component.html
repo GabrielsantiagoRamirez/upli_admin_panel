@@ -12,6 +12,16 @@
     <div class="notice">Domiciliarios disponibles para reclamar pedidos: {{ availabilityCount() }}. Solo perfiles aprobados, online y con cuenta verificada.</div>
   }
 
+  @if (deliveryMetrics(); as metrics) {
+    <div class="metrics-strip">
+      <span>En curso: <strong>{{ metrics['inProgress'] ?? 0 }}</strong></span>
+      <span>Mes: <strong>{{ metrics['ordersMonth'] ?? 0 }}</strong></span>
+      <span>Cancelaciones: <strong>{{ metrics['cancellationsMonth'] ?? 0 }}</strong></span>
+      <span>Promedio min: <strong>{{ metrics['averageDeliveryMinutes'] ?? '—' }}</strong></span>
+      <span>Liquidaciones pend.: <strong>{{ metrics['pendingSettlements'] ?? 0 }}</strong></span>
+    </div>
+  }
+
   <div class="workspace">
     <section class="card orders">
       <div class="heading">

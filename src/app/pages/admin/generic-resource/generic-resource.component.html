@@ -124,6 +124,11 @@
               <div class="admin-actions">
                 @if (canEdit()) {
                 <button type="button" class="small" (click)="edit(item)">Editar</button>
+                @if (resource() === 'products') {
+                <button type="button" class="small ghost-btn" (click)="generateProductQr(item)" [disabled]="productQrLoading()">
+                  Generar QR
+                </button>
+                }
                 <button type="button" class="small danger-btn" (click)="remove(item)">Eliminar</button>
                 } @else {
                 <span class="admin-badge">Solo lectura</span>
@@ -138,4 +143,36 @@
     </div>
     }
   </section>
+
+  @if (productQrOpen()) {
+  <div class="qr-modal-backdrop" (click)="closeProductQr()">
+    <section class="qr-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <p class="module-kicker">PRODUCTO</p>
+          <h3>QR · {{ productQrName() || 'Producto' }}</h3>
+        </div>
+        <button type="button" class="ghost-btn" (click)="closeProductQr()">Cerrar</button>
+      </header>
+
+      @if (productQrLoading()) {
+        <p>Generando QR...</p>
+      } @else if (productQrError()) {
+        <div class="admin-empty-state">{{ productQrError() }}</div>
+      } @else if (productQrPayload()) {
+        <app-ciervo-qr-display
+          [payload]="productQrPayload()"
+          [size]="240"
+          [showPayload]="false"
+          [shareTitle]="productQrName() || 'Producto CIERVO'"
+          [shareText]="'Te comparto el QR del producto ' + (productQrName() || '') + ' en CIERVO.'"
+        />
+        <app-ciervo-qr-share-contacts
+          [payload]="productQrPayload()"
+          [productName]="productQrName()"
+        />
+      }
+    </section>
+  </div>
+  }
 </section>

@@ -58,6 +58,13 @@
     <div class="form-grid">
       <label>Nombre comercial<input [(ngModel)]="form['nombreComercial']" [readonly]="!canEdit()" /></label>
       <label>Razón social<input [(ngModel)]="form['razonSocial']" [readonly]="!canEdit()" /></label>
+      <label>RUT / NIT tributario
+        <input
+          [(ngModel)]="form['numeroTributario']"
+          [placeholder]="form['pais'] === 'CL' ? '12345678-5' : '900123456-1'"
+          [readonly]="!canEdit()"
+        />
+      </label>
       <label class="wide">Descripción del negocio<input [(ngModel)]="form['businessDescription']" [readonly]="!canEdit()" /></label>
       <label>Categoría
         <select [(ngModel)]="form['categoriaId']" [disabled]="!canEdit()">

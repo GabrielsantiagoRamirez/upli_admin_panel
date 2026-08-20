@@ -64,17 +64,34 @@ export class AdminComponent implements OnInit {
     const s = this.ownerSummary();
     if (!s) return [];
     const currency = s.currency ?? 'COP';
+    const salesToday = s.salesToday ?? s.totalRevenueToday;
+    const salesMonth = s.salesMonth ?? s.totalRevenueMonth;
+    const delta = s.salesMonthDeltaPercent;
+    const deltaLabel = delta == null || Number.isNaN(Number(delta))
+      ? 'vs mes anterior'
+      : `${Number(delta) >= 0 ? '+' : ''}${Number(delta).toFixed(1)}% vs mes anterior`;
     return [
-      { label: 'Reservas hoy', value: this.formatCount(s.totalBookingsToday), hint: 'Operación diaria' },
-      { label: 'Reservas pendientes', value: this.formatCount(s.pendingBookings), hint: 'Requieren acción' },
-      { label: 'Ingresos hoy', value: formatAdminMoney(s.totalRevenueToday, currency), hint: 'Ventas del día' },
-      { label: 'Ingresos del mes', value: formatAdminMoney(s.totalRevenueMonth, currency), hint: 'Acumulado mensual' },
+      { label: 'Ventas hoy', value: formatAdminMoney(salesToday, currency), hint: s.businessStatusLabel || 'Operación diaria' },
+      { label: 'Ventas del mes', value: formatAdminMoney(salesMonth, currency), hint: deltaLabel },
+      { label: 'Ticket promedio', value: formatAdminMoney(s.averageTicketToday ?? s.averageTicketMonth, currency), hint: 'Hoy / mes' },
+      { label: 'Clientes nuevos', value: this.formatCount(s.newCustomersMonth), hint: 'Mes en curso' },
+      { label: 'Wallet recibida', value: formatAdminMoney(s.walletReceivedToday ?? s.walletReceivedMonth, currency), hint: 'Hoy / mes' },
+      { label: 'Pagos QR / NFC', value: `${this.formatCount(s.qrPaymentsToday)} / ${this.formatCount(s.nfcPaymentsToday)}`, hint: 'Hoy' },
+      { label: 'Reservas activas', value: this.formatCount(s.activeBookings ?? s.confirmedBookings), hint: 'Pendientes + confirmadas' },
+      { label: 'Delivery en curso', value: this.formatCount(s.deliveryInProgress), hint: 'Pedidos activos' },
+      { label: 'Pedidos pendientes', value: this.formatCount(s.pendingOrders), hint: 'Requieren acción' },
+      { label: 'Cancelaciones', value: this.formatCount(s.cancellationsToday ?? s.cancellationsMonth), hint: 'Hoy / mes' },
+      { label: 'Chats / alertas', value: this.formatCount(s.importantNotifications ?? s.unreadChats), hint: 'Atención' },
+      { label: 'Calificación', value: s.averageRating != null ? Number(s.averageRating).toFixed(1) : '—', hint: `${this.formatCount(s.reviewsCount)} reseñas` },
+      { label: 'Membresía', value: s.membershipLevel || '—', hint: s.membershipPlanId != null ? `Plan #${s.membershipPlanId}` : 'Plan activo' },
       { label: 'Eventos activos', value: this.formatCount(s.activeEvents), hint: 'Publicados' },
-      { label: 'Pedidos pendientes', value: this.formatCount(s.pendingOrders), hint: 'Delivery' },
-      { label: 'Chats sin leer', value: this.formatCount(s.unreadChats), hint: 'Atención al cliente' },
       { label: 'Pagos pendientes', value: this.formatCount(s.pendingPayments), hint: 'Por confirmar' },
+      { label: 'Estado negocio', value: s.businessStatusLabel || s.businessStatus || '—', hint: 'Operativo' },
     ];
   });
+
+  ownerTopProducts = computed(() => this.ownerSummary()?.topProducts ?? []);
+  ownerPeakHours = computed(() => this.ownerSummary()?.peakHours ?? []);
 
   staffTaskMetrics = computed(() => {
     const tasks = this.staffSummary()?.todayTasks;

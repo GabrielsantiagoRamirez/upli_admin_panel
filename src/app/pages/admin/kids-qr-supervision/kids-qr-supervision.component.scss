@@ -15,7 +15,40 @@
 .message.success { border-color: #35b978; }
 .tabs, .status-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .tabs button, .status-chips button, .ghost { background: transparent; border: 1px solid rgba(212, 175, 55, .24); }
-.tabs button.active, .status-chips button.active { background: rgba(212, 175, 55, .16); border-color: var(--ciervo-gold); font-weight: 700; }
+.tabs button.active, .status-chips button.active {
+  background: linear-gradient(180deg, rgba(232, 197, 71, 0.28) 0%, rgba(212, 175, 55, 0.14) 100%);
+  border-color: var(--ciervo-gold);
+  color: var(--ciervo-gold-soft);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.25);
+  font-weight: 700;
+}
+
+.filter-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.filter-field select,
+.filter-field input {
+  width: 100%;
+}
+
+body.ciervo-admin-route .ghost-btn.active-tab,
+body.ciervo-admin-route .tab-row .ghost-btn.active-tab,
+body.ciervo-admin-route .tabs button.active {
+  background: linear-gradient(180deg, rgba(232, 197, 71, 0.24) 0%, rgba(212, 175, 55, 0.1) 100%);
+  border-color: var(--ciervo-gold) !important;
+  color: var(--ciervo-gold-soft) !important;
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.22);
+}
+
+body.ciervo-admin-route .status-unknown {
+  background: rgba(255, 255, 255, 0.06);
+  color: #d9d9d9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
 .status-chips { margin-bottom: 1rem; }
 .status-chips button { padding: .4rem .65rem; font-size: .78rem; }
 .loading, .empty { display: grid; justify-items: center; gap: .75rem; padding: 2rem; text-align: center; color: var(--ciervo-text-muted); }

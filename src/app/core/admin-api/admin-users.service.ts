@@ -28,6 +28,11 @@ export class AdminUsersService {
     return this.#http.get<ApiResponse<AdminUser>>(buildApiUrl('admin/users/me'));
   }
 
+  /** Perfil del usuario autenticado (owner/staff/admin/cliente). */
+  getCurrentUserMe() {
+    return this.#http.get<ApiResponse<AdminUser>>(buildApiUrl('users/me'));
+  }
+
   searchUsers(filters: Record<string, string | number | undefined> = {}) {
     return this.#http.get<ApiResponse<AdminUser[]>>(buildApiUrl('admin/users/search'), {
       params: this.toParams(filters),

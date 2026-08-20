@@ -8,7 +8,9 @@ import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.ha
 import { AdminBusiness } from '../../../core/admin-api/admin-business.models';
 import { AdminBusinessStaffService } from '../../../core/admin-api/admin-business-staff.service';
 import { BusinessStaff, BusinessStaffPayload } from '../../../core/admin-api/admin-business-staff.models';
+import { BusinessStaffRoleTemplate } from '../../../core/admin-api/admin-enabled-modules.models';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { catchError, of } from 'rxjs';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
@@ -23,6 +25,12 @@ import { AlertService } from '../../../services/alert.service';
 })
 export class AdminStaffComponent implements OnInit {
   private readonly businessStaffRoleId = 2;
+  readonly staffRoleFallback: BusinessStaffRoleTemplate[] = [
+    { roleId: 1, code: 'GeneralAdmin', label: 'Administrador general', defaultPermissions: [] },
+    { roleId: 2, code: 'Manager', label: 'Gerente', defaultPermissions: [] },
+    { roleId: 3, code: 'Supervisor', label: 'Supervisor', defaultPermissions: [] },
+    { roleId: 4, code: 'Cashier', label: 'Cajero', defaultPermissions: ['payments.view', 'payments.capture', 'qr.scan', 'qr.validate', 'qr.redeem', 'orders.view', 'orders.update'] },
+  ];
   readonly defaultPermissionOptions = [
     { group: 'Servicios', items: [
       { value: 'services.view', label: 'Ver' },
@@ -109,6 +117,7 @@ export class AdminStaffComponent implements OnInit {
   allStaff = signal<BusinessStaff[]>([]);
   businesses = signal<AdminBusiness[]>([]);
   permissionOptions = signal(this.defaultPermissionOptions);
+  staffRoles = signal<BusinessStaffRoleTemplate[]>(this.staffRoleFallback);
   selectedStaffId = '';
 
   filters = {
@@ -132,6 +141,7 @@ export class AdminStaffComponent implements OnInit {
     }
     this.payload.businessId = this.filters.businessId;
     this.loadPermissionCatalog();
+    this.loadStaffRoles();
     if (this.isSuperAdmin()) this.loadBusinesses();
     if (this.filters.businessId || !this.isSuperAdmin()) this.loadStaff();
   }
@@ -188,11 +198,13 @@ export class AdminStaffComponent implements OnInit {
     }
 
     this.loading.set(true);
+    const roleId = Number(this.payload.businessStaffRole ?? this.payload.roleId ?? this.businessStaffRoleId);
     const payload = {
       ...this.payload,
       businessId,
-      rolId: this.businessStaffRoleId,
-      roleId: this.businessStaffRoleId,
+      businessStaffRole: roleId,
+      rolId: roleId,
+      roleId: roleId,
       permissions: this.selectedPermissions(),
       permissionsJson: this.permissionsJson(),
     };
@@ -223,9 +235,23 @@ export class AdminStaffComponent implements OnInit {
       phone: staff.phone ?? '',
       businessId: staff.businessId ?? this.filters.businessId,
       statusId: staff.statusId,
+      businessStaffRole: Number(staff['businessStaffRole'] ?? staff.roleId ?? this.businessStaffRoleId),
+      roleId: Number(staff['businessStaffRole'] ?? staff.roleId ?? this.businessStaffRoleId),
+      branchId: staff['branchId'] as number | string | null | undefined,
       permissions: this.normalizePermissions(staff),
       permissionsJson: JSON.stringify(this.normalizePermissions(staff)),
     };
+  }
+
+  onStaffRoleChange(): void {
+    const roleId = Number(this.payload.businessStaffRole ?? 0);
+    const role = this.staffRoles().find(item => Number(item.roleId) === roleId);
+    const defaults = role?.defaultPermissions ?? role?.permissions ?? [];
+    if (Array.isArray(defaults) && defaults.length) {
+      this.payload.permissions = [...defaults];
+    }
+    this.payload.roleId = roleId;
+    this.payload.rolId = roleId;
   }
 
   updateStatus(staff: BusinessStaff, statusId: number): void {
@@ -334,13 +360,35 @@ export class AdminStaffComponent implements OnInit {
   }
 
   private loadPermissionCatalog(): void {
-    this.#staffService.getStaffPermissionCatalog().subscribe({
+    this.#staffService.getStaffPermissionCatalog().pipe(
+      catchError(() => this.#staffService.getStaffPermissionCatalogLegacy().pipe(catchError(() => of(null)))),
+    ).subscribe({
       next: (response) => {
+        if (!response) {
+          this.permissionOptions.set(this.defaultPermissionOptions);
+          return;
+        }
         const data = response.value ?? response.data ?? [];
         const options = this.normalizePermissionCatalog(data);
         if (options.length) this.permissionOptions.set(options);
       },
       error: () => this.permissionOptions.set(this.defaultPermissionOptions),
+    });
+  }
+
+  private loadStaffRoles(): void {
+    const businessId = this.filters.businessId || this.#businessContext.activeBusinessId();
+    if (!businessId) {
+      this.staffRoles.set(this.staffRoleFallback);
+      return;
+    }
+    this.#staffService.getBusinessStaffRoles(businessId).subscribe({
+      next: (response) => {
+        const data = response.value ?? response.data ?? [];
+        const roles = Array.isArray(data) ? data as BusinessStaffRoleTemplate[] : [];
+        this.staffRoles.set(roles.length ? roles : this.staffRoleFallback);
+      },
+      error: () => this.staffRoles.set(this.staffRoleFallback),
     });
   }
 
@@ -352,8 +400,10 @@ export class AdminStaffComponent implements OnInit {
       password: '',
       businessId: '',
       statusId: 1,
+      businessStaffRole: this.businessStaffRoleId,
       rolId: this.businessStaffRoleId,
       roleId: this.businessStaffRoleId,
+      branchId: null,
       permissions: [],
       permissionsJson: '[]',
     };

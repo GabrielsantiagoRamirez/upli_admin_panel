@@ -87,6 +87,22 @@ button {
   font-size: 1.12rem;
 }
 
+.forgot-link {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ciervo-gold-soft);
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-link:hover,
+.forgot-link:focus-visible {
+  text-decoration: underline;
+  color: var(--ciervo-gold);
+}
+
 .register-link {
   display: block;
   margin-top: 1rem;

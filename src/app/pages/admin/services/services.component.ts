@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AdminCatalogService } from '../../../core/admin-api/admin-catalog.service';
@@ -39,6 +39,14 @@ export class AdminServicesComponent implements OnInit {
   services = signal<Service[]>([]);
   totalPages = signal(1);
   listFilters = { page: 1, pageSize: 20, businessId: '', businessCiervoId: '', q: '' };
+  serviceNameOptions = computed(() => {
+    const names = new Set<string>();
+    for (const service of this.services()) {
+      const name = this.serviceName(service);
+      if (name) names.add(name);
+    }
+    return [...names].sort((a, b) => a.localeCompare(b, 'es'));
+  });
   canSelectBusiness = () => this.#businessContext.canSelectBusiness();
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();

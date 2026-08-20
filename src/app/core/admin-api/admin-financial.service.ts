@@ -110,10 +110,14 @@ export class AdminFinancialService {
     });
   }
 
-  getWalletTransactions(filters: Record<string, string | number | undefined> = {}) {
-    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/wallet/transactions'), {
+  getAdminWalletMovements(filters: Record<string, string | number | undefined> = {}) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('admin/wallet-movements'), {
       params: this.toParams(filters),
     });
+  }
+
+  getWalletTransactions(filters: Record<string, string | number | undefined> = {}) {
+    return this.getAdminWalletMovements(filters);
   }
 
   private toParams(filters: Record<string, string | number | undefined>): HttpParams {

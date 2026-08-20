@@ -3,8 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { TimeoutError, of } from 'rxjs';
+import { catchError, finalize, timeout } from 'rxjs/operators';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { buildApiUrl } from '../../../core/admin-api/api-url.util';
@@ -21,6 +21,12 @@ import { MediaItem } from '../../../core/admin-api/media.models';
 import { ProductCategory } from '../../../interfaces/product-category';
 import { PrivateMediaDirective } from '../../../shared/private-media/private-media.directive';
 import { AdminDeliveryService } from '../../../core/admin-api/admin-delivery.service';
+import { AdminQrService } from '../../../core/admin-api/admin-qr.service';
+import { QrStandardResponse } from '../../../core/admin-api/admin-qr.models';
+import { extractQrPayloadFromRecord } from '../../../core/admin-api/admin-qr.util';
+import { ModuleRecord } from '../../../core/admin-api/non-financial-modules.service';
+import { CiervoQrDisplayComponent } from '../../../shared/ciervo-qr-display/ciervo-qr-display.component';
+import { CiervoQrShareContactsComponent } from '../../../shared/ciervo-qr-share-contacts/ciervo-qr-share-contacts.component';
 
 type ResourceKind = 'approvals' | 'products' | 'promotions' | 'discounts';
 
@@ -112,7 +118,14 @@ const CONFIG: Record<ResourceKind, ResourceConfig> = {
 @Component({
   selector: 'app-admin-generic-resource',
   standalone: true,
-  imports: [CommonModule, FormsModule, MediaUploaderComponent, PrivateMediaDirective],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MediaUploaderComponent,
+    PrivateMediaDirective,
+    CiervoQrDisplayComponent,
+    CiervoQrShareContactsComponent,
+  ],
   templateUrl: './generic-resource.component.html',
   styleUrl: './generic-resource.component.scss',
 })
@@ -129,6 +142,7 @@ export class AdminGenericResourceComponent implements OnInit {
   #businessesService = inject(AdminBusinessesService);
   #productCategoryService = inject(ProductCategoryService);
   #deliveryService = inject(AdminDeliveryService);
+  #qrService = inject(AdminQrService);
 
   loading = signal(false);
   error = signal('');
@@ -142,6 +156,11 @@ export class AdminGenericResourceComponent implements OnInit {
   selectedItemId = '';
   payload: Record<string, unknown> = {};
   selectedMedia: MediaItem | null = null;
+  productQrLoading = signal(false);
+  productQrError = signal('');
+  productQrPayload = signal('');
+  productQrName = signal('');
+  productQrOpen = signal(false);
 
   resource = computed(() => (this.#route.snapshot.data['resource'] ?? 'products') as ResourceKind);
   config = computed(() => CONFIG[this.resource()]);
@@ -264,8 +283,14 @@ export class AdminGenericResourceComponent implements OnInit {
       if (value === 4 || value === 'Suspended') return 'Suspendido';
     }
     if (type === 'status') {
-      if (value === 1 || value === true || value === 'Active') return 'Activo';
-      if (value === 0 || value === false || value === 'Inactive') return 'Inactivo';
+      const normalized = String(value ?? '').trim().toLowerCase();
+      if (value === 1 || value === true || normalized === 'active') return 'Activo';
+      if (value === 0 || value === false || normalized === 'inactive') return 'Inactivo';
+      if (value === 2 || normalized === 'approved') return 'Aprobado';
+      if (normalized === 'pending' || normalized === 'pendingapproval' || normalized === 'pendingreview') return 'Pendiente';
+      if (normalized === 'rejected') return 'Rechazado';
+      if (normalized === 'suspended') return 'Suspendido';
+      if (normalized === 'blocked') return 'Bloqueado';
     }
     return String(value ?? '-');
   }
@@ -273,8 +298,78 @@ export class AdminGenericResourceComponent implements OnInit {
   badgeClass(value: unknown, type?: string): string {
     if (type === 'visibility') return value === true ? 'badge-visible' : 'badge-hidden';
     if (type === 'approval') return `badge-approval-${value}`;
-    if (type === 'status') return value === 1 || value === true || value === 'Active' ? 'badge-active' : 'badge-inactive';
-    return '';
+    if (type === 'status') {
+      const normalized = String(value ?? '').trim().toLowerCase();
+      if (value === 1 || value === true || normalized === 'active' || normalized === 'approved') return 'badge-active';
+      if (normalized === 'pending' || normalized === 'pendingapproval' || normalized === 'pendingreview') return 'badge-approval-1';
+      if (normalized === 'rejected' || normalized === 'blocked') return 'badge-approval-3';
+      if (normalized === 'suspended') return 'badge-approval-4';
+      if (value === 0 || value === false || normalized === 'inactive') return 'badge-inactive';
+    }
+    return 'badge-inactive';
+  }
+
+  generateProductQr(item: Record<string, unknown>): void {
+    if (this.resource() !== 'products') return;
+    const productId = this.value(item, ['id']);
+    const businessId = this.#businessContext.activeBusinessId() ?? this.#sessionService.getBusinessId();
+    if (!productId || productId === '-' || !businessId) {
+      this.#alertService.displayError('Falta el producto o el negocio para generar el QR.');
+      return;
+    }
+
+    const name = String(this.value(item, ['name', 'title']) ?? 'Producto');
+    this.productQrOpen.set(true);
+    this.productQrLoading.set(true);
+    this.productQrError.set('');
+    this.productQrPayload.set('');
+    this.productQrName.set(name);
+
+    this.#qrService.generate({
+      type: 'Generic',
+      referenceId: String(productId),
+      businessId: Number(businessId) || businessId,
+      productId: Number(productId) || productId,
+      productName: name,
+      kind: 'product',
+    }).pipe(
+      timeout(25000),
+      finalize(() => this.productQrLoading.set(false)),
+    ).subscribe({
+      next: response => {
+        if (response.status === false || response.success === false) {
+          const message = response.msg ?? response.message ?? 'No se pudo generar el QR del producto.';
+          this.productQrError.set(message);
+          this.#alertService.displayError(message);
+          return;
+        }
+        const value = (response.value ?? response.data ?? null) as QrStandardResponse | null;
+        const payload = extractQrPayloadFromRecord(value as ModuleRecord);
+        if (!payload) {
+          const message = 'El backend respondio sin qrPayload para el producto.';
+          this.productQrError.set(message);
+          this.#alertService.displayError(message);
+          return;
+        }
+        this.productQrPayload.set(payload);
+        this.#alertService.displaySuccess('QR del producto listo.');
+      },
+      error: err => {
+        const message = err instanceof TimeoutError
+          ? 'El backend tardo demasiado en generar el QR del producto.'
+          : this.#apiErrorService.getErrorMessage(err);
+        this.productQrError.set(message);
+        this.#alertService.displayError(message);
+      },
+    });
+  }
+
+  closeProductQr(): void {
+    this.productQrOpen.set(false);
+    this.productQrLoading.set(false);
+    this.productQrError.set('');
+    this.productQrPayload.set('');
+    this.productQrName.set('');
   }
 
   save(): void {

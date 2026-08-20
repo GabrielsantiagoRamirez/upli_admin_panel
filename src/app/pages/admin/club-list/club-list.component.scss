@@ -329,6 +329,39 @@ h2 {
   padding: 0.42rem 0.62rem;
 }
 
+.marketplace-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 240px);
+  gap: 1rem;
+  align-items: start;
+  margin: 0.85rem 0 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.marketplace-identity > app-ciervo-qr-share-contacts {
+  grid-column: 1 / -1;
+}
+
+.marketplace-identity h4 {
+  margin: 0 0 0.35rem;
+  color: var(--ciervo-gold-soft);
+}
+
+.marketplace-identity p {
+  margin: 0 0 0.55rem;
+  color: var(--ciervo-text-muted);
+  font-size: 0.92rem;
+}
+
+@media (max-width: 720px) {
+  .marketplace-identity {
+    grid-template-columns: 1fr;
+  }
+}
+
 .badge-row {
   display: flex;
   flex-wrap: wrap;

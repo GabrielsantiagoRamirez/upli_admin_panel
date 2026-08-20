@@ -19,6 +19,8 @@ export interface BusinessStaffPayload {
   statusId?: number;
   rolId?: number;
   roleId?: number;
+  businessStaffRole?: number;
+  branchId?: number | string | null;
   permissions?: string[];
   permissionsJson?: string | string[];
   [key: string]: unknown;

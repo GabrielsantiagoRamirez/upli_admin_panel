@@ -28,6 +28,12 @@ export class AdminDeliveryService {
   getAvailable(businessId: string | number) {
     return this.#http.get<ApiResponse<DeliveryProfile[]>>(buildApiUrl(`businesses/${businessId}/delivery/available`));
   }
+  getCouriers(businessId: string | number) {
+    return this.#http.get<ApiResponse<DeliveryRecord[]>>(buildApiUrl(`businesses/${businessId}/delivery/couriers`));
+  }
+  getMetrics(businessId: string | number) {
+    return this.#http.get<ApiResponse<DeliveryRecord>>(buildApiUrl(`businesses/${businessId}/delivery/metrics`));
+  }
   getAvailability(businessId: string | number) {
     return this.#http.get<ApiResponse<DeliveryAvailability>>(buildApiUrl(`businesses/${businessId}/delivery/availability`));
   }

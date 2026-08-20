@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable } from 'rxjs';
 import { ApiResponse } from '../core/admin-api/api-response.models';
 import { buildApiUrl } from '../core/admin-api/api-url.util';
 import { ProductCategory } from '../interfaces/product-category';
@@ -16,6 +16,18 @@ export class ProductCategoryService {
     return this.#http
       .get<ApiResponse<ProductCategory[]> | ProductCategory[]>(buildApiUrl('product-categories'), { params })
       .pipe(map((response) => this.extractCategories(response)));
+  }
+
+  /** Subcategorías marketplace: alias público + fallback admin. */
+  getSubcategories(categoryId: number | string): Observable<ProductCategory[]> {
+    return this.#http
+      .get<ApiResponse<ProductCategory[]> | ProductCategory[]>(
+        buildApiUrl(`categories/${categoryId}/subcategories`)
+      )
+      .pipe(
+        map((response) => this.extractCategories(response)),
+        catchError(() => this.getByBusinessCategory(categoryId))
+      );
   }
 
   private extractCategories(response: ApiResponse<ProductCategory[]> | ProductCategory[]): ProductCategory[] {

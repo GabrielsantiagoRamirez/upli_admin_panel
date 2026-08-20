@@ -19,7 +19,10 @@ describe('MovieQrScannerComponent', () => {
       providers: [
         { provide: AdminMovieService, useValue: api },
         { provide: ApiErrorService, useValue: { getErrorMessage: () => 'Error' } },
-        { provide: AdminSessionService, useValue: { isSuperAdmin: () => true, isBusinessOwner: () => false, getBusinessId: () => '' } },
+        { provide: AdminSessionService, useValue: {
+          isSuperAdmin: () => true, isBusinessOwner: () => false, isBusinessStaff: () => false,
+          getBusinessId: () => '', getSession: () => ({ roleId: 3, accountKind: 'PlatformAdmin' }),
+        } },
         { provide: BusinessContextService, useValue: { activeBusinessId: () => '', setSelectedBusinessId: () => undefined } },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({}) } } },
       ],

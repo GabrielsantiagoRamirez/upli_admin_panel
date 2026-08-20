@@ -276,6 +276,17 @@ button.action-ready { background: var(--pickup); border-color: var(--pickup); co
   padding: 12px;
 }
 
+.metrics-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-soft);
+  padding: 12px;
+  font-size: 0.85rem;
+}
+
 .notice.success {
   border-color: rgba(47, 125, 79, 0.65);
   background: rgba(47, 125, 79, 0.16);

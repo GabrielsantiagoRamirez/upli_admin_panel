@@ -1,0 +1,128 @@
+<section class="module-page organizer-tickets-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO TICKETS</p>
+    <h1>Tickets organizador</h1>
+    <p>Crea eventos con precio y cupo, publica, revisa ventas/asistencia y valida entradas en puerta.</p>
+    <a class="dashboard-link" [routerLink]="scannerPath()">Ir al lector QR</a>
+  </header>
+
+  @if (canCreate() || canEdit()) {
+  <section class="admin-card">
+    <h3>{{ selectedId() ? 'Editar evento ' + selectedId() : 'Nuevo evento' }}</h3>
+    <div class="form-grid">
+      <label>Titulo *
+        <input [(ngModel)]="form.title" placeholder="Noche en vivo" />
+      </label>
+      <label>Categoria
+        <select [(ngModel)]="form.category">
+          @for (c of categories; track c.value) {
+            <option [value]="c.value">{{ c.label }}</option>
+          }
+        </select>
+      </label>
+      <label>Inicio
+        <input type="datetime-local" [(ngModel)]="form.startsAt" />
+      </label>
+      <label>Fin
+        <input type="datetime-local" [(ngModel)]="form.endsAt" />
+      </label>
+      <label>Precio entrada
+        <input type="number" min="0" [(ngModel)]="form.ticketPrice" placeholder="45000" />
+      </label>
+      <label>Cupo
+        <input type="number" min="0" [(ngModel)]="form.ticketCapacity" placeholder="200" />
+      </label>
+      <label>Moneda
+        <input [(ngModel)]="form.currency" placeholder="COP" />
+      </label>
+      <label>URL imagen
+        <input [(ngModel)]="form.imageUrl" placeholder="https://..." />
+      </label>
+      <label class="check"><input type="checkbox" [(ngModel)]="form.isKidsEvent" /> Evento kids</label>
+      <label>Edad minima
+        <input type="number" min="0" [(ngModel)]="form.minAge" [disabled]="!form.isKidsEvent" />
+      </label>
+      <label>Edad maxima
+        <input type="number" min="0" [(ngModel)]="form.maxAge" [disabled]="!form.isKidsEvent" />
+      </label>
+      <label class="wide">Descripcion
+        <textarea rows="3" [(ngModel)]="form.description" placeholder="Detalle del evento"></textarea>
+      </label>
+    </div>
+    <div class="admin-actions">
+      <button type="button" (click)="save()" [disabled]="loading()">
+        {{ selectedId() ? 'Guardar cambios' : 'Crear evento' }}
+      </button>
+      @if (selectedId()) {
+        <button type="button" (click)="publish()" [disabled]="loading() || !canEdit()">Publicar</button>
+        <button type="button" class="ghost-btn" (click)="loadReports()" [disabled]="reportBusy()">Ventas / asistencia</button>
+      }
+      <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+    </div>
+  </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) { <p>Cargando eventos...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (items().length === 0) { <div class="admin-empty-state">No hay eventos de tickets para este negocio.</div> }
+    @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Evento</th>
+              <th>Vigencia</th>
+              <th>Precio / cupo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.eventId) {
+              <tr>
+                <td>
+                  <strong>{{ item.title }}</strong>
+                  <small>{{ item.eventId }}</small>
+                </td>
+                <td>{{ formatDate(item.startsAt) }} — {{ formatDate(item.endsAt) }}</td>
+                <td>
+                  {{ item.ticketPrice != null ? formatMoney(item.ticketPrice, item.currency || 'COP') : '-' }}
+                  <small>Cupo: {{ item.ticketCapacity ?? '-' }}</small>
+                </td>
+                <td><span class="admin-badge">{{ statusLabel(item.status, item.published) }}</span></td>
+                <td>
+                  <div class="admin-actions">
+                    <button type="button" class="small" (click)="edit(item)">Editar</button>
+                    <button type="button" class="small" (click)="publish(item)" [disabled]="!canEdit()">Publicar</button>
+                    <button type="button" class="small ghost-btn" (click)="loadReports(item)">Reportes</button>
+                    <button type="button" class="small danger-btn" (click)="remove(item)" [disabled]="!canEdit()">Eliminar</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (sales() || attendance()) {
+  <section class="admin-card reports">
+    <h3>Reportes · {{ selectedId() }}</h3>
+    <div class="stats-grid">
+      @if (sales(); as s) {
+        <article><span>Vendidos</span><strong>{{ s.ticketsSold }}</strong></article>
+        <article><span>Usados</span><strong>{{ s.ticketsUsed }}</strong></article>
+        <article><span>Cancelados</span><strong>{{ s.ticketsCancelled }}</strong></article>
+        <article><span>Bruto</span><strong>{{ formatMoney(s.grossSales, s.currency || 'COP') }}</strong></article>
+      }
+      @if (attendance(); as a) {
+        <article><span>Capacidad</span><strong>{{ a.capacity }}</strong></article>
+        <article><span>Check-in</span><strong>{{ a.checkedIn }}</strong></article>
+        <article><span>Pendientes</span><strong>{{ a.pending }}</strong></article>
+      }
+    </div>
+  </section>
+  }
+</section>

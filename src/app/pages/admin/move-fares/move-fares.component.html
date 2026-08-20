@@ -10,7 +10,13 @@
 
   <section class="admin-card">
     <div class="admin-toolbar">
-      <input type="text" [(ngModel)]="filterCountry" placeholder="País (CO, CL...)" />
+      <label>País
+        <select [(ngModel)]="filterCountry" (ngModelChange)="load()">
+          <option value="">Todos</option>
+          <option value="CO">Colombia (CO)</option>
+          <option value="CL">Chile (CL)</option>
+        </select>
+      </label>
       <button type="button" (click)="load()">Filtrar</button>
       <button type="button" (click)="newFare()">Nueva tarifa</button>
     </div>
@@ -25,7 +31,10 @@
 
     <div class="admin-form-grid">
       <label>País
-        <input type="text" [(ngModel)]="form.countryCode" placeholder="CO" [disabled]="!!editingId()" />
+        <select [(ngModel)]="form.countryCode" [disabled]="!!editingId()">
+          <option value="CO">Colombia (CO)</option>
+          <option value="CL">Chile (CL)</option>
+        </select>
       </label>
       <label>Ciudad (opcional)
         <input type="text" [(ngModel)]="form.city" placeholder="Todas / Bogota" [disabled]="!!editingId()" />

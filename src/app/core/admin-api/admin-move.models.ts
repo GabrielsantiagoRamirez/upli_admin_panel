@@ -1,7 +1,10 @@
-// Modelos y enums del módulo CIERVO MOVE (panel admin).
-// Fuente contractual vigente: docs/Admin_Update.md.
+// Contratos compartidos del módulo CIERVO MOVE (panel admin).
+// Fuente contractual vigente: docs/Admin_MOVE_Driver_Onboarding_Prompt.md.
+
+import type { MoveDriverOnboardingStatusDto } from './admin-move-onboarding.models';
 
 export enum MoveDriverStatus {
+  Draft = 0,
   PendingReview = 1,
   Approved = 2,
   Rejected = 3,
@@ -34,7 +37,18 @@ export enum MoveDocumentType {
   Other = 99,
 }
 
-/** Categorías de vehículo MOVE (ver guía Flutter). Valores por convención de la plataforma. */
+/** Categorías canónicas de servicio/vehículo MOVE v2. */
+export enum MoveVehicleCategoryV2 {
+  Economy = 1,
+  Standard = 2,
+  Premium = 3,
+  Corporate = 4,
+}
+
+/**
+ * Categorías históricas del cliente Angular. No deben usarse para DTOs v2:
+ * sus valores son incompatibles con MoveVehicleCategory.
+ */
 export enum MoveVehicleCategory {
   Moto = 1,
   Economy = 2,
@@ -43,7 +57,11 @@ export enum MoveVehicleCategory {
   Premium = 5,
 }
 
+/** Nombre explícito recomendado al manipular contratos históricos. */
+export { MoveVehicleCategory as LegacyMoveVehicleCategory };
+
 export type MoveDriverStatusName =
+  | 'Draft'
   | 'PendingReview'
   | 'Approved'
   | 'Rejected'
@@ -58,6 +76,32 @@ export type MoveDriverReviewAction =
   | 'reactivate';
 
 export type MoveItemReviewAction = 'approve' | 'reject';
+
+export interface ApiResponse<T> {
+  status: boolean;
+  value: T;
+  msg: string;
+  errorCode?: string | null;
+}
+
+export interface PagedResponse<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ApiProblemDetails {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  errors?: Record<string, string[]>;
+  correlationId?: string;
+  [extension: string]: unknown;
+}
 
 /** Banda de distancia usada en el cálculo de tarifa. */
 export interface MoveFareBand {
@@ -136,39 +180,52 @@ export interface MoveDriverProfileDto {
   id: number;
   publicId: string;
   userId: number;
-  fullName?: string;
-  phone?: string;
+  fullName?: string | null;
+  phone?: string | null;
   countryCode: string;
-  city?: string;
+  city?: string | null;
   status: number;
   statusName: string;
-  statusReason?: string;
+  statusLabel?: string | null;
+  statusReason?: string | null;
   ratingAvg: number;
   ratingCount: number;
   tripsCompleted: number;
   isOnline: boolean;
   isKidsEligible: boolean;
-  currentLat?: number;
-  currentLng?: number;
-  locationUpdatedAt?: string;
-  vehicles: MoveVehicleDto[];
-  documents: MoveDocumentDto[];
+  currentLat?: number | null;
+  currentLng?: number | null;
+  locationUpdatedAt?: string | null;
+  vehicles?: MoveVehicleDto[];
+  documents?: MoveDocumentDto[];
+  onboarding?: MoveDriverOnboardingStatusDto | null;
 }
 
-export interface MoveDriverReviewRequest {
+/** Request legacy-compatible de revisión del perfil. */
+export interface MoveAdminDriverReviewRequest {
   action: MoveDriverReviewAction;
-  reason?: string;
+  reason?: string | null;
+  rowVersion?: string | null;
 }
 
-export interface MoveItemReviewRequest {
+/** Request legacy de revisión de documento/vehículo. */
+export interface MoveAdminItemReviewRequest {
   action: MoveItemReviewAction;
-  notes?: string;
+  notes?: string | null;
+  rowVersion?: string | null;
 }
 
-export interface MoveKidsEligibilityRequest {
+export interface MoveDriverKidsEligibilityRequest {
   isKidsEligible: boolean;
-  reason?: string;
+  reason?: string | null;
 }
+
+/** @deprecated Usar MoveAdminDriverReviewRequest. */
+export type MoveDriverReviewRequest = MoveAdminDriverReviewRequest;
+/** @deprecated Usar MoveAdminItemReviewRequest. */
+export type MoveItemReviewRequest = MoveAdminItemReviewRequest;
+/** @deprecated Usar MoveDriverKidsEligibilityRequest. */
+export type MoveKidsEligibilityRequest = MoveDriverKidsEligibilityRequest;
 
 export interface MoveDriverFilters {
   status?: string;

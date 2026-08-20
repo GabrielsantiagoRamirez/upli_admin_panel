@@ -32,6 +32,13 @@ export class LoginComponent {
   });
   showPassword = false;
 
+  constructor() {
+    const email = this.#route.snapshot.queryParamMap.get('email')?.trim();
+    if (email) {
+      this.form.patchValue({ email });
+    }
+  }
+
   togglePasswordVisibility() {
     this.showPassword = !this.showPassword;
   }

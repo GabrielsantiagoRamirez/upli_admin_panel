@@ -94,33 +94,75 @@ const VEHICLE_CATEGORY_LABELS: Record<number, string> = {
   [MoveVehicleCategory.Premium]: 'Premium',
 };
 
+const DRIVER_STATUS_BY_NAME: Record<string, number> = {
+  pendingreview: MoveDriverStatus.PendingReview,
+  approved: MoveDriverStatus.Approved,
+  rejected: MoveDriverStatus.Rejected,
+  suspended: MoveDriverStatus.Suspended,
+  blocked: MoveDriverStatus.Blocked,
+};
+
+const VEHICLE_STATUS_BY_NAME: Record<string, number> = {
+  pendingreview: MoveVehicleStatus.PendingReview,
+  active: MoveVehicleStatus.Active,
+  rejected: MoveVehicleStatus.Rejected,
+  inactive: MoveVehicleStatus.Inactive,
+};
+
+const DOCUMENT_STATUS_BY_NAME: Record<string, number> = {
+  pending: MoveDocumentStatus.Pending,
+  approved: MoveDocumentStatus.Approved,
+  rejected: MoveDocumentStatus.Rejected,
+  expired: MoveDocumentStatus.Expired,
+};
+
+function normalizeStatusKey(value: unknown): number | null {
+  if (value == null || value === '') return null;
+  const numeric = Number(value);
+  if (Number.isFinite(numeric)) return numeric;
+  const normalized = String(value).trim().toLowerCase().replace(/[\s_-]+/g, '');
+  return (
+    DRIVER_STATUS_BY_NAME[normalized]
+    ?? VEHICLE_STATUS_BY_NAME[normalized]
+    ?? DOCUMENT_STATUS_BY_NAME[normalized]
+    ?? null
+  );
+}
+
 function label(map: Record<number, string>, value: unknown, name?: string, fallbackPrefix = ''): string {
-  const key = Number(value);
-  if (Number.isFinite(key) && map[key]) return map[key];
+  const key = normalizeStatusKey(value);
+  if (key != null && map[key]) return map[key];
   if (name) return name;
-  if (fallbackPrefix && Number.isFinite(key)) return `${fallbackPrefix} ${key}`;
+  if (fallbackPrefix && key != null) return `${fallbackPrefix} ${key}`;
   return value != null ? String(value) : '-';
 }
 
-export function moveDriverStatusLabel(status: unknown, name?: string): string {
+function statusClass(map: Record<number, string>, value: unknown): string {
+  const key = normalizeStatusKey(value);
+  if (key != null && map[key]) return map[key];
+  return 'status-unknown';
+}
+
+export function moveDriverStatusLabel(status: unknown, name?: string, statusLabel?: string | null): string {
+  if (statusLabel) return statusLabel;
   return label(DRIVER_STATUS_LABELS, status, name);
 }
 export function moveDriverStatusClass(status: unknown): string {
-  return DRIVER_STATUS_CSS[Number(status)] ?? 'status-unknown';
+  return statusClass(DRIVER_STATUS_CSS, status);
 }
 
 export function moveVehicleStatusLabel(status: unknown, name?: string): string {
   return label(VEHICLE_STATUS_LABELS, status, name);
 }
 export function moveVehicleStatusClass(status: unknown): string {
-  return VEHICLE_STATUS_CSS[Number(status)] ?? 'status-unknown';
+  return statusClass(VEHICLE_STATUS_CSS, status);
 }
 
 export function moveDocumentStatusLabel(status: unknown, name?: string): string {
   return label(DOCUMENT_STATUS_LABELS, status, name);
 }
 export function moveDocumentStatusClass(status: unknown): string {
-  return DOCUMENT_STATUS_CSS[Number(status)] ?? 'status-unknown';
+  return statusClass(DOCUMENT_STATUS_CSS, status);
 }
 
 export function moveDocumentTypeLabel(type: unknown, name?: string): string {

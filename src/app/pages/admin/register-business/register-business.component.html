@@ -43,6 +43,17 @@
         </select>
       </label>
       <label>Teléfono del comercio<input name="businessPhone" [(ngModel)]="payload.businessPhone" autocomplete="tel" /></label>
+      <label class="wide">{{ taxIdLabel() }}
+        <input
+          name="taxId"
+          [(ngModel)]="payload.taxId"
+          [placeholder]="taxIdPlaceholder()"
+          required
+        />
+        <small class="help-text">
+          Identificador tributario de la empresa. Chile: RUT. Colombia: NIT.
+        </small>
+      </label>
       <div class="wide">
         <app-location-selector
           [country]="location.country"

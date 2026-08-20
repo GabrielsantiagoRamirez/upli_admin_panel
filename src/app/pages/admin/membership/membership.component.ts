@@ -94,7 +94,7 @@ export class OwnerMembershipComponent implements OnInit, OnDestroy {
     }
     if (this.isCurrentPlan(plan)) return;
     if (plan.requiresCustomQuote) {
-      this.#alerts.displayError('Este plan requiere cotización enterprise. Contacta soporte.');
+      this.#alerts.displayError('Este plan requiere cotizacion enterprise. Contacta soporte@ciervo.club.');
       return;
     }
     if (plan.supportsCheckout === false) {

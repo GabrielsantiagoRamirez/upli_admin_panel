@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize, switchMap, map, Observable } from 'rxjs';
 import { AdminBookingsService } from '../../../core/admin-api/admin-bookings.service';
+import { AdminOrganizerTicketsService } from '../../../core/admin-api/admin-organizer-tickets.service';
+import { TicketsValidateResponse } from '../../../core/admin-api/admin-organizer-tickets.models';
 import { AdminQrService } from '../../../core/admin-api/admin-qr.service';
 import { QrResolveResult } from '../../../core/admin-api/admin-qr.models';
 import { buildQrScanPayload, extractTokenFromRaw } from '../../../core/admin-api/admin-qr.util';
@@ -15,6 +17,7 @@ import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
 import { ModuleRecord, NonFinancialModulesService } from '../../../core/admin-api/non-financial-modules.service';
 import { AlertService } from '../../../services/alert.service';
+import jsQR from 'jsqr';
 
 type QrStatus = 'Active' | 'Used' | 'Expired' | 'Cancelled' | 'Invalid' | 'Already used' | 'No permission' | 'Unknown';
 
@@ -43,6 +46,7 @@ type ScanHandlerKind = 'universal' | 'payment' | 'booking' | 'gift_card' | 'tick
 })
 export class QrScannerComponent implements OnInit, OnDestroy {
   #api = inject(NonFinancialModulesService);
+  #tickets = inject(AdminOrganizerTicketsService);
   #qr = inject(AdminQrService);
   #bookings = inject(AdminBookingsService);
   #payments = inject(AdminPaymentsService);
@@ -76,8 +80,9 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   #detector: BarcodeDetectorLike | null = null;
   #scanTimer = 0;
   #lastDetected = '';
+  #canvas: HTMLCanvasElement | null = null;
 
-  readonly canUseCamera = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!window.BarcodeDetector;
+  readonly canUseCamera = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
   isSuperAdmin = () => this.#session.isSuperAdmin();
   isOwner = () => this.#session.isBusinessOwner();
   isStaff = () => this.#session.isBusinessStaff();
@@ -105,12 +110,16 @@ export class QrScannerComponent implements OnInit, OnDestroy {
   async startCamera(): Promise<void> {
     this.cameraError.set('');
     this.error.set('');
-    if (!this.canUseCamera || !window.BarcodeDetector) {
-      this.cameraError.set('Este navegador no soporta lector QR nativo. Usa entrada manual.');
+    if (!this.canUseCamera) {
+      this.cameraError.set('Este navegador no soporta acceso a camara. Usa entrada manual.');
       return;
     }
     try {
-      this.#detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      if (window.BarcodeDetector) {
+        this.#detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+      } else {
+        this.#detector = null;
+      }
       this.#stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
       const video = this.video?.nativeElement;
       if (!video) return;
@@ -234,12 +243,8 @@ export class QrScannerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.mode === 'ticketValidate' && this.eventId.trim()) {
-      this.handlerKind.set('ticket');
-      this.#api.validateEventTicketQr(this.eventId.trim(), buildQrScanPayload(raw, this.scanExtras())).pipe(finalize(() => this.loading.set(false))).subscribe({
-        next: response => this.handleApiValidation(response, 'ticket'),
-        error: error => this.handleScanError(error),
-      });
+    if (this.mode === 'ticketValidate' || this.isCiervoTicketRaw(raw)) {
+      this.validateCiervoTicket(raw);
       return;
     }
 
@@ -260,6 +265,55 @@ export class QrScannerComponent implements OnInit, OnDestroy {
       },
       error: error => this.handleScanError(error),
     });
+  }
+
+  private validateCiervoTicket(raw: string): void {
+    this.handlerKind.set('ticket');
+    this.#tickets.validate(raw).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: response => {
+        if (response.status === false || response.success === false) {
+          this.handleApiValidation(
+            { status: false, msg: response.msg ?? response.message ?? 'Ticket invalido' },
+            'ticket'
+          );
+          return;
+        }
+        const value = (response.value ?? response.data ?? null) as TicketsValidateResponse | null;
+        this.validation.set(this.mapTicketsValidate(value));
+        if (value?.valid) {
+          this.#alerts.displaySuccess(value.message ?? 'Entrada validada.');
+        } else {
+          this.error.set(value?.message ?? `Ticket ${value?.status ?? 'INVALID'}`);
+        }
+        this.loadHistory();
+      },
+      error: error => this.handleScanError(error),
+    });
+  }
+
+  private isCiervoTicketRaw(raw: string): boolean {
+    const value = raw.trim();
+    return /^CIERVO-TICKET-/i.test(value) || value.toLowerCase().startsWith('ciervo://ticket');
+  }
+
+  private mapTicketsValidate(value: TicketsValidateResponse | null): ModuleRecord {
+    if (!value) return { valid: false, status: 'Invalid', type: 'CiervoTicket', channel: 'ticket_code' };
+    const ticketStatus = String(value.status || 'INVALID').toUpperCase();
+    const status = !value.valid
+      ? (ticketStatus === 'USED' ? 'Already used' : 'Invalid')
+      : (ticketStatus === 'PAID' ? 'Active' : 'Used');
+    return {
+      valid: !!value.valid,
+      status,
+      ticketId: value.ticketId,
+      holder: value.holder,
+      entryTime: value.entryTime,
+      message: value.message,
+      ticketStatus: value.status,
+      type: 'CiervoTicket',
+      channel: 'ticket_code',
+      title: value.holder || value.ticketId || 'Ticket CIERVO',
+    };
   }
 
   loadHistory(): void {
@@ -375,10 +429,14 @@ export class QrScannerComponent implements OnInit, OnDestroy {
       }
       case 'ticket_code': {
         this.handlerKind.set('ticket');
-        if (this.eventId.trim()) {
-          return this.#api.validateEventTicketQr(this.eventId.trim(), buildQrScanPayload(raw, extras)).pipe(map(response => this.unwrapValidation(response, { type: 'EventTicket', channel })));
-        }
-        return this.#qr.validate(raw, extras).pipe(map(response => this.unwrapValidation(response, { type: 'EventTicket', channel })));
+        return this.#tickets.validate(raw).pipe(
+          map(response => {
+            if (response.status === false || response.success === false) {
+              throw new Error(response.msg ?? response.message ?? 'Ticket invalido.');
+            }
+            return this.mapTicketsValidate((response.value ?? response.data ?? null) as TicketsValidateResponse | null);
+          })
+        );
       }
       case 'universal':
       default: {
@@ -414,9 +472,8 @@ export class QrScannerComponent implements OnInit, OnDestroy {
 
   private scanFrame(): void {
     const video = this.video?.nativeElement;
-    if (!video || !this.#detector || !this.cameraActive()) return;
-    this.#detector.detect(video).then(results => {
-      const value = results[0]?.rawValue?.trim();
+    if (!video || !this.cameraActive()) return;
+    this.decodeFrame(video).then(value => {
       if (value && value !== this.#lastDetected) {
         this.#lastDetected = value;
         this.processScan(value);
@@ -426,6 +483,23 @@ export class QrScannerComponent implements OnInit, OnDestroy {
     }).finally(() => {
       if (this.cameraActive()) this.#scanTimer = requestAnimationFrame(() => this.scanFrame());
     });
+  }
+
+  private decodeFrame(video: HTMLVideoElement): Promise<string> {
+    if (this.#detector) {
+      return this.#detector.detect(video).then(results => results[0]?.rawValue?.trim() ?? '');
+    }
+    if (!video.videoWidth || !video.videoHeight) return Promise.resolve('');
+    if (!this.#canvas) this.#canvas = document.createElement('canvas');
+    const canvas = this.#canvas;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return Promise.resolve('');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+    return Promise.resolve(code?.data?.trim() ?? '');
   }
 
   private scanExtras(): ModuleRecord {

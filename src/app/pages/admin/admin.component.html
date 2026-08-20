@@ -99,6 +99,45 @@
     }
   </section>
 
+  @if (ownerTopProducts().length || ownerPeakHours().length) {
+  <section class="extra-grid">
+    <article class="admin-card">
+      <h3>Productos mas vendidos</h3>
+      @if (ownerTopProducts().length === 0) {
+      <div class="admin-empty-state">Sin datos de productos.</div>
+      } @else {
+      <ul class="usage-dashboard-list">
+        @for (item of ownerTopProducts(); track item.productId ?? item.name) {
+        <li class="usage-dashboard-item">
+          <div class="usage-dashboard-head">
+            <strong>{{ item.name || ('Producto #' + item.productId) }}</strong>
+            <span>{{ item.quantity ?? 0 }} uds</span>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </article>
+    <article class="admin-card">
+      <h3>Horarios con mayor flujo</h3>
+      @if (ownerPeakHours().length === 0) {
+      <div class="admin-empty-state">Sin datos de flujo horario.</div>
+      } @else {
+      <ul class="usage-dashboard-list">
+        @for (item of ownerPeakHours(); track item.hour) {
+        <li class="usage-dashboard-item">
+          <div class="usage-dashboard-head">
+            <strong>{{ item.hour }}:00</strong>
+            <span>{{ item.orders ?? 0 }} pedidos</span>
+          </div>
+        </li>
+        }
+      </ul>
+      }
+    </article>
+  </section>
+  }
+
   <section class="extra-grid">
     @if (!webPlansDisabled()) {
     <article class="admin-card">
@@ -144,7 +183,7 @@
         <h3>Actividad reciente</h3>
         <p>Ultimas acciones en tu negocio.</p>
       </div>
-      <button type="button" (click)="loadDashboardData()">Actualizar</button>
+      <button type="button" class="ghost-btn section-refresh-btn" (click)="loadDashboardData()">Actualizar</button>
     </div>
     @if (activity().length === 0) {
     <div class="admin-empty-state">No hay actividad reciente.</div>

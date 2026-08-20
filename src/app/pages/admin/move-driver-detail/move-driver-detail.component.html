@@ -3,174 +3,286 @@
     <div class="detail-header-row">
       <button type="button" class="ghost-btn back-btn" (click)="goBack()">Volver</button>
       <div>
-        <p class="module-kicker">CIERVO MOVE · CONDUCTOR</p>
-        <h1>Ficha del conductor</h1>
+        <p class="module-kicker">CIERVO MOVE · ONBOARDING V2</p>
+        <h1>Revisión del conductor</h1>
       </div>
     </div>
   </header>
 
-  @if (loading()) {
-  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando conductor...</p></section>
-  } @else if (error()) {
-  <section class="admin-card admin-empty-state">{{ error() }}</section>
-  } @else {
-  @if (driver(); as d) {
+  @if (store.conflict()) {
+    <app-move-conflict-banner (reload)="load()" />
+  }
 
-  <section class="admin-card">
-    <div class="section-head">
-      <h3>{{ d.fullName || 'Conductor' }}</h3>
-      <div class="admin-actions">
-        <span class="admin-badge" [ngClass]="driverStatusClass(d.status)">
-          {{ driverStatusLabel(d.status, d.statusName) }}
-        </span>
-        <span class="admin-badge" [ngClass]="d.isKidsEligible ? 'status-approved' : 'status-muted'">
-          {{ d.isKidsEligible ? 'Kids habilitado' : 'Kids no habilitado' }}
-        </span>
-      </div>
-    </div>
-    <div class="detail-grid">
-      <span><strong>ID público:</strong> {{ d.publicId || d.id }}</span>
-      <span><strong>Teléfono:</strong> {{ d.phone || '-' }}</span>
-      <span><strong>Ubicación:</strong> {{ d.countryCode || '-' }} / {{ d.city || '-' }}</span>
-      <span><strong>Rating:</strong> {{ d.ratingAvg | number: '1.1-1' }} ({{ d.ratingCount }})</span>
-      <span><strong>Viajes:</strong> {{ d.tripsCompleted }}</span>
-      <span><strong>En línea:</strong> {{ d.isOnline ? 'Sí' : 'No' }}</span>
-      <span><strong>Ubicación GPS:</strong> {{ d.currentLat ?? '-' }}, {{ d.currentLng ?? '-' }}</span>
-      <span><strong>Actualizado:</strong> {{ formatDate(d.locationUpdatedAt) }}</span>
-      @if (d.statusReason) { <span><strong>Motivo estado:</strong> {{ d.statusReason }}</span> }
-    </div>
-    <div class="operate-banner" [ngClass]="canOperate() ? 'ok' : 'warn'">
-      {{ canOperate()
-        ? 'Este conductor puede operar (perfil aprobado y vehículo activo).'
-        : 'No puede operar aún: requiere perfil Aprobado y al menos un vehículo Activo.' }}
-    </div>
-  </section>
-
-  <section class="admin-card">
-    <h3>Acción sobre el conductor</h3>
-    <div class="admin-form-grid">
-      <label>Acción
-        <select [(ngModel)]="reviewAction">
-          @for (opt of actionOptions; track opt.value) {
-          <option [value]="opt.value">{{ opt.label }}</option>
-          }
-        </select>
-      </label>
-      <label class="admin-wide-field">Motivo / nota
-        <input type="text" [(ngModel)]="reviewReason" placeholder="Motivo (obligatorio al rechazar/suspender/bloquear)" />
-      </label>
-    </div>
-    <div class="admin-actions">
-      <button type="button" (click)="submitDriverReview()" [disabled]="busy()">Aplicar acción</button>
-    </div>
-  </section>
-
-  <section class="admin-card">
-    <div class="section-head">
-      <h3>Habilitación para viajes Kids</h3>
-      <span class="admin-badge" [ngClass]="d.isKidsEligible ? 'status-approved' : 'status-muted'">
-        {{ d.isKidsEligible ? 'Habilitado' : 'No habilitado' }}
-      </span>
-    </div>
-    <p class="auto-note">
-      Los viajes Kids solo se despachan a conductores marcados como elegibles. Requiere que el conductor
-      esté <strong>Aprobado</strong>.
-    </p>
-    @if (!isApproved()) {
-    <div class="operate-banner warn">El conductor debe estar Aprobado antes de habilitarlo para Kids.</div>
-    }
-    <div class="admin-form-grid">
-      <label class="admin-wide-field">Motivo (antecedentes verificados)
-        <input type="text" [(ngModel)]="kidsReason" placeholder="Antecedentes verificados" [disabled]="!!d.isKidsEligible" />
-      </label>
-    </div>
-    <div class="admin-actions">
-      @if (d.isKidsEligible) {
-      <button type="button" class="danger-btn" (click)="setKidsEligibility(false)" [disabled]="busy()">
-        Deshabilitar Kids
-      </button>
-      } @else {
-      <button type="button" (click)="setKidsEligibility(true)" [disabled]="busy() || !isApproved()">
-        Habilitar para Kids
-      </button>
-      }
-    </div>
-  </section>
-
-  <section class="admin-card">
-    <h3>Documentos</h3>
-    @if (d.documents.length === 0) {
-    <div class="admin-empty-state">Sin documentos cargados.</div>
-    } @else {
-    <div class="doc-grid">
-      @for (doc of d.documents; track doc.id) {
-      <div class="doc-card">
-        <div class="doc-head">
-          <strong>{{ documentTypeLabel(doc.documentType, doc.documentTypeName) }}</strong>
-          <span class="admin-badge" [ngClass]="documentStatusClass(doc.status)">
-            {{ documentStatusLabel(doc.status, doc.statusName) }}
-          </span>
-        </div>
-        @if (doc.fileUrl) {
-          @if (isImage(doc.fileUrl)) {
-          <a [href]="doc.fileUrl" target="_blank" rel="noopener">
-            <img [src]="doc.fileUrl" alt="Documento" class="doc-thumb" />
-          </a>
-          } @else {
-          <a [href]="doc.fileUrl" target="_blank" rel="noopener" class="doc-link">Ver archivo</a>
-          }
-        } @else {
-        <p class="auto-note">Sin archivo</p>
+  @if (state() === 'loading' || state() === 'initial') {
+    <section class="admin-card skeleton" role="status" aria-label="Cargando onboarding">
+      <span></span><span></span><span></span>
+      <p>Cargando perfil y onboarding en paralelo…</p>
+    </section>
+  } @else if (state() !== 'success' && state() !== 'conflict') {
+    <section class="admin-card state-card" [attr.data-state]="state()" role="alert">
+      <h2>
+        @switch (state()) {
+          @case ('forbidden') { Acceso denegado }
+          @case ('notFound') { Conductor no encontrado }
+          @case ('validation') { Solicitud no válida }
+          @case ('rateLimited') { Demasiadas solicitudes }
+          @case ('offline') { Sin conexión }
+          @default { No se pudo cargar el detalle }
         }
-        <small>N°: {{ doc.documentNumber || '-' }}</small>
-        @if (doc.expiresAt) { <small>Vence: {{ formatDate(doc.expiresAt) }}</small> }
-        @if (doc.reviewNotes) { <small class="doc-notes">Notas: {{ doc.reviewNotes }}</small> }
-        <div class="admin-actions">
-          <button type="button" class="small" (click)="reviewDocument(doc, 'approve')" [disabled]="busy()">Aprobar</button>
-          <button type="button" class="small danger-btn" (click)="reviewDocument(doc, 'reject')" [disabled]="busy()">Rechazar</button>
-        </div>
-      </div>
+      </h2>
+      <p>{{ message() }}</p>
+      @if (driverId()) {
+        <button type="button" (click)="load()">Reintentar</button>
       }
-    </div>
-    }
-  </section>
+    </section>
+  } @else {
+  @if (profile(); as d) {
+    @if (onboarding(); as o) {
+      <section class="admin-card profile-summary">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">{{ d.publicId }}</p>
+            <h2>{{ d.fullName || 'Conductor MOVE' }}</h2>
+          </div>
+          <app-move-status-chip [status]="o.status || d.status" />
+        </div>
+        <app-move-progress [value]="o.percentage" />
+        <div class="summary-grid">
+          <span><strong>Documento</strong>{{ o.maskedDocument || 'No disponible' }}</span>
+          <span><strong>Licencia</strong>{{ o.maskedLicense || 'No disponible' }}</span>
+          <span><strong>Placa</strong>{{ o.maskedPlate || 'No disponible' }}</span>
+          <span><strong>VIN</strong>{{ o.vinLast4 ? '••••' + o.vinLast4 : 'No disponible' }}</span>
+          <span><strong>Puede enviar</strong>{{ o.canSubmit ? 'Sí' : 'No' }}</span>
+          <span><strong>Puede conectarse</strong>{{ o.canGoOnline ? 'Sí' : 'No' }}</span>
+        </div>
+      </section>
 
-  <section class="admin-card">
-    <h3>Vehículos</h3>
-    @if (d.vehicles.length === 0) {
-    <div class="admin-empty-state">Sin vehículos registrados.</div>
-    } @else {
-    <div class="admin-table-wrap">
-      <table class="admin-table">
-        <thead>
-          <tr>
-            <th>Placa</th><th>Categoría</th><th>Marca / Modelo</th><th>Año</th>
-            <th>Color</th><th>Asientos</th><th>Estado</th><th>Acciones</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of d.vehicles; track v.id) {
-          <tr>
-            <td><strong>{{ v.plate }}</strong>@if (v.isDefault) { <br /><small>Principal</small> }</td>
-            <td>{{ vehicleCategoryLabel(v.category, v.categoryName) }}</td>
-            <td>{{ v.brand || '-' }} {{ v.model || '' }}</td>
-            <td>{{ v.year || '-' }}</td>
-            <td>{{ v.color || '-' }}</td>
-            <td>{{ v.seats ?? '-' }}</td>
-            <td><span class="admin-badge" [ngClass]="vehicleStatusClass(v.status)">{{ vehicleStatusLabel(v.status, v.statusName) }}</span></td>
-            <td>
-              <div class="admin-actions">
-                <button type="button" class="small" (click)="reviewVehicle(v, 'approve')" [disabled]="busy()">Aprobar</button>
-                <button type="button" class="small danger-btn" (click)="reviewVehicle(v, 'reject')" [disabled]="busy()">Rechazar</button>
-              </div>
-            </td>
-          </tr>
+      <nav class="detail-tabs" aria-label="Secciones del onboarding">
+        @for (tab of tabs; track tab) {
+          <button type="button" [class.active]="activeTab() === tab"
+            [attr.aria-current]="activeTab() === tab ? 'page' : null"
+            (click)="selectTab(tab)">
+            {{ tabLabels[tab] }}
+          </button>
+        }
+      </nav>
+
+      @if (activeTab() === 'summary') {
+        <section class="admin-card">
+          <div class="section-head">
+            <h2>Resumen y perfil</h2>
+            <button type="button" (click)="openReview('profile')" [disabled]="busy() || profileActions().length === 0">Revisar perfil</button>
+          </div>
+          <p class="gate-note">
+            La aprobación final es conservadora: exige PendingReview, sin faltantes ni motivos,
+            versiones de revisión actuales y documentos v2 aprobados y vigentes. El backend sigue siendo la autoridad.
+          </p>
+          @if (!canApproveProfile() && isPendingReview()) {
+            <p class="warning">El gate visible aún no permite aprobar el perfil.</p>
           }
-        </tbody>
-      </table>
-    </div>
+          <app-move-missing-reasons [missing]="o.missing || []" [reasons]="o.reasons || []" />
+
+          <div class="stage-list">
+            @for (stage of o.stages || []; track stage.stage) {
+              <article class="stage-card">
+                <div class="section-head">
+                  <strong>{{ stage.name }}</strong>
+                  <app-move-progress [value]="stage.percentage" />
+                </div>
+                <p class="muted">
+                  {{ stage.complete ? 'Completitud documental reportada' : 'Etapa incompleta' }}.
+                  Esto no equivale a aprobación administrativa.
+                </p>
+                <app-move-missing-reasons [missing]="stage.missing || []" [reasons]="stage.reasons || []" />
+              </article>
+            }
+          </div>
+
+          <div class="operation-grid">
+            @if (isApproved()) {
+              <button type="button" (click)="openReview('profile')" [disabled]="busy()">Suspender perfil</button>
+            }
+            @if (isSuspended()) {
+              <button type="button" (click)="openReview('profile')" [disabled]="busy()">Reactivar perfil</button>
+            }
+          </div>
+
+          <section class="legacy-operation">
+            <h3>Bloqueo · operación legacy compatible</h3>
+            <p>Esta es la única acción de este detalle que usa el endpoint legacy <code>reviewDriver</code>.</p>
+            <label>
+              Motivo obligatorio
+              <textarea maxlength="600" [ngModel]="legacyBlockReason()"
+                (ngModelChange)="legacyBlockReason.set($event)"></textarea>
+            </label>
+            <button type="button" class="danger-btn" (click)="blockDriver()" [disabled]="busy()">Bloquear</button>
+          </section>
+        </section>
+      }
+
+      @if (activeTab() === 'identity') {
+        <section class="admin-card review-section">
+          <div class="section-head">
+            <div><h2>Identidad</h2><p class="review-state">Estado de revisión no expuesto</p></div>
+            <button type="button" (click)="openReview('identity')" [disabled]="busy()">Revisar identidad</button>
+          </div>
+          @if (stageFor('Identity'); as stage) {
+            <app-move-progress [value]="stage.percentage" />
+            <app-move-missing-reasons [missing]="stage.missing || []" [reasons]="stage.reasons || []" />
+          }
+          <h3>Selfie / identidad</h3>
+          <app-secure-move-media-viewer [mediaAssetId]="null" />
+        </section>
+      }
+
+      @if (activeTab() === 'license') {
+        <section class="admin-card review-section">
+          <div class="section-head">
+            <div><h2>Licencia</h2><p class="review-state">Estado de revisión no expuesto</p></div>
+            <button type="button" (click)="openReview('license')" [disabled]="busy()">Revisar licencia</button>
+          </div>
+          <p><strong>Número enmascarado:</strong> {{ o.maskedLicense || 'No disponible' }}</p>
+          @if (stageFor('License'); as stage) {
+            <app-move-progress [value]="stage.percentage" />
+            <app-move-missing-reasons [missing]="stage.missing || []" [reasons]="stage.reasons || []" />
+          }
+          <h3>Frente y reverso</h3>
+          <app-secure-move-media-viewer [mediaAssetId]="null" />
+        </section>
+      }
+
+      @if (activeTab() === 'vehicle') {
+        <section class="admin-card review-section">
+          <div class="section-head">
+            <div><h2>Vehículo</h2><p class="review-state">Estado de revisión no expuesto</p></div>
+            <button type="button" (click)="openReview('vehicle')" [disabled]="busy()">Revisar vehículo</button>
+          </div>
+          <div class="summary-grid">
+            <span><strong>Placa enmascarada</strong>{{ o.maskedPlate || 'No disponible' }}</span>
+            <span><strong>VIN</strong>{{ o.vinLast4 ? '••••' + o.vinLast4 : 'No disponible' }}</span>
+          </div>
+          @if (stageFor('VehicleAndOperations'); as stage) {
+            <app-move-progress [value]="stage.percentage" />
+            <app-move-missing-reasons [missing]="stage.missing || []" [reasons]="stage.reasons || []" />
+          }
+          <h3>Cinco fotos reglamentarias</h3>
+          <app-secure-move-media-viewer [mediaAssetId]="null" />
+        </section>
+      }
+
+      @if (activeTab() === 'documents') {
+        <section class="admin-card">
+          <h2>Documentos de vehículo v2</h2>
+          <p class="gate-note">Los IDs listados son filas de documento, no mediaAssetId. No se usan para preview.</p>
+          @if ((o.vehicleDocuments || []).length === 0) {
+            <p class="empty">No hay documentos v2 reportados.</p>
+          } @else {
+            <div class="doc-grid">
+              @for (doc of o.vehicleDocuments || []; track doc.id) {
+                <article class="doc-card">
+                  <div class="section-head">
+                    <strong>{{ documentTypeLabelV2(doc.type) }}</strong>
+                    <span class="status-text">{{ documentStatus(doc.status) }}</span>
+                  </div>
+                  <app-move-expiry-badge [expiresAt]="doc.expiresAt" />
+                  <app-secure-move-media-viewer [mediaAssetId]="null" />
+                  @if (isDocumentExpired(doc)) {
+                    <p class="warning">Documento vencido: la aprobación no está disponible.</p>
+                  }
+                  <button type="button" (click)="openReview('document', doc.id)"
+                    [disabled]="busy()">Revisar documento v2</button>
+                </article>
+              }
+            </div>
+          }
+        </section>
+
+        <section class="admin-card legacy-documents">
+          <h2>Documentos legacy · solo informativos</h2>
+          <p>No forman parte del gate ni de las revisiones v2. No se muestran archivo, URL ni número documental.</p>
+          @if ((d.documents || []).length === 0) {
+            <p class="empty">Sin documentos legacy reportados.</p>
+          } @else {
+            <ul>
+              @for (doc of d.documents || []; track doc.id) {
+                <li>
+                  <strong>{{ documentTypeLabel(doc.documentType, doc.documentTypeName) }}</strong>
+                  · {{ documentStatusLabel(doc.status, doc.statusName) }}
+                  @if (doc.expiresAt) { · <app-move-expiry-badge [expiresAt]="doc.expiresAt" /> }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'operations') {
+        <section class="admin-card">
+          <h2>Operations / Wallet</h2>
+          <p>El contrato actual solo expone faltantes, motivos y el último tramo enmascarado del payout.</p>
+          <div class="summary-grid">
+            <span><strong>Wallet / payout</strong>{{ o.payoutLast4 ? '••••' + o.payoutLast4 : 'Sin dato expuesto' }}</span>
+            <span><strong>Puede conectarse</strong>{{ o.canGoOnline ? 'Sí' : 'No' }}</span>
+          </div>
+          @if (stageFor('VehicleAndOperations'); as stage) {
+            <app-move-missing-reasons [missing]="stage.missing || []" [reasons]="stage.reasons || []" />
+          }
+        </section>
+      }
+
+      @if (activeTab() === 'kids') {
+        <section class="admin-card">
+          <div class="section-head">
+            <h2>Elegibilidad Kids</h2>
+            <span class="status-text">{{ d.isKidsEligible ? 'Habilitado' : 'No habilitado' }}</span>
+          </div>
+          <p class="warning">
+            Esta decisión no reemplaza la aprobación de identidad, licencia, documentos ni vehículo.
+          </p>
+          @if (!isApproved()) {
+            <p class="gate-note">Solo puede habilitarse cuando el perfil está Approved.</p>
+          }
+          <label>
+            Razón
+            <textarea maxlength="600" [(ngModel)]="kidsReason" placeholder="Motivo de la decisión"></textarea>
+          </label>
+          <div class="admin-actions">
+            @if (d.isKidsEligible) {
+              <button type="button" class="danger-btn" (click)="setKidsEligibility(false)"
+                [disabled]="busy() || !kidsReason.trim()">
+                Deshabilitar Kids
+              </button>
+            } @else {
+              <button type="button" (click)="setKidsEligibility(true)"
+                [disabled]="busy() || !isApproved() || !kidsReason.trim()">
+                Habilitar Kids
+              </button>
+            }
+          </div>
+        </section>
+      }
+
+      <app-move-review-dialog
+        [open]="dialogOpen()"
+        [busy]="busy()"
+        [subject]="dialogSubject()"
+        [title]="dialogTitle()"
+        [rowVersion]="dialogRowVersion()"
+        [allowedActions]="dialogActions()"
+        [correctionFieldOptions]="correctionFields()"
+        (submitted)="submitReview($event)"
+        (cancel)="closeReview()" />
     }
-  </section>
+  } @else if (state() === 'conflict') {
+    <section class="admin-card skeleton" role="status">
+      <p>Recargando el detalle actualizado para revisión manual…</p>
+    </section>
+  } @else {
+    <section class="admin-card state-card">
+      <h2>Detalle incompleto</h2>
+      <p>El backend no entregó un onboarding v2 válido para este conductor.</p>
+      <button type="button" (click)="load()">Recargar</button>
+    </section>
   }
   }
 </section>

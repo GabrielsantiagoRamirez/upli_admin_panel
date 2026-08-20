@@ -1,68 +1,134 @@
 <section class="module-page">
   <header class="admin-card">
     <p class="module-kicker">CIERVO MOVE · CONDUCTORES</p>
-    <h1>Revisión de conductores</h1>
+    <h1>Cola de onboarding</h1>
     <p class="auto-note">
-      Bandeja de onboarding. Un conductor solo puede operar cuando su perfil está
-      <strong>Aprobado</strong> y tiene al menos un vehículo <strong>Activo</strong>.
+      Revisa el avance contractual de los perfiles MOVE. El orden de la cola lo determina el backend.
     </p>
   </header>
 
   <section class="admin-card">
     <form class="filters-grid" (ngSubmit)="load(1)">
-      <select [(ngModel)]="filters.status" name="status">
-        <option value="">Todos los estados</option>
-        @for (opt of statusOptions; track opt.value) {
-        <option [value]="opt.value">{{ opt.label }}</option>
-        }
-      </select>
-      <input [(ngModel)]="filters.countryCode" name="countryCode" placeholder="País (CO, CL...)" />
-      <input [(ngModel)]="filters.city" name="city" placeholder="Ciudad" />
+      <label>
+        País
+        <input [(ngModel)]="filters.countryCode" name="countryCode" maxlength="2" placeholder="CO o CL" />
+      </label>
+      <label>
+        Ciudad
+        <input [(ngModel)]="filters.city" name="city" placeholder="Coincidencia exacta" />
+      </label>
+      <label>
+        Tamaño de página
+        <input [(ngModel)]="filters.pageSize" name="pageSize" type="number" min="1" max="100" />
+      </label>
       <button type="submit">Filtrar</button>
     </form>
+    <div class="status-filters" aria-label="Filtrar por estado">
+      <button type="button" class="status-chip" [class.active]="!filters.status" (click)="selectStatus('')">
+        Todos
+      </button>
+      @for (opt of statusOptions; track opt.value) {
+      <button
+        type="button"
+        class="status-chip"
+        [class.active]="filters.status === opt.value"
+        [attr.aria-pressed]="filters.status === opt.value"
+        (click)="selectStatus(opt.value)"
+      >
+        {{ opt.value }}
+      </button>
+      }
+    </div>
   </section>
 
   <section class="admin-card">
-    @if (loading()) {
-    <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando conductores...</p></div>
-    } @else if (error()) {
-    <div class="admin-empty-state">{{ error() }}</div>
-    } @else if (drivers().length === 0) {
+    @if (state() === 'loading') {
+    <div class="skeleton-list" aria-label="Cargando conductores" aria-busy="true">
+      @for (row of [1, 2, 3, 4, 5]; track row) {
+      <div class="skeleton-row">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      }
+    </div>
+    } @else if (state() === 'empty') {
     <div class="admin-empty-state">Sin conductores para los filtros seleccionados.</div>
-    } @else {
+    } @else if (state() === 'forbidden') {
+    <div class="admin-empty-state" role="alert">
+      No tienes permisos para consultar la cola MOVE.
+    </div>
+    } @else if (state() === 'notFound') {
+    <div class="admin-empty-state" role="alert">
+      La cola MOVE no está disponible.
+    </div>
+    } @else if (state() === 'rateLimited') {
+    <div class="admin-empty-state" role="alert">
+      <p>{{ message() }}</p>
+      <button type="button" class="ghost-btn" (click)="retry()">Reintentar</button>
+    </div>
+    } @else if (state() === 'offline') {
+    <div class="admin-empty-state" role="alert">
+      <p>Sin conexión. Comprueba tu red antes de reintentar.</p>
+      <button type="button" class="ghost-btn" (click)="retry()">Reintentar</button>
+    </div>
+    } @else if (state() === 'error') {
+    <div class="admin-empty-state" role="alert">
+      <p>{{ message() || 'No se pudieron cargar los conductores.' }}</p>
+      <button type="button" class="ghost-btn" (click)="retry()">Reintentar</button>
+    </div>
+    } @else if (state() === 'success') {
     <div class="admin-table-wrap">
       <table class="admin-table">
         <thead>
           <tr>
-            <th>Conductor</th><th>Ubicación</th><th>Estado</th><th>Kids</th><th>Vehículos activos</th>
-            <th>Docs pendientes</th><th>Viajes</th><th>Rating</th><th>Acciones</th>
+            <th>Public ID</th>
+            <th>Nombre</th>
+            <th>País / ciudad</th>
+            <th>Estado</th>
+            <th>Onboarding</th>
+            <th>Puede conectarse</th>
+            <th>Kids</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           @for (driver of drivers(); track driver.id) {
           <tr>
-            <td>
-              <strong>{{ driver.fullName || '-' }}</strong><br />
-              <small>{{ driver.phone || '-' }}</small>
-            </td>
+            <td><strong>{{ driver.publicId }}</strong></td>
+            <td>{{ driver.fullName || 'No disponible' }}</td>
             <td>{{ driver.countryCode || '-' }} / {{ driver.city || '-' }}</td>
             <td>
               <span class="admin-badge" [ngClass]="statusClass(driver.status)">
-                {{ statusLabel(driver.status, driver.statusName) }}
+                {{ statusLabel(driver.status, driver.statusName, driver.statusLabel) }}
               </span>
-              @if (driver.isOnline) { <br /><small class="online-dot">En línea</small> }
+            </td>
+            <td>
+              @if (driver.onboarding) {
+              <div class="progress-label">{{ driver.onboarding.percentage }}%</div>
+              <progress [value]="driver.onboarding.percentage" max="100">
+                {{ driver.onboarding.percentage }}%
+              </progress>
+              } @else {
+              <span>No disponible</span>
+              }
+            </td>
+            <td>
+              @if (driver.onboarding) {
+              {{ driver.onboarding.canGoOnline ? 'Sí' : 'No' }}
+              } @else {
+              No disponible
+              }
             </td>
             <td>
               <span class="admin-badge" [ngClass]="driver.isKidsEligible ? 'status-approved' : 'status-muted'">
                 {{ driver.isKidsEligible ? 'Sí' : 'No' }}
               </span>
             </td>
-            <td>{{ vehiclesActive(driver) }}</td>
-            <td>{{ docsPending(driver) }}</td>
-            <td>{{ driver.tripsCompleted }}</td>
-            <td>{{ driver.ratingAvg | number: '1.1-1' }} ({{ driver.ratingCount }})</td>
             <td>
-              <a class="button small" [routerLink]="['/admin/move/drivers', driver.id]">Detalle</a>
+              @if (onboardingEnabled) {
+                <a class="button small" [routerLink]="detailLink(driver)">Revisar</a>
+              } @else {
+                <span class="muted" title="Requiere despliegue backend MOVE onboarding v2">No habilitado</span>
+              }
             </td>
           </tr>
           }

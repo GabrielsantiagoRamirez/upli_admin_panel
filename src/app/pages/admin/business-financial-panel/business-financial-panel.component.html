@@ -23,6 +23,10 @@
       <article class="stat-card"><span>Neto estimado comercio</span><strong>{{ formatMoney(summary()?.estimatedBusinessNet, currency()) }}</strong></article>
     </div>
 
+    <p class="mp-link-row">
+      <a [routerLink]="['/admin/mercadopago-funds']" [queryParams]="{ businessId: businessId }">Ver fondos Mercado Pago →</a>
+    </p>
+
     @if (summary()?.recentPaymentIntents?.length) {
       <h5>Últimos Payment Intents</h5>
       <ul>

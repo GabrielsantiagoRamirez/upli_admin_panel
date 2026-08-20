@@ -5,7 +5,7 @@ import { buildApiUrl } from './api-url.util';
 import {
   BusinessCandidate, CategoryCandidate, ChildProfile, ChildProfileRequest, CreateKidAccountRequest,
   Id, KidAuditItem, KidDeviceRegistration, KidDeviceRegistrationRequest, KidGeofence,
-  KidGeofenceRequest, KidSchedule, KidSecurityAttempt, KidsSecurityStatus, MasterDashboard,
+  KidGeofenceRequest, KidSchedule, KidSecurityAttempt, KidsSecurityStatus, KidCardStatus, MasterDashboard,
   MerchantRule, PaymentExecutionRequest, PaymentRequest, PaymentTokenCredentials, PaymentTokenIssued,
   ReservationPolicy, SpendingLimits, KidsPaymentSessionEventPage,
 } from './master-kids.models';
@@ -110,6 +110,35 @@ export class MasterKidsService {
   unblockAll(kidId: Id, reason: string) {
     return this.#http.post<R<KidsSecurityStatus>>(this.url('v1/security/unblock-all'), { kidId, reason });
   }
+  cardStatus(kidId: Id) {
+    return this.#http.get<R<KidCardStatus>>(this.url(`kids/${kidId}/card/status`));
+  }
+  blockCard(kidId: Id) {
+    return this.#http.post<R<KidCardStatus>>(this.url(`kids/${kidId}/card/block`), {});
+  }
+  unblockCard(kidId: Id) {
+    return this.#http.post<R<KidCardStatus>>(this.url(`kids/${kidId}/card/unblock`), {});
+  }
+  enableCard(kidId: Id) {
+    return this.#http.post<R<KidCardStatus>>(this.url(`kids/${kidId}/card/enable`), {});
+  }
+  disableCard(kidId: Id) {
+    return this.#http.post<R<KidCardStatus>>(this.url(`kids/${kidId}/card/disable`), {});
+  }
+  blockPhysicalNfc(kidId: Id, physicalCardId: Id) {
+    return this.#http.post<R<unknown>>(
+      this.url(`guardians/children/${kidId}/nfc/physical/${encodeURIComponent(String(physicalCardId))}/block`), {});
+  }
+  unblockPhysicalNfc(kidId: Id, physicalCardId: Id) {
+    return this.#http.post<R<unknown>>(
+      this.url(`guardians/children/${kidId}/nfc/physical/${encodeURIComponent(String(physicalCardId))}/unblock`), {});
+  }
+  enableNfc(kidId: Id, physicalCardId: Id) {
+    return this.#http.post<R<unknown>>(this.url(`v1/master/kids/${kidId}/nfc/${encodeURIComponent(String(physicalCardId))}/enable`), {});
+  }
+  disableNfc(kidId: Id, physicalCardId: Id) {
+    return this.#http.post<R<unknown>>(this.url(`v1/master/kids/${kidId}/nfc/${encodeURIComponent(String(physicalCardId))}/disable`), {});
+  }
 
   paymentInbox() {
     return this.#http.get<R<PaymentRequest[]>>(this.url('v1/master/payment-requests/pending'));
@@ -136,10 +165,10 @@ export class MasterKidsService {
   executePayment(body: PaymentExecutionRequest) {
     return this.#http.post<R<unknown>>(this.url('v1/payment/execute'), body);
   }
-  paymentSessionEvents(publicSessionId: string, cursor = 0, take = 100) {
+  paymentSessionEvents(paymentSessionId: string, cursor = 0, take = 100) {
     const params = new HttpParams().set('cursor', cursor).set('take', Math.min(200, Math.max(1, take)));
     return this.#http.get<R<KidsPaymentSessionEventPage>>(
-      this.url(`v1/kids/payment-sessions/${encodeURIComponent(publicSessionId)}/events/poll`),
+      this.url(`kids/payments/${encodeURIComponent(paymentSessionId)}/events/poll`),
       { params }
     );
   }

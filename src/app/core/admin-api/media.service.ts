@@ -36,10 +36,19 @@ export class MediaService {
     const endpoint = target === 'user-photo' ? 'users/me/photo'
       : target === 'business-logo' ? `businesses/${entityId}/logo`
       : target === 'business-cover' ? `businesses/${entityId}/cover`
+      : target === 'business-banner' ? `businesses/${entityId}/banner`
       : target === 'business-gallery' ? `businesses/${entityId}/gallery`
+      : target === 'business-photos' ? `businesses/${entityId}/photos`
+      : target === 'business-promo-video' ? `businesses/${entityId}/promo-video`
       : target === 'event' ? `events/${entityId}/image`
       : `promotions/${entityId}/image`;
     return this.#http.post<ApiResponse<MediaItem>>(buildApiUrl(endpoint), body);
+  }
+
+  deleteBusinessMedia(businessId: number | string, mediaId: number | string) {
+    return this.#http.delete<ApiResponse<unknown>>(
+      buildApiUrl(`businesses/${businessId}/media/${mediaId}`)
+    );
   }
 
   private businessIdFromContext(): string {

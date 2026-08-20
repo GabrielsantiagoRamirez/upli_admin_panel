@@ -8,7 +8,7 @@ import {
   BusinessStaffPermissionsRequest,
   UpdateBusinessStaffStatusRequest,
 } from './admin-business-staff.models';
-
+import { BusinessStaffRoleTemplate } from './admin-enabled-modules.models';
 @Injectable({
   providedIn: 'root',
 })
@@ -83,7 +83,18 @@ export class AdminBusinessStaffService {
   }
 
   getStaffPermissionCatalog() {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('businesses/staff-permissions-catalog'));
+  }
+
+  /** Alias legacy documentado en contrato. */
+  getStaffPermissionCatalogLegacy() {
     return this.#http.get<ApiResponse<unknown>>(buildApiUrl('permissions/staff-catalog'));
+  }
+
+  getBusinessStaffRoles(businessId: number | string) {
+    return this.#http.get<ApiResponse<BusinessStaffRoleTemplate[]>>(
+      buildApiUrl(`businesses/${businessId}/staff-roles`)
+    );
   }
 
   updateBusinessStaffPermissions(

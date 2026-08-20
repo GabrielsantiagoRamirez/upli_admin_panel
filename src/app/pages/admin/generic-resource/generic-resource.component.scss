@@ -23,6 +23,39 @@
   color: var(--ciervo-text-primary);
 }
 
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.72);
+}
+
+.qr-modal {
+  width: min(520px, 100%);
+  max-height: min(90dvh, 900px);
+  overflow: auto;
+  display: grid;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  background: linear-gradient(180deg, #171717 0%, #101010 100%);
+}
+
+.qr-modal header {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.qr-modal h3 {
+  margin: 0;
+}
+
 .field-stack {
   display: grid;
   gap: 0.35rem;

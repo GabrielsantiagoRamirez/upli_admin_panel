@@ -7,6 +7,7 @@ import {
   UpdateBusinessRequest,
   UpdateBusinessStatusRequest,
 } from './admin-business.models';
+import { BusinessEnabledModules } from './admin-enabled-modules.models';
 import { buildApiUrl } from './api-url.util';
 import { BusinessCategory } from '../../interfaces/business-category';
 
@@ -38,6 +39,45 @@ export class AdminBusinessesService {
 
   getBusinessById(id: number | string) {
     return this.#http.get<ApiResponse<AdminBusiness>>(buildApiUrl(`businesses/${id}`));
+  }
+
+  getEnabledModules(businessId: number | string) {
+    return this.#http.get<ApiResponse<BusinessEnabledModules>>(
+      buildApiUrl(`businesses/${businessId}/enabled-modules`)
+    );
+  }
+
+  getCategorySubcategories(categoryId: number | string) {
+    return this.#http.get<ApiResponse<unknown[]>>(
+      buildApiUrl(`business-categories/${categoryId}/subcategories`)
+    );
+  }
+
+  uploadBanner(id: number | string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`businesses/${id}/banner`), formData);
+  }
+
+  uploadPhotos(id: number | string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`businesses/${id}/photos`), formData);
+  }
+
+  uploadPromoVideo(id: number | string, file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.#http.post<ApiResponse<unknown>>(
+      buildApiUrl(`businesses/${id}/promo-video`),
+      formData
+    );
+  }
+
+  deleteBusinessMedia(businessId: number | string, mediaId: number | string) {
+    return this.#http.delete<ApiResponse<unknown>>(
+      buildApiUrl(`businesses/${businessId}/media/${mediaId}`)
+    );
   }
 
   createBusiness(payload: CreateBusinessRequest) {

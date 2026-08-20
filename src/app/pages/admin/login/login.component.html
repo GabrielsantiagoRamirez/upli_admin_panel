@@ -31,6 +31,14 @@
         </button>
       </div>
 
+      <a
+        class="forgot-link"
+        [routerLink]="['/recover-password']"
+        [queryParams]="form.value.email ? { email: form.value.email } : null"
+      >
+        Olvide mi contrasena
+      </a>
+
       <button [disabled]="form.invalid">Entrar al panel</button>
     </form>
     <a class="register-link" routerLink="/register-business">Registrar comercio</a>

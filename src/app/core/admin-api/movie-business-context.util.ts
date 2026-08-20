@@ -9,6 +9,23 @@ export interface MovieBusinessScope {
   locked: boolean;
 }
 
+export interface MovieScannerAccess {
+  forbidden: boolean;
+  message: string;
+}
+
+/** BusinessOrAdmin no exige ownership; el backend valida que Business administre el comercio del cine. */
+export function resolveMovieScannerAccess(session: AdminSessionService): MovieScannerAccess {
+  const current = session.getSession();
+  const role = Number(current?.roleId ?? current?.role ?? 0);
+  const kind = String(current?.accountKind ?? '').toLowerCase();
+  const allowed = session.isSuperAdmin() || session.isBusinessOwner() || session.isBusinessStaff()
+    || role === 2 || kind === 'businessuser' || kind === 'platformadmin';
+  return allowed
+    ? { forbidden: false, message: session.isBusinessStaff() ? 'Acceso de personal: solo consumo QR; CRUD Movie permanece bloqueado.' : '' }
+    : { forbidden: true, message: 'El escáner Movie requiere policy BusinessOrAdmin.' };
+}
+
 export function resolveMovieBusinessScope(
   params: ParamMap,
   session: AdminSessionService,
@@ -20,8 +37,10 @@ export function resolveMovieBusinessScope(
 
   const routeValue = params.get('businessId')?.trim() ?? '';
   if (session.isBusinessOwner()) {
-    const ownedValue = session.getBusinessId().trim();
-    const businessId = positiveId(ownedValue);
+    const sessionBusinessId = positiveId(session.getBusinessId().trim());
+    const contextBusinessId = positiveId(context.activeBusinessId());
+    const routeBusinessId = positiveId(routeValue);
+    const businessId = routeBusinessId ?? contextBusinessId ?? sessionBusinessId;
     if (!businessId) {
       return { businessId: null, forbidden: true, locked: true, message: 'La sesión Owner no contiene un comercio válido.' };
     }
@@ -30,9 +49,7 @@ export function resolveMovieBusinessScope(
       businessId,
       forbidden: false,
       locked: true,
-      message: routeValue && positiveId(routeValue) !== businessId
-        ? 'El comercio de la ruta no pertenece a esta sesión. Se forzó el comercio del Owner.'
-        : '',
+      message: 'El backend validará que el comercio seleccionado pertenezca al Owner.',
     };
   }
 

@@ -29,8 +29,8 @@
           <option [value]="opt.value">{{ opt.label }}</option>
         }
       </select>
-      <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
-      <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+      <app-admin-entity-search mode="user" label="Usuario" placeholder="Buscar persona" (picked)="onUserPicked($event)" />
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar negocio" (picked)="onBusinessPicked($event)" />
       <input type="text" [(ngModel)]="filters.paymentIntentId" placeholder="PaymentIntent ID" />
       <input type="text" [(ngModel)]="filters.reference" placeholder="Referencia" />
       <input type="date" [(ngModel)]="filters.fromDate" />
@@ -70,9 +70,21 @@
               <tr>
                 <td>{{ log.createdAt || '-' }}</td>
                 <td><span class="admin-badge">{{ log.eventType || '-' }}</span></td>
-                <td>{{ field(log, 'sourceUserId', 'actorUserId') }}</td>
-                <td>{{ field(log, 'targetUserId') }}</td>
-                <td>{{ field(log, 'businessId') }}</td>
+                <td>
+                  @let origin = sourceDisplay(log);
+                  <strong>{{ origin.title }}</strong>
+                  @if (origin.subtitle) { <small>{{ origin.subtitle }}</small> }
+                </td>
+                <td>
+                  @let target = targetDisplay(log);
+                  <strong>{{ target.title }}</strong>
+                  @if (target.subtitle) { <small>{{ target.subtitle }}</small> }
+                </td>
+                <td>
+                  @let business = businessDisplay(log);
+                  <strong>{{ business.title }}</strong>
+                  @if (business.subtitle) { <small>{{ business.subtitle }}</small> }
+                </td>
                 <td>{{ field(log, 'amount', 'grossAmount') }}</td>
                 <td>{{ log.currency || '-' }}</td>
                 <td>

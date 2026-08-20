@@ -17,4 +17,8 @@ export const environment = {
     apiBaseUrl: 'https://api.ciervo.club',
     landingUrl: 'https://ciervo.club',
     adminUrl: 'https://admin.ciervo.club',
+    features: {
+        // Release gate: activar tras desplegar EnterpriseMoveDriverOnboardingV2 y configuración CO/CL.
+        moveDriverOnboardingV2: false,
+    },
 };

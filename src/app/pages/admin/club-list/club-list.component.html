@@ -77,10 +77,31 @@
     @if (selectedBusiness) {
     <div class="readonly-summary">
       <span>ID: {{ selectedBusiness.id }}</span>
+      <span>CIERVO ID: {{ selectedBusiness.ciervoId || '-' }}</span>
       <span>Creado: {{ selectedBusiness.creationDate || '-' }}</span>
       <span>Score: {{ selectedBusiness.score ?? 0 }}</span>
       <span>Likes: {{ selectedBusiness.likes ?? 0 }}</span>
     </div>
+    @if (businessQrPayload(selectedBusiness)) {
+    <div class="marketplace-identity">
+      <div>
+        <h4>Identidad marketplace</h4>
+        <p>Escanea o imprime el QR del comercio para abrir el perfil en la app.</p>
+      </div>
+      <app-ciervo-qr-display
+        [payload]="businessQrPayload(selectedBusiness)"
+        [size]="200"
+        [showPayload]="false"
+        [shareTitle]="selectedBusiness.name || 'Comercio CIERVO'"
+        shareText="Te comparto el QR de este comercio en CIERVO."
+        alt="QR del comercio CIERVO"
+      />
+      <app-ciervo-qr-share-contacts
+        [payload]="businessQrPayload(selectedBusiness)"
+        [productName]="selectedBusiness.name || ''"
+      />
+    </div>
+    }
     }
 
     <fieldset class="readonly-fieldset" [disabled]="!canEditBusinesses() || hasReachedBusinessLimit()">
@@ -193,6 +214,65 @@
             <label>WhatsApp</label>
             <input type="text" [(ngModel)]="businessPayload.whatsapp" placeholder="+573000000000" />
           </div>
+          <div class="filter-group wide-field">
+            <label>Telefonos adicionales</label>
+            <input type="text" [(ngModel)]="businessPayload.phonesText" placeholder="3001112233, 6011234567" />
+            <small class="help-text">Separa con comas. El primero se usa como telefono principal.</small>
+          </div>
+          <div class="filter-group wide-field">
+            <label>Correos</label>
+            <input type="text" [(ngModel)]="businessPayload.emailsText" placeholder="hola@negocio.com, admin@negocio.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Redes y sitio web</h4>
+        <div class="editor-grid">
+          <div class="filter-group"><label>Instagram</label><input type="url" [(ngModel)]="businessPayload.socialInstagram" placeholder="https://instagram.com/..." /></div>
+          <div class="filter-group"><label>Facebook</label><input type="url" [(ngModel)]="businessPayload.socialFacebook" placeholder="https://facebook.com/..." /></div>
+          <div class="filter-group"><label>TikTok</label><input type="url" [(ngModel)]="businessPayload.socialTiktok" placeholder="https://tiktok.com/@..." /></div>
+          <div class="filter-group"><label>X / Twitter</label><input type="url" [(ngModel)]="businessPayload.socialX" placeholder="https://x.com/..." /></div>
+          <div class="filter-group wide-field"><label>Sitio web</label><input type="url" [(ngModel)]="businessPayload.socialWebsite" placeholder="https://..." /></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Estado operativo y pagos</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Estado del negocio</label>
+            <select [(ngModel)]="businessPayload.operationalStatus">
+              @for (option of operationalStatusOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <label class="amenity-toggle">
+            <input type="checkbox" [(ngModel)]="businessPayload.operationalStatusManualOverride" />
+            <span>Override manual de estado</span>
+          </label>
+          <div class="filter-group wide-field">
+            <label>Metodos de pago aceptados</label>
+            <div class="amenity-grid">
+              @for (method of paymentMethodOptions; track method.value) {
+              <label class="amenity-toggle">
+                <input type="checkbox" [checked]="isPaymentMethodSelected(method.value)" (change)="togglePaymentMethod(method.value)" />
+                <span>{{ method.label }}</span>
+              </label>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Cobertura delivery</h4>
+        <div class="editor-grid">
+          <div class="filter-group"><label>Radio (km)</label><input type="number" [(ngModel)]="businessPayload.coverageRadiusKm" min="0" step="0.1" /></div>
+          <div class="filter-group"><label>Pedido minimo</label><input type="number" [(ngModel)]="businessPayload.coverageMinOrderAmount" min="0" step="100" /></div>
+          <div class="filter-group"><label>ETA min (min)</label><input type="number" [(ngModel)]="businessPayload.coverageEtaMin" min="0" /></div>
+          <div class="filter-group"><label>ETA max (min)</label><input type="number" [(ngModel)]="businessPayload.coverageEtaMax" min="0" /></div>
         </div>
       </div>
 
@@ -318,7 +398,7 @@
         <h4>Servicios</h4>
         <div class="service-grid">
           <label><input type="checkbox" [(ngModel)]="businessPayload.marketplace" /> Marketplace</label>
-          <label><input type="checkbox" [(ngModel)]="businessPayload.delivery" /> Delivery</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.delivery" (ngModelChange)="businessPayload.hasDelivery = $event" /> Delivery</label>
           <label><input type="checkbox" [(ngModel)]="businessPayload.advertising" /> Publicidad</label>
           <label><input type="checkbox" [(ngModel)]="businessPayload.giftCard" /> Gift Card</label>
           <label><input type="checkbox" [(ngModel)]="businessPayload.pinPayment" /> Pago por PIN</label>
@@ -376,13 +456,14 @@
       <h4>Media del negocio</h4>
       <div class="editor-grid">
         <app-media-uploader label="Logo" target="business-logo" [entityId]="selectedBusinessId" [media]="logoMedia" (mediaChange)="logoMedia = $event" />
-        <app-media-uploader label="Cover / portada" target="business-cover" [entityId]="selectedBusinessId" [media]="coverMedia" (mediaChange)="coverMedia = $event" />
-        <app-media-uploader label="Agregar a galeria" target="business-gallery" [entityId]="selectedBusinessId" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="addGalleryMedia($event)" />
+        <app-media-uploader label="Banner / portada" target="business-banner" [entityId]="selectedBusinessId" [media]="coverMedia" (mediaChange)="coverMedia = $event" />
+        <app-media-uploader label="Video promocional" target="business-promo-video" [entityId]="selectedBusinessId" [media]="promoVideoMedia" (mediaChange)="promoVideoMedia = $event" />
+        <app-media-uploader label="Agregar foto" target="business-photos" [entityId]="selectedBusinessId" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="addGalleryMedia($event)" />
       </div>
       @if (galleryMedia.length) {
       <div class="editor-grid">
         @for (image of galleryMedia; track image.id) {
-          <app-media-uploader label="Imagen de galeria" target="business-gallery" [entityId]="selectedBusinessId" [media]="image" [allowPrimary]="true" [allowOrder]="true" />
+          <app-media-uploader label="Foto" target="business-photos" [entityId]="selectedBusinessId" [media]="image" [allowPrimary]="true" [allowOrder]="true" />
         }
       </div>
       }

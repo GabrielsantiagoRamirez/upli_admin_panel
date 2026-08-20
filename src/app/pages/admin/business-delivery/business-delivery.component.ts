@@ -19,6 +19,7 @@ export class BusinessDeliveryComponent implements OnInit {
   availability = signal<DeliveryAvailability | null>(null); settlements = signal<BusinessDeliverySettlement[]>([]);
   returns = signal<DeliveryReturn[]>([]);
   advancedResult = signal<unknown>(null);
+  deliveryMetrics = signal<Record<string, unknown> | null>(null);
   loading = signal(false); detailLoading = signal(false); saving = signal(false); settlementsLoading = signal(false); error = signal('');
   page = signal(1); totalPages = signal(1); businessId = ''; selectedDeliveryProfileId: number | null = null; pickupPin = '';
   handoverPin = ''; handoverCiervoCode = ''; handoverMode: 'pin' | 'code' = 'pin';
@@ -38,8 +39,20 @@ export class BusinessDeliveryComponent implements OnInit {
     this.businessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId() ?? this.#session.getBusinessId();
     if (!this.businessId) { this.error.set('Selecciona un negocio para consultar domicilios.'); return; }
     if (!this.canView()) { this.error.set('No tienes permiso para ver pedidos.'); return; }
-    this.#context.setSelectedBusinessId(this.businessId); this.loadOrders(); this.loadAvailability(); this.loadSettlements();
+    this.#context.setSelectedBusinessId(this.businessId);
+    this.loadOrders();
+    this.loadAvailability();
+    this.loadSettlements();
+    this.loadDeliveryMetrics();
   }
+
+  loadDeliveryMetrics(): void {
+    this.#service.getMetrics(this.businessId).subscribe({
+      next: r => this.deliveryMetrics.set((r.value ?? r.data ?? null) as Record<string, unknown> | null),
+      error: () => this.deliveryMetrics.set(null),
+    });
+  }
+
   loadOrders(page = this.page()): void {
     if (!this.canView()) { this.error.set('No tienes permiso para ver pedidos.'); return; }
     this.loading.set(true); this.error.set('');

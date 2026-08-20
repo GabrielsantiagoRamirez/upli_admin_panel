@@ -1,0 +1,273 @@
+<section class="module-page enterprise-panel">
+  <header class="admin-card">
+    <p class="module-kicker">CIERVO ENTERPRISE</p>
+    <h1>Panel empresarial</h1>
+    <p>Operacion P1/P2 del comercio #{{ businessId || '—' }} segun contrato BUSINESS_OWNER_ENTERPRISE_API.</p>
+  </header>
+
+  <nav class="admin-card tab-row">
+    @for (tab of visibleTabs(); track tab.key) {
+    <button type="button" class="ghost-btn" [class.active-tab]="activeTab() === tab.key" (click)="setTab(tab.key)">{{ tab.label }}</button>
+    }
+  </nav>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></section>
+  } @else if (error()) {
+  <section class="admin-card admin-empty-state">{{ error() }}</section>
+  }
+
+  @switch (activeTab()) {
+  @case ('orders') {
+  <section class="admin-card">
+    <h3>Pedidos unificados</h3>
+    <div class="admin-toolbar">
+      <select [(ngModel)]="orderChannel" (ngModelChange)="loadTab()">
+        <option value="">Todos los canales</option>
+        <option value="delivery">Delivery</option>
+        <option value="booking">Booking</option>
+      </select>
+      <input [(ngModel)]="orderStatus" placeholder="status" />
+      <button type="button" (click)="loadTab()">Filtrar</button>
+    </div>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="selectedOrderKey" placeholder="orderKey ej. delivery:12" />
+      <input [(ngModel)]="orderStatus" placeholder="nuevo status" />
+      <input [(ngModel)]="statusNote" placeholder="nota" />
+      <button type="button" (click)="updateOrderStatus()">Actualizar estado</button>
+    </div>
+    <pre class="json-box">{{ display(raw()) }}</pre>
+  </section>
+  }
+  @case ('branches') {
+  <section class="admin-card">
+    <h3>Sucursales</h3>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="branchForm['name']" placeholder="Nombre sede" />
+      <input [(ngModel)]="branchForm['address']" placeholder="Direccion" />
+      <button type="button" (click)="createBranch()">Crear sucursal</button>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+          @for (item of items(); track item['id']) {
+          <tr>
+            <td>{{ item['id'] }}</td>
+            <td>{{ item['name'] }}</td>
+            <td>{{ item['status'] || item['isActive'] }}</td>
+            <td><button type="button" class="small" (click)="selectBranch(item)">Operar</button></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (branchId) {
+    <div class="admin-form-grid">
+      <strong>Sede #{{ branchId }}</strong>
+      <textarea [(ngModel)]="inventoryText" rows="3"></textarea>
+      <button type="button" (click)="saveInventory()">Guardar inventario</button>
+      <input [(ngModel)]="cashRegisterForm.name" placeholder="Nombre caja" />
+      <button type="button" (click)="createCashRegister()">Crear caja</button>
+      <button type="button" (click)="regenerateQr()">Regenerar QR</button>
+      <button type="button" (click)="createPin()">Generar PIN</button>
+      <button type="button" class="danger-btn" (click)="deleteBranch()">Eliminar sede</button>
+      @if (lastPinCode) { <small class="help-text">PIN (una sola vez): {{ lastPinCode }}</small> }
+    </div>
+    <pre class="json-box">{{ display(detail()) }}</pre>
+    }
+  </section>
+  }
+  @case ('delivery') {
+  <section class="admin-card">
+    <h3>Metricas delivery</h3>
+    @if (detail(); as m) {
+    <div class="metrics-grid compact">
+      <article class="metric"><p>En curso</p><h3>{{ m['inProgress'] ?? 0 }}</h3></article>
+      <article class="metric"><p>Pedidos mes</p><h3>{{ m['ordersMonth'] ?? 0 }}</h3></article>
+      <article class="metric"><p>Cancelaciones</p><h3>{{ m['cancellationsMonth'] ?? 0 }}</h3></article>
+      <article class="metric"><p>Minutos prom.</p><h3>{{ m['averageDeliveryMinutes'] ?? '—' }}</h3></article>
+      <article class="metric"><p>Liquidaciones pend.</p><h3>{{ m['pendingSettlements'] ?? 0 }}</h3></article>
+    </div>
+    }
+    <h4>Couriers</h4>
+    <pre class="json-box">{{ display(items()) }}</pre>
+  </section>
+  }
+  @case ('bookings') {
+  <section class="admin-card">
+    <h3>Reservas avanzadas</h3>
+    <div class="admin-toolbar">
+      <input type="date" [(ngModel)]="calendarFrom" />
+      <input type="date" [(ngModel)]="calendarTo" />
+      <button type="button" (click)="loadTab()">Calendario</button>
+    </div>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="tableForm.name" placeholder="Mesa" />
+      <input type="number" [(ngModel)]="tableForm.capacity" />
+      <button type="button" (click)="createTable()">Crear mesa</button>
+      <input type="number" [(ngModel)]="capacityForm.maxCovers" placeholder="maxCovers" />
+      <input type="number" [(ngModel)]="capacityForm.maxConcurrent" placeholder="maxConcurrent" />
+      <button type="button" (click)="saveCapacity()">Guardar capacidad</button>
+      <input [(ngModel)]="waitlistForm.name" placeholder="Nombre waitlist" />
+      <input [(ngModel)]="waitlistForm.phone" placeholder="Telefono" />
+      <input type="number" [(ngModel)]="waitlistForm.partySize" />
+      <button type="button" (click)="addWaitlist()">Agregar waitlist</button>
+      <input [(ngModel)]="bookingId" placeholder="bookingId" />
+      <button type="button" (click)="bookingAction('remind')">Recordar</button>
+      <button type="button" (click)="bookingAction('check-in')">Check-in</button>
+      <button type="button" (click)="bookingAction('check-out')">Check-out</button>
+    </div>
+    <pre class="json-box">{{ display({ calendar: items(), extra: raw(), waitlist: detail() }) }}</pre>
+  </section>
+  }
+  @case ('wallet') {
+  <section class="admin-card">
+    <h3>Wallet empresarial</h3>
+    @if (detail(); as w) {
+    <p>Saldo: <strong>{{ formatMoney(w['balance'], currencyOf(w)) }}</strong> · Holds: {{ w['holds'] ?? 0 }}</p>
+    }
+    <div class="admin-form-grid">
+      <input type="number" [(ngModel)]="transferForm.amount" placeholder="Monto" />
+      <input [(ngModel)]="transferForm.target" placeholder="Destino" />
+      <button type="button" (click)="transferWallet()">Transferir</button>
+    </div>
+    <pre class="json-box">{{ display(items()) }}</pre>
+  </section>
+  }
+  @case ('loyalty') {
+  <section class="admin-card">
+    <h3>Fidelizacion</h3>
+    <div class="admin-form-grid">
+      <label><input type="checkbox" [(ngModel)]="loyaltySettings['pointsEnabled']" /> Puntos activos</label>
+      <input type="number" [(ngModel)]="loyaltySettings['pointsPerCurrencyUnit']" placeholder="Puntos / unidad" />
+      <input type="number" [(ngModel)]="loyaltySettings['cashbackPercent']" placeholder="Cashback %" />
+      <button type="button" (click)="saveLoyalty()">Guardar settings</button>
+    </div>
+    <pre class="json-box">{{ display(items()) }}</pre>
+  </section>
+  }
+  @case ('customers') {
+  <section class="admin-card">
+    <h3>CRM clientes</h3>
+    <div class="admin-toolbar">
+      <input [(ngModel)]="customerQuery" placeholder="Buscar" />
+      <button type="button" (click)="loadTab()">Buscar</button>
+      <input [(ngModel)]="selectedCustomerId" placeholder="customerId" />
+      <button type="button" (click)="loadCustomerTimeline()">Timeline</button>
+    </div>
+    <pre class="json-box">{{ display({ customers: items(), timeline: raw() }) }}</pre>
+  </section>
+  }
+  @case ('chat') {
+  <section class="admin-card">
+    <h3>Chat comercial</h3>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="chatPayloadText" placeholder="Texto respuesta / etiqueta" class="wide-field" />
+      <button type="button" (click)="createQuickReply()">Crear respuesta rapida</button>
+      <button type="button" (click)="createChatTag()">Crear etiqueta</button>
+    </div>
+    <pre class="json-box">{{ display({ replies: items(), tags: raw(), automations: detail() }) }}</pre>
+  </section>
+  }
+  @case ('ads') {
+  <section class="admin-card">
+    <h3>Ads ROI</h3>
+    <div class="admin-toolbar">
+      <input [(ngModel)]="campaignId" placeholder="campaignId" />
+      <button type="button" (click)="loadAdsRoi()">Ver resultados</button>
+    </div>
+    <pre class="json-box">{{ display(detail()) }}</pre>
+  </section>
+  }
+  @case ('marketplace') {
+  <section class="admin-card">
+    <h3>Marketplace</h3>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="listingForm.title" placeholder="Titulo" />
+      <input [(ngModel)]="listingForm.listingType" placeholder="product|service|event..." />
+      <input type="number" [(ngModel)]="listingForm.ownerId" placeholder="ownerId" />
+      <button type="button" (click)="createListing()">Publicar</button>
+    </div>
+    <pre class="json-box">{{ display(items()) }}</pre>
+  </section>
+  }
+  @case ('reports') {
+  <section class="admin-card">
+    <h3>Reportes exportables</h3>
+    <div class="admin-toolbar">
+      <select [(ngModel)]="reportType">
+        @for (t of ['sales','customers','products','inventory','bookings','delivery','wallet','payments','promotions','marketing','staff','finance']; track t) {
+        <option [value]="t">{{ t }}</option>
+        }
+      </select>
+      <input type="date" [(ngModel)]="reportFrom" />
+      <input type="date" [(ngModel)]="reportTo" />
+      <select [(ngModel)]="reportFormat"><option value="json">JSON</option><option value="csv">CSV</option></select>
+      <button type="button" (click)="exportReport()">Exportar</button>
+    </div>
+    <pre class="json-box">{{ display(raw()) }}</pre>
+  </section>
+  }
+  @case ('settings') {
+  <section class="admin-card">
+    <h3>Configuracion</h3>
+    <textarea [(ngModel)]="settingsJson" rows="12" class="json-edit"></textarea>
+    <button type="button" (click)="saveSettings()">Guardar</button>
+  </section>
+  }
+  @case ('security') {
+  <section class="admin-card">
+    <h3>Seguridad</h3>
+    <div class="admin-form-grid">
+      <button type="button" (click)="enable2fa()">Activar 2FA</button>
+      <input [(ngModel)]="twoFaCode" placeholder="Codigo 2FA" />
+      <button type="button" (click)="verify2fa()">Verificar 2FA</button>
+      <textarea [(ngModel)]="ipListText" rows="4" placeholder="IPs allowlist (una por linea)"></textarea>
+      <button type="button" (click)="saveIpAllowlist()">Guardar IP allowlist</button>
+    </div>
+    <h4>Sesiones</h4>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Detalle</th><th></th></tr></thead>
+        <tbody>
+          @for (s of items(); track s['id'] ?? $index) {
+          <tr>
+            <td>{{ s['id'] ?? s['sessionId'] }}</td>
+            <td>{{ display(s) }}</td>
+            <td><button type="button" class="small danger-btn" (click)="revokeSession(sessionIdOf(s))">Revocar</button></td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <pre class="json-box">{{ display(raw()) }}</pre>
+  </section>
+  }
+  @case ('support') {
+  <section class="admin-card">
+    <h3>Soporte</h3>
+    <p>Estado sistema: <strong>{{ detail()?.['status'] || detail()?.['state'] || '—' }}</strong></p>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="ticketSubject" placeholder="Asunto" />
+      <textarea [(ngModel)]="ticketBody" placeholder="Detalle"></textarea>
+      <button type="button" (click)="createTicket()">Crear ticket</button>
+    </div>
+    <pre class="json-box">{{ display({ tickets: items(), help: raw() }) }}</pre>
+  </section>
+  }
+  @case ('insights') {
+  <section class="admin-card">
+    <h3>Insights y automatizaciones</h3>
+    <div class="admin-form-grid">
+      <input [(ngModel)]="automationForm.name" placeholder="Nombre automatizacion" />
+      <input [(ngModel)]="automationForm.triggerKey" placeholder="triggerKey" />
+      <input [(ngModel)]="automationForm.actionKey" placeholder="actionKey" />
+      <button type="button" (click)="createAutomation()">Crear</button>
+    </div>
+    <h4>Recomendaciones</h4>
+    <pre class="json-box">{{ display({ recommendations: items(), predictions: detail(), automations: raw() }) }}</pre>
+  </section>
+  }
+  }
+</section>

@@ -97,10 +97,13 @@
                 </span>
                 <span class="conversation-meta">{{ typeLabel(conversation.type) }} · {{ statusLabel(conversation.status) }}</span>
                 @if (isSuperAdmin() && conversation.businessId) {
-                  <span class="conversation-meta">Negocio #{{ conversation.businessId }}</span>
+                  <span class="conversation-meta">{{ conversation.businessName || ('Negocio #' + conversation.businessId) }}</span>
                 }
                 @if (isSuperAdmin() && conversation.type === 'Direct' && conversation.peerUserId) {
-                  <span class="conversation-meta">Peer #{{ conversation.peerUserId }}</span>
+                  <span class="conversation-meta">{{ conversation.peerDisplayName || conversation.peerName || ('Peer #' + conversation.peerUserId) }}</span>
+                }
+                @if (isSuperAdmin() && conversation.clientUserId) {
+                  <span class="conversation-meta">{{ conversation.clientName || ('Cliente #' + conversation.clientUserId) }}</span>
                 }
                 <time [attr.datetime]="conversation.lastMessageAt || null">
                   {{ conversation.lastMessageAt ? (conversation.lastMessageAt | date:'medium') : 'Sin fecha' }}
@@ -129,13 +132,13 @@
               @if (isSuperAdmin()) {
                 <p class="admin-meta">
                   @if (selectedConversation()?.businessId) {
-                    <a routerLink="/admin/businesses">Negocio #{{ selectedConversation()?.businessId }}</a>
+                    <a routerLink="/admin/businesses">{{ selectedConversation()?.businessName || ('Negocio #' + selectedConversation()?.businessId) }}</a>
                   }
                   @if (selectedConversation()?.clientUserId) {
-                    · <a routerLink="/admin/users">Usuario #{{ selectedConversation()?.clientUserId }}</a>
+                    · <a routerLink="/admin/users">{{ selectedConversation()?.clientName || ('Usuario #' + selectedConversation()?.clientUserId) }}</a>
                   }
                   @if (selectedConversation()?.type === 'Direct' && selectedConversation()?.peerUserId) {
-                    · Peer #{{ selectedConversation()?.peerUserId }}
+                    · {{ selectedConversation()?.peerDisplayName || selectedConversation()?.peerName || ('Peer #' + selectedConversation()?.peerUserId) }}
                   }
                   @if (selectedConversation()?.orderId) { · Pedido #{{ selectedConversation()?.orderId }} }
                   @if (selectedConversation()?.reservationId) { · Reserva #{{ selectedConversation()?.reservationId }} }

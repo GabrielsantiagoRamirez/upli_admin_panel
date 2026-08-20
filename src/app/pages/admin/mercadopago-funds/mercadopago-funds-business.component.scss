@@ -1,0 +1,66 @@
+@import '../shared/admin-audit-page.scss';
+
+.hint, .source-note, .sync-line {
+  color: var(--ciervo-text-muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.funds-hero { display: grid; gap: 1rem; }
+
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.country-line {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 12px;
+}
+
+.stat-card.highlight {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.stat-card span { color: var(--ciervo-text-muted); font-size: 0.82rem; }
+.stat-card strong { font-size: 1.15rem; }
+.stat-card small { color: var(--ciervo-text-muted); font-size: 0.75rem; }
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 650px) {
+  .hero-top { flex-direction: column; }
+}

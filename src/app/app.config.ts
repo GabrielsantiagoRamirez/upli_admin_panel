@@ -10,6 +10,7 @@ import { environment } from '../environments/environment';
 import { adminAuthInterceptor } from './core/admin-api/admin-auth.interceptor';
 import { masterAuthInterceptor } from './core/admin-api/master-auth.interceptor';
 import { globalLoadingInterceptor } from './core/global-loading.interceptor';
+import { apiEnvelopeInterceptor } from './core/admin-api/api-envelope.interceptor';
 
 
 export const appConfig: ApplicationConfig = {
@@ -19,7 +20,12 @@ export const appConfig: ApplicationConfig = {
       withInMemoryScrolling({
         scrollPositionRestoration: "top",
       })),
-    provideHttpClient(withInterceptors([globalLoadingInterceptor, adminAuthInterceptor, masterAuthInterceptor])),
+    provideHttpClient(withInterceptors([
+      globalLoadingInterceptor,
+      adminAuthInterceptor,
+      masterAuthInterceptor,
+      apiEnvelopeInterceptor,
+    ])),
     provideAnimationsAsync(),
     provideFirebaseApp(() => initializeApp(environment.firebase)),
     provideStorage(() => getStorage()),

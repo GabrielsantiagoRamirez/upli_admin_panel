@@ -4,7 +4,22 @@
     <h3>Negocio y filtros</h3>
     <div class="filters">
       @if (isSuperAdmin()) {
-      <button type="button" (click)="loadBookings()">Actualizar</button>
+      <form class="filters filters-grid" (ngSubmit)="loadBookings(1)">
+        <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar comercio" (picked)="onBusinessPicked($event)" />
+        <select [(ngModel)]="filters.status" name="status">
+          <option value="">Todos los estados</option>
+          @for (status of statuses; track status) { <option [value]="status">{{ statusLabel(status) }}</option> }
+        </select>
+        <input type="date" [(ngModel)]="filters.date" name="date" />
+        <button type="submit">Filtrar</button>
+      </form>
+      @if (totalPages() > 1) {
+        <div class="pager">
+          <button type="button" class="ghost-btn" [disabled]="adminPage <= 1" (click)="loadBookings(adminPage - 1)">Anterior</button>
+          <span>Página {{ adminPage }} de {{ totalPages() }}</span>
+          <button type="button" class="ghost-btn" [disabled]="adminPage >= totalPages()" (click)="loadBookings(adminPage + 1)">Siguiente</button>
+        </div>
+      }
       } @else {
       <input [(ngModel)]="filters.code" placeholder="RSV-*" />
       <input [(ngModel)]="filters.client" placeholder="Cliente" />

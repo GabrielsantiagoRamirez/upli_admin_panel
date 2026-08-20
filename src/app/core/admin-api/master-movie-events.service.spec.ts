@@ -4,6 +4,9 @@ import { MasterMovieEventsService } from './master-movie-events.service';
 import { MasterMovieService } from './master-movie.service';
 
 describe('MasterMovieEventsService', () => {
+  beforeEach(() => sessionStorage.clear());
+  afterEach(() => sessionStorage.clear());
+
   it('deduplica eventos y conserva cursor incremental', () => {
     const api = jasmine.createSpyObj<MasterMovieService>('MasterMovieService', ['events']);
     api.events.and.returnValue(of({
@@ -47,4 +50,19 @@ describe('MasterMovieEventsService', () => {
     expect(api.events).toHaveBeenCalledTimes(2);
     service.stop();
   }));
+
+  it('reanuda polling Movie desde el cursor guardado', () => {
+    sessionStorage.setItem('ciervo_movie_event_cursor', '21');
+    const api = jasmine.createSpyObj<MasterMovieService>('MasterMovieService', ['events']);
+    api.events.and.returnValue(of({ status: true, value: { nextCursor: 21, hasMore: false, items: [] } }));
+    TestBed.configureTestingModule({ providers: [
+      MasterMovieEventsService,
+      { provide: MasterMovieService, useValue: api },
+    ] });
+    const service = TestBed.inject(MasterMovieEventsService);
+    service.start();
+
+    expect(api.events).toHaveBeenCalledWith(21, 100);
+    service.stop();
+  });
 });

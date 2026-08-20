@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { UserService } from '../../services/user.service';
+import { finalize } from 'rxjs';
+import { MasterAuthService } from '../../core/admin-api/master-auth.service';
 
 @Component({
   selector: 'app-master-layout',
@@ -31,18 +32,20 @@ import { UserService } from '../../services/user.service';
   `],
 })
 export class MasterLayoutComponent {
-  private readonly users = inject(UserService);
+  private readonly auth = inject(MasterAuthService);
   private readonly router = inject(Router);
   readonly items = [
     { label: 'Inicio', path: '/master/dashboard' },
     { label: 'Menores', path: '/master/kids' },
     { label: 'Solicitudes', path: '/master/payment-requests' },
+    { label: 'Movie', path: '/master/movie' },
     { label: 'Historial Movie', path: '/master/movie/history' },
     { label: 'Auditoría', path: '/master/audit' },
   ];
 
   logout(): void {
-    this.users.deleteCustomer();
-    void this.router.navigate(['/master/login']);
+    this.auth.logout().pipe(
+      finalize(() => void this.router.navigate(['/master/login']))
+    ).subscribe({ error: () => undefined });
   }
 }

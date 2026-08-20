@@ -17,7 +17,7 @@ function normalizeApiRoot(raw: string): string {
 let refreshRequest$: Observable<ApiResponse<AdminSession> | AdminSession> | null = null;
 
 function isAuthEndpoint(url: string): boolean {
-  return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token|logout)$/i.test(url);
+  return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token|logout|request-password-recovery|recover-password)$/i.test(url);
 }
 
 function isPublicRegistrationEndpoint(url: string): boolean {
@@ -39,6 +39,12 @@ function forceLogout(sessionService: AdminSessionService, router: Router): void 
     : null;
   sessionService.clearSession();
   router.navigate(['/login'], { queryParams: returnUrl ? { returnUrl } : undefined });
+}
+
+function rejectIfInactive(sessionService: AdminSessionService, router: Router): boolean {
+  if (!sessionService.isInactive()) return false;
+  forceLogout(sessionService, router);
+  return true;
 }
 
 function sanitizeHeaderValue(value: string): string {
@@ -108,6 +114,9 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
+      if (rejectIfInactive(sessionService, router)) {
+        return throwError(() => error);
+      }
       if (!sessionService.getRefreshToken()) {
         forceLogout(sessionService, router);
         return throwError(() => error);
@@ -121,6 +130,7 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
             return throwError(() => error);
           }
           sessionService.updateSession(session);
+          sessionService.touchActivity();
           return next(withBearer(correlatedRequest, session.accessToken));
         }),
         catchError((refreshError) => {
@@ -130,6 +140,10 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
       );
     })
   );
+
+  if (isApiRequest && !isMasterContext && !isAuthEndpoint(req.url) && rejectIfInactive(sessionService, router)) {
+    return throwError(() => new Error('Sesión cerrada por inactividad.'));
+  }
 
   const canRestoreSession = isApiRequest
     && !isMasterContext
@@ -146,6 +160,7 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
           return throwError(() => new Error('La renovación no devolvió access token.'));
         }
         sessionService.updateSession(session);
+        sessionService.touchActivity();
         return handle(withBearer(correlatedRequest, session.accessToken));
       }),
       catchError((error) => {

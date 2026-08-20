@@ -51,6 +51,11 @@ export interface BusinessOwnerRequestPayload {
   city?: string;
   latitude?: number | null;
   longitude?: number | null;
+  /** RUT (CL) o NIT (CO). */
+  taxId?: string;
+  numeroTributario?: string;
+  rut?: string;
+  nit?: string;
   [key: string]: unknown;
 }
 
@@ -64,6 +69,10 @@ export interface BusinessRegistrationPayload {
   contacto?: string;
   emailContacto?: string;
   telefonoContacto?: string;
+  numeroTributario?: string;
+  taxId?: string;
+  rut?: string;
+  nit?: string;
   latitude?: number | null;
   longitude?: number | null;
   bankAccount?: Record<string, unknown>;

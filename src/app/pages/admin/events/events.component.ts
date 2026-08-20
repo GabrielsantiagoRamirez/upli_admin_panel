@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AdminEventsService } from '../../../core/admin-api/admin-events.service';
@@ -40,6 +40,14 @@ export class AdminEventsComponent implements OnInit {
   events = signal<any[]>([]);
   totalPages = signal(1);
   listFilters = { page: 1, pageSize: 20, businessId: '', businessCiervoId: '', q: '' };
+  eventTitleOptions = computed(() => {
+    const titles = new Set<string>();
+    for (const event of this.events()) {
+      const title = String(event?.title ?? event?.name ?? '').trim();
+      if (title) titles.add(title);
+    }
+    return [...titles].sort((a, b) => a.localeCompare(b, 'es'));
+  });
   canSelectBusiness = () => this.#businessContext.canSelectBusiness();
   isSuperAdmin = () => this.#sessionService.isSuperAdmin();
   isStaff = () => this.#sessionService.isBusinessStaff();

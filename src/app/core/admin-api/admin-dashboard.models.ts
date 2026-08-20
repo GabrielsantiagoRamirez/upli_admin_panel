@@ -1,3 +1,16 @@
+export interface OwnerDashboardTopProduct {
+  productId?: number | string;
+  name?: string;
+  quantity?: number;
+  revenue?: number;
+}
+
+export interface OwnerDashboardPeakHour {
+  hour?: number;
+  orders?: number;
+  revenue?: number;
+}
+
 export interface OwnerDashboardSummary {
   totalBookingsToday?: number;
   pendingBookings?: number;
@@ -9,6 +22,37 @@ export interface OwnerDashboardSummary {
   unreadChats?: number;
   pendingPayments?: number;
   currency?: string;
+  averageRating?: number;
+  /** P0 enterprise extensions */
+  salesToday?: number;
+  salesMonth?: number;
+  salesPreviousMonth?: number;
+  salesMonthDeltaPercent?: number | null;
+  newCustomersMonth?: number;
+  returningCustomersMonth?: number;
+  averageTicketToday?: number | null;
+  averageTicketMonth?: number | null;
+  walletReceivedToday?: number;
+  walletReceivedMonth?: number;
+  qrPaymentsToday?: number;
+  nfcPaymentsToday?: number;
+  activeBookings?: number;
+  deliveryInProgress?: number;
+  cancellationsToday?: number;
+  cancellationsMonth?: number;
+  averageServiceMinutes?: number | null;
+  topProducts?: OwnerDashboardTopProduct[];
+  peakHours?: OwnerDashboardPeakHour[];
+  businessStatus?: string;
+  businessStatusLabel?: string;
+  membershipLevel?: string;
+  membershipPlanId?: number | string;
+  pointsIssuedMonth?: number;
+  cashbackIssuedMonth?: number;
+  reviewsCount?: number;
+  pendingReports?: number;
+  importantNotifications?: number;
+  generatedAt?: string;
   [key: string]: unknown;
 }
 

@@ -28,4 +28,34 @@ describe('MasterMovieService', () => {
     expect(request.request.params.get('take')).toBe('100');
     request.flush({ status: true, value: { nextCursor: 25, hasMore: false, items: [] } });
   });
+
+  it('soporta aliases singular/plural y valida aliases DTO', () => {
+    service.createRequest({
+      chatId: 7, conversationId: 7, tickets: 2, ticketCount: 2,
+      showtimeId: 'showtime', idempotencyKey: 'request-key-123',
+    }, 'request').subscribe();
+    const request = http.expectOne(r => r.url.endsWith('/api/v1/chat/movie/request'));
+    expect(request.request.body.chatId).toBe(7);
+    request.flush({ status: true, value: { id: 'id' } });
+
+    expect(() => service.createRequest({
+      chatId: 7, conversationId: 8, tickets: 2, ticketCount: 2,
+      showtimeId: 'showtime', idempotencyKey: 'request-key-123',
+    })).toThrowError(/deben coincidir/);
+  });
+
+  it('usa aliases documentados para detalle y decisiones', () => {
+    service.getRequest('request-id', 'request').subscribe();
+    http.expectOne(r => r.url.endsWith('/api/v1/chat/movie/request/request-id'))
+      .flush({ status: true, value: { id: 'request-id' } });
+
+    service.approveRequest('request-id', 'requests').subscribe();
+    const approve = http.expectOne(r => r.url.endsWith('/api/v1/chat/movie/requests/request-id/approve'));
+    expect(approve.request.body).toEqual({ paymentMethod: 1 });
+    approve.flush({ status: true, value: { id: 'request-id' } });
+
+    service.cancelRequest('request-id', 'request').subscribe();
+    http.expectOne(r => r.url.endsWith('/api/v1/chat/movie/request/request-id/cancel'))
+      .flush({ status: true, value: { id: 'request-id' } });
+  });
 });

@@ -79,7 +79,14 @@ export interface KidGeofenceRequest {
 }
 export interface MerchantRule { id?: Id; businessId: Id; reason?: string | null; [key: string]: unknown; }
 export interface CategoryCandidate { id: Id; name?: string; [key: string]: unknown; }
-export interface BusinessCandidate { id: Id; name?: string; city?: string; [key: string]: unknown; }
+export interface BusinessCandidate {
+  id: Id;
+  name?: string;
+  city?: string;
+  categoryId?: Id | null;
+  categoryName?: string | null;
+  [key: string]: unknown;
+}
 
 export interface KidSecurityAttempt {
   id: Id; kidId: Id; attemptType: string; resourceId?: string | null;
@@ -89,6 +96,13 @@ export interface KidsSecurityStatus {
   kidId: Id; status: string; loginLocked: boolean; walletLocked: boolean;
   cardsLocked: boolean; nfcInstrumentsLocked: boolean; tokensRevoked: boolean; changedAt?: string | null;
 }
+export interface KidCardStatus {
+  status?: string | number;
+  active?: boolean;
+  enabled?: boolean;
+  blocked?: boolean;
+  [key: string]: unknown;
+}
 
 export enum PaymentRequestStatus {
   Pending = 1, Approved, Rejected, Expired, Cancelled, Paid, Failed
@@ -97,9 +111,11 @@ export interface PaymentRequest {
   id: Id; requesterUserId: Id; payerUserId: Id; targetUserId?: Id | null; businessId?: Id | null;
   amount: number; currency: string; description?: string | null; purpose: string;
   status: PaymentRequestStatus; statusLabel: string; requesterUsername: string; requesterName: string;
-  requesterCiervoUserCode: string; expiresAt?: string | null; approvedAt?: string | null;
+  requesterCiervoUserCode: string; paymentIntentId?: Id | null; walletTransactionId?: Id | null;
+  paymentReceiptId?: Id | null; idempotencyKey: string; expiresAt?: string | null; approvedAt?: string | null;
   rejectedAt?: string | null; rejectedReason?: string | null; paidAt?: string | null;
-  failedAt?: string | null; createdAt: string; updatedAt?: string | null;
+  failedAt?: string | null; createdAt: string; updatedAt?: string | null; chatConversationId?: Id | null;
+  chatMessageId?: Id | null; bookingId?: Id | null; receipt?: unknown; checkoutUrl?: string | null;
   [key: string]: unknown;
 }
 export interface ReservationPolicy { version?: number; policyVersion?: number; requiresAcceptance?: boolean; [key: string]: unknown; }
@@ -134,6 +150,16 @@ export type KidAuditPage = PagedResponse<KidAuditItem>;
 export interface MasterDashboard {
   availableBalance: number; currency: string; pendingRequests: number; approvedRequests: number;
   rejectedRequests: number; paymentAttempts: number; restrictiveAttempts: number; blockedAccounts: number;
-  averageApprovalMinutes?: number | null; frequentBusinesses: unknown[]; authorizedLocations: unknown[];
-  alerts: unknown[]; spendByCategory: unknown[]; generatedAt: string; [key: string]: unknown;
+  averageApprovalMinutes?: number | null; frequentBusinesses: DashboardListItem[];
+  authorizedLocations: DashboardListItem[]; alerts: DashboardListItem[];
+  spendByCategory: DashboardListItem[]; generatedAt: string; [key: string]: unknown;
+}
+export interface DashboardListItem { [key: string]: unknown; }
+
+export interface ShieldDecision {
+  available: boolean;
+  allowed?: boolean;
+  requiresApproval?: boolean;
+  critical: boolean;
+  reasonCode?: string;
 }

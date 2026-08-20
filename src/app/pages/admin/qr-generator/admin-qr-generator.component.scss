@@ -144,3 +144,160 @@ pre {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+.images-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.images-box h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+
+.file-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.16), rgba(212, 175, 55, 0.06));
+  color: var(--gold);
+  font-weight: 800;
+  cursor: pointer;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.file-btn:hover {
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.28), rgba(212, 175, 55, 0.12));
+}
+
+.file-btn input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.file-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #0f0e0c;
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #0f0e0c;
+  font-size: 0.82rem;
+}
+
+.check input {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--gold);
+}
+
+button.small {
+  padding: 4px 8px;
+  font-size: 0.75rem;
+}
+
+.image-qr-list {
+  display: grid;
+  gap: 16px;
+}
+
+.image-qr-card {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.image-qr-card:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.image-qr-card h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .page-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .page-header button {
+    width: 100%;
+  }
+
+  .generator-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+
+  .button-row {
+    flex-direction: column;
+  }
+
+  .button-row button {
+    width: 100%;
+  }
+
+  .file-btn {
+    width: 100%;
+  }
+
+  input[readonly] {
+    opacity: 0.9;
+  }
+}

@@ -6,10 +6,15 @@ export interface ChatConversation {
   id: number;
   type: ChatConversationType;
   businessId: number | null;
+  businessName?: string | null;
   reservationId: number | null;
   orderId: number | null;
   clientUserId: number | null;
+  clientName?: string | null;
   peerUserId?: number | null;
+  peerName?: string | null;
+  peerDisplayName?: string | null;
+  requesterName?: string | null;
   title: string | null;
   status: ChatConversationStatus;
   lastMessageAt: string | null;

@@ -17,4 +17,8 @@ export const environment = {
     apiBaseUrl: 'https://api.ciervo.club',
     landingUrl: 'https://ciervo.club',
     adminUrl: 'https://admin.ciervo.club',
+    features: {
+        // Habilitar solo cuando migración, secretos y términos MOVE v2 estén desplegados.
+        moveDriverOnboardingV2: false,
+    },
 };

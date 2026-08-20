@@ -746,6 +746,19 @@ body.ciervo-admin-route textarea {
     border-radius: var(--ciervo-control-radius);
     border-width: 1px;
     font: 600 0.92rem "DM Sans", sans-serif;
+    -webkit-user-select: text;
+    user-select: text;
+    touch-action: manipulation;
+}
+
+body.ciervo-admin-route input:not([readonly]):not(:disabled),
+body.ciervo-admin-route textarea:not([readonly]):not(:disabled) {
+    cursor: text;
+}
+
+body.ciervo-admin-route input[readonly],
+body.ciervo-admin-route textarea[readonly] {
+    cursor: default;
 }
 
 body.ciervo-admin-route .filters,
@@ -1136,6 +1149,23 @@ body.ciervo-admin-route .admin-table th {
     .admin-form-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    body.ciervo-admin-route .filters-grid,
+    body.ciervo-admin-route .editor {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.ciervo-admin-route .module-page,
+    .module-page {
+        display: grid;
+        gap: 1rem;
+        min-width: 0;
+    }
+
+    body.ciervo-admin-route .admin-card,
+    .admin-card {
+        padding: var(--ciervo-space-md);
+    }
 }
 
 @media (max-width: 640px) {
@@ -1151,6 +1181,139 @@ body.ciervo-admin-route .admin-table th {
     .admin-wide-field {
         grid-column: auto;
     }
+
+    body.ciervo-admin-route {
+        --ciervo-control-height: 44px;
+    }
+
+    body.ciervo-admin-route button,
+    body.ciervo-admin-route a.button,
+    body.ciervo-admin-route .small,
+    body.ciervo-admin-route .tab-row button,
+    .admin-actions button,
+    .admin-toolbar button,
+    .admin-form-grid button,
+    .admin-actions a.button,
+    .admin-table a.button {
+        min-width: 0;
+        width: auto;
+        flex: 1 1 auto;
+        white-space: normal;
+        height: auto;
+        min-height: var(--ciervo-control-height);
+        padding: 0.65rem 0.85rem;
+        text-align: center;
+    }
+
+    body.ciervo-admin-route .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    body.ciervo-admin-route .filters input,
+    body.ciervo-admin-route .filters select {
+        flex: 1 1 auto;
+        max-width: none;
+        width: 100%;
+    }
+
+    body.ciervo-admin-route .filters-grid,
+    body.ciervo-admin-route .editor {
+        grid-template-columns: 1fr;
+    }
+
+    body.ciervo-admin-route .filters-grid > button[type='submit'],
+    body.ciervo-admin-route .filters-grid > button[type='button']:not(.ghost-btn),
+    body.ciervo-admin-route .editor .actions {
+        width: 100%;
+        justify-self: stretch;
+    }
+
+    body.ciervo-admin-route .admin-actions,
+    body.ciervo-admin-route .admin-toolbar,
+    body.ciervo-admin-route .actions,
+    body.ciervo-admin-route .tab-row {
+        width: 100%;
+    }
+
+    body.ciervo-admin-route .table-wrap,
+    body.ciervo-admin-route .admin-table-wrap,
+    .admin-table-wrap,
+    .table-wrap {
+        margin-inline: -0.15rem;
+        padding-bottom: 0.25rem;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+    }
+
+    body.ciervo-admin-route .table-wrap table,
+    body.ciervo-admin-route .admin-table {
+        min-width: 560px;
+    }
+
+    body.ciervo-admin-route .table-wrap th,
+    body.ciervo-admin-route .table-wrap td,
+    body.ciervo-admin-route .admin-table th,
+    body.ciervo-admin-route .admin-table td,
+    .admin-table th,
+    .admin-table td {
+        padding: 0.65rem 0.55rem;
+        font-size: 0.86rem;
+    }
+
+    body.ciervo-admin-route .service-item,
+    body.ciervo-admin-route .event-item {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    body.ciervo-admin-route .inline-check {
+        min-height: 48px;
+        padding: 0.7rem 0.85rem 0.7rem 3rem;
+    }
+
+    body.ciervo-admin-route .inline-check input[type="checkbox"] {
+        width: 1.25rem;
+        height: 1.25rem;
+        min-height: 1.25rem;
+    }
+
+    .detail-header-row {
+        flex-wrap: wrap;
+        align-items: flex-start;
+    }
+
+    .form-grid,
+    .flags-grid,
+    .stats-grid,
+    .media-grid,
+    .chip-row {
+        min-width: 0;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* 16px evita zoom iOS y ayuda a que el teclado virtual se abra al enfocar */
+    body.ciervo-admin-route input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+    body.ciervo-admin-route select,
+    body.ciervo-admin-route textarea {
+        font-size: 16px !important;
+        line-height: 1.35;
+    }
+}
+
+/* Safe areas for notched phones when using admin from mobile browser */
+@supports (padding: max(0px)) {
+    body.ciervo-admin-route {
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+    }
+}
+
+body.admin-sidebar-open {
+    overflow: hidden;
 }
 
 .admin-loader {

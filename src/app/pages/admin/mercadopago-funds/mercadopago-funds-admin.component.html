@@ -1,0 +1,157 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · MERCADO PAGO</p>
+    <h1>Fondos y solicitudes MP</h1>
+    <p class="hint">
+      Resumen por país y estado, saldo live de cuenta plataforma MP, y listado de cobros con comercio y solicitante.
+    </p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="applyFilters()">
+      <input type="date" [(ngModel)]="summaryFilters.from" name="summaryFrom" aria-label="Desde" />
+      <input type="date" [(ngModel)]="summaryFilters.to" name="summaryTo" aria-label="Hasta" />
+      <select [(ngModel)]="filters.countryCode" name="countryCode" aria-label="País">
+        @for (opt of countryOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <select [(ngModel)]="filters.status" name="status">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar comercio" (picked)="onBusinessPicked($event)" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  @if (summaryLoading() && !summary()) {
+    <section class="admin-card loading-wrap"><div class="admin-loader"></div><p>Cargando resumen...</p></section>
+  } @else if (summary()) {
+    <section class="admin-card">
+      <div class="section-head">
+        <h3>Resumen global</h3>
+        @if (summary()?.generatedAt) {
+          <span class="muted">Generado {{ formatDate(summary()!.generatedAt!) }}</span>
+        }
+      </div>
+      <div class="cards-grid">
+        <article class="stat-card"><span>Bruto exitoso</span><strong>{{ formatMoney(summary()?.totalGrossSucceeded, defaultCurrency()) }}</strong></article>
+        <article class="stat-card"><span>Comisión</span><strong>{{ formatMoney(summary()?.totalCommission, defaultCurrency()) }}</strong></article>
+        <article class="stat-card highlight"><span>Neto comercios</span><strong>{{ formatMoney(summary()?.totalNetToBusinesses, defaultCurrency()) }}</strong></article>
+        <article class="stat-card"><span>Pendiente</span><strong>{{ formatMoney(summary()?.totalPending, defaultCurrency()) }}</strong></article>
+        <article class="stat-card"><span>Solicitudes</span><strong>{{ summary()?.totalRequests ?? 0 }}</strong></article>
+      </div>
+
+      @if (summary()?.byCountry?.length) {
+        <h4>Por país</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>País</th><th>Solicitudes</th><th>Exitosas</th><th>Bruto</th><th>Comisión</th><th>Neto</th><th>Pendiente</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of summary()?.byCountry ?? []; track row.countryCode) {
+                <tr>
+                  <td><strong>{{ row.countryCode }}</strong> · {{ row.currency }}</td>
+                  <td>{{ row.requestCount ?? 0 }}</td>
+                  <td>{{ row.succeededCount ?? 0 }}</td>
+                  <td>{{ formatMoney(row.grossSucceeded, row.currency) }}</td>
+                  <td>{{ formatMoney(row.commission, row.currency) }}</td>
+                  <td>{{ formatMoney(row.netToBusinesses, row.currency) }}</td>
+                  <td>{{ formatMoney(row.pending, row.currency) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (summary()?.platformBalances?.length) {
+        <h4>Saldo cuenta MP plataforma (live)</h4>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>País</th><th>Disponible</th><th>No disponible</th><th>Live</th><th>Sync</th><th>Error</th></tr>
+            </thead>
+            <tbody>
+              @for (pb of summary()?.platformBalances ?? []; track pb.countryCode) {
+                <tr>
+                  <td>{{ pb.countryCode }} · {{ pb.currency }}</td>
+                  <td>{{ formatMoney(pb.availableBalance, pb.currency) }}</td>
+                  <td>{{ formatMoney(pb.unavailableBalance, pb.currency) }}</td>
+                  <td>
+                    <span class="admin-badge" [class.status-approved]="pb.liveFromProvider" [class.status-pending]="!pb.liveFromProvider">
+                      {{ pb.liveFromProvider ? 'Sí' : 'No' }}
+                    </span>
+                  </td>
+                  <td>{{ formatDate(pb.lastSyncAt) }}</td>
+                  <td>{{ pb.providerError ?? '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="admin-card">
+    <h3>Solicitudes / cobros MP</h3>
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando solicitudes...</p></div>
+    } @else if (error() && !items().length) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin solicitudes para los filtros seleccionados.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Intent</th>
+              <th>Comercio</th>
+              <th>País</th>
+              <th>Solicitante</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>MP ID</th>
+              <th>Tipo</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.paymentIntentId) {
+              <tr>
+                <td>{{ row.paymentIntentId }}</td>
+                <td>
+                  <strong>{{ row.businessName ?? row.businessId }}</strong>
+                </td>
+                <td>{{ row.countryCode ?? '—' }}</td>
+                <td>
+                  <strong>{{ row.requesterName ?? row.requesterUsername ?? row.requesterUserId ?? '—' }}</strong>
+                  @if (row.requesterCiervoCode) {
+                    <small>{{ row.requesterCiervoCode }}</small>
+                  }
+                </td>
+                <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                <td><span class="admin-badge" [ngClass]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
+                <td>{{ row.mpPaymentId ?? '—' }}</td>
+                <td>{{ row.type ?? '—' }}</td>
+                <td>{{ formatDate(row.paidAt ?? row.createdAt) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="loadRequests(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="loadRequests(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+</section>

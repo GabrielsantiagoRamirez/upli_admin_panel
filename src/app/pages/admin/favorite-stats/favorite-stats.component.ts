@@ -26,7 +26,8 @@ export class FavoriteStatsComponent implements OnInit {
   ranking = signal<FavoriteBusinessStat[]>([]);
   readonly categories = this.#categories.categories;
 
-  filters = { country: '', city: '', zone: '', category: '', page: 1, pageSize: 50 };
+  filters = { country: '', city: '', zone: '', categoryId: '', page: 1, pageSize: 50 };
+  readonly zoneOptions = ['Centro', 'Norte', 'Sur', 'Oriente', 'Occidente', 'Zona rosa', 'Industrial', 'Comercial'];
 
   ngOnInit(): void {
     this.#categories.load().subscribe();
@@ -44,12 +45,31 @@ export class FavoriteStatsComponent implements OnInit {
     this.#api.getStats(this.filters).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: response => {
         if (response.status === false) {
-          this.error.set(response.msg ?? 'No se pudieron cargar estadisticas.');
+          const msg =
+            response.errorCode === 'FAVORITES_QUERY_ERROR'
+              ? (response.msg ?? 'No se pudieron cargar estadísticas de favoritos.')
+              : (response.msg ?? 'No se pudieron cargar estadisticas.');
+          this.error.set(msg);
+          this.summary.set(null);
+          this.ranking.set([]);
           return;
         }
         const data = (response.value ?? response.data ?? {}) as FavoriteStatsSummary;
-        this.summary.set(data);
-        this.ranking.set(Array.isArray(data.items) ? data.items : []);
+        const rows = Array.isArray(data.topBusinesses)
+          ? data.topBusinesses
+          : Array.isArray(data.items)
+            ? data.items
+            : [];
+        this.summary.set({
+          ...data,
+          businessCount: data.uniqueBusinesses ?? data.businessCount ?? rows.length,
+        });
+        this.ranking.set(
+          rows.map(row => ({
+            ...row,
+            totalFavorites: row.favoriteCount ?? row.totalFavorites ?? 0,
+          })),
+        );
       },
       error: err => this.error.set(this.#errors.getErrorMessage(err)),
     });

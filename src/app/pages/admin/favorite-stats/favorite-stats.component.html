@@ -15,11 +15,18 @@
         [city]="filters.city"
         (locationChange)="onLocationChange($event)"
       />
-      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona (opcional)" />
-      <select [(ngModel)]="filters.category" name="category">
+      <label class="filter-field">Zona
+        <select [(ngModel)]="filters.zone" name="zone">
+          <option value="">Todas las zonas</option>
+          @for (zone of zoneOptions; track zone) {
+            <option [value]="zone">{{ zone }}</option>
+          }
+        </select>
+      </label>
+      <select [(ngModel)]="filters.categoryId" name="categoryId">
         <option value="">Todas las categorias</option>
         @for (cat of categories(); track cat.id) {
-          <option [value]="cat.code ?? cat.name">{{ cat.name }}</option>
+          <option [ngValue]="cat.id">{{ cat.name }}</option>
         }
       </select>
       <button type="submit">Actualizar</button>
@@ -46,7 +53,7 @@
           @for (row of ranking(); track row.businessId; let i = $index) {
           <tr>
             <td>{{ row.rank ?? (i + 1) }}</td>
-            <td>{{ row.businessName ?? row.businessId }}</td>
+            <td>{{ row.businessName ?? row.businessCiervoId ?? row.businessId }}</td>
             <td>{{ row.category ?? '-' }}</td>
             <td>{{ row.city ?? '-' }} / {{ row.country ?? '-' }} {{ row.zone ? '· ' + row.zone : '' }}</td>
             <td>{{ row.totalFavorites ?? 0 }}</td>

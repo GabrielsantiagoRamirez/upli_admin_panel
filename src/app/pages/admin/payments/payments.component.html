@@ -115,7 +115,11 @@
               @for (row of walletMovements(); track row.id) {
                 <tr>
                   <td>{{ row.id }}</td>
-                  <td>{{ row.userId ?? row.walletCardId }}</td>
+                  <td>
+                    @let user = walletUserDisplay(row);
+                    <strong>{{ user.title }}</strong>
+                    @if (user.subtitle) { <small>{{ user.subtitle }}</small> }
+                  </td>
                   <td>{{ row.typeName ?? row.type }}</td>
                   <td>{{ row.directionName ?? row.direction }}</td>
                   <td>{{ row.amount }}</td>

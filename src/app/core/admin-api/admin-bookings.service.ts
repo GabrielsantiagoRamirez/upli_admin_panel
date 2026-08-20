@@ -8,8 +8,17 @@ import { buildApiUrl } from './api-url.util';
 export class AdminBookingsService {
   #http = inject(HttpClient);
 
-  getAdminBookings() {
-    return this.#http.get<ApiResponse<AdminBooking[]>>(buildApiUrl('admin/bookings'));
+  getAdminBookings(filters: BookingFilters = {}) {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && String(value).trim() !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return this.#http.get<ApiResponse<AdminBooking[] | { items?: AdminBooking[]; totalPages?: number }>>(
+      buildApiUrl('admin/bookings'),
+      { params },
+    );
   }
 
   updateAdminBookingStatus(bookingId: number | string, status: string) {
@@ -40,6 +49,38 @@ export class AdminBookingsService {
   }
   transition(businessId: number | string, bookingId: number | string, action: 'confirm'|'reject'|'cancel'|'attend'|'no-show', payload: BookingStateRequest = {}) {
     return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings/${bookingId}/${action}`), payload);
+  }
+  getCalendar(businessId: number | string, from: string, to: string) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/bookings/calendar`), {
+      params: new HttpParams().set('from', from).set('to', to),
+    });
+  }
+  listTables(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/tables`));
+  }
+  createTable(businessId: number | string, payload: Record<string, unknown>) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/tables`), payload);
+  }
+  getCapacity(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/capacity`));
+  }
+  putCapacity(businessId: number | string, payload: Record<string, unknown>) {
+    return this.#http.put<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/capacity`), payload);
+  }
+  remind(businessId: number | string, bookingId: number | string) {
+    return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings/${bookingId}/remind`), {});
+  }
+  checkIn(businessId: number | string, bookingId: number | string) {
+    return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings/${bookingId}/check-in`), {});
+  }
+  checkOut(businessId: number | string, bookingId: number | string) {
+    return this.#http.post<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/bookings/${bookingId}/check-out`), {});
+  }
+  listWaitlist(businessId: number | string) {
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/waitlist`));
+  }
+  createWaitlist(businessId: number | string, payload: Record<string, unknown>) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl(`businesses/${businessId}/waitlist`), payload);
   }
   getBookingOptions(eventId: number | string) { return this.#http.get<ApiResponse<BookingOption[]>>(buildApiUrl(`events/${eventId}/booking-options`)); }
   createBookingOption(businessId: number | string, eventId: number | string, payload: CreateBookingOptionRequest) {

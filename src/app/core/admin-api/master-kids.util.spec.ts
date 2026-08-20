@@ -1,5 +1,5 @@
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
-import { apiValue, createIntentKey, csvFilename, validateCoordinates, validateScheduleJson } from './master-kids.util';
+import { apiValue, createIntentKey, csvFilename, shieldDecision, validateCoordinates, validateKidsTimezone, validateScheduleJson } from './master-kids.util';
 
 describe('Master Kids utilities', () => {
   it('normaliza Response<T> y rechaza fallos de dominio HTTP 200', () => {
@@ -18,6 +18,18 @@ describe('Master Kids utilities', () => {
     expect(validateCoordinates(undefined, undefined)).toContain('obligatorias');
     expect(validateCoordinates(91, 0)).toContain('rango');
     expect(validateCoordinates(4.7, -74.1)).toBeNull();
+  });
+
+  it('solo acepta IDs de timezone documentados como soportados', () => {
+    expect(validateKidsTimezone('America/Bogota')).toBeNull();
+    expect(validateKidsTimezone('COT')).toContain('soportado');
+  });
+
+  it('clasifica Shield disponible sin inventar bypass crítico', () => {
+    expect(shieldDecision({ shield: { allowed: true } }).allowed).toBeTrue();
+    expect(shieldDecision({ shieldDecision: { allowed: false, requiresApproval: true } }).requiresApproval).toBeTrue();
+    expect(shieldDecision({ allowed: false, requiresApproval: false, reasonCode: 'CARD_BLOCKED' }).critical).toBeTrue();
+    expect(shieldDecision({ amount: 100 }).available).toBeFalse();
   });
 
   it('genera claves por intención acotadas', () => {

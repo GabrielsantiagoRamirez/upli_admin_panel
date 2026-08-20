@@ -7,4 +7,16 @@ export interface MediaItem {
   mediaType?: string;
 }
 
-export type MediaTarget = 'business-logo' | 'business-cover' | 'business-gallery' | 'event' | 'promotion' | 'product' | 'product-gallery' | 'user-photo';
+export type MediaTarget =
+  | 'business-logo'
+  | 'business-cover'
+  | 'business-banner'
+  | 'business-gallery'
+  | 'business-photos'
+  | 'business-promo-video'
+  | 'event'
+  | 'promotion'
+  | 'product'
+  | 'product-gallery'
+  | 'user-photo';
+

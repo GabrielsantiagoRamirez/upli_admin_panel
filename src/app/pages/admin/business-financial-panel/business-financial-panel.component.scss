@@ -10,7 +10,17 @@
   margin: 1rem 0 0.5rem;
 }
 
-.financial-panel ul {
-  margin: 0;
-  padding-left: 1.2rem;
+.mp-link-row {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+}
+
+.mp-link-row a {
+  color: var(--ciervo-gold-soft);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.mp-link-row a:hover {
+  text-decoration: underline;
 }

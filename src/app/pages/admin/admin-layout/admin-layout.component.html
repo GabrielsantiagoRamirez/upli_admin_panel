@@ -1,8 +1,8 @@
-<div class="admin-shell">
+<div class="admin-shell" [class.scan-focus]="isScannerRoute()" [class.sidebar-open-shell]="sidebarOpen">
   @if (sidebarOpen) {
   <button class="sidebar-backdrop" type="button" aria-label="Cerrar menu" (click)="closeSidebar()"></button>
   }
-  <aside class="sidebar" [class.sidebar-open]="sidebarOpen">
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen" id="admin-sidebar">
     <div class="brand">
       <img src="/logo.png" alt="Logo CIERVO" class="brand-logo" />
       <div>
@@ -47,22 +47,46 @@
   <section class="content">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="menu-btn" type="button" (click)="toggleSidebar()">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</button>
+        <button
+          class="menu-btn"
+          type="button"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="sidebarOpen"
+          aria-controls="admin-sidebar"
+        >
+          <span class="menu-btn-icon" aria-hidden="true">{{ sidebarOpen ? '✕' : '☰' }}</span>
+          <span class="menu-btn-label">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</span>
+        </button>
         @if (currentBusinessId()) {
         <img class="active-business-logo" [appPrivateMedia]="currentBusinessLogoId()" mediaFallback="/logo.png" alt="Logo negocio activo" />
         }
-        <div>
+        <div class="topbar-titles">
           <span class="eyebrow">CIERVO</span>
-          <h1>Administracion premium</h1>
-          @if (currentBusinessId()) {
-          <p class="business-context">Negocio activo: {{ currentBusinessName() || 'Negocio' }} #{{ currentBusinessId() }}</p>
+          <h1>{{ isScannerRoute() ? (isGeneratorRoute() ? 'Generar QR' : 'Lector QR') : 'Administracion premium' }}</h1>
+          @if (currentBusinessId() && !isScannerRoute()) {
+          <p class="business-context">
+            Negocio activo: {{ currentBusinessName() || 'Negocio' }} #{{ currentBusinessId() }}
+            @if (verticalLabel()) {
+              <span class="vertical-chip">{{ verticalLabel() }}</span>
+            }
+          </p>
+          }
+          @if (currentBusinessId() && isScannerRoute()) {
+          <p class="business-context compact">{{ currentBusinessName() || 'Negocio' }} · #{{ currentBusinessId() }}</p>
           }
         </div>
       </div>
-      <button class="logout-btn" type="button" (click)="logout()">Cerrar sesion</button>
+      <div class="topbar-identity" aria-label="Identidad CIERVO">
+        <span class="identity-ciervo">{{ sessionCiervoId() || '—' }}</span>
+        <span class="identity-user">{{ sessionUsernameLabel() }}</span>
+      </div>
+      <button class="logout-btn" type="button" (click)="logout()" aria-label="Cerrar sesion">
+        <span class="logout-full">Cerrar sesion</span>
+        <span class="logout-short">Salir</span>
+      </button>
     </header>
 
-    @if (shouldShowBusinessContext()) {
+    @if (shouldShowBusinessContext() && !isScannerRoute()) {
     <section class="business-context-bar" [class.missing]="!currentBusinessId()">
       <div>
         <span>{{ roleLabel() }}</span>
@@ -76,8 +100,14 @@
     }
 
     <main class="content-area">
+      @if (hubBackTarget()) {
+        <div class="hub-back-bar">
+          <app-admin-hub-back />
+        </div>
+      }
       <router-outlet />
     </main>
+    @if (!isScannerRoute()) {
     <footer class="admin-footer">
       <span>&copy; Ciervo Club</span>
       <span class="country-flags" aria-label="Colombia y Chile">
@@ -88,5 +118,6 @@
       <span>{{ environmentLabel }}</span>
       <span>{{ currentYear }}</span>
     </footer>
+    }
   </section>
 </div>

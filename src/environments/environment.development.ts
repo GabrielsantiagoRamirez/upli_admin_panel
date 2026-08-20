@@ -13,10 +13,11 @@ export const environment = {
     CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/',
     CDNMediaToken: '',
 
-    // Desarrollo: backend Cloud Run (CORS permite Origin http://localhost:4200).
-    // Para backend local: 'http://localhost:5298'
-    apiUrl: 'https://ciervo-backend-613568140358.southamerica-east1.run.app',
-    apiBaseUrl: 'https://ciervo-backend-613568140358.southamerica-east1.run.app',
+    apiUrl: 'https://localhost:7150',
+    apiBaseUrl: 'https://localhost:7150',
     landingUrl: 'http://localhost:4200',
     adminUrl: 'http://localhost:4200',
+    features: {
+        moveDriverOnboardingV2: true,
+    },
 };

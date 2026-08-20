@@ -83,6 +83,9 @@ export class AdminPaymentsComponent implements OnInit, OnDestroy {
     intent ? extractSecureShipmentPublicId(intent) : null;
   readonly userDisplay = formatUserEntity;
   readonly businessDisplay = formatBusinessEntity;
+  walletUserDisplay(row: WalletTransactionRow) {
+    return formatUserEntity(row as unknown as Record<string, unknown>, ['userId']);
+  }
 
   channelPreset = signal<PaymentChannelPreset>('all');
 

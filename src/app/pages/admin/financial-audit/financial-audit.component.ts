@@ -11,13 +11,15 @@ import {
 import { extractChatConversationId, extractPaymentIntentId, extractPaymentReceiptId } from '../../../core/admin-api/chat-audit.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
+import { formatUserEntity, formatBusinessEntity } from '../../../core/admin-api/admin-entity-display.util';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
 
 type AuditPreset = 'all' | 'gifts' | 'pay_for_me' | 'wallet' | 'delivery' | 'approvals' | 'qr' | 'nfc_kids' | 'vakupli' | 'vakupli_paid' | 'chat_business' | 'chat_p2p' | 'recharge_ciervo' | 'chat_pay_for_me_audit';
 
 @Component({
   selector: 'app-financial-audit',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, AdminEntitySearchComponent],
   templateUrl: './financial-audit.component.html',
   styleUrl: './financial-audit.component.scss',
 })
@@ -108,6 +110,34 @@ export class FinancialAuditComponent implements OnInit {
       if (value !== undefined && value !== null && value !== '') return value;
     }
     return '-';
+  }
+
+  userDisplay(log: FinancialAuditLog, ...idKeys: string[]) {
+    return formatUserEntity(log as Record<string, unknown>, idKeys);
+  }
+
+  actorDisplay(log: FinancialAuditLog) {
+    return formatUserEntity(log as Record<string, unknown>, ['actorUserId', 'sourceUserId']);
+  }
+
+  sourceDisplay(log: FinancialAuditLog) {
+    return formatUserEntity(log as Record<string, unknown>, ['sourceUserId', 'actorUserId']);
+  }
+
+  targetDisplay(log: FinancialAuditLog) {
+    return formatUserEntity(log as Record<string, unknown>, ['targetUserId']);
+  }
+
+  businessDisplay(log: FinancialAuditLog) {
+    return formatBusinessEntity(log as Record<string, unknown>);
+  }
+
+  onUserPicked(selection: EntitySearchSelection): void {
+    this.filters.userId = selection.id ?? '';
+  }
+
+  onBusinessPicked(selection: EntitySearchSelection): void {
+    this.filters.businessId = selection.id ?? '';
   }
 
   private presetEventType(preset: AuditPreset): string {

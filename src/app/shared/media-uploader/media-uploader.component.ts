@@ -21,14 +21,15 @@ import { AlertService } from '../../services/alert.service';
     >
       <strong>{{ label }}</strong>
       <label class="file-pick">
-        <span>{{ file?.name || 'Seleccionar imagen' }}</span>
-        <input #fileInput type="file" accept="image/jpeg,image/png,image/webp" (change)="select($event)" [disabled]="disabled || busy" />
+        <span>{{ file?.name || (isVideoTarget ? 'Seleccionar video' : 'Seleccionar imagen') }}</span>
+        <input #fileInput type="file" [attr.accept]="acceptAttr" (change)="select($event)" [disabled]="disabled || busy" />
       </label>
-      <small>JPG, JPEG, PNG o WEBP. Maximo 5 MB.</small>
+      <small>{{ helpText }}</small>
       @if (file && !entityId) { <small class="warn">Guarda primero el registro para habilitar la subida.</small> }
-      @if (previewUrl) { <img [src]="previewUrl" alt="Vista previa" class="preview" /> }
+      @if (previewUrl && !isVideoTarget) { <img [src]="previewUrl" alt="Vista previa" class="preview" /> }
+      @if (previewUrl && isVideoTarget) { <video [src]="previewUrl" class="preview" controls></video> }
       <div class="actions">
-        <button type="button" (click)="upload()" [disabled]="!file || !entityId || disabled || busy">{{ busy ? 'Subiendo...' : 'Subir imagen' }}</button>
+        <button type="button" (click)="upload()" [disabled]="!file || !entityId || disabled || busy">{{ busy ? 'Subiendo...' : (isVideoTarget ? 'Subir video' : 'Subir imagen') }}</button>
         @if (media?.id) {
           @if (allowPrimary) { <button type="button" class="ghost-btn" (click)="primary()" [disabled]="busy">Hacer principal</button> }
           @if (allowOrder) { <input type="number" min="0" [(ngModel)]="order" aria-label="Orden" /><button type="button" class="ghost-btn" (click)="saveOrder()">Ordenar</button> }
@@ -45,6 +46,15 @@ export class MediaUploaderComponent implements OnChanges, OnDestroy {
   @ViewChild('fileInput') fileInput?: ElementRef<HTMLInputElement>;
   #media = inject(MediaService); #errors = inject(ApiErrorService); #alerts = inject(AlertService);
   file?: File; previewUrl = ''; busy = false; order = 0;
+  get isVideoTarget(): boolean { return this.target === 'business-promo-video'; }
+  get acceptAttr(): string {
+    return this.isVideoTarget ? 'video/mp4,video/webm,video/quicktime' : 'image/jpeg,image/png,image/webp';
+  }
+  get helpText(): string {
+    return this.isVideoTarget
+      ? 'MP4, WEBM o MOV. Maximo 50 MB.'
+      : 'JPG, JPEG, PNG o WEBP. Maximo 5 MB.';
+  }
 
   ngOnChanges(changes: SimpleChanges) { if (!this.file && changes['media']) this.loadPrivatePreview(); this.order = this.media?.sortOrder ?? this.media?.order ?? 0; }
   ngOnDestroy(): void { this.revokePreview(); }
@@ -57,7 +67,14 @@ export class MediaUploaderComponent implements OnChanges, OnDestroy {
   select(event: Event) {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (!file) return;
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    if (this.isVideoTarget) {
+      const okType = ['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type) || /\.(mp4|webm|mov)$/i.test(file.name);
+      if (!okType || file.size > 50 * 1024 * 1024) {
+        this.#alerts.displayError('Selecciona un video MP4/WEBM/MOV de maximo 50 MB.');
+        (event.target as HTMLInputElement).value = '';
+        return;
+      }
+    } else if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
       this.#alerts.displayError('Selecciona una imagen JPG, JPEG, PNG o WEBP de maximo 5 MB.'); (event.target as HTMLInputElement).value = ''; return;
     }
     this.file = file; this.revokePreview(); this.previewUrl = URL.createObjectURL(file);
@@ -65,10 +82,20 @@ export class MediaUploaderComponent implements OnChanges, OnDestroy {
   upload() {
     if (!this.file || this.entityId === undefined) return; this.busy = true;
     this.#media.uploadForTarget(this.target, this.entityId, this.file).pipe(finalize(() => this.busy = false)).subscribe({
-      next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? r.message ?? 'No se pudo subir la imagen.'); const item = (r.value ?? r.data) as MediaItem; const wasFirstProductImage = (this.target === 'product' || this.target === 'product-gallery') && !this.media?.id; this.media = item; this.file = undefined; this.loadPrivatePreview(); this.mediaChange.emit(item); if (wasFirstProductImage && item.id && !item.isPrimary) this.#media.setPrimary(item.id).subscribe({ next: primary => { this.media = (primary.value ?? {...item,isPrimary:true}) as MediaItem; this.mediaChange.emit(this.media); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) }); this.#alerts.displaySuccess(r.msg ?? 'Imagen subida correctamente.'); },
+      next: r => { if (r.status === false) return this.#alerts.displayError(r.msg ?? r.message ?? 'No se pudo subir el archivo.'); const item = (r.value ?? r.data) as MediaItem; const wasFirstProductImage = (this.target === 'product' || this.target === 'product-gallery') && !this.media?.id; this.media = item; this.file = undefined; this.loadPrivatePreview(); this.mediaChange.emit(item); if (wasFirstProductImage && item.id && !item.isPrimary) this.#media.setPrimary(item.id).subscribe({ next: primary => { this.media = (primary.value ?? {...item,isPrimary:true}) as MediaItem; this.mediaChange.emit(this.media); }, error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) }); this.#alerts.displaySuccess(r.msg ?? 'Archivo subido correctamente.'); },
       error: e => this.#alerts.displayError(this.#errors.getErrorMessage(e)) });
   }
-  remove() { if (!this.media?.id || !confirm('Eliminar esta imagen.')) return; this.busy = true; this.#media.delete(this.media.id).pipe(finalize(() => this.busy=false)).subscribe({next:r=>{if(r.status===false)return this.#alerts.displayError(r.msg??'No se pudo eliminar.');this.media=null;this.revokePreview();this.mediaChange.emit(null);this.#alerts.displaySuccess(r.msg??'Imagen eliminada.');},error:e=>this.#alerts.displayError(this.#errors.getErrorMessage(e))}); }
+  remove() {
+    if (!this.media?.id || !confirm('Eliminar este archivo.')) return;
+    this.busy = true;
+    const request$ = this.entityId && String(this.target).startsWith('business-')
+      ? this.#media.deleteBusinessMedia(this.entityId, this.media.id)
+      : this.#media.delete(this.media.id);
+    request$.pipe(finalize(() => this.busy=false)).subscribe({
+      next:r=>{if(r.status===false)return this.#alerts.displayError(r.msg??'No se pudo eliminar.');this.media=null;this.revokePreview();this.mediaChange.emit(null);this.#alerts.displaySuccess(r.msg??'Archivo eliminado.');},
+      error:e=>this.#alerts.displayError(this.#errors.getErrorMessage(e)),
+    });
+  }
   primary() { if (!this.media?.id) return; this.#media.setPrimary(this.media.id).subscribe({next:r=>{if(r.status===false)return this.#alerts.displayError(r.msg??'No se pudo actualizar.');this.mediaChange.emit((r.value??this.media) as MediaItem);this.#alerts.displaySuccess(r.msg??'Imagen principal actualizada.');},error:e=>this.#alerts.displayError(this.#errors.getErrorMessage(e))}); }
   saveOrder() { if (!this.media?.id) return; this.#media.setOrder(this.media.id, Number(this.order)).subscribe({next:r=>{if(r.status===false)return this.#alerts.displayError(r.msg??'No se pudo ordenar.');this.mediaChange.emit((r.value??{...this.media,order:this.order}) as MediaItem);this.#alerts.displaySuccess(r.msg??'Orden actualizado.');},error:e=>this.#alerts.displayError(this.#errors.getErrorMessage(e))}); }
   private loadPrivatePreview(): void {

@@ -9,9 +9,13 @@
     <h3>Servicios por negocio</h3>
     @if (isSuperAdmin()) {
     <form class="filters-grid" (ngSubmit)="loadServicesPage(1)">
-      <app-admin-entity-search mode="business" label="Comercio" placeholder="Nombre o ID Ciervo" (picked)="onBusinessPicked($event)" />
-      <input type="text" [(ngModel)]="listFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
-      <input type="text" [(ngModel)]="listFilters.q" name="q" placeholder="Buscar servicio" />
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar comercio" (picked)="onBusinessPicked($event)" />
+      <select [(ngModel)]="listFilters.q" name="q">
+        <option value="">Todos los servicios</option>
+        @for (name of serviceNameOptions(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
       <button type="submit">Filtrar</button>
     </form>
     } @else {

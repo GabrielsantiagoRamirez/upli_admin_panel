@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AdminBookingsService } from '../../../core/admin-api/admin-bookings.service';
 import { AdminBooking, BookingFilters, BookingOption, BookingStatus, CreateBookingOptionRequest, CreateBookingRequest, CreateDirectReservationRequest, ReservableOption, ResolvedClient } from '../../../core/admin-api/admin-bookings.models';
+import { extractApiPaged } from '../../../core/admin-api/admin-list.util';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AlertService } from '../../../services/alert.service';
 import { BusinessContextService } from '../../../core/admin-api/business-context.service';
@@ -11,17 +12,22 @@ import { AdminSessionService } from '../../../core/admin-api/admin-session.servi
 import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { AdminApiErrorHandler } from '../../../core/admin-api/admin-api-error.handler';
 import { CiervoQrResultCardComponent } from '../../../shared/ciervo-qr-result-card/ciervo-qr-result-card.component';
+import { AdminEntitySearchComponent, EntitySearchSelection } from '../../../shared/admin-entity-search/admin-entity-search.component';
 
-@Component({ selector: 'app-admin-bookings', standalone: true, imports: [CommonModule, FormsModule, CiervoQrResultCardComponent], templateUrl: './bookings.component.html', styleUrl: './bookings.component.scss' })
+@Component({ selector: 'app-admin-bookings', standalone: true, imports: [CommonModule, FormsModule, CiervoQrResultCardComponent, AdminEntitySearchComponent], templateUrl: './bookings.component.html', styleUrl: './bookings.component.scss' })
 export class AdminBookingsComponent implements OnInit {
   #api = inject(AdminBookingsService); #errors = inject(ApiErrorService); #alerts = inject(AlertService);
   #apiErrorHandler = inject(AdminApiErrorHandler);
   #membershipContext = inject(BusinessMembershipContextService);
   #context = inject(BusinessContextService); #session = inject(AdminSessionService); #route = inject(ActivatedRoute);
   selectedBusinessId = ''; loading = signal(false); error = signal(''); bookings = signal<AdminBooking[]>([]); selectedBooking = signal<AdminBooking|null>(null);
+  totalPages = signal(1);
   resolvedClient = signal<ResolvedClient|null>(null); bookingOptions = signal<BookingOption[]>([]);
   reservableOptions = signal<ReservableOption[]>([]);
   filters: BookingFilters = { code: '', client: '', phone: '', status: '', date: '' }; ciervoCode = ''; eventForOptions = ''; reason = '';
+  adminBusinessId = '';
+  adminPage = 1;
+  adminPageSize = 20;
   createPayload: CreateBookingRequest = this.emptyBooking(); optionPayload: CreateBookingOptionRequest = this.emptyOption();
   directPayload: CreateDirectReservationRequest = this.emptyDirectReservation();
   readonly statuses: BookingStatus[] = ['pending','confirmed','rejected','cancelled','completed','Pending','Confirmed','Rejected','Cancelled','Attended','NoShow'];
@@ -33,13 +39,40 @@ export class AdminBookingsComponent implements OnInit {
   canCreateOptions = () => !this.isSuperAdmin() && (!this.isStaff() || this.#session.hasPermission('bookingOptions.create') || this.#session.hasPermission('events.create'));
 
   ngOnInit(): void { this.selectedBusinessId = this.#route.snapshot.paramMap.get('businessId') ?? this.#context.activeBusinessId(); if (this.isSuperAdmin() || this.selectedBusinessId) { this.loadBookings(); if (!this.isSuperAdmin()) this.loadReservableOptions(); } }
+  onBusinessPicked(selection: EntitySearchSelection): void { this.adminBusinessId = selection.id ?? ''; this.selectedBusinessId = this.adminBusinessId; }
   businessId(): string { return this.selectedBusinessId || this.#context.activeBusinessId(); }
-  loadBookings(): void {
+  loadBookings(page = this.adminPage): void {
     if (!this.canView()) return this.fail('No tienes permiso bookings.view para consultar reservas.');
-    const id = this.businessId(); if (!this.isSuperAdmin() && !id) return this.fail('Selecciona un negocio para consultar reservas.');
-    if (id) this.#context.setSelectedBusinessId(id); this.loading.set(true); this.error.set('');
-    const request$ = this.isSuperAdmin() ? this.#api.getAdminBookings() : this.#api.getBookings(id, this.filters);
-    request$.subscribe({ next: r => { this.loading.set(false); if (r.status === false) return this.fail(r.msg ?? 'No se pudieron cargar las reservas.'); this.bookings.set(r.value ?? []); }, error: e => this.requestError(e) });
+    const id = this.businessId();
+    if (!this.isSuperAdmin() && !id) return this.fail('Selecciona un negocio para consultar reservas.');
+    if (id) this.#context.setSelectedBusinessId(id);
+    this.loading.set(true);
+    this.error.set('');
+    this.adminPage = page;
+    const request$ = this.isSuperAdmin()
+      ? this.#api.getAdminBookings({
+          businessId: this.adminBusinessId || undefined,
+          status: this.filters.status || undefined,
+          date: this.filters.date || undefined,
+          page: this.adminPage,
+          pageSize: this.adminPageSize,
+        })
+      : this.#api.getBookings(id, this.filters);
+    request$.subscribe({
+      next: r => {
+        this.loading.set(false);
+        if (r.status === false) return this.fail(r.msg ?? 'No se pudieron cargar las reservas.');
+        if (this.isSuperAdmin()) {
+          const paged = extractApiPaged<AdminBooking>(r);
+          this.bookings.set(paged.items);
+          this.totalPages.set(Math.max(1, paged.totalPages));
+          return;
+        }
+        this.bookings.set(Array.isArray(r.value) ? r.value : []);
+        this.totalPages.set(1);
+      },
+      error: e => this.requestError(e),
+    });
   }
   searchCode(): void { const code = this.filters.code?.trim(); if (!code) return; this.loading.set(true); this.#api.getByCode(code).subscribe({ next: r => { this.loading.set(false); if (!r.value || r.status === false) return this.fail(r.msg ?? 'Reserva no encontrada.'); this.bookings.set([r.value]); this.selectedBooking.set(r.value); }, error: e => this.requestError(e) }); }
   resolveClient(): void { const id = this.businessId(); if (!id || !this.ciervoCode.trim()) return; this.loading.set(true); this.#api.resolveClient(id, this.ciervoCode.trim()).subscribe({ next: r => { this.loading.set(false); this.resolvedClient.set(r.value ?? null); const userId = r.value?.clientUserId ?? r.value?.userId; if (userId) this.createPayload.clientUserId = userId; }, error: e => this.requestError(e) }); }

@@ -59,7 +59,11 @@ export class AdminAuthService {
       }),
       catchError(error => {
         const status = Number((error as { status?: number })?.status ?? 0);
-        if (status === 401 || status === 403 || status === 404) {
+        const endpointUnavailable = status === 404 || status === 405;
+        if (index === 0 && !endpointUnavailable) {
+          return throwError(() => error);
+        }
+        if (status === 401 || status === 403 || endpointUnavailable) {
           return this.#tryLoginPaths(body, paths, index + 1);
         }
         return throwError(() => error);
@@ -92,6 +96,23 @@ export class AdminAuthService {
     return this.#http
       .post(buildApiUrl('auth/logout'), { refreshToken })
       .pipe(finalize(() => this.#sessionService.clearSession()));
+  }
+
+  /** Anónimo: envía OTP al correo (mensaje genérico aunque no exista). */
+  requestPasswordRecovery(email: string) {
+    return this.#http.post<ApiResponse<{ sent?: boolean } | null>>(
+      buildApiUrl('auth/request-password-recovery'),
+      { email: email.trim() },
+    );
+  }
+
+  /** Anónimo: confirma OTP + nueva clave. */
+  recoverPassword(payload: { email: string; code: string; newPassword: string }) {
+    return this.#http.post<ApiResponse<unknown>>(buildApiUrl('auth/recover-password'), {
+      user: payload.email.trim(),
+      code: String(payload.code).trim(),
+      newPassword: payload.newPassword,
+    });
   }
 
   isAuthenticated(): boolean {

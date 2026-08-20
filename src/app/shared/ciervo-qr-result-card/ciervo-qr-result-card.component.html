@@ -4,12 +4,12 @@
       <h3>{{ title }}</h3>
       <span>{{ meta('Estado', 'status') }}</span>
     </header>
-    <app-ciervo-qr-display [payload]="payload()" [size]="size" />
-    <dl>
-      <div><dt>publicCode</dt><dd>{{ meta('publicCode', 'publicCode', 'code') }}</dd></div>
-      <div><dt>qrId</dt><dd>{{ meta('qrId', 'qrId', 'id') }}</dd></div>
-      <div><dt>token</dt><dd>{{ meta('token', 'qrToken', 'token') }}</dd></div>
-      <div><dt>expiresAt</dt><dd>{{ meta('expiresAt', 'expiresAt') }}</dd></div>
-    </dl>
+    <app-ciervo-qr-display
+      [payload]="payload()"
+      [size]="size"
+      [showPayload]="false"
+      [shareTitle]="title"
+      shareText="Te comparto este codigo QR de CIERVO."
+    />
   </article>
 }

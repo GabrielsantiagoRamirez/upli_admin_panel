@@ -76,6 +76,8 @@ export interface PaymentIntent {
   status?: PaymentIntentStatus;
   providerPreferenceId?: string;
   providerPaymentId?: string;
+  providerCode?: number;
+  countryCode?: string;
   providerName?: string;
   checkoutUrl?: string;
   externalReference?: string;
@@ -243,6 +245,7 @@ export interface PaymentListFilters {
   businessId?: number | string;
   providerPaymentId?: string;
   provider?: string;
+  providerCode?: string | number;
   externalReference?: string;
   processed?: string;
   fromDate?: string;

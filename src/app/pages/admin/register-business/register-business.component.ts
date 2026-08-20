@@ -45,6 +45,7 @@ export class RegisterBusinessComponent implements OnInit {
     businessDescription: '',
     businessCategory: null as number | null,
     businessPhone: '',
+    taxId: '',
     addressLine: '',
     latitude: null as number | null,
     longitude: null as number | null,
@@ -61,6 +62,11 @@ export class RegisterBusinessComponent implements OnInit {
     }
     if (!this.location.country) {
       this.locationError.set('Selecciona el país del comercio.');
+      return;
+    }
+    const taxError = this.validateTaxId(this.payload.taxId, this.location.country);
+    if (taxError) {
+      this.#alerts.displayError(taxError);
       return;
     }
     if (!this.#locationCatalog.isComplete(this.location)) {
@@ -137,11 +143,39 @@ export class RegisterBusinessComponent implements OnInit {
     this.location = { country: this.location.country, state: '', city: '' };
     this.payload.latitude = null;
     this.payload.longitude = null;
+    this.payload.taxId = '';
     this.geocodeMessage.set('');
     this.locationError.set('');
   }
 
+  taxIdLabel(): string {
+    return this.location.country === 'CL' ? 'RUT de la empresa *' : 'NIT / numero tributario *';
+  }
+
+  taxIdPlaceholder(): string {
+    return this.location.country === 'CL' ? '12345678-5' : '900123456-1';
+  }
+
+  private validateTaxId(raw: string, countryCode: string): string | null {
+    const value = String(raw ?? '').trim();
+    if (!value) {
+      return countryCode === 'CL'
+        ? 'Ingresa el RUT de la empresa.'
+        : 'Ingresa el NIT o numero tributario de la empresa.';
+    }
+    const compact = value.replace(/[.\s]/g, '');
+    if (countryCode === 'CL') {
+      return /^\d{7,8}-[\dkK]$/i.test(compact)
+        ? null
+        : 'RUT invalido. Usa el formato 12345678-5.';
+    }
+    return /^\d{6,12}(-\d)?$/.test(compact)
+      ? null
+      : 'NIT invalido. Usa el formato 900123456-1.';
+  }
+
   private ownerRequest() {
+    const taxId = this.payload.taxId.trim().toUpperCase();
     return {
       name: this.payload.name.trim(),
       lastname: this.payload.lastname.trim() || undefined,
@@ -154,6 +188,10 @@ export class RegisterBusinessComponent implements OnInit {
       businessPhone: this.payload.businessPhone.trim() || this.payload.phone.trim() || undefined,
       businessAddress: this.payload.addressLine.trim() || undefined,
       addressLine: this.payload.addressLine.trim(),
+      taxId,
+      numeroTributario: taxId,
+      rut: this.location.country === 'CL' ? taxId : undefined,
+      nit: this.location.country === 'CO' ? taxId : undefined,
       ...this.#locationCatalog.toRegistrationApi(this.location),
       latitude: this.payload.latitude ?? undefined,
       longitude: this.payload.longitude ?? undefined,

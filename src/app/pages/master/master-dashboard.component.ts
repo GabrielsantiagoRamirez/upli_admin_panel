@@ -26,8 +26,12 @@ import { ApiErrorService } from '../../core/admin-api/api-error.service';
         <article><small>Cuentas bloqueadas</small><strong>{{ d.blockedAccounts }}</strong></article>
         <article><small>Promedio de aprobación</small><strong>{{ d.averageApprovalMinutes ?? '—' }} min</strong></article>
       </section>
-      <section class="grid"><article><h2>Alertas</h2><pre>{{ d.alerts | json }}</pre></article>
-      <article><h2>Gasto por categoría</h2><pre>{{ d.spendByCategory | json }}</pre></article></section>
+      <section class="grid">
+        <article><h2>Comercios frecuentes</h2>@if(!d.frequentBusinesses.length){<p>Sin datos.</p>}@else{@for(item of d.frequentBusinesses;track $index){<pre>{{ item | json }}</pre>}}</article>
+        <article><h2>Ubicaciones autorizadas</h2>@if(!d.authorizedLocations.length){<p>Sin datos.</p>}@else{@for(item of d.authorizedLocations;track $index){<pre>{{ item | json }}</pre>}}</article>
+        <article><h2>Alertas</h2><pre>{{ d.alerts | json }}</pre></article>
+        <article><h2>Gasto por categoría</h2><pre>{{ d.spendByCategory | json }}</pre></article>
+      </section>
       <small>Actualizado {{ d.generatedAt | date:'medium' }}</small>
     }}</main>`,
   styles: [`.master-page{padding:24px;display:grid;gap:18px}.cards,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}article{padding:18px;border:1px solid #ddd;border-radius:14px;background:var(--app-container)}strong{display:block;font-size:1.6rem;margin-top:8px}.error{padding:14px;background:#fee;color:#900;border-radius:10px}pre{white-space:pre-wrap;overflow-wrap:anywhere}`],

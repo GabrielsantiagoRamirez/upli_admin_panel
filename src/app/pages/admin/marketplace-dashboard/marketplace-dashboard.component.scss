@@ -1,0 +1,146 @@
+:host { display: block; }
+
+.hero {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.hero-actions a {
+  color: var(--ciervo-gold-soft);
+  font-weight: 800;
+}
+
+.business-picker {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 420px;
+  color: var(--ciervo-gold-soft);
+  font-size: 0.82rem;
+}
+
+.identity-copy {
+  color: var(--ciervo-text-muted);
+  margin: 0 0 0.85rem;
+}
+
+.identity-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(220px, 0.8fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.identity-meta {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.identity-meta p {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+.identity-meta span {
+  color: var(--ciervo-text-muted);
+  font-size: 0.78rem;
+}
+
+.identity-meta strong {
+  color: var(--ciervo-text-primary);
+  word-break: break-word;
+}
+
+.identity-meta .mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  color: var(--ciervo-gold-soft);
+}
+
+.identity-qr {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+  padding: 0.85rem;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+}
+
+.stats-grid article,
+.peak-list article {
+  padding: 1rem;
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 12px;
+  background: rgba(212, 175, 55, 0.05);
+}
+
+.stats-grid span,
+.peak-list span {
+  display: block;
+  color: var(--ciervo-text-muted);
+  font-size: 0.82rem;
+}
+
+.stats-grid strong,
+.peak-list strong {
+  color: var(--ciervo-gold-soft);
+  font-size: 1.3rem;
+}
+
+.peak-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .identity-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .identity-qr {
+    width: 100%;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions a,
+  .hero-actions button {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .business-picker {
+    max-width: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .stats-grid,
+  .peak-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stats-grid strong,
+  .peak-list strong {
+    font-size: 1.1rem;
+  }
+}

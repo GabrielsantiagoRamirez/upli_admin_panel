@@ -39,6 +39,12 @@
       <input type="email" [(ngModel)]="payload.email" placeholder="Email" />
       <input type="text" [(ngModel)]="payload.phone" placeholder="Telefono" />
       <input type="password" [(ngModel)]="payload.password" placeholder="Contraseña" />
+      <select [(ngModel)]="payload.businessStaffRole" (ngModelChange)="onStaffRoleChange()">
+        @for (role of staffRoles(); track role.roleId) {
+        <option [ngValue]="role.roleId">{{ role.label || role.name || role.code }}</option>
+        }
+      </select>
+      <input type="number" [(ngModel)]="payload.branchId" placeholder="Sucursal (branchId)" />
       <select [(ngModel)]="payload.statusId">
         <option [ngValue]="1">Activo</option>
         <option [ngValue]="0">Inactivo</option>

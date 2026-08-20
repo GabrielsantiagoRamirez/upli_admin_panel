@@ -20,6 +20,7 @@ import {
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse, isApiFailure } from '../../../core/admin-api/api-response.models';
 import { formatAdminDate, formatAdminMoney } from '../../../core/admin-api/content-status.util';
+import { formatBusinessEntity, formatChildEntity, formatGuardianEntity } from '../../../core/admin-api/admin-entity-display.util';
 
 type KidsQrTab = 'sessions' | 'approvals';
 
@@ -41,6 +42,12 @@ export class KidsQrSupervisionComponent implements OnInit {
   readonly approvalStatusLabel = kidsQrApprovalStatusLabel;
   readonly formatDate = formatAdminDate;
   readonly formatMoney = formatAdminMoney;
+  readonly childDisplay = (row: AdminKidsQrSession | AdminKidsQrApproval) =>
+    formatChildEntity(row as unknown as Record<string, unknown>);
+  readonly guardianDisplay = (row: AdminKidsQrApproval) =>
+    formatGuardianEntity(row as unknown as Record<string, unknown>);
+  readonly businessDisplay = (row: AdminKidsQrSession | AdminKidsQrApproval) =>
+    formatBusinessEntity(row as unknown as Record<string, unknown>);
   readonly isTerminal = isKidsQrSessionTerminal;
 
   tab = signal<KidsQrTab>('sessions');
@@ -51,6 +58,7 @@ export class KidsQrSupervisionComponent implements OnInit {
   approvals = signal<AdminKidsQrApproval[]>([]);
   metrics = signal<AdminKidsQrMetrics>({ approved: 0, rejected: 0, pending: 0, failed: 0 });
   selectedStatus = signal<number | null>(null);
+  selectedStatusModel: number | null = null;
   selectedApproval = signal<AdminKidsQrApproval | null>(null);
   expiringSessionId = signal('');
   take = 100;
@@ -67,6 +75,7 @@ export class KidsQrSupervisionComponent implements OnInit {
     const status = query.get('status');
     if (status !== null && KIDS_QR_SESSION_STATUSES.some(item => item.value === Number(status))) {
       this.selectedStatus.set(Number(status));
+      this.selectedStatusModel = Number(status);
     }
     this.load();
   }
@@ -77,6 +86,7 @@ export class KidsQrSupervisionComponent implements OnInit {
   }
 
   setStatus(status: number | null): void {
+    this.selectedStatusModel = status;
     this.selectedStatus.set(status);
     this.syncQuery();
   }

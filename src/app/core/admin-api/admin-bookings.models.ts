@@ -27,7 +27,7 @@ export interface AdminBooking {
   [key: string]: unknown;
 }
 
-export interface BookingFilters { code?: string; client?: string; phone?: string; status?: string; date?: string; }
+export interface BookingFilters { code?: string; client?: string; phone?: string; status?: string; date?: string; businessId?: string | number; page?: number; pageSize?: number; }
 export interface BookingStateRequest { reason?: string; }
 export interface CreateBookingRequest {
   clientUserId: number; conversationId?: number | null; eventId?: number | null;

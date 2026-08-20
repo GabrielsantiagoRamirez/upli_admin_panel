@@ -88,7 +88,7 @@
                 <td>{{ accountValue(item, 'maskedAccountNumber', 'accountNumberMasked') }}</td>
                 <td>{{ accountValue(item, 'maskedDocument', 'documentMasked') }}</td>
                 <td>{{ accountValue(item, 'maskedPhone', 'phoneMasked', 'maskedNequi', 'maskedDaviplata', 'maskedMercadoPago') }}</td>
-                <td>{{ accountValue(item, 'verificationStatus', 'status') }}</td>
+                <td>{{ settlementStatusLabel(item) }}</td>
                 <td>{{ accountValue(item, 'submittedAt', 'createdAt', 'updatedAt') }}</td>
                 <td class="actions">
                   @if (accountStatus() === 'Pending') {

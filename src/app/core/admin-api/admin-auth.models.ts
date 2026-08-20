@@ -9,6 +9,11 @@ export interface AdminSession {
   name?: string;
   fullName?: string;
   email?: string;
+  username?: string;
+  userName?: string;
+  ciervoId?: string;
+  ciervoCode?: string;
+  ciervoUserCode?: string;
   role?: string | number;
   roleId?: number;
   roleName?: string;

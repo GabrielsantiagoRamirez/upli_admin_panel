@@ -1,13 +1,24 @@
-<div class="qr-display" [style.maxWidth.px]="size">
-  @if (dataUrl()) {
-    <img [src]="dataUrl()" [alt]="alt" [width]="size" [height]="size" />
+<div class="qr-display" [style.maxWidth.px]="displaySize">
+  @if (rendering()) {
+    <div class="placeholder" [style.width.px]="displaySize" [style.height.px]="displaySize">Generando...</div>
+  } @else if (dataUrl()) {
+    <img class="qr-image" [src]="dataUrl()" [alt]="alt" [width]="displaySize" [height]="displaySize" />
   } @else if (error()) {
     <p class="error">{{ error() }}</p>
   } @else {
-    <div class="placeholder" [style.width.px]="size" [style.height.px]="size">QR</div>
+    <div class="placeholder" [style.width.px]="displaySize" [style.height.px]="displaySize">Sin QR</div>
   }
-  @if (payload.trim()) {
+
+  @if (showPayload && payload.trim()) {
     <code class="payload">{{ payload }}</code>
-    <button type="button" class="copy" (click)="copyPayload()">Copiar payload</button>
+  }
+
+  @if (showActions && dataUrl()) {
+    <div class="actions">
+      <button type="button" class="action" (click)="downloadPng()">Descargar</button>
+      <button type="button" class="action" (click)="shareNative()">Compartir</button>
+      <button type="button" class="action" (click)="shareWhatsApp()">WhatsApp</button>
+      <button type="button" class="action ghost" (click)="copyPayload()">Copiar enlace</button>
+    </div>
   }
 </div>

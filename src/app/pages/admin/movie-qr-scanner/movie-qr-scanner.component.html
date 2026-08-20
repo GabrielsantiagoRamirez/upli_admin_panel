@@ -1,9 +1,65 @@
-<section class="movie-page">
-  <header class="movie-card"><p class="kicker">MOVIE · ADMISIÓN</p><h1>Consumir QR</h1><p>El token permanece únicamente en memoria y se limpia después de cada intento.</p></header>
+<section class="movie-page movie-scanner-page">
+  <header class="movie-card">
+    <p class="kicker">MOVIE · ADMISIÓN</p>
+    <h1>Consumir QR</h1>
+    <p>Escanea con la cámara del teléfono o pega el token. Se limpia después de cada intento.</p>
+  </header>
+
   @if (notice()) { <div class="notice">{{ notice() }}</div> }
-  @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
-    <section class="movie-card"><label>Token leído del QR <input type="password" autocomplete="off" minlength="20" [(ngModel)]="token" (keyup.enter)="consume()" /></label><div class="actions"><button (click)="consume()" [disabled]="consuming()">{{ consuming() ? 'Consumiendo…' : 'Consumir admisión' }}</button></div></section>
+  @if (forbidden()) {
+    <div class="error">{{ notice() }}</div>
+  } @else {
+    <section class="scanner-layout">
+      <article class="movie-card camera-card">
+        <div class="card-head">
+          <h2>Cámara</h2>
+          <span>{{ canUseCamera ? (cameraActive() ? 'Activa' : 'Lista') : 'Manual' }}</span>
+        </div>
+        <div class="video-box" [class.active]="cameraActive()">
+          <video #video muted playsinline></video>
+          @if (!cameraActive()) { <div class="video-placeholder">QR</div> }
+        </div>
+        @if (cameraError()) { <p class="inline-error">{{ cameraError() }}</p> }
+        <div class="actions camera-actions">
+          <button type="button" (click)="startCamera()" [disabled]="cameraActive() || consuming()">Activar cámara</button>
+          <button type="button" class="ghost" (click)="stopCamera()" [disabled]="!cameraActive()">Detener</button>
+        </div>
+      </article>
+
+      <article class="movie-card">
+        <div class="card-head">
+          <h2>Token</h2>
+          <span>Entrada manual</span>
+        </div>
+        <label>
+          Token leído del QR
+          <input
+            type="password"
+            autocomplete="off"
+            minlength="20"
+            [(ngModel)]="token"
+            (keyup.enter)="consume()"
+            placeholder="Pega o escanea el token"
+          />
+        </label>
+        <div class="actions">
+          <button type="button" (click)="consume()" [disabled]="consuming()">
+            {{ consuming() ? 'Consumiendo…' : 'Consumir admisión' }}
+          </button>
+        </div>
+      </article>
+    </section>
+
     @if (error()) { <div class="error">{{ error() }}</div> }
-    @if (result(); as admission) { <section class="movie-card"><h2>Admisión consumida</h2><dl><dt>QR ID</dt><dd>{{ admission.qrId }}</dd><dt>Reserva ID</dt><dd>{{ admission.reservationId }}</dd><dt>Consumido</dt><dd>{{ admission.consumedAt | date:'medium' }}</dd></dl></section> }
+    @if (result(); as admission) {
+      <section class="movie-card result-card">
+        <h2>Admisión consumida</h2>
+        <dl>
+          <dt>QR ID</dt><dd>{{ admission.qrId }}</dd>
+          <dt>Reserva ID</dt><dd>{{ admission.reservationId }}</dd>
+          <dt>Consumido</dt><dd>{{ admission.consumedAt | date:'medium' }}</dd>
+        </dl>
+      </section>
+    }
   }
 </section>

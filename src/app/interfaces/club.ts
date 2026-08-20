@@ -42,6 +42,8 @@ export interface Club {
     ImageUrl?: string;
     image?: string;
     clubUserId?: number;
+    ciervoId?: string;
+    qrCode?: string;
 }
 
 export type ClubCreateDTO = Omit<Club, 'id'>;
