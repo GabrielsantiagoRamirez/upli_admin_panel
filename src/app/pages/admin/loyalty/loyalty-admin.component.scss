@@ -1,0 +1,12 @@
+:host { display: block; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; align-items: end; }
+.country-row { margin-top: 1rem; }
+.tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.sub-tabs { margin-bottom: 0.75rem; }
+.actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
+.preview-box, .audit-row pre { font-size: 0.75rem; overflow: auto; max-height: 200px; }
+.audit-row { border-bottom: 1px solid var(--admin-border, rgba(255,255,255,0.08)); padding: 0.75rem 0; }
+.warnings { color: var(--admin-warning, #fbbf24); }
+.input-error { outline: 1px solid #ef4444; }
+.error-banner { margin-top: 0.75rem; }
+.link-btn { display: inline-flex; align-items: center; text-decoration: none; }

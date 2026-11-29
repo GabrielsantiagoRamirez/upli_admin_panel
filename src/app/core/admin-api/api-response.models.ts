@@ -4,6 +4,7 @@ export interface ApiResponse<T = unknown> {
   msg?: string;
   message?: string;
   errorCode?: string;
+  field?: string;
   value?: T;
   data?: T;
 }
@@ -25,6 +26,7 @@ export interface ApiErrorResponse {
   instance?: string;
   correlationId?: string;
   errorCode?: string;
+  field?: string;
   message?: string;
   value?: unknown;
   errors?: Record<string, string[]>;

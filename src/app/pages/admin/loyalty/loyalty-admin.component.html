@@ -1,0 +1,212 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">LOYALTY · SUPERADMIN</p>
+    <h1>Fidelización plataforma</h1>
+    <p>Campañas CIERVO (ciervo_bonus / ciervo_points), misiones, auditoría y permisos especiales.</p>
+    <div class="filters-grid country-row">
+      <label>País
+        <select [ngModel]="country()" (ngModelChange)="setCountry($event)">
+          @for (opt of countryOptions; track opt.value) {
+            <option [ngValue]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-row">
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'campaigns'" (click)="setTab('campaigns')">Campañas</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'missions'" (click)="setTab('missions')">Misiones</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'audit'" (click)="setTab('audit')">Auditoría</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'adjust'" (click)="setTab('adjust')">Ajuste saldo</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'staff'" (click)="setTab('staff')">Permisos comercio</button>
+    </div>
+    @if (error()) { <div class="admin-empty-state error-banner">{{ error() }}</div> }
+  </section>
+
+  @if (tab() === 'campaigns') {
+    <section class="admin-card">
+      <div class="tab-row sub-tabs">
+        @for (opt of appliesOptions; track opt.value) {
+          <button type="button" class="ghost-btn" [class.active-tab]="appliesFilter() === opt.value" (click)="setApplies(opt.value)">{{ opt.label }}</button>
+        }
+      </div>
+      <div class="filters-grid">
+        <select [(ngModel)]="campaignFilters.status">
+          @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+        </select>
+        <button type="button" (click)="loadCampaigns(1)">Filtrar</button>
+        <button type="button" class="ghost-btn" (click)="selectedCampaignId.set(null); draft.set(emptyPlatformCampaign(appliesFilter()))">Nueva</button>
+      </div>
+    </section>
+
+    <section class="admin-card editor-grid">
+      <div>
+        <h3>{{ selectedCampaignId() ? 'Editar campaña #' + selectedCampaignId() : 'Nueva campaña' }}</h3>
+        <div class="filters-grid">
+          <label>Nombre<input [(ngModel)]="draft()['name']" [class.input-error]="fieldError('name')" /></label>
+          <label>País CO|CL
+            <select [(ngModel)]="draft()['countryCode']">
+              <option value="CO">CO</option><option value="CL">CL</option>
+            </select>
+          </label>
+          <label>Beneficio
+            <select [(ngModel)]="draft()['benefitType']">
+              <option value="cashback_percent">Cashback %</option>
+              <option value="cashback_fixed">Cashback fijo</option>
+              <option value="bonus_points">Puntos bono</option>
+            </select>
+          </label>
+          <label>Valor<input type="number" [(ngModel)]="draft()['benefitValue']" /></label>
+          <label>Presupuesto<input type="number" [(ngModel)]="draft()['budget']" /></label>
+          <label>Inicio<input type="datetime-local" [(ngModel)]="draft()['startsAt']" /></label>
+          <label>Fin<input type="datetime-local" [(ngModel)]="draft()['endsAt']" /></label>
+          <label>Motivo (override)
+            <input [(ngModel)]="draft()['reason']" [class.input-error]="fieldError('reason')" />
+          </label>
+        </div>
+        <div class="actions">
+          <button type="button" class="ghost-btn" (click)="runPreview()">Vista previa</button>
+          <button type="button" (click)="saveCampaign()">Guardar borrador</button>
+        </div>
+        @if (previewWarnings().length) {
+          <ul class="warnings">@for (w of previewWarnings(); track w) { <li>{{ w }}</li> }</ul>
+        }
+        @if (preview()) {
+          <pre class="preview-box">{{ preview() | json }}</pre>
+        }
+      </div>
+    </section>
+
+    <section class="admin-card">
+      @if (loading()) { <div class="admin-loader"></div> }
+      @else if (!filteredCampaigns().length) { <div class="admin-empty-state">Sin campañas.</div> }
+      @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Nombre</th><th>Estado</th><th>Presupuesto</th><th>País</th><th>Financiado</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (c of filteredCampaigns(); track c.id) {
+                <tr>
+                  <td>{{ c.name }}</td>
+                  <td><span class="admin-badge">{{ c.status }}</span></td>
+                  <td>{{ budgetLabel(c) }}</td>
+                  <td>{{ c.countryCode ?? '-' }}</td>
+                  <td>{{ c.fundedBy ?? 'ciervo' }}</td>
+                  <td>
+                    <button type="button" class="ghost-btn" (click)="editCampaign(c)">Editar</button>
+                    @if (c.status === 'draft' || c.status === 'paused') {
+                      <button type="button" class="ghost-btn" (click)="publishCampaign(c.id!)">Publicar</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  @if (tab() === 'missions') {
+    <section class="admin-card">
+      <h3>Nueva misión</h3>
+      <div class="filters-grid">
+        <input [(ngModel)]="missionDraft['name']" placeholder="Nombre" />
+        <input [(ngModel)]="missionDraft['description']" placeholder="Descripción" />
+        <select [(ngModel)]="missionDraft['kind']">
+          <option value="distinct_merchants">Comercios distintos</option>
+          <option value="purchase_count">Cantidad compras</option>
+          <option value="spend_amount">Monto gastado</option>
+        </select>
+        <input type="number" [(ngModel)]="missionDraft['target']" placeholder="Meta" />
+        <select [(ngModel)]="missionDraft['period']"><option value="month">Mes</option><option value="week">Semana</option></select>
+        <select [(ngModel)]="missionDraft['rewardBucket']">
+          <option value="ciervo_points">ciervo_points</option>
+          <option value="ciervo_bonus">ciervo_bonus</option>
+        </select>
+        <input type="number" [(ngModel)]="missionDraft['rewardAmount']" placeholder="Recompensa" />
+        <button type="button" (click)="saveMission()">Crear misión</button>
+      </div>
+    </section>
+    <section class="admin-card">
+      @if (loading()) { <div class="admin-loader"></div> }
+      @else {
+        <table class="admin-table">
+          <thead><tr><th>Nombre</th><th>Kind</th><th>Meta</th><th>Recompensa</th><th>País</th><th></th></tr></thead>
+          <tbody>
+            @for (m of missions(); track m.id) {
+              <tr>
+                <td>{{ m.name }}</td><td>{{ m.kind }}</td><td>{{ m.target }}</td>
+                <td>{{ m.rewardAmount }} {{ m.rewardBucket }}</td>
+                <td>{{ m.countryCode ?? 'Ambos' }}</td>
+                <td><button type="button" class="ghost-btn danger" (click)="deleteMission(m.id!)">Eliminar</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+
+  @if (tab() === 'audit') {
+    <section class="admin-card filters-grid">
+      <input type="number" [(ngModel)]="auditFilters.businessId" placeholder="Business ID" />
+      <input [(ngModel)]="auditFilters.action" placeholder="Acción" />
+      <input [(ngModel)]="auditFilters.entityType" placeholder="Entity type" />
+      <input type="date" [(ngModel)]="auditFilters.from" />
+      <input type="date" [(ngModel)]="auditFilters.to" />
+      <button type="button" (click)="loadAudit(1)">Filtrar</button>
+    </section>
+    <section class="admin-card">
+      @for (row of audit(); track row.id) {
+        <article class="audit-row">
+          <header>{{ row.action }} · {{ row.entityType }} #{{ row.entityId }} · {{ row.createdAt | date:'short' }}</header>
+          <p>Cambios: {{ auditDiff(row).join(', ') || '—' }}</p>
+          <details>
+            <summary>Before / After</summary>
+            <pre>{{ row.before | json }}</pre>
+            <pre>{{ row.after | json }}</pre>
+          </details>
+        </article>
+      }
+    </section>
+  }
+
+  @if (tab() === 'adjust') {
+    <section class="admin-card filters-grid">
+      <input type="number" [(ngModel)]="adjustUserId" placeholder="User ID" />
+      <select [(ngModel)]="adjustBucket">
+        <option value="ciervo_points">ciervo_points</option>
+        <option value="ciervo_bonus">ciervo_bonus</option>
+      </select>
+      <input type="number" [(ngModel)]="adjustDelta" placeholder="Delta ±" />
+      <input [(ngModel)]="adjustReason" placeholder="Motivo" [class.input-error]="fieldError('reason')" />
+      <button type="button" (click)="submitAdjust()">Aplicar ajuste</button>
+    </section>
+  }
+
+  @if (tab() === 'staff') {
+    <section class="admin-card filters-grid">
+      <input type="number" [(ngModel)]="staffBusinessId" placeholder="Business ID" />
+      <input type="number" [(ngModel)]="staffUserId" placeholder="User ID staff" />
+      <select [(ngModel)]="staffRole">
+        <option value="chain_admin">chain_admin</option>
+        <option value="branch_admin">branch_admin</option>
+        <option value="campaign_operator">campaign_operator</option>
+        <option value="auditor">auditor</option>
+        <option value="cashier">cashier</option>
+      </select>
+      <input [(ngModel)]="staffBranchIds" placeholder="branchIds (1,2)" />
+      <input [(ngModel)]="staffPermissions" placeholder="permissions CSV" />
+      <p class="hint">Solo SuperAdmin puede otorgar <code>loyalty.override_edit_window</code>.</p>
+      @if (staffBusinessId) {
+        <a class="ghost-btn link-btn" [routerLink]="['/admin/businesses', staffBusinessId, 'loyalty']">Abrir fidelización del comercio</a>
+      }
+      <button type="button" (click)="saveStaff()">Guardar permisos</button>
+    </section>
+  }
+</section>

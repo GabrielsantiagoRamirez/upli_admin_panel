@@ -419,6 +419,12 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'loyalty',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/loyalty/loyalty-admin.component').then((m) => m.LoyaltyAdminComponent),
+      },
+      {
         path: 'payments',
         loadComponent: () =>
           import('./pages/admin/payments/payments.component').then(
@@ -559,6 +565,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/admin/pay-for-me/pay-for-me.component').then(
             (m) => m.PayForMeComponent
+          ),
+      },
+      {
+        path: 'payment-links',
+        canActivate: [superAdminGuard],
+        loadComponent: () =>
+          import('./pages/admin/payment-links/payment-links.component').then(
+            (m) => m.PaymentLinksComponent
           ),
       },
       {
@@ -714,6 +728,16 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent),
       },
       {
+        path: 'businesses/:businessId/payment-links',
+        loadComponent: () =>
+          import('./pages/admin/payment-links/payment-links.component').then((m) => m.PaymentLinksComponent),
+      },
+      {
+        path: 'businesses/:businessId/loyalty',
+        loadComponent: () =>
+          import('./pages/admin/loyalty/loyalty-business.component').then((m) => m.LoyaltyBusinessComponent),
+      },
+      {
         path: 'businesses/:businessId/mercadopago-funds',
         loadComponent: () =>
           import('./pages/admin/mercadopago-funds/mercadopago-funds-business.component').then(
@@ -833,6 +857,17 @@ export const routes: Routes = [
       },
       { path: 'bookings', loadComponent: () => import('./pages/admin/bookings/bookings.component').then((m) => m.AdminBookingsComponent) },
       { path: 'payments', canActivate: [staffPermissionGuard('payments.view')], loadComponent: () => import('./pages/admin/payments/payments.component').then((m) => m.AdminPaymentsComponent) },
+      {
+        path: 'payment-links',
+        canActivate: [staffPermissionGuard('payments.view')],
+        loadComponent: () =>
+          import('./pages/admin/payment-links/payment-links.component').then((m) => m.PaymentLinksComponent),
+      },
+      {
+        path: 'loyalty',
+        loadComponent: () =>
+          import('./pages/admin/loyalty/loyalty-business.component').then((m) => m.LoyaltyBusinessComponent),
+      },
       {
         path: 'mercadopago-funds',
         canActivate: [staffPermissionGuard('payments.view')],

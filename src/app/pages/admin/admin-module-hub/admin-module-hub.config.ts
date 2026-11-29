@@ -41,6 +41,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
       { label: 'Solicitudes comercios', path: '/admin/business-registrations', description: 'Altas pendientes de revisión.' },
       { label: 'Membresías', path: '/admin/memberships', description: 'Planes y suscripciones de negocios.' },
       { label: 'Notificaciones', path: '/admin/notifications', description: 'Avisos push y mensajes masivos.' },
+      { label: 'Fidelización', path: '/admin/loyalty', description: 'Campañas plataforma, misiones y auditoría global.' },
     ],
   },
   moderation: {
@@ -66,6 +67,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
       { label: 'Descuentos', path: '/admin/discounts', description: 'Descuentos y su aprobación.' },
       { label: 'Bonos', path: '/admin/bonuses', description: 'Bonificaciones y beneficios.' },
       { label: 'Favoritos', path: '/admin/favorite-stats', description: 'Estadísticas de favoritos por comercio.' },
+      { label: 'Fidelización', path: '/admin/loyalty', description: 'Programa de lealtad del comercio (cashback, campañas, caja).' },
     ],
   },
   commerce: {
@@ -85,6 +87,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
     subtitle: 'Pagos, monetización, recibos e historial económico.',
     links: [
       { label: 'Pagos', path: '/admin/payments', description: 'Transacciones y cobros de la plataforma.' },
+      { label: 'Links / QR de cobro', path: '/admin/payment-links', description: 'Motor wallet: QR, link y PIN de cobro.' },
       { label: 'Fondos Mercado Pago', path: '/admin/mercadopago-funds', description: 'Resumen MP por país, solicitante y saldo plataforma.' },
       { label: 'Kids pagos', path: '/admin/kids-payments', description: 'Pagos del módulo Kids.' },
       { label: 'Family Payments', path: '/admin/family-payments', description: 'Pagos familiares y cuentas vinculadas.' },
