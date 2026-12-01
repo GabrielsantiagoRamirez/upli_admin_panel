@@ -6,7 +6,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
 import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
-import { BusinessMembershipContextService } from '../../../core/admin-api/business-membership-context.service';
 import { ApiResponse } from '../../../core/admin-api/api-response.models';
 import { AdminSession } from '../../../core/admin-api/admin-auth.models';
 
@@ -22,7 +21,6 @@ export class LoginComponent {
   #authService = inject(AdminAuthService);
   #apiErrorService = inject(ApiErrorService);
   #sessionService = inject(AdminSessionService);
-  #membershipContext = inject(BusinessMembershipContextService);
   #route = inject(ActivatedRoute);
   #router = inject(Router);
 
@@ -69,53 +67,12 @@ export class LoginComponent {
 
   finishLogin() {
     this.#alertService.loadingStatus();
-    if (!this.#sessionService.canAccessAdminPanel()) {
+    if (!this.#sessionService.isSuperAdmin()) {
       this.#sessionService.clearSession();
-      this.#membershipContext.clear();
-      this.#alertService.displayError('Esta cuenta no tiene acceso al panel administrativo.');
+      this.#alertService.displayError('Esta cuenta no tiene acceso al panel de Trans Conecta.');
       return;
     }
-
-    const navigate = () => {
-      const returnUrl = this.validReturnUrl();
-      if (returnUrl) {
-        void this.#router.navigateByUrl(returnUrl);
-        return;
-      }
-      if (this.#sessionService.isSuperAdmin()) {
-        void this.#router.navigate(['/admin/dashboard']);
-        return;
-      }
-      if (this.#sessionService.isBusinessOwner()) {
-        void this.#router.navigate(['/owner/dashboard']);
-        return;
-      }
-      if (this.#sessionService.isBusinessStaff()) {
-        void this.#router.navigate(['/staff']);
-        return;
-      }
-      this.#sessionService.clearSession();
-      this.#membershipContext.clear();
-      this.#alertService.displayError('Rol no reconocido para el panel.');
-    };
-
-    if (this.#sessionService.isBusinessOwner() || this.#sessionService.isBusinessStaff()) {
-      this.#membershipContext.load().subscribe({
-        next: navigate,
-        error: navigate,
-      });
-      return;
-    }
-    navigate();
-  }
-
-  private validReturnUrl(): string | null {
-    const returnUrl = this.#route.snapshot.queryParamMap.get('returnUrl');
-    if (!returnUrl?.startsWith('/') || returnUrl.startsWith('//') || returnUrl.startsWith('/login')) return null;
-    if (this.#sessionService.isSuperAdmin() && returnUrl.startsWith('/admin/')) return returnUrl;
-    if (this.#sessionService.isBusinessOwner() && returnUrl.startsWith('/owner/')) return returnUrl;
-    if (this.#sessionService.isBusinessStaff() && (returnUrl === '/staff' || returnUrl.startsWith('/staff/'))) return returnUrl;
-    return null;
+    void this.#router.navigateByUrl('/admin/tupana-bank-accounts');
   }
 
 }

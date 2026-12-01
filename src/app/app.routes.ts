@@ -1,3 +1,4 @@
+import { isTransConectaPath } from './trans-conecta-scope';
 import { Routes } from '@angular/router';
 import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
@@ -5,7 +6,7 @@ import { businessOwnerGuard, businessStaffGuard, staffPermissionGuard, superAdmi
 import { masterGuard } from './core/admin-api/master.guard';
 import { moveOnboardingFeatureGuard } from './core/admin-api/move-onboarding-feature.guard';
 
-export const routes: Routes = [
+const inheritedRoutes: Routes = [
   {
     path: '',
     redirectTo: '/login',
@@ -423,6 +424,16 @@ export const routes: Routes = [
         canActivate: [superAdminGuard],
         loadComponent: () =>
           import('./pages/admin/loyalty/loyalty-admin.component').then((m) => m.LoyaltyAdminComponent),
+      },
+      {
+        path: 'tupana-bank-accounts',
+        canActivate: [superAdminGuard],
+        loadComponent: () => import('./pages/admin/tupana-bank-accounts/tupana-bank-accounts.component').then(m => m.TupanaBankAccountsComponent),
+      },
+      {
+        path: 'trans-conecta-pay',
+        canActivate: [superAdminGuard],
+        loadComponent: () => import('./pages/admin/trans-conecta-pay/trans-conecta-pay.component').then(m => m.TransConectaPayComponent),
       },
       {
         path: 'payments',
@@ -921,3 +932,22 @@ export const routes: Routes = [
     pathMatch: 'full',
   },
 ];
+
+// Legacy Ciervo screens remain in source for their original deployments.
+// Only authentication and the implemented Chilean banking pilot are published here.
+const publicPaths = new Set(['', 'login', 'recover-password', 'admin/login', 'admin', '**']);
+const bankAccountsPath = 'tupana-bank-accounts';
+
+export const routes: Routes = inheritedRoutes
+  .filter(route => publicPaths.has(route.path ?? ''))
+  .map(route => route.path === 'admin'
+    ? {
+        ...route,
+        loadComponent: () => import('./pages/admin/admin-layout/trans-conecta-layout.component')
+          .then(module => module.TransConectaLayoutComponent),
+        children: [
+          ...route.children!.filter(child => child.path === bankAccountsPath),
+          { path: '**', redirectTo: bankAccountsPath },
+        ],
+      }
+    : route);

@@ -1,3 +1,4 @@
+import { isTransConectaPath } from '../../../trans-conecta-scope';
 export interface AdminHubLink {
   label: string;
   path: string;
@@ -129,7 +130,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
 };
 
 /** Tarjetas del índice en Inicio (dashboard superadmin). */
-export const SUPERADMIN_NAV_HUBS: Array<{ label: string; path: string; description: string }> = [
+const inheritedNavHubs: Array<{ label: string; path: string; description: string }> = [
   { label: 'CIERVO Movie', path: '/admin/hub/movie', description: 'Películas, cines y admisión.' },
   { label: 'Kids QR', path: '/admin/kids/qr-sessions', description: 'Supervisión de sesiones Kids.' },
   { label: 'CIERVO MOVE', path: '/admin/hub/move', description: 'Conductores y tarifas.' },
@@ -141,3 +142,5 @@ export const SUPERADMIN_NAV_HUBS: Array<{ label: string; path: string; descripti
   { label: 'Operaciones', path: '/admin/hub/operations', description: 'Delivery, envíos, chat y QR.' },
   { label: 'Auditoría', path: '/admin/hub/audit', description: 'Actividad y trazabilidad.' },
 ];
+
+export const SUPERADMIN_NAV_HUBS = inheritedNavHubs.filter(hub => isTransConectaPath(hub.path));

@@ -1,3 +1,4 @@
+import { isTransConectaPath } from '../../../trans-conecta-scope';
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -235,7 +236,10 @@ export class AdminLayoutComponent implements OnDestroy {
     this.currentUrl.set(this.#router.url);
   };
 
-  menuItems = computed<AdminMenuItem[]>(() => {
+  menuItems = computed(() => this.inheritedMenuItems()
+    .filter(item => isTransConectaPath(item.path)));
+
+  private inheritedMenuItems = computed<AdminMenuItem[]>(() => {
     this.#membershipContext.loaded();
     this.#membershipContext.features();
     this.#businessContext.enabledModules();
@@ -301,6 +305,8 @@ export class AdminLayoutComponent implements OnDestroy {
         { label: 'Moderación', path: '/admin/hub/moderation', icon: 'A', section: 'ADMINISTRACIÓN' },
         { label: 'Marketplace', path: '/admin/hub/marketplace', icon: 'K', section: 'COMERCIO' },
         { label: 'Comercio y eventos', path: '/admin/hub/commerce', icon: 'S', section: 'COMERCIO' },
+        { label: 'Trans Conecta Pay', path: '/admin/trans-conecta-pay', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
+        { label: 'Cuentas bancarias Chile', path: '/admin/tupana-bank-accounts', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
         { label: 'Finanzas', path: '/admin/hub/finances', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
         { label: 'Operaciones', path: '/admin/hub/operations', icon: 'O', section: 'OPERACIONES' },
         { label: 'Auditoría', path: '/admin/hub/audit', icon: 'L', section: 'FINANZAS Y AUDITORÍA' },

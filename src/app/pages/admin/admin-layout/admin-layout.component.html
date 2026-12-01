@@ -4,9 +4,9 @@
   }
   <aside class="sidebar" [class.sidebar-open]="sidebarOpen" id="admin-sidebar">
     <div class="brand">
-      <img src="/logo.png" alt="Logo CIERVO" class="brand-logo" />
+      <img src="/trans-conecta.jpg" alt="Logo Trans Conecta" class="brand-logo" />
       <div>
-        <p class="brand-label">CIERVO</p>
+        <p class="brand-label">Trans Conecta</p>
         <small>Panel Administrativo</small>
       </div>
     </div>
@@ -58,10 +58,10 @@
           <span class="menu-btn-label">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</span>
         </button>
         @if (currentBusinessId()) {
-        <img class="active-business-logo" [appPrivateMedia]="currentBusinessLogoId()" mediaFallback="/logo.png" alt="Logo negocio activo" />
+        <img class="active-business-logo" [appPrivateMedia]="currentBusinessLogoId()" mediaFallback="/trans-conecta.jpg" alt="Logo negocio activo" />
         }
         <div class="topbar-titles">
-          <span class="eyebrow">CIERVO</span>
+          <span class="eyebrow">Trans Conecta</span>
           <h1>{{ isScannerRoute() ? (isGeneratorRoute() ? 'Generar QR' : 'Lector QR') : 'Administracion premium' }}</h1>
           @if (currentBusinessId() && !isScannerRoute()) {
           <p class="business-context">
@@ -76,7 +76,7 @@
           }
         </div>
       </div>
-      <div class="topbar-identity" aria-label="Identidad CIERVO">
+      <div class="topbar-identity" aria-label="Identidad Trans Conecta">
         <span class="identity-ciervo">{{ sessionCiervoId() || '—' }}</span>
         <span class="identity-user">{{ sessionUsernameLabel() }}</span>
       </div>
@@ -109,7 +109,7 @@
     </main>
     @if (!isScannerRoute()) {
     <footer class="admin-footer">
-      <span>&copy; Ciervo Club</span>
+      <span>&copy; Trans Conecta</span>
       <span class="country-flags" aria-label="Colombia y Chile">
         <img src="/images/colombia.svg" alt="Colombia" />
         <img src="/images/chile.svg" alt="Chile" />
