@@ -1,0 +1,57 @@
+@import '../shared/admin-audit-page.scss';
+
+.hint, .muted {
+  color: var(--ciervo-text-muted);
+  font-size: 0.88rem;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: baseline;
+  margin-bottom: 0.75rem;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.stat-card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-radius: 10px;
+}
+
+.stat-card.highlight {
+  border-color: rgba(212, 175, 55, 0.45);
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.stat-card span { font-size: 0.78rem; color: var(--ciervo-text-muted); }
+.stat-card strong { font-size: 1.05rem; }
+
+h4 { margin: 1rem 0 0.5rem; }
+
+small {
+  display: block;
+  color: var(--ciervo-text-muted);
+  font-size: 0.75rem;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+@media (max-width: 650px) {
+  .section-head { flex-direction: column; }
+}

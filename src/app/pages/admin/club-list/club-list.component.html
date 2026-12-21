@@ -1,71 +1,624 @@
 @let clubs = clubListFiltered();
-<div class="container">
-    <section class="center" style="display: grid;">
-        <h2>{{user().name}}</h2>
-        <a (click)="logout()" title="Salir" class="logout">
-            <svg class="w-6 h-6 text-gray-800 dark:text-white" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                width="24" height="24" fill="none" viewBox="0 0 24 24">
-                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M16 12H4m12 0-4 4m4-4-4-4m3-4h2a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-2" />
-            </svg>
-        </a>
-    </section>
-    <section>
-        <h3>Clubs</h3>
-        <div class="inputBox">
-            <input type="text" (keyup)="filterClubs($event)">
-            <span class="inputPlaceholder">Buscar</span>
+<div class="businesses">
+  <header class="admin-card heading">
+    <div>
+      <p class="section-label">{{ isSuperAdmin() ? 'SUPER ADMIN' : 'MIS COMERCIOS' }}</p>
+      <h2>{{ pageTitle() }}</h2>
+      <small>
+        @if (isSuperAdmin()) {
+        Revision, aprobacion y activacion de comercios creados por los dueños.
+        } @else if (webPlansDisabled()) {
+        Crea y administra tus comercios. Todas las funcionalidades web estan incluidas.
+        } @else {
+        Crea y administra tus comercios. Puedes tener hasta {{ businessLimit() ?? 'el limite de tu plan' }} comercios.
+        }
+      </small>
+    </div>
+    <span class="admin-badge">{{ clubs.length }} resultado{{ clubs.length === 1 ? '' : 's' }}</span>
+  </header>
+
+  @if (canUseGlobalManagement()) {
+  <section class="admin-card filters-grid business-filters">
+    <div class="filter-group filter-search">
+      <label>Buscar comercio</label>
+      <input type="text" placeholder="Nombre, ciudad, documento o ID..." [(ngModel)]="filters.query" (ngModelChange)="applyFilters()" />
+    </div>
+    <app-location-selector
+      class="filter-location"
+      [country]="filterLocation.country"
+      [state]="filterLocation.state"
+      [city]="filterLocation.city"
+      [filterMode]="true"
+      (locationChange)="onFilterLocationChange($event)"
+    />
+    <div class="filter-group">
+      <label>Categoria</label>
+      <select [(ngModel)]="filters.category" (ngModelChange)="applyFilters()">
+        <option [ngValue]="0">Todas</option>
+        @for (group of categoryGroups(); track group.bucket) {
+        <optgroup [label]="group.label">
+          @for (item of group.items; track item.id) {
+          <option [ngValue]="item.id">{{ item.name }}</option>
+          }
+        </optgroup>
+        }
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Estado operativo</label>
+      <select [(ngModel)]="filters.statusId" (ngModelChange)="applyFilters()">
+        <option [ngValue]="-1">Todos</option>
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="2">Creado</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+    </div>
+  </section>
+  }
+
+  @if (!isSuperAdmin() || selectedBusiness) {
+  <section class="admin-card editor-block">
+    <div class="editor-heading">
+      <div>
+        <p class="section-label">{{ isSuperAdmin() ? 'Detalle' : (selectedBusinessId ? 'Editar' : 'Crear') }}</p>
+        <h3>{{ selectedBusinessId ? businessPayload.name || 'Comercio seleccionado' : 'Nuevo comercio' }}</h3>
+      </div>
+      <small>
+        @if (isSuperAdmin()) {
+        Vista de solo lectura. SuperAdmin solo aprueba, rechaza, activa o inactiva.
+        } @else if (hasReachedBusinessLimit()) {
+        Ya alcanzaste el limite de {{ businessLimit() ?? 'tu plan' }} comercios.
+        } @else {
+        Completa la informacion actual del comercio para enviarlo a revision.
+        }
+      </small>
+    </div>
+
+    @if (selectedBusiness) {
+    <div class="readonly-summary">
+      <span>ID: {{ selectedBusiness.id }}</span>
+      <span>CIERVO ID: {{ selectedBusiness.ciervoId || '-' }}</span>
+      <span>Creado: {{ selectedBusiness.creationDate || '-' }}</span>
+      <span>Score: {{ selectedBusiness.score ?? 0 }}</span>
+      <span>Likes: {{ selectedBusiness.likes ?? 0 }}</span>
+    </div>
+    @if (businessQrPayload(selectedBusiness)) {
+    <div class="marketplace-identity">
+      <div>
+        <h4>Identidad marketplace</h4>
+        <p>Escanea o imprime el QR del comercio para abrir el perfil en la app.</p>
+      </div>
+      <app-ciervo-qr-display
+        [payload]="businessQrPayload(selectedBusiness)"
+        [size]="200"
+        [showPayload]="false"
+        [shareTitle]="selectedBusiness.name || 'Comercio CIERVO'"
+        shareText="Te comparto el QR de este comercio en CIERVO."
+        alt="QR del comercio CIERVO"
+      />
+      <app-ciervo-qr-share-contacts
+        [payload]="businessQrPayload(selectedBusiness)"
+        [productName]="selectedBusiness.name || ''"
+      />
+    </div>
+    }
+    }
+
+    <fieldset class="readonly-fieldset" [disabled]="!canEditBusinesses() || hasReachedBusinessLimit()">
+      @if (!selectedBusinessId && isBusinessAdmin()) {
+      <div class="form-section">
+        <h4>Pais del comercio</h4>
+        <div class="editor-grid">
+          <div class="filter-group wide-field">
+            <label>Pais *</label>
+            <select [(ngModel)]="businessLocation.country" (ngModelChange)="onCountryChange()" [class.invalid]="showLocationFieldError('country')">
+              <option value="">Seleccionar pais</option>
+              <option value="CO">Colombia</option>
+              <option value="CL">Chile</option>
+            </select>
+            @if (showLocationFieldError('country')) { <small class="field-error">Selecciona el pais del comercio.</small> }
+            <small class="help-text">El SuperAdmin filtra solicitudes por pais. Define bancos y documentos requeridos.</small>
+          </div>
+        </div>
+      </div>
+      }
+      <div class="form-section">
+        <h4>Informacion basica</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Nombre comercio *</label>
+            <input type="text" [(ngModel)]="businessPayload.name" placeholder="Nombre" [class.invalid]="showFieldError('name')" />
+            @if (showFieldError('name')) { <small class="field-error">El nombre es obligatorio.</small> }
+          </div>
+          <div class="filter-group">
+            <label>Razon social</label>
+            <input type="text" [(ngModel)]="businessPayload.legalName" placeholder="Nombre legal o razon social" />
+          </div>
+          <div class="filter-group wide-field">
+            <label>Descripcion</label>
+            <textarea [(ngModel)]="businessPayload.description" placeholder="Describe el comercio"></textarea>
+          </div>
+          <div class="filter-group">
+            <label>Categoria</label>
+            <select [(ngModel)]="businessPayload.category">
+              <option [ngValue]="undefined">Seleccionar categoria</option>
+              @for (group of categoryGroups(); track group.bucket) {
+              <optgroup [label]="group.label">
+                @for (item of group.items; track item.id) {
+                <option [ngValue]="item.id">{{ item.name }}</option>
+                }
+              </optgroup>
+              }
+            </select>
+            @if (experienceBucketLabel(businessPayload.category)) {
+            <span class="bucket-badge">{{ experienceBucketLabel(businessPayload.category) }}</span>
+            }
+          </div>
+          <div class="filter-group">
+            <label>Horario generado</label>
+            <input type="text" [(ngModel)]="businessPayload.schedule" readonly placeholder="Se genera automaticamente" />
+          </div>
+        </div>
+        <div class="schedule-builder" [class.schedule-ignored]="businessPayload.open24Hours">
+          <label class="schedule-toggle">
+            <input type="checkbox" [(ngModel)]="sameScheduleForSelectedDays" (ngModelChange)="onSameScheduleToggle()" [disabled]="!!businessPayload.open24Hours" />
+            <span>Mismo horario para todos los dias seleccionados</span>
+          </label>
+          @if (businessPayload.open24Hours) {
+          <small class="help-text">Abierto 24 horas: el horario parcial se ignora para discovery 24h.</small>
+          }
+          <div class="schedule-days">
+            @for (day of weekDays; track day.key) {
+            <div class="schedule-day" [class.closed]="!scheduleDays[day.key].active">
+              <label class="day-active">
+                <input type="checkbox" [(ngModel)]="scheduleDays[day.key].active" (ngModelChange)="toggleScheduleDay(day.key)" [disabled]="!!businessPayload.open24Hours" />
+                <span>{{ day.label }}</span>
+              </label>
+              <div class="time-fields">
+                <input type="time" [(ngModel)]="scheduleDays[day.key].open" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours" />
+                <input type="time" [(ngModel)]="scheduleDays[day.key].close" (ngModelChange)="updateScheduleTime(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours" />
+              </div>
+              <button type="button" class="mini-btn" (click)="copyScheduleToActiveDays(day.key)" [disabled]="!scheduleDays[day.key].active || sameScheduleForSelectedDays || !!businessPayload.open24Hours">
+                Copiar
+              </button>
+            </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Disponibilidad y atributos</h4>
+        <div class="amenity-grid">
+          @for (field of amenityFields; track field.key) {
+          <label class="amenity-toggle">
+            <input
+              type="checkbox"
+              [(ngModel)]="businessPayload[field.key]"
+              (ngModelChange)="onAmenityChange(field.key)"
+            />
+            <span>{{ field.label }}</span>
+          </label>
+          }
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Contacto</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Telefono</label>
+            <input type="text" [(ngModel)]="businessPayload.phone" placeholder="3000000000" />
+          </div>
+          <div class="filter-group">
+            <label>WhatsApp</label>
+            <input type="text" [(ngModel)]="businessPayload.whatsapp" placeholder="+573000000000" />
+          </div>
+          <div class="filter-group wide-field">
+            <label>Telefonos adicionales</label>
+            <input type="text" [(ngModel)]="businessPayload.phonesText" placeholder="3001112233, 6011234567" />
+            <small class="help-text">Separa con comas. El primero se usa como telefono principal.</small>
+          </div>
+          <div class="filter-group wide-field">
+            <label>Correos</label>
+            <input type="text" [(ngModel)]="businessPayload.emailsText" placeholder="hola@negocio.com, admin@negocio.com" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Redes y sitio web</h4>
+        <div class="editor-grid">
+          <div class="filter-group"><label>Instagram</label><input type="url" [(ngModel)]="businessPayload.socialInstagram" placeholder="https://instagram.com/..." /></div>
+          <div class="filter-group"><label>Facebook</label><input type="url" [(ngModel)]="businessPayload.socialFacebook" placeholder="https://facebook.com/..." /></div>
+          <div class="filter-group"><label>TikTok</label><input type="url" [(ngModel)]="businessPayload.socialTiktok" placeholder="https://tiktok.com/@..." /></div>
+          <div class="filter-group"><label>X / Twitter</label><input type="url" [(ngModel)]="businessPayload.socialX" placeholder="https://x.com/..." /></div>
+          <div class="filter-group wide-field"><label>Sitio web</label><input type="url" [(ngModel)]="businessPayload.socialWebsite" placeholder="https://..." /></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Estado operativo y pagos</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Estado del negocio</label>
+            <select [(ngModel)]="businessPayload.operationalStatus">
+              @for (option of operationalStatusOptions; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+          <label class="amenity-toggle">
+            <input type="checkbox" [(ngModel)]="businessPayload.operationalStatusManualOverride" />
+            <span>Override manual de estado</span>
+          </label>
+          <div class="filter-group wide-field">
+            <label>Metodos de pago aceptados</label>
+            <div class="amenity-grid">
+              @for (method of paymentMethodOptions; track method.value) {
+              <label class="amenity-toggle">
+                <input type="checkbox" [checked]="isPaymentMethodSelected(method.value)" (change)="togglePaymentMethod(method.value)" />
+                <span>{{ method.label }}</span>
+              </label>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Cobertura delivery</h4>
+        <div class="editor-grid">
+          <div class="filter-group"><label>Radio (km)</label><input type="number" [(ngModel)]="businessPayload.coverageRadiusKm" min="0" step="0.1" /></div>
+          <div class="filter-group"><label>Pedido minimo</label><input type="number" [(ngModel)]="businessPayload.coverageMinOrderAmount" min="0" step="100" /></div>
+          <div class="filter-group"><label>ETA min (min)</label><input type="number" [(ngModel)]="businessPayload.coverageEtaMin" min="0" /></div>
+          <div class="filter-group"><label>ETA max (min)</label><input type="number" [(ngModel)]="businessPayload.coverageEtaMax" min="0" /></div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Ubicacion</h4>
+        <div class="editor-grid">
+          <app-location-selector
+            class="wide-field"
+            [country]="businessLocation.country"
+            [state]="businessLocation.state"
+            [city]="businessLocation.city"
+            [invalidCountry]="showLocationFieldError('country')"
+            [invalidState]="showLocationFieldError('state')"
+            [invalidCity]="showLocationFieldError('city')"
+            (locationChange)="onBusinessLocationChange($event)"
+          />
+          <div class="filter-group wide-field">
+            <label>Direccion *</label>
+            <input type="text" [(ngModel)]="businessPayload.address" placeholder="Calle 1 # 2-3" [class.invalid]="showFieldError('address')" />
+            @if (showFieldError('address')) { <small class="field-error">La direccion es obligatoria.</small> }
+          </div>
+          <div class="map-panel wide-field">
+            <div class="map-copy">
+              <h5>Ubica tu negocio en el mapa</h5>
+              <p>Busca la direccion para verla lo mas cerca posible.</p>
+            </div>
+            <div class="map-search">
+              <input type="text" [(ngModel)]="mapSearch" placeholder="Direccion completa para buscar" />
+              <button type="button" class="ghost-btn" (click)="searchAddressOnMap()" [disabled]="mapLoading">
+                {{ mapLoading ? 'Buscando...' : 'Buscar en mapa' }}
+              </button>
+            </div>
+            <div class="map-canvas">
+              @if (mapEmbedUrl) {
+              <iframe title="Mapa de ubicacion del comercio" [src]="mapEmbedUrl" loading="lazy"></iframe>
+              }
+            </div>
+            @if (mapMessage) { <small class="help-text">{{ mapMessage }}</small> }
+          </div>
+          <details class="advanced-location wide-field">
+            <summary>Coordenadas avanzadas</summary>
+            <div class="editor-grid compact-grid">
+              <div class="filter-group">
+                <label>Latitud</label>
+                <input type="number" [(ngModel)]="businessPayload.latitude" placeholder="4.7110" readonly />
+              </div>
+              <div class="filter-group">
+                <label>Longitud</label>
+                <input type="number" [(ngModel)]="businessPayload.longitude" placeholder="-74.0721" readonly />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Documentos</h4>
+        <div class="editor-grid">
+          <div class="filter-group wide-field">
+            <label>Documento legal del comercio (PDF)</label>
+            <input #documentInput type="file" accept=".pdf,application/pdf" (change)="onDocumentSelected($event)" />
+            <button type="button" class="ghost-btn upload-btn" (click)="documentInput.click()">Seleccionar PDF desde tu PC</button>
+            <small class="help-text">
+              @if (selectedDocumentFile) {
+              Listo para subir: {{ selectedDocumentFile.name }}
+              } @else if (hasDocument(businessPayload)) {
+              Documento cargado.
+              } @else {
+              Sin documento cargado. Solo PDF.
+              }
+            </small>
+          </div>
+          @if (hasDocument(businessPayload)) {
+          <div class="filter-group">
+            <button type="button" class="ghost-btn" (click)="documentDownload(businessPayload)">Ver PDF</button>
+          </div>
+          }
+        </div>
+      </div>
+
+      @if (!selectedBusinessId && isBusinessAdmin()) {
+      <div class="form-section">
+        <h4>Cuenta bancaria</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>Banco</label>
+            <select [(ngModel)]="businessPayload.bankName">
+              <option value="">Seleccionar banco</option>
+              @for (bank of banksForSelectedCountry(); track bank.code) {
+              <option [value]="bank.name">{{ bank.name }}</option>
+              }
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Tipo cuenta</label>
+            <select [(ngModel)]="businessPayload.bankAccountType">
+              <option value="">Seleccionar tipo</option>
+              @for (type of accountTypesForSelectedCountry(); track type) {
+              <option [value]="type">{{ type }}</option>
+              }
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Numero cuenta</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountNumber" />
+          </div>
+          <div class="filter-group">
+            <label>Titular de la cuenta</label>
+            <input type="text" [(ngModel)]="businessPayload.bankAccountHolder" placeholder="Nombre del titular bancario" />
+          </div>
+          <div class="filter-group wide-field">
+            <label>Documento del titular (PDF)</label>
+            <input #holderDocumentInput type="file" accept=".pdf,application/pdf" (change)="onHolderDocumentSelected($event)" />
+            <button type="button" class="ghost-btn upload-btn" (click)="holderDocumentInput.click()">Seleccionar PDF del titular</button>
+            @if (holderDocumentMessage) { <small class="help-text">{{ holderDocumentMessage }}</small> }
+            @if (businessPayload.holderDocumentUrl) { <small class="help-text">Documento cargado y pendiente de validacion SuperAdmin.</small> }
+            <small class="help-text">Solo PDF. El SuperAdmin validara este documento antes de habilitar pagos.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Servicios</h4>
+        <div class="service-grid">
+          <label><input type="checkbox" [(ngModel)]="businessPayload.marketplace" /> Marketplace</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.delivery" (ngModelChange)="businessPayload.hasDelivery = $event" /> Delivery</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.advertising" /> Publicidad</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.giftCard" /> Gift Card</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.pinPayment" /> Pago por PIN</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.miPayment" /> Pago por Mi</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.events" /> Eventos</label>
+          <label><input type="checkbox" [(ngModel)]="businessPayload.internationalCharges" /> Cobros internacionales</label>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Cobros con PIN</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>ID comercio</label>
+            <input type="text" [ngModel]="selectedBusinessId || 'Se asigna al crear el comercio'" readonly />
+            <small class="help-text">Comparte este ID con clientes para pagar en la app.</small>
+          </div>
+          <div class="filter-group">
+            <label>PIN comercio (cajero)</label>
+            <input type="text" [(ngModel)]="businessPayload.cashierPin" autocomplete="off" inputmode="numeric" />
+            <small class="help-text">Siempre visible para cobros con PIN desde la app.</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h4>Seguridad interna</h4>
+        <div class="editor-grid">
+          <div class="filter-group">
+            <label>PIN administrador (registro interno)</label>
+            <input type="password" [(ngModel)]="businessPayload.adminPin" autocomplete="new-password" />
+            <small class="help-text">Solo para control SuperAdmin de quien inicia sesion.</small>
+          </div>
+          <div class="filter-group">
+            <label>PIN supervisor (registro interno)</label>
+            <input type="password" [(ngModel)]="businessPayload.supervisorPin" autocomplete="new-password" />
+          </div>
+          <label class="check-row">
+            <input type="checkbox" [(ngModel)]="businessPayload.twoFactorEnabled" />
+            <span>2FA</span>
+          </label>
+          <div class="filter-group wide-field">
+            <label>Dispositivos permitidos (opcional)</label>
+            <input type="text" [(ngModel)]="businessPayload.allowedDevices" placeholder="POS-CAJA-1, POS-BARRA" />
+            <small class="help-text">Solo si quieres limitar qué equipos usan los PIN del negocio. Ejemplos: caja principal, tablet barra. Sepáralos con comas. Puedes dejarlo vacío.</small>
+          </div>
+        </div>
+      </div>
+      }
+    </fieldset>
+
+    @if (selectedBusiness && isSuperAdmin()) {
+    @if (selectedBusinessId) {
+    <div class="form-section">
+      <h4>Media del negocio</h4>
+      <div class="editor-grid">
+        <app-media-uploader label="Logo" target="business-logo" [entityId]="selectedBusinessId" [media]="logoMedia" (mediaChange)="logoMedia = $event" />
+        <app-media-uploader label="Banner / portada" target="business-banner" [entityId]="selectedBusinessId" [media]="coverMedia" (mediaChange)="coverMedia = $event" />
+        <app-media-uploader label="Video promocional" target="business-promo-video" [entityId]="selectedBusinessId" [media]="promoVideoMedia" (mediaChange)="promoVideoMedia = $event" />
+        <app-media-uploader label="Agregar foto" target="business-photos" [entityId]="selectedBusinessId" [allowPrimary]="true" [allowOrder]="true" (mediaChange)="addGalleryMedia($event)" />
+      </div>
+      @if (galleryMedia.length) {
+      <div class="editor-grid">
+        @for (image of galleryMedia; track image.id) {
+          <app-media-uploader label="Foto" target="business-photos" [entityId]="selectedBusinessId" [media]="image" [allowPrimary]="true" [allowOrder]="true" />
+        }
+      </div>
+      }
+    </div>
+    }
+
+    <div class="form-section">
+      <h4>Estado administrativo</h4>
+      <div class="readonly-summary">
+        <span>Estado actual: {{ selectedBusiness.statusId ?? '-' }}</span>
+        <span>Dueño: {{ primaryOwnerName(selectedBusiness) }}</span>
+      </div>
+      @if (activeAmenityLabels(selectedBusiness).length) {
+      <div class="amenity-chips">
+        @for (label of activeAmenityLabels(selectedBusiness); track label) {
+        <span class="amenity-chip">{{ label }}</span>
+        }
+      </div>
+      }
+    </div>
+
+    @if (selectedBusinessId) {
+      <app-business-financial-panel [businessId]="selectedBusinessId" />
+    }
+    }
+
+    <div class="business-actions editor-actions">
+      @if (canEditBusinesses()) {
+      <button type="button" (click)="saveBusiness()" [disabled]="loading() || hasReachedBusinessLimit()">
+        {{ selectedBusinessId ? 'Guardar cambios' : 'Crear registro' }}
+      </button>
+      <button type="button" class="ghost-btn" (click)="resetBusinessForm()">Limpiar</button>
+      }
+      @if (hasDocument(businessPayload)) {
+      <button type="button" class="ghost-btn" (click)="documentDownload(businessPayload)">Ver documento</button>
+      }
+    </div>
+  </section>
+  }
+
+  @if (canUseGlobalManagement() || isBusinessAdmin()) {
+  <section class="list">
+    @if (loading()) {
+    <div class="admin-card loading-box">
+      <div class="admin-loader"></div>
+      <p>Cargando comercios...</p>
+    </div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (clubs.length === 0) {
+    <div class="admin-empty-state">
+      @if (isSuperAdmin()) {
+      No hay comercios para mostrar con los filtros actuales.
+      } @else {
+      Aun no tienes comercios. Crea tu primer comercio desde el formulario.
+      }
+    </div>
+    } @else { @for (item of clubs; track item.id) {
+    <article class="admin-card business-card">
+      <div class="business-main">
+        <img
+          [ngSrc]="getCDNImage(item.id)"
+          alt="Logo del comercio"
+          class="card-image"
+          priority
+          width="84"
+          height="84"
+          (error)="onImageError($event)"
+        />
+        <div>
+          <h3>{{ item.name }}</h3>
+          <p>{{ item.address }}</p>
+          <div class="badge-row">
+            <span class="admin-badge">{{ item.category ?? 0 | category }}</span>
+            @if (experienceBucketLabel(item.category)) {
+            <span class="admin-badge bucket">{{ experienceBucketLabel(item.category) }}</span>
+            }
+            <span class="admin-badge muted">{{ item.country || '-' }} / {{ item.state || '-' }} / {{ item.city || '-' }}</span>
+          </div>
+          @if (activeAmenityLabels(item).length) {
+          <div class="amenity-chips compact">
+            @for (label of activeAmenityLabels(item); track label) {
+            <span class="amenity-chip">{{ label }}</span>
+            }
+          </div>
+          }
+        </div>
+      </div>
+
+      <div class="business-meta">
+        <div><small>Telefono</small><p>{{ item.phone || '-' }}</p></div>
+        <div><small>Documento</small><p>{{ hasDocument(item) ? 'Cargado' : 'Sin documento cargado' }}</p></div>
+        <div>
+          <small>Aprobacion</small>
+          <p>
+            @if (isPendingApproval(item)) {
+            <span class="status status-warning">Pendiente</span>
+            } @else {
+            <span class="status status-success">{{ item.approvalStatusName || 'Aprobado' }}</span>
+            }
+          </p>
         </div>
         <div>
-            <span>Filtrar por: </span>
-            <select (change)="filterByCategory($event)" class="inputBox">
-                <option value="0">Todos</option>
-                @for (item of categories(); track item.id) {
-                <option [value]="item.id">{{item.name}}</option>
-                }
-            </select>
+          <small>Estado operativo</small>
+          <p>
+            @if (item.statusId == 0) {
+            <span class="status status-muted">Inactivo</span>
+            } @else if (item.statusId == 1) {
+            <span class="status status-success">Activo</span>
+            } @else {
+            <span class="status status-warning">Creado</span>
+            }
+          </p>
         </div>
-    </section>
-    <section class="row-container">
-        @for (item of clubs; track item.id) {
-        <div class="row">
-            <div class="data-container">
-                <div class="data">
-                    <img [ngSrc]="getCDNImage(item.id)" alt="Logo del Club" class="card-image" priority width="100"
-                        height="100" (error)="onImageError($event)">
-                </div>
-                <div class="data">
-                    <h5>Nombre</h5>
-                    <h3>{{item.name}}</h3>
-                </div>
-                <div class="data">
-                    <h5>Categoria</h5>
-                    <h3 class="badge">{{item.category ?? 0 | category}}</h3>
-                </div>
-                <div class="data">
-                    <h5>Teléfono</h5>
-                    <h3>{{item.phone}}</h3>
-                </div>
-                <div class="data">
-                    <h5>Dirección</h5>
-                    <h3>{{item.address}}</h3>
-                </div>
-                <div class="data">
-                    <h5>Registro comercial</h5>
-                    <button (click)="documentDownload(item)">Descargar</button>
-                </div>
-                @if (item.statusId == 2) {
-                <div class="data">
-                    <h5>Estado</h5>
-                    <h3 class="badge">Pendiente</h3>
-                </div>
-                <div class="data">
-                    <h5>Aceptar club</h5>
-                    <button (click)="updateClubStatus(item)">Aceptar</button>
-                </div>
-                }
-            </div>
-        </div>
+        <div><small>Metricas</small><p>{{ item.score ?? 0 }} score / {{ item.likes ?? 0 }} likes</p></div>
+        <div><small>Dueño principal</small><p>{{ primaryOwnerName(item) }}</p></div>
+      </div>
+
+      <div class="business-actions">
+        <button type="button" class="ghost-btn" (click)="selectBusinessForEdit(item)">
+          {{ isSuperAdmin() ? 'Ver detalle' : 'Editar' }}
+        </button>
+        @if (hasDocument(item)) {
+        <button type="button" class="ghost-btn" (click)="documentDownload(item)">Ver documento</button>
+        } @else {
+        <span class="document-empty">Sin documento</span>
         }
-    </section>
+        @if (isSuperAdmin()) {
+        @if (isPendingApproval(item)) {
+        <button type="button" (click)="approveBusiness(item)">Aprobar</button>
+        }
+        @if (item.statusId != 0) {
+        <button type="button" class="ghost-btn" (click)="updateClubStatus(item, 0)">Desactivar</button>
+        } @else {
+        <button type="button" class="ghost-btn" (click)="updateClubStatus(item, 1)">Activar</button>
+        }
+        <button type="button" class="ghost-btn" (click)="toggleHighlight(item, true)">Destacar</button>
+        }
+        <button type="button" class="ghost-btn" (click)="viewBusinessStaff(item)">Ver personal</button>
+      </div>
+      @if (!isSuperAdmin()) {
+      <div class="business-actions owner-module-actions">
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'staff')">Personal</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'services')">Servicios</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'events')">Eventos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'bookings')">Reservas</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'payments')">Pagos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'products')">Productos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'promotions')">Promociones</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'discounts')">Descuentos</button>
+        <button type="button" class="ghost-btn" (click)="manageBusinessModule(item, 'ads')">Ads</button>
+      </div>
+      }
+    </article>
+    } }
+  </section>
+  }
 </div>

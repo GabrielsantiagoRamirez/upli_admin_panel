@@ -6,8 +6,8 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { Router, RouterModule } from '@angular/router';
 import { UserService } from '../../services/user.service';
-import { BannerComponent } from "../../components/banner/banner.component";
-
+import { BannerComponent } from '../../components/banner/banner.component';
+import { BusinessCategoryService } from '../../services/business-category.service';
 
 @Component({
   selector: 'app-home',
@@ -27,16 +27,22 @@ export default class HomeComponent implements OnInit {
   clubs: any[] = [];
   userCoords: { latitude: number; longitude: number } | null = null;
 
+  constructor(
+    private userService: UserService,
+    private router: Router,
+    private businessCategoryService: BusinessCategoryService
+  ) {}
+
   ngOnInit(): void {
     console.log('HomeComponent initialized');
+    this.businessCategoryService.load().subscribe();
     this.getUserLocation();
     this.startTrackingLocation();
   }
+
   toggleMenu() {
     this.menuOpen = !this.menuOpen;
   }
-
-  constructor(private userService: UserService, private router: Router) {}
 
   logout() {
     this.userService.deleteCustomer();
@@ -54,7 +60,7 @@ export default class HomeComponent implements OnInit {
         this.loadNearbyClubs();
       },
       (error) => {
-        console.error('❌ No se pudo obtener la ubicación:', error);
+        console.error('No se pudo obtener la ubicacion:', error);
       }
     );
   }
@@ -65,8 +71,8 @@ export default class HomeComponent implements OnInit {
     const { latitude, longitude } = this.userCoords;
     const searchRadius = 5000;
     const cached = localStorage.getItem('user_coords');
-    var cachedCoordsLati = latitude;
-    var cachedCoordsLongi = longitude;
+    let cachedCoordsLati = latitude;
+    let cachedCoordsLongi = longitude;
     if (cached) {
       const cachedCoords = JSON.parse(cached);
       if (cachedCoords.coords) {
@@ -81,37 +87,40 @@ export default class HomeComponent implements OnInit {
         this.clubs = data;
       },
       error: (err) => {
-        console.error('❌ Error al cargar clubes cercanos:', err);
+        console.error('Error al cargar clubes cercanos:', err);
       },
     });
   }
 
   categories() {
     return [
-      { id: 1, name: 'Todos' },
-      { id: 2, name: 'Bares' },
-      { id: 3, name: 'Restaurantes' },
-      { id: 4, name: 'Cafés' },
-      { id: 5, name: 'Discotecas' },
+      { id: 0, code: 'all', name: 'Todos', active: true },
+      ...this.businessCategoryService.categories(),
     ];
   }
 
   getCategoryIcon(categoryId: number): string {
     const icons: { [key: number]: string } = {
       1: 'icon-coffee',
-      2: 'icon-food',
-      3: 'icon-drink',
+      101: 'icon-hotel',
+      102: 'icon-food',
+      103: 'icon-drink',
+      104: 'icon-music',
+      105: 'icon-drink',
+      106: 'icon-health',
+      107: 'icon-map',
+      108: 'icon-car',
     };
     return icons[categoryId] || 'icon-default';
   }
 
   clubListFiltered() {
-    if (this.selectedCategoryId === null || this.selectedCategoryId === 1) {
+    if (this.selectedCategoryId === null || this.selectedCategoryId === 0) {
       return this.clubs;
     }
 
     return this.clubs.filter(
-      (club) => club.categoryId === this.selectedCategoryId
+      (club) => club.category === this.selectedCategoryId || club.categoryId === this.selectedCategoryId
     );
   }
 
@@ -122,7 +131,7 @@ export default class HomeComponent implements OnInit {
 
   setSelectedCategory(id: number) {
     this.selectedCategoryId = id;
-    console.log('Categoría seleccionada:', id);
+    console.log('Categoria seleccionada:', id);
   }
 
   goToDetail(id: number) {
@@ -162,7 +171,7 @@ export default class HomeComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Error al seguir ubicación:', error);
+        console.error('Error al seguir ubicacion:', error);
       },
       {
         enableHighAccuracy: true,
@@ -194,10 +203,6 @@ export default class HomeComponent implements OnInit {
   }
 
   sendLocationToBackend(coords: { latitude: number; longitude: number }): void {
-    const payload = {
-      latitude: coords.latitude,
-      longitude: coords.longitude,
-    };
     localStorage.setItem('user_coords', JSON.stringify(coords));
   }
 

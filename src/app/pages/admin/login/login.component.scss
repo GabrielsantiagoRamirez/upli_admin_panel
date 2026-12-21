@@ -1,0 +1,213 @@
+.auth-shell {
+  min-height: 100dvh;
+  max-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vh, 3rem) 1.2rem;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #1a1a1a 0%, var(--ciervo-bg) 60%);
+  box-sizing: border-box;
+}
+
+.auth-card {
+  width: min(640px, 100%);
+  background: linear-gradient(180deg, #171717 0%, #101010 100%);
+  border: 1px solid var(--ciervo-border-gold);
+  border-radius: var(--ciervo-radius);
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  box-shadow: 0 20px 36px rgba(0, 0, 0, 0.38);
+}
+
+.brand-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.brand-head img {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--ciervo-radius);
+  border: 1px solid var(--ciervo-border-gold);
+}
+
+.brand {
+  margin: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  color: var(--ciervo-gold);
+  font-weight: 700;
+}
+
+h2 {
+  margin: 0.1rem 0 0;
+  font-size: clamp(1.9rem, 4vw, 2.45rem);
+  line-height: 1.08;
+}
+
+.subtitle {
+  margin: 0.75rem 0 1.35rem;
+  font-size: 1.18rem;
+  line-height: 1.55;
+}
+
+.credentials-note {
+  font-size: 0.86rem;
+  margin-top: -0.25rem;
+}
+
+.credentials-note strong {
+  color: var(--ciervo-gold-soft);
+}
+
+form {
+  display: grid;
+  gap: 0.6rem;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  justify-content: stretch;
+}
+
+label {
+  margin-top: 0.35rem;
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: var(--ciervo-text-muted);
+  font-weight: 700;
+}
+
+button {
+  margin-top: 0.95rem;
+  width: 100%;
+  height: 60px;
+  font-size: 1.12rem;
+}
+
+.forgot-link {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ciervo-gold-soft);
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-link:hover,
+.forgot-link:focus-visible {
+  text-decoration: underline;
+  color: var(--ciervo-gold);
+}
+
+.register-link {
+  display: block;
+  margin-top: 1rem;
+  color: var(--ciervo-gold-soft);
+  text-align: center;
+  font-weight: 800;
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.65rem;
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ciervo-gold);
+  box-shadow: none;
+}
+
+.password-toggle:hover,
+.password-toggle:focus-visible {
+  border-color: var(--ciervo-border-gold);
+  background: rgba(228, 190, 91, 0.12);
+}
+
+.eye-icon {
+  position: relative;
+  width: 24px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 70% 70% 70% 70% / 95% 95% 95% 95%;
+}
+
+.eye-icon::before {
+  content: '';
+  position: absolute;
+  inset: 3px 8px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+.eye-icon::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 5px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(-32deg);
+  transform-origin: center;
+}
+
+.eye-icon.visible::after {
+  display: none;
+}
+
+:host ::ng-deep .auth-card app-input,
+:host ::ng-deep .auth-card .inputBox {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+:host ::ng-deep .auth-card .inputBox input {
+  width: 100%;
+  height: 64px;
+  margin: 0;
+  padding: 0 1.15rem;
+  font-size: 1.22rem;
+  line-height: 1.2;
+  border-radius: 12px;
+}
+
+:host ::ng-deep .password-field .inputBox input {
+  padding-right: 4.25rem;
+}
+
+:host ::ng-deep .auth-card .inputPlaceholder {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .auth-card {
+    padding: 1.15rem;
+  }
+
+  .brand-head {
+    align-items: flex-start;
+  }
+
+  .brand-head img {
+    width: 52px;
+    height: 52px;
+  }
+}

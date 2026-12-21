@@ -1,0 +1,198 @@
+<section class="membership-page">
+  <header class="admin-card hero-card">
+    <div>
+      <p class="module-kicker">MEMBRESÍA</p>
+      <h1>Mi membresía</h1>
+      @if (webPlansDisabled()) {
+        <p>En la web todas las funcionalidades estan incluidas. La monetizacion activa es publicidad y campañas promocionadas.</p>
+      } @else {
+        <p>Plan business, uso, límites y checkout según precios del backend.</p>
+      }
+    </div>
+    <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
+  </header>
+
+  @if (webPlansDisabled()) {
+    <section class="admin-card checkout-banner">
+      <p>
+        <strong>Modelo web sin planes:</strong> no hay suscripciones mensuales ni limites por plan en el panel web.
+        Todos los modulos estan habilitados. La monetizacion web es por publicidad (incluye el 1% sobre inversion en ads).
+      </p>
+    </section>
+  }
+
+  @if (pendingCheckout()) {
+    <section class="admin-card checkout-banner">
+      <p>
+        Seguimiento de pago #{{ pendingCheckout()?.paymentIntentId ?? pendingCheckout()?.id }} —
+        <span class="admin-badge" [ngClass]="paymentStatusClass(pendingCheckout()?.status)">
+          {{ paymentStatusLabel(pendingCheckout()?.status) }}
+        </span>
+      </p>
+    </section>
+  }
+
+  @if (loading()) {
+    <section class="admin-card loading-state">
+      <div class="admin-loader"></div>
+      <p>Cargando membresía...</p>
+    </section>
+  } @else if (error()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    <section class="summary-grid">
+      <article class="admin-card plan-card">
+        <span class="admin-badge">{{ membership()?.status || 'Activa' }}</span>
+        <h2>{{ membershipPlanLabel() }}</h2>
+        <p>Inicio: {{ dateText(membership()?.startedAt || membership()?.startDate) }}</p>
+        <p>Vence: {{ dateText(membership()?.expiresAt || membership()?.endDate || membership()?.trialEndsAt) }}</p>
+        @if (membership()?.overridePlanCode) {
+          <small>Override activo: {{ membership()?.overridePlanCode }}</small>
+        }
+      </article>
+
+      <article class="admin-card">
+        <h3>Recursos cerca del límite</h3>
+        @if (nearLimitRows().length === 0) {
+          <div class="admin-empty-state compact">Sin alertas de consumo.</div>
+        } @else {
+          <ul class="limit-list">
+            @for (row of nearLimitRows(); track row.key) {
+              <li>{{ row.label }}: {{ row.current }} de {{ row.limit }}</li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+
+    <section class="admin-card">
+      <div class="section-heading">
+        <div>
+          <h3>Uso del plan</h3>
+          <p>Consumo calculado sobre todos tus negocios.</p>
+        </div>
+      </div>
+      @if (usageRows().length === 0) {
+        <div class="admin-empty-state">Sin datos de uso disponibles.</div>
+      } @else {
+        <div class="usage-grid">
+          @for (row of usageRows(); track row.key) {
+            <article class="usage-item" [class.warning]="nearLimit(row)">
+              <div>
+                <strong>{{ row.label }}</strong>
+                <span>{{ row.current }} / {{ row.limit === null ? 'sin límite' : row.limit }} · restante {{ row.remaining ?? '—' }}</span>
+              </div>
+              <div class="usage-bar"><span [style.width.%]="percent(row)"></span></div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h3>Incluido en tu plan mensual</h3>
+      <p class="section-hint">Módulos y capacidades cubiertos por la membresía del comercio (capa A).</p>
+      @if (planFeatureRows().length === 0) {
+        <div class="admin-empty-state">Sin módulos de plan configurados.</div>
+      } @else {
+        <div class="chip-list">
+          @for (feature of planFeatureRows(); track feature.key) {
+            <span class="admin-badge plan-feature">{{ feature.label }}: {{ valueText(feature.value) }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="admin-card paid-publish-card">
+      <h3>Pagas al publicar</h3>
+      <p class="section-hint">
+        Aunque el plan incluya el módulo, Ads, promociones destacadas y bonos de pago requieren cotización
+        (<code>quote</code>) + <code>payment-intent</code> + Mercado Pago antes de publicarse (capa B).
+      </p>
+      @if (paidPublishFeatureRows().length === 0) {
+        <div class="admin-empty-state">Sin módulos de publicación paga habilitados.</div>
+      } @else {
+        <div class="chip-list">
+          @for (feature of paidPublishFeatureRows(); track feature.key) {
+            <span class="admin-badge paid-feature">{{ feature.label }}: {{ valueText(feature.value) }}</span>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="admin-card">
+      <div class="section-heading">
+        <div>
+          <h3>Planes business</h3>
+          <p>Precios y moneda local estimada provienen del backend. El checkout no envía montos desde el panel.</p>
+        </div>
+      </div>
+      @if (webPlansDisabled()) {
+        <div class="admin-empty-state">
+          Los planes mensuales no aplican en la web. Esta seccion permanece disponible para cuando se reactive el modelo por suscripcion.
+        </div>
+      } @else if (!plans().length) {
+        <div class="admin-empty-state">No hay planes business disponibles.</div>
+      } @else {
+        <div class="plans-grid">
+          @for (plan of plans(); track planCode(plan)) {
+            <article class="plan-option" [class.current]="isCurrentPlan(plan)">
+              <h4>{{ planName(plan) }}</h4>
+              <p>{{ plan.description || 'Plan empresarial Ciervo Club.' }}</p>
+              <small class="price-line">{{ planPriceLabel(plan) }} / {{ plan.billingPeriod || 'periodo' }}</small>
+              @if (plan.paymentProvider) {
+                <small>Proveedor: {{ plan.paymentProvider }}</small>
+              }
+              @if (planBenefits(plan).length) {
+                <ul class="benefits-list">
+                  @for (benefit of planBenefits(plan); track benefit) {
+                    <li>{{ benefit }}</li>
+                  }
+                </ul>
+              }
+              @if (planLimitsEntries(plan).length) {
+                <div class="limits-list">
+                  @for (limit of planLimitsEntries(plan); track limit.key) {
+                    <span class="admin-badge">{{ limit.key }}: {{ valueText(limit.value) }}</span>
+                  }
+                </div>
+              }
+              @if (plan.requiresCustomQuote) {
+                <p class="hint">Requiere cotización enterprise.</p>
+              } @else if (plan.supportsCheckout === false) {
+                <p class="hint">Checkout no disponible para este plan.</p>
+              } @else {
+                <button
+                  type="button"
+                  (click)="subscribeToPlan(plan)"
+                  [disabled]="checkoutLoading() || isCurrentPlan(plan)"
+                >
+                  {{ isCurrentPlan(plan) ? 'Plan actual' : 'Suscribirse / pagar' }}
+                </button>
+              }
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="summary-grid">
+      <article class="admin-card">
+        <h3>Facturas</h3>
+        @if (invoices().length === 0) {
+          <div class="admin-empty-state">Sin facturas registradas.</div>
+        } @else {
+          <pre>{{ invoices() | json }}</pre>
+        }
+      </article>
+      <article class="admin-card">
+        <h3>Pagos de membresía</h3>
+        @if (payments().length === 0) {
+          <div class="admin-empty-state">Sin pagos de membresía.</div>
+        } @else {
+          <pre>{{ payments() | json }}</pre>
+        }
+      </article>
+    </section>
+  }
+</section>

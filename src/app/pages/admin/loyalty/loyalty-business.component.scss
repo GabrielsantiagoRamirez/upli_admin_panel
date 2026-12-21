@@ -1,0 +1,8 @@
+:host { display: block; }
+.filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; align-items: end; }
+.tab-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.summary-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; }
+.summary-card { padding: 1rem; border-radius: 12px; background: var(--admin-surface-2, rgba(0,0,0,0.2)); }
+.hint { font-size: 0.85rem; opacity: 0.85; }
+.input-error { outline: 1px solid #ef4444; }
+.audit-row { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.08); }

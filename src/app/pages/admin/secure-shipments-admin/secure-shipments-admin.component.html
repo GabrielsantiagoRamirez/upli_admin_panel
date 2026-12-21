@@ -1,0 +1,143 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · ENVÍOS SEGUROS</p>
+    <h1>Envíos seguros</h1>
+    <p class="auto-note">Escrow PIN dual, holds wallet, disputas y auditoría financiera <code>secure_*</code>.</p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'list'" (click)="setTab('list')">Listado</button>
+    <button type="button" [class.active]="tab() === 'disputes'" (click)="setTab('disputes')">
+      Disputas abiertas
+    </button>
+    <button type="button" [class.active]="tab() === 'audit'" (click)="setTab('audit')">Auditoría secure_*</button>
+  </nav>
+
+  @if (tab() === 'list') {
+    <section class="admin-card">
+      <form class="filters-grid" (ngSubmit)="load()">
+        <select [(ngModel)]="listFilters.status" name="status">
+          <option value="">Estado (todos)</option>
+          @for (opt of statusOptions; track opt.value) {
+            <option [ngValue]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+        <input type="number" [(ngModel)]="listFilters.businessId" name="businessId" placeholder="Business ID" />
+        <input type="number" [(ngModel)]="listFilters.take" name="take" placeholder="Take" min="1" max="500" />
+        <button type="submit">Filtrar</button>
+      </form>
+    </section>
+  }
+
+  @if (tab() === 'audit') {
+    <section class="admin-card">
+      <form class="filters-grid" (ngSubmit)="load()">
+        <input type="number" [(ngModel)]="auditTake" name="auditTake" placeholder="Take" min="1" max="500" />
+        <button type="submit">Actualizar</button>
+      </form>
+    </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (tab() === 'list') {
+      @if (!shipments().length) {
+        <div class="admin-empty-state">Sin envíos seguros.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>PublicId</th><th>Estado</th><th>Emisor</th><th>Receptor</th><th>Negocio</th>
+                <th>Monto</th><th>Hold</th><th>Disputa</th><th>Creado</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of shipments(); track row.publicId) {
+                <tr>
+                  <td><code>{{ row.publicId }}</code></td>
+                  <td><span class="admin-badge" [ngClass]="statusClass(row.status)">{{ statusLabel(row.status, row.statusName) }}</span></td>
+                  <td>{{ row.senderUserId }}</td>
+                  <td>{{ row.receiverUserId ?? row.receiverName ?? '-' }}</td>
+                  <td>{{ row.businessId ?? '-' }}</td>
+                  <td>{{ formatMoney(row.totalAmount, row.currency) }}</td>
+                  <td>{{ row.hasActiveHold ? 'Sí' : 'No' }}</td>
+                  <td>{{ row.hasActiveDispute ? 'Sí' : 'No' }}</td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td><a class="ghost-btn" [routerLink]="['/admin/secure-shipments', row.publicId]">Detalle</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (tab() === 'disputes') {
+      @if (!disputes().length) {
+        <div class="admin-empty-state">Sin disputas abiertas.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Envío</th><th>Motivo</th><th>Abierta por</th><th>Estado</th><th>Creado</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (row of disputes(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>
+                    @if (disputePublicId(row)) {
+                      <code>{{ disputePublicId(row) }}</code>
+                    } @else {
+                      #{{ row.secureShipmentId }}
+                    }
+                  </td>
+                  <td>{{ row.reason }}</td>
+                  <td>{{ row.openedByUserId }}</td>
+                  <td><span class="admin-badge">{{ disputeLabel(row.status) }}</span></td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td>
+                    @if (disputePublicId(row)) {
+                      <a class="ghost-btn" [routerLink]="['/admin/secure-shipments', disputePublicId(row)]">Resolver</a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      @if (!auditEvents().length) {
+        <div class="admin-empty-state">Sin eventos secure_*.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Evento</th><th>Actor</th><th>Monto</th><th>Fecha</th><th>Metadata</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (row of auditEvents(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td><code>{{ row.eventType }}</code></td>
+                  <td>{{ row.actorUserId ?? '-' }}</td>
+                  <td>{{ row.amount != null ? formatMoney(row.amount, row.currency ?? 'COP') : '-' }}</td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td class="meta-cell">{{ row.metadataJson ?? '-' }}</td>
+                  <td>
+                    @if (extractPublicId(row.metadataJson); as pid) {
+                      <a class="ghost-btn" [routerLink]="['/admin/secure-shipments', pid]">Envío</a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</section>

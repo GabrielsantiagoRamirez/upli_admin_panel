@@ -1,17 +1,24 @@
 export const environment = {
+    production: true,
     firebase: {
-        apiKey: "AIzaSyCNj-CZPK1GdEg2kEHtmJbKJhsTMSncZzg",
-        authDomain: "la-barra-f3806.firebaseapp.com",
-        projectId: "la-barra-f3806",
-        storageBucket: "la-barra-f3806.firebasestorage.app",
-        messagingSenderId: "258679465570",
-        appId: "1:258679465570:web:9826d6ffd537578615133b",
-        measurementId: "G-11VLKK41EN"
+        apiKey: "AIzaSyC-ssBA5gFfUtlmHe4nV5AmpoXQgvR1s-A",
+        authDomain: "ciervoclub-70a3c.firebaseapp.com",
+        projectId: "ciervoclub-70a3c",
+        storageBucket: "ciervoclub-70a3c.firebasestorage.app",
+        messagingSenderId: "613568140358",
+        appId: "1:613568140358:web:d53f26f590d064cb916647",
+        measurementId: "G-YFPY7T2BMX"
     },
-    CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/la-barra-f3806.firebasestorage.app/o/',
-    CDNMediaToken: '?alt=media&token=860f98d0-97c7-416a-b355-5b226af4e649',
-    //apiUrl: "http://localhost:5298/api/"
 
-    apiUrl: "https://hugo2555-002-site1.ltempurl.com/api/"
-    //apiUrl: "https://localhost:7130/api/"
+    CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/',
+    CDNMediaToken: '',
+
+    apiUrl: 'https://api.ciervo.club',
+    apiBaseUrl: 'https://api.ciervo.club',
+    landingUrl: 'https://ciervo.club',
+    adminUrl: 'https://admin.ciervo.club',
+    features: {
+        // Habilitar solo cuando migración, secretos y términos MOVE v2 estén desplegados.
+        moveDriverOnboardingV2: false,
+    },
 };

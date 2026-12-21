@@ -1,11 +1,14 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { Club } from '../../../interfaces/club';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { categories } from '../../../common/constants';
+import { BusinessCategoryService } from '../../../services/business-category.service';
+import { LocationCatalogService } from '../../../shared/locations/location-catalog.service';
+import { LocationSelectorComponent } from '../../../shared/locations/location-selector/location-selector.component';
+import { LocationFields } from '../../../shared/locations/location-value.models';
 
 @Component({
   selector: 'app-club-form',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, LocationSelectorComponent],
   templateUrl: './club-form.component.html',
   styleUrl: './club-form.component.scss'
 })
@@ -13,8 +16,11 @@ export class ClubFormComponent {
 
   club = input<Club>();
   emitClub = output<Club>();
+  private readonly businessCategoryService = inject(BusinessCategoryService);
+  private readonly locationCatalog = inject(LocationCatalogService);
 
-  protected categories = signal(categories);
+  protected categories = this.businessCategoryService.categories;
+  location: LocationFields = this.locationCatalog.emptyLocation();
 
   clubForm: FormGroup = inject(FormBuilder).group({
     id: [0],
@@ -24,7 +30,7 @@ export class ClubFormComponent {
     phone: ['', Validators.required],
     whatsapp: [''],
     schedule: [''],
-    category: [0, Validators.required],
+    category: [null],
     address: ['', Validators.required],
     latitude: [0, Validators.required],
     longitude: [0, Validators.required],
@@ -34,11 +40,14 @@ export class ClubFormComponent {
   });
 
   ngOnInit(): void {
+    this.businessCategoryService.load().subscribe();
     if (this.club() !== undefined)
       this.initForm(this.club()!);
   }
 
   initForm(club: Club) {
+    this.location = this.locationCatalog.fromApiRecord(club);
+    const apiLocation = this.locationCatalog.toBusinessApi(this.location);
     this.clubForm.controls['id'].setValue(club.id);
     this.clubForm.controls['name'].setValue(club.name);
     this.clubForm.controls['description'].setValue(club.description);
@@ -50,9 +59,19 @@ export class ClubFormComponent {
     this.clubForm.controls['address'].setValue(club.address);
     this.clubForm.controls['latitude'].setValue(club.latitude);
     this.clubForm.controls['longitude'].setValue(club.longitude);
-    this.clubForm.controls['city'].setValue(club.city);
-    this.clubForm.controls['state'].setValue(club.state);
-    this.clubForm.controls['country'].setValue(club.country);
+    this.clubForm.controls['city'].setValue(apiLocation.city);
+    this.clubForm.controls['state'].setValue(apiLocation.state);
+    this.clubForm.controls['country'].setValue(apiLocation.country);
+  }
+
+  onLocationChange(next: LocationFields): void {
+    this.location = next;
+    const apiLocation = this.locationCatalog.toBusinessApi(next);
+    this.clubForm.patchValue({
+      country: apiLocation.country,
+      state: apiLocation.state,
+      city: apiLocation.city,
+    });
   }
 
   submit = () => this.club() !== undefined ? this.updateClub() : this.newClub();

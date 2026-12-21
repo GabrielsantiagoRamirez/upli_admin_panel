@@ -1,0 +1,24 @@
+<div class="qr-display" [style.maxWidth.px]="displaySize">
+  @if (rendering()) {
+    <div class="placeholder" [style.width.px]="displaySize" [style.height.px]="displaySize">Generando...</div>
+  } @else if (dataUrl()) {
+    <img class="qr-image" [src]="dataUrl()" [alt]="alt" [width]="displaySize" [height]="displaySize" />
+  } @else if (error()) {
+    <p class="error">{{ error() }}</p>
+  } @else {
+    <div class="placeholder" [style.width.px]="displaySize" [style.height.px]="displaySize">Sin QR</div>
+  }
+
+  @if (showPayload && payload.trim()) {
+    <code class="payload">{{ payload }}</code>
+  }
+
+  @if (showActions && dataUrl()) {
+    <div class="actions">
+      <button type="button" class="action" (click)="downloadPng()">Descargar</button>
+      <button type="button" class="action" (click)="shareNative()">Compartir</button>
+      <button type="button" class="action" (click)="shareWhatsApp()">WhatsApp</button>
+      <button type="button" class="action ghost" (click)="copyPayload()">Copiar enlace</button>
+    </div>
+  }
+</div>

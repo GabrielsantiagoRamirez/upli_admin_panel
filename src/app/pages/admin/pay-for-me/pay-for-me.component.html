@@ -1,0 +1,103 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">PAY FOR ME</p>
+    <h1>Solicitudes Paga por mí</h1>
+    <p>Auditoría global de solicitudes PayForMe.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="filters-grid">
+      <select [(ngModel)]="filters.status">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+      <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+      <button type="button" (click)="load(1)">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="admin-loader"></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!items().length) {
+      <div class="admin-empty-state">Sin solicitudes Pay For Me.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr><th>ID</th><th>Solicitante</th><th>Pagador</th><th>Monto</th><th>Estado</th><th>Recibo</th><th>Chat</th><th>Fecha</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (row of items(); track row.id) {
+              <tr>
+                <td>{{ row.id }}</td>
+                <td>
+                  <strong>{{ userDisplay(row, ['requesterUserId']).title }}</strong>
+                  @if (userDisplay(row, ['requesterUserId']).subtitle) {
+                    <small>{{ userDisplay(row, ['requesterUserId']).subtitle }}</small>
+                  }
+                </td>
+                <td>
+                  <strong>{{ userDisplay(row, ['payerUserId']).title }}</strong>
+                  @if (userDisplay(row, ['payerUserId']).subtitle) {
+                    <small>{{ userDisplay(row, ['payerUserId']).subtitle }}</small>
+                  }
+                </td>
+                <td>{{ row.amount }} {{ row.currency }}</td>
+                <td><span class="admin-badge">{{ row.statusName ?? row.status }}</span></td>
+                <td>
+                  @if (row.paymentReceiptId) {
+                    <a routerLink="/admin/receipts">{{ row.paymentReceiptId }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (chatConversationId(row); as chatId) {
+                    <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: chatId }">#{{ chatId }}</a>
+                  } @else { - }
+                </td>
+                <td>{{ row.createdAt ?? '-' }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(row)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card">
+      <div class="section-heading">
+        <h3>Solicitud #{{ selected()?.id }}</h3>
+        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+      </div>
+      @if (detailLoading()) { <div class="admin-loader"></div> }
+      <div class="detail-grid">
+        <p><strong>Estado:</strong> {{ selected()?.statusName ?? selected()?.status }}</p>
+        <p><strong>Monto:</strong> {{ selected()?.amount }} {{ selected()?.currency }}</p>
+        <p><strong>Solicitante:</strong> {{ userDisplay(selected()!, ['requesterUserId']).title }}
+          @if (userDisplay(selected()!, ['requesterUserId']).subtitle) { ({{ userDisplay(selected()!, ['requesterUserId']).subtitle }}) }</p>
+        <p><strong>Pagador:</strong> {{ userDisplay(selected()!, ['payerUserId']).title }}
+          @if (userDisplay(selected()!, ['payerUserId']).subtitle) { ({{ userDisplay(selected()!, ['payerUserId']).subtitle }}) }</p>
+        @if (selected()?.paymentIntentId) {
+          <p><strong>Payment Intent:</strong> <a routerLink="/admin/payments">{{ selected()?.paymentIntentId }}</a></p>
+        }
+        @if (selected()?.paymentReceiptId) {
+          <p><strong>Recibo:</strong> <a routerLink="/admin/receipts">{{ selected()?.paymentReceiptId }}</a></p>
+        }
+        @if (chatConversationId(selected()!); as chatId) {
+          <p><strong>Chat:</strong> <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: chatId }">Conversación #{{ chatId }}</a></p>
+        }
+      </div>
+    </section>
+  }
+</section>

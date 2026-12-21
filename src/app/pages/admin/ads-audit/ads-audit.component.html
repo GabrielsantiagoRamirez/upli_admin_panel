@@ -1,0 +1,145 @@
+<section class="module-page ads-audit">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB · SOPORTE</p>
+    <h1>Auditoria de publicidad pagada</h1>
+    <p class="auto-note">Publicacion automatica por pago confirmado. Este panel es solo auditoria, pausa forzada y suspension por soporte/fraude.</p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'campaigns'" (click)="setTab('campaigns')">Campanas</button>
+    <button type="button" [class.active]="tab() === 'payments'" (click)="setTab('payments')">Pagos</button>
+  </nav>
+
+  @if (tab() === 'campaigns') {
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="loadCampaigns()">
+      <select [(ngModel)]="campaignFilters.status" name="status">
+        <option value="">Todos los estados</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
+      </select>
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        [country]="campaignFilters.country"
+        [city]="campaignFilters.city"
+        (picked)="onCampaignBusinessPicked($event)"
+      />
+      <input [(ngModel)]="campaignFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="campaignFilters.country"
+        [state]="''"
+        [city]="campaignFilters.city"
+        (locationChange)="onCampaignLocationChange($event)"
+      />
+      <button type="submit">Filtrar</button>
+    </form>
+
+    @if (loading()) { <p>Cargando...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (campaigns().length === 0) { <div class="admin-empty-state">Sin campanas.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Negocio</th><th>Ciudad</th><th>Nombre</th><th>Estado</th><th>Auto-pub.</th>
+            <th>PaymentIntent</th><th>Pagada</th><th>Publicada</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of campaigns(); track row.id) {
+          <tr>
+            <td>{{ row.id }}</td>
+            <td>
+              <strong>{{ businessDisplay(row).title }}</strong>
+              @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+            </td>
+            <td>{{ row.city ?? (row.cities?.length ? row.cities?.join(', ') : '-') }}</td>
+            <td>{{ row.name ?? '-' }}</td>
+            <td><span class="admin-badge" [ngClass]="statusClass(campaignStatus(row))">{{ statusLabel(campaignStatus(row)) }}</span></td>
+            <td><span class="admin-badge" [class.status-approved]="campaignAutoPublished(row)">{{ campaignAutoPublished(row) ? 'Auto-publicado' : 'Pendiente de pago' }}</span></td>
+            <td>{{ row.paymentIntentId ?? '-' }}</td>
+            <td>{{ formatDate(row.paidAt) }}</td>
+            <td>{{ formatDate(row.publishedAt) }}</td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="openDetail(row)">Detalle</button>
+                <button type="button" class="small ghost-btn" (click)="forcePause(row)">Pausar</button>
+                <button type="button" class="small" (click)="reactivate(row)">Reactivar</button>
+                <button type="button" class="small danger-btn" (click)="reject(row)">Rechazar</button>
+                <button type="button" class="small danger-btn" (click)="suspend(row)">Suspender</button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (tab() === 'payments') {
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="loadPayments()">
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        [country]="paymentFilters.country"
+        [city]="paymentFilters.city"
+        (picked)="onPaymentBusinessPicked($event)"
+      />
+      <input [(ngModel)]="paymentFilters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="paymentFilters.country"
+        [state]="''"
+        [city]="paymentFilters.city"
+        (locationChange)="onPaymentLocationChange($event)"
+      />
+      <input [(ngModel)]="paymentFilters.status" name="status" placeholder="Estado pago" />
+      <button type="submit">Filtrar</button>
+    </form>
+    @if (loading()) { <p>Cargando pagos...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (payments().length === 0) { <div class="admin-empty-state">Sin pagos de campanas.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>ID</th><th>Campana</th><th>Negocio</th><th>Monto</th><th>Estado</th><th>Pagado</th></tr></thead>
+        <tbody>
+          @for (pay of payments(); track pay.id) {
+          <tr>
+            <td>{{ pay.id ?? pay.paymentIntentId }}</td>
+            <td>{{ pay.campaignName ?? pay.campaignId }}</td>
+            <td>
+              <strong>{{ businessDisplay(pay).title }}</strong>
+              @if (businessDisplay(pay).subtitle) { <small>{{ businessDisplay(pay).subtitle }}</small> }
+            </td>
+            <td>{{ formatMoney(pay.amount, pay.currency ?? 'COP') }}</td>
+            <td>{{ pay.status ?? '-' }}</td>
+            <td>{{ formatDate(pay.paidAt) }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (selected()) {
+  <section class="admin-card detail">
+    <div class="section-head">
+      <h3>Detalle campana #{{ selected()?.id }}</h3>
+      <button type="button" class="ghost-btn" (click)="selected.set(null)">Cerrar</button>
+    </div>
+    <pre>{{ selected() | json }}</pre>
+  </section>
+  }
+</section>

@@ -1,0 +1,343 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">PAYMENTS</p>
+    <h1>Pagos</h1>
+    <p>
+      @if (isSuperAdmin()) {
+        Conciliación global, eventos webhook, tasas de cambio y soporte wallet.
+      } @else {
+        Pagos del negocio activo con resumen financiero.
+      }
+    </p>
+  </header>
+
+  @if (!isSuperAdmin() && canViewPayments()) {
+    <section class="admin-card">
+      <h3>QR de mostrador</h3>
+      <p>Genera un QR de cobro con <code>ciervo://pay/qr/...</code> para el negocio activo.</p>
+      <div class="filters">
+        <label>Monto sugerido (opcional)
+          <input type="number" min="0" [(ngModel)]="merchantQrAmount" />
+        </label>
+        <button type="button" (click)="generateMerchantQr()" [disabled]="actionLoading()">Generar QR de pago</button>
+      </div>
+      <app-ciervo-qr-result-card [record]="merchantQrResult()" title="QR de pago comercio" [size]="240" />
+    </section>
+  }
+
+  @if (!canViewPayments()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    <section class="admin-card">
+      @if (isSuperAdmin()) {
+        <div class="tab-row">
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'payments'" (click)="setSuperTab('payments')">Pagos</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'summary'" (click)="setSuperTab('summary')">Resumen</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'webhooks'" (click)="setSuperTab('webhooks')">Webhooks</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'transactions'" (click)="setSuperTab('transactions')">Transacciones MP</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'wallet-movements'" (click)="setSuperTab('wallet-movements')">Movimientos wallet</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="superTab() === 'wallet'" (click)="setSuperTab('wallet')">Tarjetas wallet</button>
+        </div>
+      } @else {
+        <div class="tab-row">
+          <button type="button" class="ghost-btn" [class.active-tab]="businessTab() === 'payments'" (click)="setBusinessTab('payments')">Pagos</button>
+          <button type="button" class="ghost-btn" [class.active-tab]="businessTab() === 'summary'" (click)="setBusinessTab('summary')">Resumen</button>
+        </div>
+      }
+
+      @if (isSuperAdmin() && (superTab() === 'transactions' || superTab() === 'wallet-movements')) {
+        <div class="filters filters-grid">
+          <input type="text" [(ngModel)]="filters.userCiervoId" placeholder="ID Ciervo usuario" />
+          <input type="text" [(ngModel)]="filters.businessCiervoId" placeholder="ID Ciervo comercio" />
+          <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+          <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+          <input type="date" [(ngModel)]="filters.fromDate" />
+          <input type="date" [(ngModel)]="filters.toDate" />
+          <button type="button" (click)="load(1)">Filtrar</button>
+        </div>
+      }
+
+      @if ((isSuperAdmin() && superTab() !== 'wallet' && superTab() !== 'wallet-movements' && superTab() !== 'transactions') || (!isSuperAdmin() && businessTab() !== 'summary')) {
+        <div class="filters filters-grid">
+          @if (isSuperAdmin() && superTab() === 'payments') {
+            <div class="tab-row channel-row">
+              @for (opt of channelOptions; track opt.value) {
+                <button type="button" class="ghost-btn" [class.active-tab]="channelPreset() === opt.value" (click)="setChannelPreset(opt.value)">{{ opt.label }}</button>
+              }
+              <button type="button" class="ghost-btn" (click)="exportCsv()">Exportar CSV</button>
+            </div>
+          }
+          @if (isSuperAdmin() && superTab() === 'webhooks') {
+            <input type="text" [(ngModel)]="webhookFilters.externalReference" placeholder="Referencia (merchant-qr, vakupli...)" />
+            <select [(ngModel)]="webhookFilters.processed">
+              <option value="">Procesado (todos)</option>
+              <option value="true">Procesado</option>
+              <option value="false">Pendiente</option>
+            </select>
+          }
+          <select [(ngModel)]="filters.status">
+            <option value="">Estado (todos)</option>
+            @for (opt of statusOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          <select [(ngModel)]="filters.type">
+            <option value="">Tipo (todos)</option>
+            @for (opt of typeOptions; track opt.value) {
+              <option [value]="opt.value">{{ opt.label }}</option>
+            }
+          </select>
+          @if (isSuperAdmin()) {
+            <input type="text" [(ngModel)]="filters.userId" placeholder="User ID" />
+            <input type="text" [(ngModel)]="filters.businessId" placeholder="Business ID" />
+            <input type="text" [(ngModel)]="filters.providerPaymentId" placeholder="Provider payment ID" />
+          }
+          <input type="date" [(ngModel)]="filters.fromDate" />
+          <input type="date" [(ngModel)]="filters.toDate" />
+          <button type="button" (click)="load(1)">Filtrar</button>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+      } @else if (error()) {
+        <div class="admin-empty-state">{{ error() }}</div>
+      } @else if (isSuperAdmin() && superTab() === 'wallet-movements') {
+      @if (!walletMovements().length) {
+        <div class="admin-empty-state">No hay movimientos wallet.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Usuario</th><th>Tipo</th><th>Dirección</th><th>Monto</th><th>Saldo antes</th><th>Saldo después</th><th>Moneda</th><th>Ref.</th><th>Fecha</th></tr>
+            </thead>
+            <tbody>
+              @for (row of walletMovements(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>
+                    @let user = walletUserDisplay(row);
+                    <strong>{{ user.title }}</strong>
+                    @if (user.subtitle) { <small>{{ user.subtitle }}</small> }
+                  </td>
+                  <td>{{ row.typeName ?? row.type }}</td>
+                  <td>{{ row.directionName ?? row.direction }}</td>
+                  <td>{{ row.amount }}</td>
+                  <td>{{ row.balanceBefore }}</td>
+                  <td>{{ row.balanceAfter }}</td>
+                  <td>{{ row.currency }}</td>
+                  <td>{{ row.referenceType ?? row.idempotencyKey }}</td>
+                  <td>{{ row.createdAt }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (isSuperAdmin() && superTab() === 'transactions') {
+      @if (!paymentTransactions().length) {
+        <div class="admin-empty-state">No hay transacciones MP.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Intent</th><th>Usuario</th><th>Comercio</th><th>Monto</th><th>Moneda</th><th>Estado</th><th>Provider ID</th><th>Error</th><th>Fecha</th></tr>
+            </thead>
+            <tbody>
+              @for (row of paymentTransactions(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>{{ row.paymentIntentId }}</td>
+                  <td>
+                    <strong>{{ userDisplay(row, ['userId']).title }}</strong>
+                    @if (userDisplay(row, ['userId']).subtitle) { <small>{{ userDisplay(row, ['userId']).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>{{ row.amount }}</td>
+                  <td>{{ row.currency }}</td>
+                  <td>{{ row.status }}</td>
+                  <td>{{ row.providerTransactionId || '-' }}</td>
+                  <td>{{ row.errorMessage || '-' }}</td>
+                  <td>{{ row.createdAt }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else if (isSuperAdmin() && superTab() === 'wallet') {
+        @if (!walletCards().length) {
+          <div class="admin-empty-state">No hay tarjetas wallet.</div>
+        } @else {
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>ID</th><th>Usuario</th><th>Balance</th><th>Retenido</th><th>Disponible</th><th>Moneda</th></tr>
+              </thead>
+              <tbody>
+                @for (card of walletCards(); track card.id) {
+                  <tr>
+                    <td>{{ card.id }}</td>
+                    <td>{{ card.userId ?? card.displayName ?? '-' }}</td>
+                    <td>{{ card.balance ?? 0 | number:'1.0-2' }}</td>
+                    <td>{{ card.heldBalance ?? 0 | number:'1.0-2' }}</td>
+                    <td>{{ card.availableBalance ?? ((card.balance ?? 0) - (card.heldBalance ?? 0)) | number:'1.0-2' }}</td>
+                    <td>{{ card.currency || '-' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if ((isSuperAdmin() && superTab() === 'summary') || (!isSuperAdmin() && businessTab() === 'summary')) {
+        @if (!summary()) {
+          <div class="admin-empty-state">Sin datos de resumen.</div>
+        } @else {
+          <div class="summary-cards">
+            @for (entry of summaryEntries(); track entry.key) {
+              <article class="summary-card">
+                <small>{{ entry.key }}</small>
+                <strong>{{ entry.value }}</strong>
+              </article>
+            }
+          </div>
+          @if (summaryCountEntries('countByStatus').length) {
+            <h4>Por estado</h4>
+            <div class="chip-list">
+              @for (row of summaryCountEntries('countByStatus'); track row.key) {
+                <span class="admin-badge" [ngClass]="paymentStatusClass(row.key)">{{ paymentStatusLabel(row.key) }}: {{ row.value }}</span>
+              }
+            </div>
+          }
+          @if (summaryCountEntries('countByType').length) {
+            <h4>Por tipo</h4>
+            <div class="chip-list">
+              @for (row of summaryCountEntries('countByType'); track row.key) {
+                <span class="admin-badge">{{ row.key }}: {{ row.value }}</span>
+              }
+            </div>
+          }
+        }
+      } @else if (isSuperAdmin() && superTab() === 'webhooks') {
+        @if (!webhookEvents().length) {
+          <div class="admin-empty-state">Sin eventos webhook.</div>
+        } @else {
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr><th>ID</th><th>Canal</th><th>Proveedor</th><th>Provider payment</th><th>Referencia</th><th>Estado</th><th>Firma</th><th>Intent</th><th>Fecha</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (event of webhookEvents(); track webhookEventId(event)) {
+                  <tr>
+                    <td>{{ webhookEventId(event) }}</td>
+                    <td>{{ event.provider || '-' }}</td>
+                    <td>{{ event.providerPaymentId || '-' }}</td>
+                    <td>{{ event.externalReference || '-' }}</td>
+                    <td>{{ webhookStatus(event) }}</td>
+                    <td>{{ event.signatureValid === false ? 'Inválida' : event.signatureValid ? 'OK' : '-' }}</td>
+                    <td>{{ event.paymentIntentId ?? '-' }}</td>
+                    <td>{{ event.createdAt || '-' }}</td>
+                    <td>
+                      <button type="button" class="ghost-btn" (click)="reprocessWebhook(event)" [disabled]="actionLoading()">Reprocesar</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      } @else if (!filteredItems().length) {
+        <div class="admin-empty-state">No hay pagos para mostrar.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Canal</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th>Referencia</th>
+                <th>Provider ID</th>
+                <th>Fecha</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of filteredItems(); track intentId(item)) {
+                <tr>
+                  <td>{{ intentId(item) }}</td>
+                  <td><span class="admin-badge">{{ paymentChannelLabel(item) }}</span></td>
+                  <td>{{ item.type || '-' }}</td>
+                  <td>{{ item.amount ?? '-' }} {{ item.currency || '' }}</td>
+                  <td><span class="admin-badge" [ngClass]="paymentStatusClass(item.status)">{{ paymentStatusLabel(item.status) }}</span></td>
+                  <td>{{ item.externalReference || '-' }}</td>
+                  <td>{{ item.providerPaymentId || '-' }}</td>
+                  <td>{{ item.createdAt || item.paidAt || '-' }}</td>
+                  <td><button type="button" class="ghost-btn" (click)="openDetail(item)">Detalle</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="filters">
+          <button type="button" class="ghost-btn" [disabled]="filters.page! <= 1" (click)="load(filters.page! - 1)">Anterior</button>
+          <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+          <button type="button" class="ghost-btn" [disabled]="filters.page! >= totalPages()" (click)="load(filters.page! + 1)">Siguiente</button>
+        </div>
+      }
+    </section>
+
+    @if (selectedIntent()) {
+      <section class="admin-card detail-panel">
+        <div class="section-heading">
+          <h3>Detalle pago #{{ selectedIntent()?.paymentIntentId ?? selectedIntent()?.id }}</h3>
+          <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+        </div>
+        <div class="detail-grid">
+          <p><strong>Tipo:</strong> {{ selectedIntent()?.type || '-' }}</p>
+          <p><strong>Estado:</strong> <span class="admin-badge" [ngClass]="paymentStatusClass(selectedIntent()?.status)">{{ paymentStatusLabel(selectedIntent()?.status) }}</span></p>
+          <p><strong>Monto:</strong> {{ selectedIntent()?.amount ?? '-' }} {{ selectedIntent()?.currency || '' }}</p>
+          <p><strong>Usuario:</strong> {{ selectedIntent()?.userId ?? '-' }}</p>
+          <p><strong>Negocio:</strong> {{ selectedIntent()?.businessId ?? '-' }}</p>
+          <p><strong>Provider payment:</strong> {{ selectedIntent()?.providerPaymentId || '-' }}</p>
+          <p><strong>Referencia:</strong> {{ selectedIntent()?.externalReference || '-' }}</p>
+          <p><strong>Canal:</strong> {{ paymentChannelLabel(selectedIntent()!) }}</p>
+          @if (secureShipmentPublicId(selectedIntent()); as shipmentId) {
+            <p><strong>Envío seguro:</strong> <a [routerLink]="['/admin/secure-shipments', shipmentId]">{{ shipmentId }}</a></p>
+          }
+          <p><strong>Creado:</strong> {{ selectedIntent()?.createdAt || '-' }}</p>
+          <p><strong>Pagado:</strong> {{ selectedIntent()?.paidAt || '-' }}</p>
+        </div>
+        @if (selectedIntent()?.receipt) {
+          <h4>Recibo</h4>
+          <div class="detail-grid">
+            <p><strong>Número:</strong> {{ selectedIntent()?.receipt?.receiptNumber ?? '-' }}</p>
+            <p><strong>Descripción:</strong> {{ selectedIntent()?.receipt?.description ?? '-' }}</p>
+            <p><strong>Menor:</strong> {{ selectedIntent()?.receipt?.recipientChildProfileId ?? '-' }}</p>
+            <p><strong>Monto recibo:</strong> {{ selectedIntent()?.receipt?.amount }} {{ selectedIntent()?.receipt?.currency }}</p>
+          </div>
+        }
+        @if (isSuperAdmin()) {
+          <div class="admin-actions">
+            <label>
+              Provider payment ID (sync)
+              <input type="text" [(ngModel)]="syncProviderPaymentId" />
+            </label>
+            <button type="button" (click)="syncProvider()" [disabled]="actionLoading()">Sync provider</button>
+            <label>
+              Provider payment ID (reconcile)
+              <input type="text" [(ngModel)]="reconcileProviderPaymentId" />
+            </label>
+            <button type="button" (click)="reconcilePayment()" [disabled]="actionLoading()">Reconciliar</button>
+          </div>
+        }
+      </section>
+    }
+  }
+</section>

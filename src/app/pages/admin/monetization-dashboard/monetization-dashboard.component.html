@@ -1,0 +1,64 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · INGRESOS</p>
+    <h1>Monetización</h1>
+    <p class="auto-note">Ingresos por contenido pago y comisiones del 1% por venta de productos.</p>
+  </header>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando métricas...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!data()) {
+      <div class="admin-empty-state">Sin datos de monetización disponibles.</div>
+    } @else {
+      <div class="cards-grid">
+        <article class="stat-card"><span>Total recaudado</span><strong>{{ formatMoney(data()?.totalCollected, currency()) }}</strong></article>
+        <article class="stat-card"><span>Total pendiente</span><strong>{{ formatMoney(data()?.totalPending, currency()) }}</strong></article>
+        <article class="stat-card"><span>Total fallido</span><strong>{{ formatMoney(data()?.totalFailed, currency()) }}</strong></article>
+        <article class="stat-card"><span>Ads</span><strong>{{ formatMoney(data()?.adsRevenue, currency()) }}</strong></article>
+        <article class="stat-card"><span>Promociones</span><strong>{{ formatMoney(data()?.promotionsRevenue, currency()) }}</strong></article>
+        <article class="stat-card"><span>Bonos</span><strong>{{ formatMoney(data()?.bonusesRevenue, currency()) }}</strong></article>
+        <article class="stat-card"><span>Destacados</span><strong>{{ formatMoney(data()?.highlightedRevenue, currency()) }}</strong></article>
+        <article class="stat-card"><span>Comisiones productos</span><strong>{{ formatMoney(data()?.productCommissions, currency()) }}</strong></article>
+        <article class="stat-card"><span>Ventas productos</span><strong>{{ data()?.productSalesCount ?? 0 }} · {{ formatMoney(data()?.productSalesAmount, currency()) }}</strong></article>
+      </div>
+
+      @if (data()?.topBusinessesByRevenue?.length) {
+        <h3 style="margin-top:1.5rem">Top comercios por ingresos</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Comercio</th><th>Ingresos</th></tr></thead>
+            <tbody>
+              @for (row of data()?.topBusinessesByRevenue ?? []; track row.businessId) {
+                <tr>
+                  <td>{{ row.businessName ?? row.businessId }}</td>
+                  <td>{{ formatMoney(row.totalRevenue, row.currency ?? currency()) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (data()?.revenueByDate?.length) {
+        <h3 style="margin-top:1.5rem">Ingresos por fecha</h3>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th></tr></thead>
+            <tbody>
+              @for (point of data()?.revenueByDate ?? []; track $index) {
+                <tr>
+                  <td>{{ point.date ?? '-' }}</td>
+                  <td>{{ point.resourceType ?? '-' }}</td>
+                  <td>{{ formatMoney(point.amount, point.currency ?? currency()) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</section>

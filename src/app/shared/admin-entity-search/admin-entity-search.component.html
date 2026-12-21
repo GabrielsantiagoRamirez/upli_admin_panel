@@ -1,0 +1,17 @@
+<div class="entity-search" [class.open]="open()">
+  <label class="search-label">{{ label }}</label>
+  <div class="search-row">
+    <input [(ngModel)]="query" [placeholder]="placeholder" (keyup.enter)="search()" />
+    <button type="button" class="ghost-btn" (click)="search()">{{ loading() ? '…' : 'Buscar' }}</button>
+    @if (query) {
+      <button type="button" class="ghost-btn" (click)="clear()">×</button>
+    }
+  </div>
+  @if (open()) {
+    <ul class="search-results">
+      @for (item of results(); track item.id) {
+        <li><button type="button" (click)="select(item)">{{ item.label }}</button></li>
+      }
+    </ul>
+  }
+</div>

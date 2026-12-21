@@ -1,0 +1,390 @@
+<section class="module-page promotions-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO MARKETPLACE</p>
+    <h1>Promociones</h1>
+    <p>
+      Crea ofertas con precio, cashback, puntos y reserva. Sube media, programa vigencia y monitorea el rendimiento.
+    </p>
+    <a class="dashboard-link" [routerLink]="marketplacePath()">Ver dashboard marketplace</a>
+  </header>
+
+  @if (canCreate() || canEdit()) {
+  <section class="admin-card">
+    <h3>{{ selectedId() ? 'Editar promocion #' + selectedId() : 'Nueva promocion' }}</h3>
+
+    <div class="form-section">
+      <h4>Basico</h4>
+      <div class="form-grid">
+        <label>Titulo *
+          <input [(ngModel)]="form.title" placeholder="Titulo de la promocion" />
+        </label>
+        <label>Tipo
+          <select [(ngModel)]="form.promotionType">
+            @for (t of types; track t) { <option [value]="t">{{ typeLabel(t) }}</option> }
+          </select>
+        </label>
+        <label>Ciudad
+          <input [(ngModel)]="form.city" placeholder="Ciudad" />
+        </label>
+        <label>Modo del dia
+          <select [(ngModel)]="form.dayMode">
+            @for (m of dayModes; track m) { <option [value]="m">{{ dayModeLabel(m) }}</option> }
+          </select>
+        </label>
+        <label>Inicio
+          <input type="datetime-local" [(ngModel)]="form.startsAt" />
+        </label>
+        <label>Fin
+          <input type="datetime-local" [(ngModel)]="form.endsAt" />
+        </label>
+        <label class="wide">Descripcion
+          <textarea [(ngModel)]="form.description" rows="2" placeholder="Descripcion"></textarea>
+        </label>
+        <label class="wide">Condiciones
+          <textarea [(ngModel)]="form.conditions" rows="2" placeholder="Condiciones"></textarea>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4>Precio y stock</h4>
+      <div class="form-grid">
+        <label>Precio
+          <input type="number" inputmode="decimal" [(ngModel)]="form.price" min="0" placeholder="Precio" />
+        </label>
+        <label>Precio oferta
+          <input type="number" inputmode="decimal" [(ngModel)]="form.offerPrice" min="0" placeholder="Precio oferta" />
+        </label>
+        <label>Moneda
+          <input type="text" autocomplete="off" [(ngModel)]="form.currency" placeholder="COP" />
+        </label>
+        <label>Stock
+          <input type="number" inputmode="numeric" [(ngModel)]="form.stock" min="0" placeholder="Stock" />
+        </label>
+        <label>Categoria
+          <select
+            [ngModel]="form.categoryId"
+            (ngModelChange)="onCategoryChange($event)"
+          >
+            <option [ngValue]="null">Selecciona categoria</option>
+            @for (cat of categories(); track cat.id) {
+              <option [ngValue]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </label>
+        <label>Subcategoria
+          <select [(ngModel)]="form.subcategoryId" [disabled]="!form.categoryId">
+            <option [ngValue]="null">Selecciona subcategoria</option>
+            @for (sub of subcategories(); track sub.id) {
+              <option [ngValue]="sub.id">{{ sub.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="wide">Direccion 1
+          <input
+            type="text"
+            autocomplete="street-address"
+            enterkeyhint="next"
+            [(ngModel)]="addressLine1"
+            (ngModelChange)="onAddressChange()"
+            placeholder="Calle / avenida principal"
+          />
+        </label>
+        <label class="wide">Direccion 2
+          <input
+            type="text"
+            autocomplete="address-line2"
+            enterkeyhint="done"
+            [(ngModel)]="addressLine2"
+            (ngModelChange)="onAddressChange()"
+            placeholder="Barrio, local, referencia (opcional)"
+          />
+        </label>
+        <div class="wide geo-row">
+          <button type="button" class="ghost-btn" (click)="geocodeAddresses(true)" [disabled]="geocoding()">
+            {{ geocoding() ? 'Buscando coordenadas...' : 'Calcular coordenadas' }}
+          </button>
+          <small class="geo-message">
+            @if (geoMessage()) {
+              {{ geoMessage() }}
+            } @else if (form.latitude != null && form.longitude != null) {
+              Coords: {{ form.latitude }}, {{ form.longitude }}
+            } @else {
+              Completa ciudad y direccion; las coordenadas se calculan al guardar o con el boton.
+            }
+          </small>
+        </div>
+        <label>Tipo de CTA
+          <input [(ngModel)]="form.ctaType" placeholder="comprar / reservar" />
+        </label>
+        <label>Valor CTA
+          <input [(ngModel)]="form.ctaValue" placeholder="Valor CTA" />
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4>Fidelizacion</h4>
+      <div class="form-grid">
+        <label class="check"><input type="checkbox" [(ngModel)]="form.hasCashback" /> Cashback</label>
+        <label>Tipo cashback
+          <select [(ngModel)]="form.cashbackType" [disabled]="!form.hasCashback">
+            @for (c of cashbackTypes; track c) { <option [value]="c">{{ cashbackTypeLabel(c) }}</option> }
+          </select>
+        </label>
+        <label>Valor cashback
+          <input type="number" [(ngModel)]="form.cashbackValue" min="0" placeholder="Valor cashback" [disabled]="!form.hasCashback" />
+        </label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.pointsEnabled" /> Puntos</label>
+        <label>Puntos base
+          <input type="number" [(ngModel)]="form.pointsAward" min="0" placeholder="Puntos base" [disabled]="!form.pointsEnabled" />
+        </label>
+        <label>Multiplicador
+          <input type="number" [(ngModel)]="form.pointsMultiplier" min="0" step="0.1" placeholder="Multiplicador" [disabled]="!form.pointsEnabled" />
+        </label>
+        <label>Bonus 1ra compra
+          <input type="number" [(ngModel)]="form.firstPurchaseBonus" min="0" placeholder="Bonus 1ra compra" />
+        </label>
+        <label>% extra CIERVO Pay
+          <input type="number" [(ngModel)]="form.ciervoPayBonusPercent" min="0" placeholder="% extra CIERVO Pay" />
+        </label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4>Exclusividad y fulfillment</h4>
+      <div class="flags-grid">
+        <label class="check"><input type="checkbox" [(ngModel)]="form.membershipOnly" /> Solo membresia</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.premiumOnly" /> Solo premium</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.reservationEnabled" /> Reserva</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.pickupEnabled" /> Retiro</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.hasDelivery" /> Domicilio</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.isHighlighted" /> Destacada</label>
+        <label class="check"><input type="checkbox" [(ngModel)]="form.isActive" /> Activa</label>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4>Metodos de pago</h4>
+      <div class="chip-row">
+        @for (method of paymentOptions; track method) {
+          <button type="button" class="chip" [class.active]="hasPayment(method)" (click)="togglePaymentMethod(method)">
+            {{ paymentLabel(method) }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h4>Beneficio por dia / horario</h4>
+      <div class="chip-row">
+        @for (day of benefitDays; track day) {
+          <button type="button" class="chip" [class.active]="hasBenefitDay(day)" (click)="toggleBenefitDay(day)">
+            {{ dayLabel(day) }}
+          </button>
+        }
+      </div>
+      <label class="hours-input">Horarios
+        <input [(ngModel)]="benefitHoursInput" placeholder="18:00-23:00, 12:00-15:00" />
+      </label>
+    </div>
+
+    <div class="admin-actions">
+      <button type="button" (click)="save()" [disabled]="loading()">{{ selectedId() ? 'Guardar cambios' : 'Crear promocion' }}</button>
+      <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+      @if (selectedId() && form.isHighlighted) {
+        <button type="button" class="ghost-btn" (click)="loadQuote()">Cotizar destacada</button>
+        <button type="button" (click)="payHighlight()">Pagar destacada</button>
+      }
+    </div>
+
+    @if (quote()) {
+      <div class="quote-box">
+        <span>Subtotal: {{ formatMoney(quote()?.subtotal, quote()?.currency || 'COP') }}</span>
+        <span>IVA: {{ formatMoney(quote()?.tax, quote()?.currency || 'COP') }}</span>
+        <strong>Total: {{ formatMoney(quote()?.total, quote()?.currency || 'COP') }}</strong>
+      </div>
+    }
+  </section>
+  }
+
+  @if (selectedId()) {
+  <section class="admin-card">
+    <h3>Media (max 5 imagenes + 1 video)</h3>
+    <div class="media-actions">
+      <label class="file-btn">
+        Subir hasta 5 fotos
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          (change)="onImagesSelected($event)"
+          [disabled]="mediaBusy() || !canEdit()"
+        />
+      </label>
+      <label class="file-btn">
+        Subir video
+        <input type="file" accept="video/mp4,video/webm,video/quicktime" (change)="onVideoSelected($event)" [disabled]="mediaBusy() || !canEdit()" />
+      </label>
+      <button type="button" class="ghost-btn" (click)="loadMedia()" [disabled]="mediaBusy()">Refrescar</button>
+      @if (imageItems().length) {
+        <button type="button" class="ghost-btn" (click)="generateImagesQr('bundle')" [disabled]="qrBusy() || !canEdit()">
+          QR de todas las imagenes
+        </button>
+      }
+    </div>
+    <p class="media-count">{{ media()?.imagenes ?? imageItems().length }}/{{ media()?.maximo ?? 5 }} imagenes · video: {{ media()?.hasVideo || videoItem() ? 'si' : 'no' }}</p>
+    <div class="media-grid">
+      @for (img of imageItems(); track img.id) {
+        <article class="media-card">
+          @if (img.url) { <img [src]="img.url" [alt]="'Imagen ' + img.id" /> }
+          @else { <div class="media-placeholder">#{{ img.id }}</div> }
+          <div class="media-card-actions">
+            <button type="button" class="small" (click)="generateImagesQr('independent', img)" [disabled]="qrBusy() || !canEdit()">QR</button>
+            <button type="button" class="small danger-btn" (click)="removeImage(img)" [disabled]="!canEdit()">Eliminar</button>
+          </div>
+        </article>
+      }
+      @if (videoItem(); as video) {
+        <article class="media-card">
+          @if (video.url) { <video [src]="video.url" controls></video> }
+          @else { <div class="media-placeholder">Video #{{ video.id }}</div> }
+          <button type="button" class="small danger-btn" (click)="removeVideo()" [disabled]="!canEdit()">Quitar video</button>
+        </article>
+      }
+    </div>
+
+    <div class="form-section schedule-box">
+      <h4>Programar vigencia</h4>
+      <div class="form-grid">
+        <label>Inicio
+          <input type="datetime-local" [(ngModel)]="scheduleInicio" />
+        </label>
+        <label>Fin
+          <input type="datetime-local" [(ngModel)]="scheduleFin" />
+        </label>
+        <button type="button" (click)="schedule()" [disabled]="!canEdit()">Programar</button>
+      </div>
+    </div>
+  </section>
+  }
+
+  <section class="admin-card">
+    @if (loading()) { <p>Cargando promociones...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (items().length === 0) { <div class="admin-empty-state">No hay promociones registradas.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Titulo</th>
+            <th>Estado</th>
+            <th>Visibilidad</th>
+            <th>Precio</th>
+            <th>Fidelizacion</th>
+            <th>Vigencia</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>
+              <strong>{{ item.title }}</strong>
+              @if (item.isHighlighted) { <span class="admin-badge">Destacada</span> }
+            </td>
+            <td>
+              <span class="admin-badge">{{ statusLabel(item.marketplaceStatus) }}</span>
+              <small class="muted block">Aprobacion: {{ approvalLabel(item.approvalStatus) }}</small>
+            </td>
+            <td>
+              <span class="admin-badge" [class.warn]="item.isVisibleToClient === false">
+                {{ item.isVisibleToClient === false ? 'Oculta' : 'Visible' }}
+              </span>
+              <small class="muted block">{{ visibilityHint(item) }}</small>
+              @if (item.rejectedReason) {
+                <small class="reject-reason">{{ item.rejectedReason }}</small>
+              }
+            </td>
+            <td>
+              {{ formatMoney(item.offerPrice ?? item.price, item.currency || 'COP') }}
+              @if (item.offerPrice != null && item.price != null) {
+                <small class="muted"> de {{ formatMoney(item.price, item.currency || 'COP') }}</small>
+              }
+            </td>
+            <td>
+              @if (item.hasCashback) { <span class="pill">CB</span> }
+              @if (item.pointsEnabled) { <span class="pill">PTS</span> }
+              @if (item.reservationEnabled) { <span class="pill">RES</span> }
+              @if (item.membershipOnly || item.premiumOnly) { <span class="pill">VIP</span> }
+            </td>
+            <td>{{ formatDate(item.startsAt) }} - {{ formatDate(item.endsAt) }}</td>
+            <td>
+              <div class="admin-actions">
+                <button type="button" class="small" (click)="edit(item)">Editar</button>
+                <button type="button" class="small" (click)="activate(item)" [disabled]="!canEdit()">Activar</button>
+                <button type="button" class="small ghost-btn" (click)="pause(item)" [disabled]="!canEdit()">Pausar</button>
+                <button type="button" class="small" (click)="loadAnalytics(item)">Analitica</button>
+                <button type="button" class="small danger-btn" (click)="remove(item)" [disabled]="!canEdit()">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+
+  @if (analytics()) {
+  <section class="admin-card analytics">
+    <h3>Analitica de la promocion</h3>
+    <div class="stats-grid">
+      <article><span>Vistas</span><strong>{{ analytics()?.views ?? 0 }}</strong></article>
+      <article><span>Clics</span><strong>{{ analytics()?.clicks ?? 0 }}</strong></article>
+      <article><span>Compartidos</span><strong>{{ analytics()?.shares ?? 0 }}</strong></article>
+      <article><span>Favoritos</span><strong>{{ analytics()?.favorites ?? 0 }}</strong></article>
+      <article><span>Ventas</span><strong>{{ analytics()?.sales ?? 0 }}</strong></article>
+      <article><span>Conversion</span><strong>{{ analytics()?.conversion ?? 0 }}%</strong></article>
+    </div>
+  </section>
+  }
+
+  @if (qrModalOpen()) {
+  <div class="qr-modal-backdrop" (click)="closeQrModal()">
+    <section class="qr-modal" (click)="$event.stopPropagation()">
+      <header>
+        <div>
+          <p class="module-kicker">QR PROMOCION</p>
+          <h3>{{ qrModalTitle() }}</h3>
+        </div>
+        <button type="button" class="ghost-btn" (click)="closeQrModal()">Cerrar</button>
+      </header>
+      @if (qrBusy()) {
+        <p>Generando QR...</p>
+      } @else if (qrModalError()) {
+        <div class="admin-empty-state">{{ qrModalError() }}</div>
+      } @else {
+        <div class="qr-modal-list">
+          @for (item of qrModalItems(); track item.payload + item.label) {
+            <article>
+              <h4>{{ item.label }}</h4>
+              <app-ciervo-qr-display
+                [payload]="item.payload"
+                [size]="220"
+                [showPayload]="false"
+                [shareTitle]="item.label"
+                [shareText]="'QR de ' + item.label"
+              />
+              <app-ciervo-qr-share-contacts [payload]="item.payload" />
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+  }
+</section>

@@ -1,0 +1,89 @@
+<section class="module-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB</p>
+    <h1>Reseñas de clientes</h1>
+    <p>Lee las opiniones de tus clientes y responde para mejorar la reputacion de tu negocio.</p>
+  </header>
+
+  <section class="admin-card summary-card">
+    <div class="summary-stats">
+      <article>
+        <span>Calificacion promedio</span>
+        <strong>{{ averageRating() ?? '—' }}</strong>
+      </article>
+      <article>
+        <span>Total reseñas</span>
+        <strong>{{ totalReviews() }}</strong>
+      </article>
+    </div>
+    <div class="filters">
+      <select [(ngModel)]="filters.status" (change)="load(1)">
+        <option value="all">Todas</option>
+        <option value="active">Publicadas</option>
+        <option value="pending">Pendientes</option>
+      </select>
+      <button type="button" (click)="load()">Actualizar</button>
+    </div>
+  </section>
+
+  @if (loading()) {
+  <section class="admin-card"><p>Cargando reseñas...</p></section>
+  } @else if (error()) {
+  <section class="admin-card"><div class="admin-empty-state">{{ error() }}</div></section>
+  } @else if (items().length === 0) {
+  <section class="admin-card"><div class="admin-empty-state">Aun no hay reseñas para este negocio.</div></section>
+  } @else {
+  <div class="reviews-layout">
+    <section class="admin-card">
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Calificacion</th>
+              <th>Comentario</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of items(); track item.id) {
+            <tr [class.selected]="selectedReview()?.id === item.id">
+              <td>{{ item.userName || 'Cliente' }}</td>
+              <td><span class="stars">{{ stars(item.rating) }}</span></td>
+              <td>{{ item.comment || '—' }}</td>
+              <td><span class="admin-badge">{{ statusLabel(item.status) }}</span></td>
+              <td>{{ formatDate(item.createdAt) }}</td>
+              <td><button type="button" class="small" (click)="selectReview(item)">Responder</button></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (totalPages() > 1) {
+      <div class="pagination">
+        <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+        <span>Pagina {{ filters.page }} / {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+      </div>
+      }
+    </section>
+
+    @if (selectedReview()) {
+    <section class="admin-card respond-panel">
+      <h3>Responder reseña</h3>
+      <p class="review-preview">{{ selectedReview()?.comment }}</p>
+      @if (selectedReview()?.response || selectedReview()?.businessResponse) {
+      <p class="existing-response"><strong>Tu respuesta:</strong> {{ selectedReview()?.response || selectedReview()?.businessResponse }}</p>
+      }
+      <textarea [(ngModel)]="responseText" rows="4" placeholder="Escribe una respuesta profesional..."></textarea>
+      <div class="admin-actions">
+        <button type="button" (click)="respond()" [disabled]="saving() || !responseText.trim()">Publicar respuesta</button>
+        <button type="button" class="ghost-btn" (click)="selectedReview.set(null)">Cancelar</button>
+      </div>
+    </section>
+    }
+  </div>
+  }
+</section>

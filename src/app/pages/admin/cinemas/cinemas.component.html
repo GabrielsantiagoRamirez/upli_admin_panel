@@ -1,0 +1,16 @@
+<section class="movie-page">
+  <header class="movie-card"><p class="kicker">MOVIE · SEDES</p><h1>Cines</h1><p>El backend garantiza un único cine por comercio.</p></header>
+  @if (notice()) { <div class="notice">{{ notice() }}</div> }
+  @if (forbidden()) { <div class="error">{{ notice() }}</div> } @else {
+    <section class="movie-card toolbar"><label>Comercio <input type="number" min="1" [(ngModel)]="businessId" [disabled]="isOwner" /></label><button (click)="applyBusiness()">Cargar</button><button (click)="create()">Nuevo cine</button></section>
+    @if (error()) { <div class="error">{{ error() }}</div> }
+    @if (editorOpen) { <section class="movie-card"><h2>{{ editingId ? 'Editar cine' : 'Nuevo cine' }}</h2><div class="form-grid">
+      <label>Comercio <input type="number" min="1" [(ngModel)]="form.businessId" [disabled]="isOwner || !!editingId" /></label>
+      <label>Nombre público <input maxlength="160" [(ngModel)]="form.publicName" /></label>
+      <label>Estado <select [(ngModel)]="form.status">@for (option of statusOptions; track option.value) { <option [ngValue]="option.value">{{ option.label }}</option> }</select></label>
+    </div><div class="actions"><button class="secondary" (click)="editorOpen=false">Cancelar</button><button (click)="save()" [disabled]="saving()">Guardar</button></div></section> }
+    <section class="movie-card">@if (loading()) { <p>Cargando…</p> } @else if (!cinemas().length) { <p class="empty">No hay cine para este comercio.</p> } @else {
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Comercio</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>@for (cinema of cinemas(); track cinema.id) { <tr><td>{{ cinema.id }}</td><td>{{ cinema.publicName }}</td><td>{{ cinema.businessId }}</td><td>{{ cinema.status === 1 ? 'Activo' : 'Inactivo' }}</td><td><a class="small" [routerLink]="hallsRoute(cinema.id)">Salas</a><a class="small" [routerLink]="showtimesRoute(cinema.id)">Funciones</a><button class="small" (click)="edit(cinema)">Editar</button><button class="small danger" (click)="deactivate(cinema)" [disabled]="cinema.status === 2">Inactivar</button></td></tr> }</tbody></table></div>
+    }</section>
+  }
+</section>

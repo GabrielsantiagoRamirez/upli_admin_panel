@@ -1,0 +1,15 @@
+@if (record && hasQr()) {
+  <article class="qr-result-card">
+    <header>
+      <h3>{{ title }}</h3>
+      <span>{{ meta('Estado', 'status') }}</span>
+    </header>
+    <app-ciervo-qr-display
+      [payload]="payload()"
+      [size]="size"
+      [showPayload]="false"
+      [shareTitle]="title"
+      shareText="Te comparto este codigo QR de CIERVO."
+    />
+  </article>
+}

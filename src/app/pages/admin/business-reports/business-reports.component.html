@@ -1,0 +1,95 @@
+<section class="module-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB</p>
+    <h1>Reportes del negocio</h1>
+    <p>Analitica operativa y comercial de tu comercio.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-bar">
+      @for (tab of tabs; track tab.key) {
+      <button type="button" [class.active]="activeTab() === tab.key" (click)="setTab(tab.key)">{{ tab.label }}</button>
+      }
+    </div>
+
+    @if (activeTab() === 'bookings') {
+    <div class="filters">
+      <input type="date" [(ngModel)]="bookingFrom" />
+      <input type="date" [(ngModel)]="bookingTo" />
+      <button type="button" (click)="loadTab('bookings')">Filtrar</button>
+    </div>
+    }
+    @if (activeTab() === 'revenue') {
+    <div class="filters">
+      <select [(ngModel)]="revenuePeriod" (change)="loadTab('revenue')">
+        <option value="week">Semana</option>
+        <option value="month">Mes</option>
+        <option value="year">Año</option>
+      </select>
+    </div>
+    }
+  </section>
+
+  @if (loading()) {
+  <section class="admin-card"><p>Cargando reporte...</p></section>
+  } @else if (error()) {
+  <section class="admin-card"><div class="admin-empty-state">{{ error() }}</div></section>
+  } @else {
+  @if (activeTab() === 'overview' && overview()) {
+  <section class="stats-grid admin-card">
+    @for (entry of reportEntries(overview()); track entry[0]) {
+    <article>
+      <span>{{ entry[0] }}</span>
+      <strong>{{ entry[0].includes('Ingreso') ? money(entry[1], overview()?.currency) : entry[1] }}</strong>
+    </article>
+    }
+  </section>
+  @if ((overview()?.topServices ?? []).length) {
+  <section class="admin-card">
+    <h3>Servicios destacados</h3>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead><tr><th>Servicio</th><th>Cantidad</th><th>Ingresos</th></tr></thead>
+        <tbody>
+          @for (service of overview()?.topServices ?? []; track service.serviceId) {
+          <tr>
+            <td>{{ service.name || 'Servicio' }}</td>
+            <td>{{ service.count ?? 0 }}</td>
+            <td>{{ money(service.revenue, overview()?.currency) }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+  }
+
+  @if (activeTab() === 'bookings' && bookings()) {
+  <section class="stats-grid admin-card">
+    @for (entry of reportEntries(bookings()); track entry[0]) {
+    <article><span>{{ entry[0] }}</span><strong>{{ entry[1] }}</strong></article>
+    }
+  </section>
+  }
+
+  @if (activeTab() === 'revenue' && revenue()) {
+  <section class="stats-grid admin-card">
+    @for (entry of reportEntries(revenue()); track entry[0]) {
+    <article>
+      <span>{{ entry[0] }}</span>
+      <strong>{{ entry[0].toLowerCase().includes('neto') || entry[0].toLowerCase().includes('comision') || entry[0].toLowerCase().includes('total') ? money(entry[1], revenue()?.currency) : entry[1] }}</strong>
+    </article>
+    }
+  </section>
+  }
+
+  @if (activeTab() === 'delivery' && delivery()) {
+  <section class="stats-grid admin-card">
+    @for (entry of reportEntries(delivery()); track entry[0]) {
+    <article><span>{{ entry[0] }}</span><strong>{{ entry[1] }}</strong></article>
+    }
+  </section>
+  }
+  }
+</section>

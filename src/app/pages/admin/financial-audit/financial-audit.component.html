@@ -1,0 +1,165 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">FINANZAS</p>
+    <h1>Auditoría financiera</h1>
+    <p>Trazabilidad de pagos chat: P2P, comercio, pay-for-me, recarga ID Ciervo y Vakuply. Correlacionar con <a routerLink="/admin/payment-requests">payment-requests</a>.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-row">
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'all'" (click)="setPreset('all')">Todos</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'gifts'" (click)="setPreset('gifts')">Regalos</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'pay_for_me'" (click)="setPreset('pay_for_me')">Paga por mí</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'wallet'" (click)="setPreset('wallet')">Wallet</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'delivery'" (click)="setPreset('delivery')">Delivery</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'approvals'" (click)="setPreset('approvals')">Aprobaciones</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'qr'" (click)="setPreset('qr')">QR</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'nfc_kids'" (click)="setPreset('nfc_kids')">NFC/Kids</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli'" (click)="setPreset('vakupli')">Vakuply settlement</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'vakupli_paid'" (click)="setPreset('vakupli_paid')">Vakuply paid</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_business'" (click)="setPreset('chat_business')">Chat comercio</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_p2p'" (click)="setPreset('chat_p2p')">Chat P2P</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'chat_pay_for_me_audit'" (click)="setPreset('chat_pay_for_me_audit')">Pay-for-me audit</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="preset() === 'recharge_ciervo'" (click)="setPreset('recharge_ciervo')">Recarga ID</button>
+    </div>
+
+    <div class="filters-grid">
+      <select [(ngModel)]="filters.eventType">
+        @for (opt of eventTypes; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+      <app-admin-entity-search mode="user" label="Usuario" placeholder="Buscar persona" (picked)="onUserPicked($event)" />
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar negocio" (picked)="onBusinessPicked($event)" />
+      <input type="text" [(ngModel)]="filters.paymentIntentId" placeholder="PaymentIntent ID" />
+      <input type="text" [(ngModel)]="filters.reference" placeholder="Referencia" />
+      <input type="date" [(ngModel)]="filters.fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" />
+      <button type="button" (click)="load(1)">Filtrar</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando movimientos...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (!logs().length) {
+      <div class="admin-empty-state">Sin eventos para los filtros seleccionados.</div>
+    } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Origen</th>
+              <th>Destino</th>
+              <th>Negocio</th>
+              <th>Monto</th>
+              <th>Moneda</th>
+              <th>PaymentIntent</th>
+              <th>Recibo</th>
+              <th>Chat</th>
+              <th>Ref.</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logs(); track log.id) {
+              <tr>
+                <td>{{ log.createdAt || '-' }}</td>
+                <td><span class="admin-badge">{{ log.eventType || '-' }}</span></td>
+                <td>
+                  @let origin = sourceDisplay(log);
+                  <strong>{{ origin.title }}</strong>
+                  @if (origin.subtitle) { <small>{{ origin.subtitle }}</small> }
+                </td>
+                <td>
+                  @let target = targetDisplay(log);
+                  <strong>{{ target.title }}</strong>
+                  @if (target.subtitle) { <small>{{ target.subtitle }}</small> }
+                </td>
+                <td>
+                  @let business = businessDisplay(log);
+                  <strong>{{ business.title }}</strong>
+                  @if (business.subtitle) { <small>{{ business.subtitle }}</small> }
+                </td>
+                <td>{{ field(log, 'amount', 'grossAmount') }}</td>
+                <td>{{ log.currency || '-' }}</td>
+                <td>
+                  @if (paymentIntentLink(log); as pid) {
+                    <a [routerLink]="['/admin/payments']">{{ pid }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (paymentReceiptLink(log); as rid) {
+                    <a routerLink="/admin/receipts">{{ rid }}</a>
+                  } @else { - }
+                </td>
+                <td>
+                  @if (chatConversationId(log); as cid) {
+                    <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: cid }">#{{ cid }}</a>
+                  } @else { - }
+                </td>
+                <td>{{ field(log, 'reference', 'idempotencyKey') }}</td>
+                <td><button type="button" class="ghost-btn" (click)="openDetail(log)">Detalle</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button type="button" class="ghost-btn" [disabled]="filters.page! <= 1" (click)="load(filters.page! - 1)">Anterior</button>
+        <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+        <button type="button" class="ghost-btn" [disabled]="filters.page! >= totalPages()" (click)="load(filters.page! + 1)">Siguiente</button>
+      </div>
+    }
+  </section>
+
+  @if (selected()) {
+    <section class="admin-card detail-panel">
+      <div class="section-heading">
+        <h3>Evento #{{ selected()?.id }} — {{ selected()?.eventType }}</h3>
+        <button type="button" class="ghost-btn" (click)="closeDetail()">Cerrar</button>
+      </div>
+      <div class="detail-grid">
+        <p><strong>Fecha:</strong> {{ selected()?.createdAt || '-' }}</p>
+        <p><strong>Actor:</strong> {{ field(selected()!, 'actorUserId') }}</p>
+        <p><strong>Origen:</strong> {{ field(selected()!, 'sourceUserId') }}</p>
+        <p><strong>Destino:</strong> {{ field(selected()!, 'targetUserId') }}</p>
+        <p><strong>Negocio:</strong> {{ field(selected()!, 'businessId') }}</p>
+        <p><strong>Monto:</strong> {{ field(selected()!, 'amount', 'grossAmount') }} {{ selected()?.currency || '' }}</p>
+        <p><strong>Comisión:</strong> {{ field(selected()!, 'commissionAmount') }}</p>
+        <p><strong>Propina:</strong> {{ field(selected()!, 'tipAmount') }}</p>
+        <p><strong>Neto:</strong> {{ field(selected()!, 'netAmount') }}</p>
+        <p><strong>Estado:</strong> {{ field(selected()!, 'status') }}</p>
+        <p><strong>PaymentIntent:</strong>
+          @if (paymentIntentLink(selected()!); as pid) {
+            <a [routerLink]="['/admin/payments']">{{ pid }}</a>
+          } @else { {{ field(selected()!, 'paymentIntentId') }} }
+        </p>
+        <p><strong>Recibo:</strong>
+          @if (paymentReceiptLink(selected()!); as rid) {
+            <a routerLink="/admin/receipts">{{ rid }}</a>
+          } @else { {{ field(selected()!, 'paymentReceiptId') }} }
+        </p>
+        <p><strong>Conversación:</strong>
+          @if (chatConversationId(selected()!); as cid) {
+            <a [routerLink]="['/admin/chat']" [queryParams]="{ conversationId: cid }">#{{ cid }}</a>
+          } @else { {{ field(selected()!, 'conversationId') }} }
+        </p>
+        <p><strong>PaymentRequest:</strong>
+          {{ field(selected()!, 'paymentRequestId') }}
+          @if (field(selected()!, 'paymentRequestId') !== '-') {
+            · <a routerLink="/admin/pay-for-me">Ver pay-for-me</a>
+          }
+        </p>
+        <p><strong>DeliveryOrder:</strong> {{ field(selected()!, 'deliveryOrderId') }}</p>
+        <p><strong>WalletTx:</strong> {{ field(selected()!, 'walletTransactionId') }}</p>
+      </div>
+      <h4>Metadata</h4>
+      <pre class="metadata-block">{{ metadataText(selected()!) }}</pre>
+    </section>
+  }
+</section>

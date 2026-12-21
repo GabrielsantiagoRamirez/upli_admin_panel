@@ -1,8 +1,45 @@
-<div class="container">
+<div class="auth-shell">
+  <section class="auth-card">
+    <div class="brand-head">
+      <img src="/trans-conecta.jpg" alt="Trans Conecta logo" />
+      <div>
+        <p class="brand">Trans Conecta</p>
+        <h2>Acceso administrativo</h2>
+      </div>
+    </div>
+
+    <p class="subtitle">Ingresa con tu cuenta para acceder al panel correspondiente.</p>
     <form [formGroup]="form" (submit)="login()">
-        <h3>Login de administrador</h3>
-        <app-input placeHolder="Usuario" formControlName="user" />
-        <app-input placeHolder="Contraseña" formControlName="password" type="password" />
-        <button [disabled]="form.invalid">Ingresar</button>
+      <label>Email</label>
+      <app-input placeHolder="Ingresa tu email" formControlName="email" />
+
+      <label>Contrasena</label>
+      <div class="password-field">
+        <app-input
+          placeHolder="Ingresa tu contrasena"
+          formControlName="password"
+          [type]="showPassword ? 'text' : 'password'"
+        />
+        <button
+          type="button"
+          class="password-toggle"
+          [attr.aria-label]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+          [attr.title]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+          (click)="togglePasswordVisibility()"
+        >
+          <span class="eye-icon" [class.visible]="showPassword" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <a
+        class="forgot-link"
+        [routerLink]="['/recover-password']"
+        [queryParams]="form.value.email ? { email: form.value.email } : null"
+      >
+        Olvide mi contrasena
+      </a>
+
+      <button [disabled]="form.invalid">Entrar al panel</button>
     </form>
+  </section>
 </div>

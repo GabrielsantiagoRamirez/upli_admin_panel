@@ -7,19 +7,47 @@ import { Response } from '../interfaces/response';
 export class AlertService {
 
   isLoading = signal(false);
+  loadingMessage = signal('Cargando informacion');
+  loadingEstimate = signal('Tiempo estimado: 5 a 10 segundos');
+  private pendingRequests = 0;
+  private manualLoading = false;
   notify = signal({
     title: 'title',
     msg: '',
-    status: false
+    status: false,
+    actionLabel: '' as string | undefined,
+    action: undefined as (() => void) | undefined,
   });
 
-  loadingStatus = (value: boolean = false) => this.isLoading.set(value);
+  loadingStatus = (
+    value: boolean = false,
+    options?: { message?: string; estimate?: string }
+  ) => {
+    this.manualLoading = value;
+    if (options?.message) this.loadingMessage.set(options.message);
+    if (options?.estimate) this.loadingEstimate.set(options.estimate);
+    this.syncLoadingState();
+  };
 
-  error(message?: string) {
+  startRequestLoading(message = 'Cargando informacion', estimate = 'Tiempo estimado: 5 a 10 segundos') {
+    this.pendingRequests += 1;
+    this.loadingMessage.set(message);
+    this.loadingEstimate.set(estimate);
+    this.syncLoadingState();
+  }
+
+  finishRequestLoading() {
+    this.pendingRequests = Math.max(0, this.pendingRequests - 1);
+    this.syncLoadingState();
+  }
+
+  error(message?: string, action?: { label: string; handler: () => void }) {
     this.notify.set({
       title: 'Error',
       msg: message ?? 'Ha ocurrido un error',
-      status: true
+      status: true,
+      actionLabel: action?.label,
+      action: action?.handler,
     });
   }
 
@@ -27,7 +55,9 @@ export class AlertService {
     this.notify.set({
       title: 'Success',
       msg: message ?? 'Proceso exitoso',
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
@@ -35,7 +65,9 @@ export class AlertService {
     this.notify.set({
       title: 'Info',
       msg: message,
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
@@ -43,13 +75,36 @@ export class AlertService {
     this.notify.set({
       title: 'Warning',
       msg: message ?? 'Precausión',
-      status: true
+      status: true,
+      actionLabel: undefined,
+      action: undefined,
+    });
+  }
+
+  clear() {
+    this.notify.set({
+      title: '',
+      msg: '',
+      status: false,
+      actionLabel: undefined,
+      action: undefined,
     });
   }
 
   displayError(error?: string) {
     this.loadingStatus();
     this.error(error ?? "Ha ocurrido un error");
+  }
+
+  displayErrorWithAction(message: string, actionLabel: string, handler: () => void) {
+    this.loadingStatus();
+    this.error(message, { label: actionLabel, handler });
+  }
+
+  runNotifyAction() {
+    const action = this.notify().action;
+    this.clear();
+    action?.();
   }
 
   displaySuccess(message?: string) {
@@ -72,4 +127,8 @@ export class AlertService {
   }
 
   displayResult = (data: Response) => data.status ? this.displaySuccess() : this.displayError(data.msg);
+
+  private syncLoadingState() {
+    this.isLoading.set(this.manualLoading || this.pendingRequests > 0);
+  }
 }

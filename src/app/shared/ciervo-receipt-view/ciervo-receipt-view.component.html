@@ -1,0 +1,79 @@
+<article class="ciervo-receipt" aria-label="Recibo de pago CIERVO">
+  <aside class="receipt-brand">
+    <div class="brand-top">
+      <img [src]="logoSrc" alt="CIERVO" class="brand-logo" />
+      <h2 class="brand-name">CIERVO</h2>
+      <p class="brand-tagline">ENTRETENIMIENTO SIN LÍMITES</p>
+    </div>
+    <div class="premium-badge">
+      <span class="crown" aria-hidden="true">♛</span>
+      <strong>PREMIUM</strong>
+      <small>EXPERIENCIA SIN LÍMITES</small>
+    </div>
+  </aside>
+
+  <div class="receipt-body">
+    <header class="receipt-head">
+      <div>
+        <h1>RECIBO DE PAGO</h1>
+        <p class="thanks">Gracias por elegir CIERVO</p>
+      </div>
+      <span class="verified-seal" aria-label="Pago verificado">✓</span>
+    </header>
+
+    <dl class="receipt-rows">
+      <div class="receipt-row highlight">
+        <dt><span class="icon">$</span> VALOR PAGADO</dt>
+        <dd>{{ amountLabel }}</dd>
+      </div>
+      <div class="receipt-row">
+        <dt><span class="icon">#</span> NÚMERO DE RECIBO</dt>
+        <dd>{{ receiptNumber }}</dd>
+      </div>
+      @if (businessLine.title !== '-') {
+        <div class="receipt-row">
+          <dt><span class="icon">◆</span> COMERCIO</dt>
+          <dd>
+            {{ businessLine.title }}
+            @if (businessLine.subtitle) { <small>{{ businessLine.subtitle }}</small> }
+          </dd>
+        </div>
+      }
+      <div class="receipt-row">
+        <dt><span class="icon">↗</span> REFERENCIA</dt>
+        <dd>{{ referenceLabel }}</dd>
+      </div>
+      <div class="receipt-row">
+        <dt><span class="icon">◷</span> HORA</dt>
+        <dd>{{ timeLabel }}</dd>
+      </div>
+      <div class="receipt-row">
+        <dt><span class="icon">▦</span> FECHA</dt>
+        <dd>{{ dateLabel }}</dd>
+      </div>
+      <div class="receipt-row">
+        <dt><span class="icon">◎</span> ID CIERVO (TOKEN ÚNICO)</dt>
+        <dd><span class="token-chip">{{ userToken }}</span></dd>
+      </div>
+      @if (userLine.title !== '-') {
+        <div class="receipt-row">
+          <dt><span class="icon">◉</span> USUARIO</dt>
+          <dd>{{ userLine.title }}</dd>
+        </div>
+      }
+    </dl>
+
+    @if (description) {
+      <p class="receipt-note">{{ description }}</p>
+    }
+
+    <footer class="receipt-footer">
+      <p class="footer-thanks">¡Gracias por confiar en CIERVO!</p>
+      <p class="footer-mission">Tu entretenimiento, nuestra misión</p>
+      <div class="footer-bar">
+        <span class="success-mark">🛡 PAGO REALIZADO CON ÉXITO</span>
+        <span class="app-mark">CIERVO APP <img [src]="logoSrc" alt="" class="mini-logo" /></span>
+      </div>
+    </footer>
+  </div>
+</article>

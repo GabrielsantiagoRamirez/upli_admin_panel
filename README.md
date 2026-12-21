@@ -1,4 +1,10 @@
-# Client
+# Ciervo Front (Admin)
+
+Panel administrativo web de **Ciervo Club** (Angular): SuperAdmin, Dueño de negocio y Staff.
+
+Documentación de qué hace la app, paneles y quién tiene acceso completo:
+
+- [`docs/APP-OVERVIEW.md`](docs/APP-OVERVIEW.md)
 
 This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.0.6.
 

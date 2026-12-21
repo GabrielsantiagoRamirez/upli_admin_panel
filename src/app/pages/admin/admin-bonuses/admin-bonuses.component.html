@@ -1,0 +1,75 @@
+<section class="module-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB · ADMIN</p>
+    <h1>Bonos · consulta global</h1>
+    <p>Vista de soporte y analitica. Los bonos se publican por el comercio; no hay aprobacion manual salvo bloqueos automaticos del backend.</p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load()">
+      <app-admin-entity-search
+        mode="business"
+        label="Comercio"
+        placeholder="Nombre o ID Ciervo"
+        [country]="filters.country"
+        [city]="filters.city"
+        (picked)="onBusinessPicked($event)"
+      />
+      <input [(ngModel)]="filters.businessCiervoId" name="businessCiervoId" placeholder="ID Ciervo comercio" />
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="filters.country"
+        [state]="''"
+        [city]="filters.city"
+        (locationChange)="onLocationChange($event)"
+      />
+      <input [(ngModel)]="filters.zone" name="zone" placeholder="Zona" />
+      <select [(ngModel)]="filters.status" name="status">
+        <option value="">Estado</option>
+        @for (s of statuses; track s) { <option [value]="s">{{ statusLabel(s) }}</option> }
+      </select>
+      <select [(ngModel)]="filters.type" name="type">
+        <option value="">Tipo</option>
+        @for (t of types; track t) { <option [value]="t">{{ typeLabel(t) }}</option> }
+      </select>
+      <button type="submit">Filtrar</button>
+    </form>
+
+    @if (loading()) { <p>Cargando...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else if (items().length === 0) { <div class="admin-empty-state">Sin bonos para estos filtros.</div> }
+    @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>ID</th><th>Comercio</th><th>Dueño</th><th>Titulo</th><th>Tipo</th><th>Estado</th>
+            <th>Reclamados</th><th>Redimidos</th><th>Vencidos</th><th>Activos</th><th>Ubicacion</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of items(); track item.id) {
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>
+              <strong>{{ businessDisplay(item).title }}</strong>
+              @if (businessDisplay(item).subtitle) { <small>{{ businessDisplay(item).subtitle }}</small> }
+            </td>
+            <td>{{ item.ownerName ?? '-' }}</td>
+            <td>{{ item.title }}</td>
+            <td>{{ typeLabel(item.type) }}</td>
+            <td><span class="admin-badge">{{ statusLabel(item.status) }}</span></td>
+            <td>{{ item.claimedCount ?? 0 }}</td>
+            <td>{{ item.redeemedCount ?? 0 }}</td>
+            <td>{{ item.expiredCount ?? 0 }}</td>
+            <td>{{ item.activeCount ?? 0 }}</td>
+            <td>{{ item.city ?? '-' }} / {{ item.country ?? '-' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+</section>

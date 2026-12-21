@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-loading',
@@ -8,5 +8,6 @@ import { Component } from '@angular/core';
   styleUrl: './loading.component.scss'
 })
 export class LoadingComponent {
-
+  @Input() message = 'Cargando';
+  @Input() estimate = 'Tiempo estimado: 5 a 10 segundos';
 }

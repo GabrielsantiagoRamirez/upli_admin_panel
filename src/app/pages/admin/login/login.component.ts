@@ -2,38 +2,77 @@ import { Component, inject } from '@angular/core';
 import { InputComponent } from '../../../components/input/input.component';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AlertService } from '../../../services/alert.service';
-import { UserService } from '../../../services/user.service';
-import { LoginService } from '../../../services/login.service';
-import { LoginResponse } from '../../../interfaces/login-response';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
+import { ApiErrorService } from '../../../core/admin-api/api-error.service';
+import { AdminSessionService } from '../../../core/admin-api/admin-session.service';
+import { ApiResponse } from '../../../core/admin-api/api-response.models';
+import { AdminSession } from '../../../core/admin-api/admin-auth.models';
 
 @Component({
   selector: 'app-login',
-  imports: [InputComponent, ReactiveFormsModule],
+  imports: [InputComponent, ReactiveFormsModule, RouterLink],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
 export class LoginComponent {
 
   #alertService = inject(AlertService);
-  #userService = inject(UserService);
-  #loginService = inject(LoginService);
+  #authService = inject(AdminAuthService);
+  #apiErrorService = inject(ApiErrorService);
+  #sessionService = inject(AdminSessionService);
+  #route = inject(ActivatedRoute);
+  #router = inject(Router);
 
   form: FormGroup = inject(FormBuilder).group({
-    user: ['', Validators.required],
+    email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required]
   });
+  showPassword = false;
+
+  constructor() {
+    const email = this.#route.snapshot.queryParamMap.get('email')?.trim();
+    if (email) {
+      this.form.patchValue({ email });
+    }
+  }
+
+  togglePasswordVisibility() {
+    this.showPassword = !this.showPassword;
+  }
 
   login() {
+    if (this.form.invalid) return;
+
     this.#alertService.loadingStatus(true);
-    this.#loginService.clubLogin(this.form.value).subscribe({
-      next: (data) => data.status ? this.finishLogin(data.value) : this.#alertService.displayError(data.msg),
-      error: (ex) => this.#alertService.displayError(ex.message)
+    const { email, password } = this.form.value;
+    const request = { email, password };
+
+    this.#authService.login(request).subscribe({
+      next: (data) => {
+        const response = data as ApiResponse<AdminSession>;
+        if (response.status === false || response.success === false) {
+          this.#alertService.loadingStatus(false);
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo iniciar sesion.');
+          return;
+        }
+        this.finishLogin();
+      },
+      error: (ex) => {
+        this.#alertService.loadingStatus(false);
+        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+      }
     });
   }
 
-  finishLogin(user: LoginResponse) {
-    this.#userService.setUser(user);
+  finishLogin() {
     this.#alertService.loadingStatus();
+    if (!this.#sessionService.isSuperAdmin()) {
+      this.#sessionService.clearSession();
+      this.#alertService.displayError('Esta cuenta no tiene acceso al panel de Trans Conecta.');
+      return;
+    }
+    void this.#router.navigateByUrl('/admin/tupana-bank-accounts');
   }
 
 }

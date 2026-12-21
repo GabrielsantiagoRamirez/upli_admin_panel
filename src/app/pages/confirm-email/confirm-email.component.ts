@@ -12,6 +12,7 @@ import { UserService } from '../../services/user.service';
 import { ClientService } from '../../services/client.service';
 import { AlertService } from '../../services/alert.service';
 import { ClubUserService } from '../../services/club-user.service';
+import { buildApiUrl } from '../../core/admin-api/api-url.util';
 
 @Component({
   selector: 'app-confirm-email',
@@ -141,8 +142,8 @@ export class ConfirmEmailComponent implements OnInit {
 
     const endpoint =
       userType === 'client'
-        ? 'https://hugo2555-002-site1.ltempurl.com/api/Client/confirm-registration'
-        : 'https://hugo2555-002-site1.ltempurl.com/api/ClubUser/confirm-registration';
+        ? buildApiUrl('Client/confirm-registration')
+        : buildApiUrl('ClubUser/confirm-registration');
 
     const payload = {
       code: this.form.value.code,

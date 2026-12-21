@@ -1,0 +1,110 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">MERCADO PAGO · COMERCIO</p>
+    <h1>Fondos Mercado Pago</h1>
+    <p class="hint">
+      Cobros MP atribuidos a tu negocio en CIERVO. El dinero transita por la cuenta MP de plataforma del país;
+      aquí ves tu neto disponible y pendiente según el ledger.
+    </p>
+  </header>
+
+  @if (!canView()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else if (loading() && !funds()) {
+    <section class="admin-card loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Cargando fondos...</p>
+    </section>
+  } @else if (error() && !funds()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else if (funds()) {
+    <section class="admin-card funds-hero">
+      <div class="hero-top">
+        <div>
+          <p class="country-line">
+            <span class="admin-badge">{{ funds()?.countryCode || '—' }}</span>
+            <span>{{ funds()?.businessName || 'Tu comercio' }}</span>
+          </p>
+          <p class="source-note" [title]="sourceHint(funds()?.source)">{{ sourceHint(funds()?.source) }}</p>
+        </div>
+        <div class="hero-actions">
+          @if (funds()?.canRequestWithdrawal) {
+            <span class="admin-badge status-approved">Retiro habilitado</span>
+          } @else {
+            <span class="admin-badge status-pending">Retiro no disponible</span>
+          }
+          <button type="button" class="ghost-btn" (click)="load()">Actualizar</button>
+        </div>
+      </div>
+
+      <div class="cards-grid">
+        <article class="stat-card highlight">
+          <span>Disponible</span>
+          <strong>{{ formatMoney(funds()?.availableBalance, currency()) }}</strong>
+          <small>Neto cobros MP exitosos − comisión</small>
+        </article>
+        <article class="stat-card">
+          <span>Pendiente</span>
+          <strong>{{ formatMoney(funds()?.pendingBalance, currency()) }}</strong>
+          <small>{{ funds()?.pendingCount ?? 0 }} cobro(s) en proceso</small>
+        </article>
+        <article class="stat-card">
+          <span>Bruto acumulado</span>
+          <strong>{{ formatMoney(funds()?.totalGrossSucceeded, currency()) }}</strong>
+          <small>{{ funds()?.succeededCount ?? 0 }} exitoso(s)</small>
+        </article>
+        <article class="stat-card">
+          <span>Comisión CIERVO</span>
+          <strong>{{ formatMoney(funds()?.totalCommission, currency()) }}</strong>
+          <small>Mín. retiro: {{ formatMoney(funds()?.minimumWithdrawalAmount, currency()) }}</small>
+        </article>
+      </div>
+
+      @if (funds()?.lastSyncAt) {
+        <p class="sync-line">Última actualización: {{ formatDate(funds()?.lastSyncAt) }}</p>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h3>Movimientos Mercado Pago</h3>
+      <p class="hint">Detalle de payment intents MP de este comercio.</p>
+      @if (!payments().length) {
+        <div class="admin-empty-state">Sin cobros MP registrados.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>País</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Estado</th>
+                <th>MP ID</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of payments(); track intentId(row)) {
+                <tr>
+                  <td>{{ intentId(row) }}</td>
+                  <td>{{ row.countryCode ?? funds()?.countryCode ?? '—' }}</td>
+                  <td>{{ row.type ?? '—' }}</td>
+                  <td>{{ formatMoney(row.amount, row.currency ?? currency()) }}</td>
+                  <td><span class="admin-badge" [ngClass]="statusClass(row.status)">{{ statusLabel(row.status) }}</span></td>
+                  <td>{{ row.providerPaymentId ?? '—' }}</td>
+                  <td>{{ formatDate(row.paidAt ?? row.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+          <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+          <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+        </div>
+      }
+    </section>
+  }
+</section>

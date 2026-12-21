@@ -1,0 +1,98 @@
+<section class="module-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB</p>
+    <h1>Analitica del negocio</h1>
+    <p>Favoritos, estado de publicaciones y historial de escaneos QR.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-bar">
+      @for (tab of tabs; track tab.key) {
+      <button type="button" [class.active]="activeTab() === tab.key" (click)="setTab(tab.key)">{{ tab.label }}</button>
+      }
+    </div>
+    @if (activeTab() === 'qr') {
+    <div class="filters">
+      <input type="date" [(ngModel)]="qrFrom" />
+      <input type="date" [(ngModel)]="qrTo" />
+      <button type="button" (click)="qrPage = 1; loadTab('qr')">Filtrar</button>
+    </div>
+    }
+  </section>
+
+  @if (loading()) {
+  <section class="admin-card"><p>Cargando...</p></section>
+  } @else if (error()) {
+  <section class="admin-card"><div class="admin-empty-state">{{ error() }}</div></section>
+  } @else {
+  @if (activeTab() === 'favorites' && favorites()) {
+  <section class="stats-grid admin-card">
+    <article><span>Total favoritos</span><strong>{{ favorites()?.totalFavorites ?? 0 }}</strong></article>
+    <article><span>Este mes</span><strong>{{ favorites()?.favoritesThisMonth ?? 0 }}</strong></article>
+    <article><span>Ranking categoria</span><strong>#{{ favorites()?.rankInCategory ?? '—' }}</strong></article>
+    <article><span>Tendencia</span><strong>{{ favorites()?.trend ?? '—' }}</strong></article>
+  </section>
+  }
+
+  @if (activeTab() === 'content') {
+  <section class="admin-card">
+    @if (contentItems().length === 0) {
+    <div class="admin-empty-state">No hay contenido pendiente de revision.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Tipo</th><th>Nombre</th><th>Estado</th><th>Enviado</th><th>Nota</th></tr>
+        </thead>
+        <tbody>
+          @for (item of contentItems(); track item.resourceId) {
+          <tr>
+            <td>{{ resourceTypeLabel(item.resourceType) }}</td>
+            <td>{{ item.name || '—' }}</td>
+            <td><span class="admin-badge">{{ contentStatusLabel(item.status) }}</span></td>
+            <td>{{ formatDate(item.submittedAt) }}</td>
+            <td>{{ item.rejectionReason || '—' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+  </section>
+  }
+
+  @if (activeTab() === 'qr') {
+  <section class="admin-card">
+    @if (qrScans().length === 0) {
+    <div class="admin-empty-state">No hay escaneos QR en el periodo seleccionado.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>Fecha</th><th>Staff</th><th>Tipo</th><th>Resultado</th><th>Detalle</th></tr>
+        </thead>
+        <tbody>
+          @for (scan of qrScans(); track scan.id) {
+          <tr>
+            <td>{{ formatDate(scan.scannedAt) }}</td>
+            <td>{{ scan.staffName || '—' }}</td>
+            <td>{{ scan.qrType || '—' }}</td>
+            <td><span class="admin-badge">{{ qrResultLabel(scan.result) }}</span></td>
+            <td>{{ scan.entityLabel || '—' }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (qrTotalPages() > 1) {
+    <div class="pagination">
+      <button type="button" class="ghost-btn" [disabled]="qrPage <= 1" (click)="qrPage = qrPage - 1; loadTab('qr')">Anterior</button>
+      <span>Pagina {{ qrPage }} / {{ qrTotalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="qrPage >= qrTotalPages()" (click)="qrPage = qrPage + 1; loadTab('qr')">Siguiente</button>
+    </div>
+    }
+    }
+  </section>
+  }
+  }
+</section>

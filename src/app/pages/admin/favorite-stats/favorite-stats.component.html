@@ -1,0 +1,69 @@
+<section class="module-page favorite-stats">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO CLUB · ANALITICA</p>
+    <h1>Favoritos de usuarios</h1>
+    <p>Establecimientos mas guardados por pais, ciudad, zona y categoria. Solo lectura administrativa.</p>
+  </header>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load()">
+      <app-location-selector
+        layout="inline"
+        [filterMode]="true"
+        [country]="filters.country"
+        [state]="''"
+        [city]="filters.city"
+        (locationChange)="onLocationChange($event)"
+      />
+      <label class="filter-field">Zona
+        <select [(ngModel)]="filters.zone" name="zone">
+          <option value="">Todas las zonas</option>
+          @for (zone of zoneOptions; track zone) {
+            <option [value]="zone">{{ zone }}</option>
+          }
+        </select>
+      </label>
+      <select [(ngModel)]="filters.categoryId" name="categoryId">
+        <option value="">Todas las categorias</option>
+        @for (cat of categories(); track cat.id) {
+          <option [ngValue]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+      <button type="submit">Actualizar</button>
+    </form>
+
+    @if (loading()) { <p>Cargando...</p> }
+    @else if (error()) { <div class="admin-empty-state">{{ error() }}</div> }
+    @else {
+    <div class="stats-grid">
+      <article><span>Total favoritos</span><strong>{{ summary()?.totalFavorites ?? 0 }}</strong></article>
+      <article><span>Usuarios unicos</span><strong>{{ summary()?.uniqueUsers ?? 0 }}</strong></article>
+      <article><span>Comercios en ranking</span><strong>{{ summary()?.businessCount ?? ranking().length }}</strong></article>
+    </div>
+
+    @if (ranking().length === 0) {
+    <div class="admin-empty-state">Sin datos para estos filtros.</div>
+    } @else {
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr><th>#</th><th>Comercio</th><th>Categoria</th><th>Ubicacion</th><th>Favoritos</th><th>Usuarios unicos</th></tr>
+        </thead>
+        <tbody>
+          @for (row of ranking(); track row.businessId; let i = $index) {
+          <tr>
+            <td>{{ row.rank ?? (i + 1) }}</td>
+            <td>{{ row.businessName ?? row.businessCiervoId ?? row.businessId }}</td>
+            <td>{{ row.category ?? '-' }}</td>
+            <td>{{ row.city ?? '-' }} / {{ row.country ?? '-' }} {{ row.zone ? '· ' + row.zone : '' }}</td>
+            <td>{{ row.totalFavorites ?? 0 }}</td>
+            <td>{{ row.uniqueUsers ?? 0 }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+    }
+  </section>
+</section>

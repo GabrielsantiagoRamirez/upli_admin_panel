@@ -1,0 +1,102 @@
+.module-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.module-kicker {
+  color: var(--ciervo-gold);
+  letter-spacing: 0.12em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 0 0.3rem;
+}
+
+.filters {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.summary-line {
+  margin: 0;
+  color: var(--ciervo-text-muted);
+}
+
+.loading-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.list-wrap {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.review-item {
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: var(--ciervo-radius);
+  padding: 0.9rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.review-body {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.review-head {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.stars {
+  color: var(--ciervo-gold-soft);
+  letter-spacing: 0.05em;
+}
+
+.review-comment {
+  margin: 0;
+  color: var(--ciervo-text);
+}
+
+.review-meta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  color: var(--ciervo-text-muted);
+  font-size: 0.85rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.ghost-btn {
+  background: transparent;
+  color: var(--ciervo-gold-soft);
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  .review-item {
+    flex-direction: column;
+  }
+}

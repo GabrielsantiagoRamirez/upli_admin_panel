@@ -1,0 +1,61 @@
+<section class="module-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">MODERATION</p>
+    <h1>Reseñas</h1>
+    <p>Consulta administrativa. El backend actual no expone acciones de moderación.</p>
+  </header>
+
+  <section class="admin-card">
+    <div class="filters">
+      <select [(ngModel)]="filters.status" (change)="load(1)">
+        <option value="pending">Pendientes</option>
+        <option value="active">Publicadas</option>
+        <option value="hidden">Ocultas</option>
+        <option value="all">Todas</option>
+      </select>
+      <input [(ngModel)]="filters.businessId" placeholder="Filtrar por ID negocio" />
+      <button type="button" (click)="load(1)">Buscar</button>
+      <button type="button" class="ghost-btn" (click)="load()">Actualizar</button>
+    </div>
+    <p class="summary-line">Total: <strong>{{ total() }}</strong></p>
+  </section>
+
+  @if (loading()) {
+  <section class="admin-card loading-wrap">
+    <div class="admin-loader"></div>
+    <p>Cargando reseñas...</p>
+  </section>
+  } @else if (pendingReviews().length === 0) {
+  <section class="admin-card">
+    <div class="admin-empty-state">{{ error() || 'Sin reseñas para mostrar.' }}</div>
+  </section>
+  } @else {
+  <section class="admin-card">
+    <div class="list-wrap">
+      @for (review of pendingReviews(); track review.id) {
+      <article class="review-item">
+        <div class="review-body">
+          <div class="review-head">
+            <strong>{{ reviewerName(review) }}</strong>
+            <span class="stars">{{ stars(review.rating) }}</span>
+          </div>
+          <p class="review-comment">{{ reviewText(review) }}</p>
+          <div class="review-meta">
+            <span>{{ review.businessName || 'Negocio' }} · #{{ review.businessId ?? '—' }}</span>
+            <span>{{ formatDate(review.createdAt) }}</span>
+            <span class="admin-badge">{{ review.status || filters.status }}</span>
+          </div>
+        </div>
+      </article>
+      }
+    </div>
+    @if (totalPages() > 1) {
+    <div class="pagination">
+      <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+      <span>Pagina {{ filters.page }} / {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+    </div>
+    }
+  </section>
+  }
+</section>

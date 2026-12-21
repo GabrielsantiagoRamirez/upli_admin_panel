@@ -1,0 +1,181 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">LOYALTY · COMERCIO</p>
+    <h1>Fidelización</h1>
+    <p>Negocio #{{ businessId() }} · {{ hubStatus() }} · Rol: {{ access()?.role ?? '—' }}</p>
+    <div class="filters-grid">
+      <label>País
+        <select [ngModel]="country()" (ngModelChange)="setCountry($event)">
+          @for (opt of countryOptions; track opt.value) { <option [ngValue]="opt.value">{{ opt.label }}</option> }
+        </select>
+      </label>
+      <label>Desde<input type="date" [(ngModel)]="dateFrom" /></label>
+      <label>Hasta<input type="date" [(ngModel)]="dateTo" /></label>
+    </div>
+  </header>
+
+  <section class="admin-card tab-row">
+    @if (canAction('read') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'dashboard'" (click)="setTab('dashboard')">Dashboard</button>
+    }
+    @if (canAction('settings') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'settings'" (click)="setTab('settings')">Cashback / Puntos</button>
+    }
+    @if (canAction('draft') || canAction('publish') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'campaigns'" (click)="setTab('campaigns')">Campañas</button>
+    }
+    @if (canAction('customers') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'customers'" (click)="setTab('customers')">Clientes</button>
+    }
+    @if (canAction('checkout') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'checkout'" (click)="setTab('checkout')">Caja</button>
+    }
+    <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'ledger'" (click)="setTab('ledger')">Historial</button>
+    <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'audit'" (click)="setTab('audit')">Auditoría</button>
+    <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'reports'" (click)="setTab('reports')">Reportes</button>
+    @if (canAction('staff') || isSuperAdmin()) {
+      <button type="button" class="ghost-btn" [class.active-tab]="tab() === 'staff'" (click)="setTab('staff')">Equipo</button>
+    }
+  </section>
+
+  @if (error()) { <section class="admin-card admin-empty-state">{{ error() }}</section> }
+
+  @if (tab() === 'dashboard' && dashboard(); as d) {
+    <section class="admin-card summary-cards">
+      <article class="summary-card"><small>Clientes inscritos</small><strong>{{ d.enrolledCustomers ?? 0 }}</strong></article>
+      <article class="summary-card"><small>Cashback hoy</small><strong>{{ money(d.cashbackGrantedToday) }}</strong></article>
+      <article class="summary-card"><small>Ventas loyalty</small><strong>{{ money(d.loyaltySales) }}</strong></article>
+      <article class="summary-card"><small>ROI</small><strong>{{ d.programRoi ?? '—' }}</strong></article>
+      <article class="summary-card"><small>Puntos por vencer</small><strong>{{ d.pointsExpiringSoon ?? 0 }}</strong></article>
+    </section>
+  }
+
+  @if (tab() === 'settings') {
+    <section class="admin-card">
+      <h3>Cashback</h3>
+      <p class="hint">{{ editWindowLabel(cashback) }}</p>
+      <div class="filters-grid">
+        <label><input type="checkbox" [(ngModel)]="cashback['isActive']" /> Activo</label>
+        <label>% <input type="number" [(ngModel)]="cashback['percent']" /></label>
+        <label>Motivo <input [(ngModel)]="cashback['reason']" [class.input-error]="fieldError('reason')" /></label>
+        <button type="button" (click)="saveCashback()" [disabled]="!canAction('settings') && !isSuperAdmin()">Guardar</button>
+      </div>
+      <h3>Puntos</h3>
+      <div class="filters-grid">
+        <label><input type="checkbox" [(ngModel)]="points['isActive']" /> Activo</label>
+        <label>Gasto<input type="number" [(ngModel)]="points['spendAmount']" /></label>
+        <label>Puntos<input type="number" [(ngModel)]="points['pointsPerSpend']" /></label>
+        <button type="button" (click)="savePoints()" [disabled]="!canAction('settings') && !isSuperAdmin()">Guardar</button>
+      </div>
+    </section>
+  }
+
+  @if (tab() === 'campaigns') {
+    <section class="admin-card filters-grid">
+      <select [(ngModel)]="campaignFilters.status">
+        @for (s of statusOptions; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+      </select>
+      <button type="button" (click)="loadCampaigns()">Filtrar</button>
+      <button type="button" class="ghost-btn" (click)="previewCampaign()">Preview</button>
+      <button type="button" (click)="saveCampaign()">Guardar borrador</button>
+    </section>
+    <section class="admin-card filters-grid">
+      <input [(ngModel)]="draft()['name']" placeholder="Nombre campaña" />
+      <select [(ngModel)]="draft()['benefitType']">
+        <option value="cashback_percent">Cashback %</option>
+        <option value="bonus_points">Puntos bono</option>
+      </select>
+      <input type="number" [(ngModel)]="draft()['benefitValue']" placeholder="Valor" />
+      <input type="number" [(ngModel)]="draft()['budget']" placeholder="Presupuesto" />
+    </section>
+    @if (preview()) { <section class="admin-card"><pre>{{ preview() | json }}</pre></section> }
+    <section class="admin-card">
+      <table class="admin-table">
+        <thead><tr><th>Nombre</th><th>Estado</th><th>Presupuesto</th><th>v</th><th></th></tr></thead>
+        <tbody>
+          @for (c of campaigns(); track c.id) {
+            <tr>
+              <td>{{ c.name }}</td>
+              <td>{{ c.status }}</td>
+              <td>{{ c.budgetUsed ?? 0 }} / {{ c.budget ?? 0 }}</td>
+              <td>{{ c.version ?? 1 }}</td>
+              <td>
+                <button type="button" class="ghost-btn" (click)="selectedCampaignId.set(c.id ?? null); draft.set(c)">Editar</button>
+                @if (c.status !== 'published') {
+                  <button type="button" class="ghost-btn" (click)="publishCampaign(c.id!)">Publicar</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (tab() === 'customers') {
+    <section class="admin-card filters-grid">
+      <input [(ngModel)]="customerSearch" placeholder="Buscar" />
+      <button type="button" (click)="loadCustomers()">Buscar</button>
+    </section>
+    <section class="admin-card">
+      <table class="admin-table">
+        <thead><tr><th>Cliente</th><th>Tier</th><th>Estado</th><th>Puntos</th></tr></thead>
+        <tbody>
+          @for (c of customers(); track c.id) {
+            <tr>
+              <td>{{ c.displayName ?? c.userId }}</td>
+              <td>{{ c.tier ?? '-' }}</td>
+              <td>{{ c.status ?? '-' }}</td>
+              <td>{{ c.pointsBalance ?? 0 }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (tab() === 'checkout') {
+    <section class="admin-card filters-grid">
+      <input type="number" [(ngModel)]="checkoutBody['branchId']" placeholder="branchId" />
+      <input [(ngModel)]="checkoutBody['handle']" placeholder="CIERVO ID o usuario" />
+      <input type="number" [(ngModel)]="checkoutBody['cashbackToUse']" placeholder="Cashback a usar" />
+      <input [(ngModel)]="checkoutBody['confirmToken']" placeholder="confirmToken (QR cliente)" />
+      <button type="button" (click)="runQuote()">Quote</button>
+      <button type="button" (click)="runCommit()">Commit</button>
+    </section>
+    @if (quote(); as q) {
+      <section class="admin-card">
+        <p><strong>Cliente:</strong> {{ q.customer?.displayName ?? '—' }}</p>
+        <p><strong>Cashback usable:</strong> {{ money(q.usableCashback) }}</p>
+        <p><strong>Ganará:</strong> {{ money(q.cashbackToEarn) }}</p>
+        <p><strong>A pagar:</strong> {{ money(q.amountDue) }}</p>
+      </section>
+    }
+  }
+
+  @if (tab() === 'ledger') {
+    <section class="admin-card">
+      <button type="button" class="ghost-btn" (click)="exportKind('ledger')">Export CSV ledger</button>
+      <pre>{{ ledger() | json }}</pre>
+    </section>
+  }
+
+  @if (tab() === 'audit') {
+    <section class="admin-card">
+      <button type="button" class="ghost-btn" (click)="exportKind('audit')">Export CSV audit</button>
+      @for (row of audit(); track row.id) {
+        <article class="audit-row">
+          <header>{{ row.action }} · {{ auditDiff(row).join(', ') }}</header>
+        </article>
+      }
+    </section>
+  }
+
+  @if (tab() === 'reports' && reports()) {
+    <section class="admin-card"><pre>{{ reports() | json }}</pre></section>
+  }
+
+  @if (tab() === 'staff') {
+    <section class="admin-card"><pre>{{ staff() | json }}</pre></section>
+  }
+</section>

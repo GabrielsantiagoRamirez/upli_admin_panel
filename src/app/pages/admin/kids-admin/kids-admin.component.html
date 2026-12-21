@@ -1,0 +1,113 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · KIDS</p>
+    <h1>Kids — tarjetas y aprobaciones</h1>
+    <p class="auto-note">Tarjetas Kids, saldos y solicitudes pay-for-me pendientes de tutor.</p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'cards'" (click)="setTab('cards')">Tarjetas</button>
+    <button type="button" [class.active]="tab() === 'approvals'" (click)="setTab('approvals')">Aprobaciones</button>
+  </nav>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <app-admin-entity-search mode="user" label="Tutor" placeholder="Nombre o ID Ciervo del tutor" (picked)="onGuardianPicked($event)" />
+      <app-admin-entity-search mode="user" label="Menor" placeholder="Nombre o ID Ciervo del menor" (picked)="onChildPicked($event)" />
+      @if (tab() === 'cards') {
+        <input [(ngModel)]="cardFilters.guardianCiervoId" name="guardianCiervoIdCards" placeholder="ID Ciervo tutor" />
+        <input [(ngModel)]="cardFilters.childCiervoId" name="childCiervoIdCards" placeholder="ID Ciervo menor" />
+        <input [(ngModel)]="cardFilters.q" name="qCards" placeholder="Búsqueda" />
+      } @else {
+        <input [(ngModel)]="approvalFilters.guardianCiervoId" name="guardianCiervoIdApprovals" placeholder="ID Ciervo tutor" />
+        <input [(ngModel)]="approvalFilters.childCiervoId" name="childCiervoIdApprovals" placeholder="ID Ciervo menor" />
+        <input [(ngModel)]="approvalFilters.q" name="qApprovals" placeholder="Búsqueda" />
+        <select [(ngModel)]="approvalFilters.status" name="status">
+          @for (opt of statusOptions; track opt.value) {
+            <option [value]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+      }
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (tab() === 'cards') {
+      @if (!cards().length) {
+        <div class="admin-empty-state">Sin tarjetas Kids.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Menor</th><th>Tutor</th><th>CardPublicId</th><th>Saldo</th><th>Estado</th><th>Bloqueada</th></tr>
+            </thead>
+            <tbody>
+              @for (row of cards(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>
+                    <strong>{{ childDisplay(row).title }}</strong>
+                    @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ guardianDisplay(row).title }}</strong>
+                    @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>{{ row.cardPublicId ?? '-' }}</td>
+                  <td>{{ formatMoney(row.balance, row.currency) }}</td>
+                  <td>{{ row.statusId === 1 ? 'Activa' : 'Inactiva' }}</td>
+                  <td>{{ isBlocked(row) ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      @if (!approvals().length) {
+        <div class="admin-empty-state">Sin solicitudes Kids.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>ID</th><th>Menor</th><th>Tutor</th><th>Comercio</th><th>Monto</th><th>Estado</th><th>Creado</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (row of approvals(); track row.id) {
+                <tr>
+                  <td>{{ row.id }}</td>
+                  <td>
+                    <strong>{{ childDisplay(row).title }}</strong>
+                    @if (childDisplay(row).subtitle) { <small>{{ childDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ guardianDisplay(row).title }}</strong>
+                    @if (guardianDisplay(row).subtitle) { <small>{{ guardianDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>
+                    <strong>{{ businessDisplay(row).title }}</strong>
+                    @if (businessDisplay(row).subtitle) { <small>{{ businessDisplay(row).subtitle }}</small> }
+                  </td>
+                  <td>{{ formatMoney(row.amount, row.currency) }}</td>
+                  <td><span class="admin-badge">{{ approvalLabel(row.status) }}</span></td>
+                  <td>{{ formatDate(row.createdAt) }}</td>
+                  <td><a class="ghost-btn" routerLink="/admin/payments">Ver pagos</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="(tab() === 'cards' ? cardFilters.page : approvalFilters.page) <= 1" (click)="load((tab() === 'cards' ? cardFilters.page : approvalFilters.page) - 1)">Anterior</button>
+      <span>Página {{ tab() === 'cards' ? cardFilters.page : approvalFilters.page }} de {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="(tab() === 'cards' ? cardFilters.page : approvalFilters.page) >= totalPages()" (click)="load((tab() === 'cards' ? cardFilters.page : approvalFilters.page) + 1)">Siguiente</button>
+    </div>
+  </section>
+</section>

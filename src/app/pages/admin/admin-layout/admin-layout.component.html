@@ -1,0 +1,123 @@
+<div class="admin-shell" [class.scan-focus]="isScannerRoute()" [class.sidebar-open-shell]="sidebarOpen">
+  @if (sidebarOpen) {
+  <button class="sidebar-backdrop" type="button" aria-label="Cerrar menu" (click)="closeSidebar()"></button>
+  }
+  <aside class="sidebar" [class.sidebar-open]="sidebarOpen" id="admin-sidebar">
+    <div class="brand">
+      <img src="/trans-conecta.jpg" alt="Logo Trans Conecta" class="brand-logo" />
+      <div>
+        <p class="brand-label">Trans Conecta</p>
+        <small>Panel Administrativo</small>
+      </div>
+    </div>
+    <nav>
+      @for (entry of menuEntries(); track $index) {
+        @if (entry.type === 'section') {
+          <p class="menu-section-label">{{ entry.label }}</p>
+        } @else {
+        <a
+          [routerLink]="isDisabled(entry.item) ? null : entry.item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          [class.disabled]="isDisabled(entry.item)"
+          (click)="isDisabled(entry.item) ? $event.preventDefault() : closeSidebar()"
+        >
+          <span>{{ entry.item.icon }}</span>
+          <span class="ciervo-menu-label">{{ entry.item.label }}</span>
+          @if (isNotificationsItem(entry.item) && notificationBadge() > 0) {
+            <span class="ciervo-menu-badge">{{ notificationBadge() > 99 ? '99+' : notificationBadge() }}</span>
+          }
+          @if (isSecureShipmentItem(entry.item) && secureShipmentDisputeBadge() > 0) {
+            <span class="ciervo-menu-badge">{{ secureShipmentDisputeBadge() > 99 ? '99+' : secureShipmentDisputeBadge() }}</span>
+          }
+        </a>
+        }
+      }
+    </nav>
+    @if (isBusinessOwner() && !hasOwnerBusiness()) {
+    <p class="sidebar-message">Crea o selecciona un comercio en Mis comercios.</p>
+    }
+    @if (hasNoStaffBusiness()) {
+    <p class="sidebar-message">Tu sesion no tiene negocio asignado. Contacta al dueno.</p>
+    } @else if (hasNoStaffModules()) {
+    <p class="sidebar-message">No tienes modulos asignados. Solicita permisos al dueno del negocio.</p>
+    }
+  </aside>
+
+  <section class="content">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          class="menu-btn"
+          type="button"
+          (click)="toggleSidebar()"
+          [attr.aria-expanded]="sidebarOpen"
+          aria-controls="admin-sidebar"
+        >
+          <span class="menu-btn-icon" aria-hidden="true">{{ sidebarOpen ? '✕' : '☰' }}</span>
+          <span class="menu-btn-label">{{ sidebarOpen ? 'Cerrar' : 'Menu' }}</span>
+        </button>
+        @if (currentBusinessId()) {
+        <img class="active-business-logo" [appPrivateMedia]="currentBusinessLogoId()" mediaFallback="/trans-conecta.jpg" alt="Logo negocio activo" />
+        }
+        <div class="topbar-titles">
+          <span class="eyebrow">Trans Conecta</span>
+          <h1>{{ isScannerRoute() ? (isGeneratorRoute() ? 'Generar QR' : 'Lector QR') : 'Administracion premium' }}</h1>
+          @if (currentBusinessId() && !isScannerRoute()) {
+          <p class="business-context">
+            Negocio activo: {{ currentBusinessName() || 'Negocio' }} #{{ currentBusinessId() }}
+            @if (verticalLabel()) {
+              <span class="vertical-chip">{{ verticalLabel() }}</span>
+            }
+          </p>
+          }
+          @if (currentBusinessId() && isScannerRoute()) {
+          <p class="business-context compact">{{ currentBusinessName() || 'Negocio' }} · #{{ currentBusinessId() }}</p>
+          }
+        </div>
+      </div>
+      <div class="topbar-identity" aria-label="Identidad Trans Conecta">
+        <span class="identity-ciervo">{{ sessionCiervoId() || '—' }}</span>
+        <span class="identity-user">{{ sessionUsernameLabel() }}</span>
+      </div>
+      <button class="logout-btn" type="button" (click)="logout()" aria-label="Cerrar sesion">
+        <span class="logout-full">Cerrar sesion</span>
+        <span class="logout-short">Salir</span>
+      </button>
+    </header>
+
+    @if (shouldShowBusinessContext() && !isScannerRoute()) {
+    <section class="business-context-bar" [class.missing]="!currentBusinessId()">
+      <div>
+        <span>{{ roleLabel() }}</span>
+        <strong>{{ businessContextTitle() }}</strong>
+      </div>
+      <p>{{ businessContextMessage() }}</p>
+      @if (isBusinessOwner()) {
+      <a routerLink="/owner/businesses">Cambiar negocio</a>
+      }
+    </section>
+    }
+
+    <main class="content-area">
+      @if (hubBackTarget()) {
+        <div class="hub-back-bar">
+          <app-admin-hub-back />
+        </div>
+      }
+      <router-outlet />
+    </main>
+    @if (!isScannerRoute()) {
+    <footer class="admin-footer">
+      <span>&copy; Trans Conecta</span>
+      <span class="country-flags" aria-label="Colombia y Chile">
+        <img src="/images/colombia.svg" alt="Colombia" />
+        <img src="/images/chile.svg" alt="Chile" />
+      </span>
+      <span>{{ appVersion }}</span>
+      <span>{{ environmentLabel }}</span>
+      <span>{{ currentYear }}</span>
+    </footer>
+    }
+  </section>
+</div>

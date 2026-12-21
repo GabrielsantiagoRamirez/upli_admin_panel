@@ -1,0 +1,83 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">POS CIERVO</p>
+    <h1>Cobrar NFC CIERVO</h1>
+    <p>Solo terminales/paneles CIERVO. Negocio activo: <strong>#{{ businessId() || '—' }}</strong></p>
+    <small>El panel no lee NFC directamente: pega el token del lector/companion o ingresa UID de tarjeta física.</small>
+  </header>
+
+  @if (isSuperAdmin()) {
+    <section class="admin-card admin-empty-state">
+      SuperAdmin no cobra aquí. Revisa cobros en <strong>Auditoría financiera</strong> filtrando <code>ciervo_nfc_charged</code>.
+    </section>
+  } @else if (error() && !businessId()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    <section class="admin-card">
+      <div class="tab-row">
+        <button type="button" class="ghost-btn" [class.active-tab]="mode === 'session'" (click)="setMode('session')">Modo A — Token sesión</button>
+        <button type="button" class="ghost-btn" [class.active-tab]="mode === 'physical'" (click)="setMode('physical')">Modo B — Tarjeta física</button>
+      </div>
+
+      <div class="form-grid">
+        <label>Terminal<input type="text" [(ngModel)]="terminal" placeholder="POS-1" /></label>
+        <label>Moneda<input type="text" [(ngModel)]="currency" placeholder="COP" [readonly]="amountLocked()" /></label>
+        <label>Monto<input type="number" min="1" [(ngModel)]="amount" [readonly]="amountLocked()" /></label>
+      </div>
+
+      @if (mode === 'session') {
+        <label class="full-width">
+          Token NFC (sesión digital)
+          <textarea rows="3" [(ngModel)]="token" placeholder="Pega el signedToken del lector o companion"></textarea>
+        </label>
+        <div class="actions">
+          <button type="button" class="ghost-btn" (click)="validateSession()" [disabled]="loading() || !canCharge()">Validar sesión</button>
+          <button type="button" (click)="charge()" [disabled]="loading() || !canCharge()">Cobrar</button>
+        </div>
+        @if (validation()) {
+          <div class="preview" [class.valid]="validation()?.valid" [class.invalid]="!validation()?.valid">
+            <p><strong>Válido:</strong> {{ validation()?.valid ? 'Sí' : 'No' }}</p>
+            @if (validation()?.amount != null) {
+              <p><strong>Monto sesión:</strong> {{ validation()?.amount }} {{ validation()?.currency }}</p>
+            }
+            @if (validation()?.expiresAt) {
+              <p><strong>Expira:</strong> {{ validation()?.expiresAt }}</p>
+            }
+            @if (validation()?.reason) {
+              <p><strong>Motivo:</strong> {{ validation()?.reason }}</p>
+            }
+          </div>
+        }
+      } @else {
+        <label class="full-width">
+          UID tarjeta física CIERVO
+          <input type="text" [(ngModel)]="physicalCardUid" placeholder="04A1B2C3D4" />
+        </label>
+        <div class="actions">
+          <button type="button" (click)="charge()" [disabled]="loading() || !canCharge()">Cobrar tarjeta física</button>
+        </div>
+      }
+
+      @if (loading()) {
+        <div class="loading-wrap"><div class="admin-loader"></div><p>Procesando...</p></div>
+      }
+      @if (error()) {
+        <div class="error-banner">{{ error() }}</div>
+      }
+      <button type="button" class="ghost-btn reset-btn" (click)="reset()">Limpiar</button>
+    </section>
+
+    @if (chargeResult()) {
+      <section class="admin-card success-panel">
+        <h3>Cobro confirmado</h3>
+        @if (deliveryPaid()) {
+          <p class="delivery-paid">Pedido delivery pagado</p>
+        }
+        <p><strong>Payment ID:</strong> {{ chargeResult()?.paymentId ?? '-' }}</p>
+        <p><strong>Monto:</strong> {{ chargeResult()?.amount }} {{ chargeResult()?.currency }}</p>
+        <h4>Recibo</h4>
+        <pre>{{ chargeResult()?.receipt | json }}</pre>
+      </section>
+    }
+  }
+</section>

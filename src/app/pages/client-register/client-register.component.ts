@@ -56,12 +56,6 @@ export default class ClientRegisterComponent {
 
     const formData = this.form.value;
 
-    // 🔍 Mostrar todos los datos capturados antes de enviarlos
-    console.log(
-      '📤 Enviando datos al backend:',
-      JSON.stringify(formData, null, 2)
-    );
-
     // Validación adicional de campos vacíos (aunque el formulario sea "válido")
     const missingFields = Object.entries(formData).filter(
       ([key, value]) => !value && value !== 0
@@ -75,20 +69,11 @@ export default class ClientRegisterComponent {
 
     this.#clientService.sendVerificationCode(formData).subscribe({
       next: (res) => {
-        console.log('✅ Respuesta del servidor:', res);
-
         if (res.status) {
           // Guardar temporalmente los datos
           localStorage.setItem('pending_user', JSON.stringify(formData));
           localStorage.setItem('verify_email', formData.email);
           localStorage.setItem('pending_code', res.value); // solo para pruebas
-
-          // Confirmación de almacenamiento local
-          console.log('🧠 Datos guardados en localStorage:', {
-            pending_user: formData,
-            verify_email: formData.email,
-            pending_code: res.value,
-          });
 
           // Redirigir
           this.#router.navigate(['/confirm-email', formData.email]);
@@ -132,11 +117,6 @@ export default class ClientRegisterComponent {
       },
     };
 
-    console.log(
-      '📦 Payload enviado al backend:',
-      JSON.stringify(payload, null, 2)
-    );
-
     const missingFields = Object.entries(payload.userClient).filter(
       ([_, val]) => !val && val !== 0
     );
@@ -151,8 +131,6 @@ export default class ClientRegisterComponent {
 
     this.#clientService.confirmAndRegister(payload).subscribe({
       next: (res) => {
-        console.log('✅ Respuesta del servidor:', res);
-
         if (res.status) {
           const userClient = res.value;
 

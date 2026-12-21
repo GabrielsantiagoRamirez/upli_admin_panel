@@ -1,0 +1,94 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SERVICIOS</p>
+    <h1>Servicios</h1>
+    <p>Configuracion y control del catalogo de servicios premium.</p>
+  </header>
+
+  <section class="admin-card">
+    <h3>Servicios por negocio</h3>
+    @if (isSuperAdmin()) {
+    <form class="filters-grid" (ngSubmit)="loadServicesPage(1)">
+      <app-admin-entity-search mode="business" label="Comercio" placeholder="Buscar comercio" (picked)="onBusinessPicked($event)" />
+      <select [(ngModel)]="listFilters.q" name="q">
+        <option value="">Todos los servicios</option>
+        @for (name of serviceNameOptions(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+      <button type="submit">Filtrar</button>
+    </form>
+    } @else {
+    <div class="filters">
+      <button type="button" (click)="loadServices()">Actualizar servicios</button>
+    </div>
+    }
+
+    @if (usingLegacyListEndpoint()) {
+    <p class="legacy-note">
+      Aviso tecnico: este modulo no debe usar endpoints legacy.
+    </p>
+    }
+
+    @if (!isSuperAdmin() && (canCreate() || canEdit())) {
+    <div class="editor">
+      <input type="text" [(ngModel)]="servicePayload.name" placeholder="Nombre servicio" />
+      <input type="text" [(ngModel)]="servicePayload.description" placeholder="Descripcion" />
+      <input type="number" [(ngModel)]="servicePayload.price" placeholder="Precio" />
+      <input type="text" [(ngModel)]="servicePayload.currency" placeholder="Moneda" />
+      <select [(ngModel)]="servicePayload.statusId">
+        <option [ngValue]="1">Activo</option>
+        <option [ngValue]="0">Inactivo</option>
+      </select>
+      <div class="actions">
+        @if (canCreate()) {
+        <button type="button" (click)="selectedServiceId ? updateService() : createService()">
+          {{ selectedServiceId ? 'Guardar cambios' : 'Crear servicio' }}
+        </button>
+        }
+        @if (canEdit()) {
+        <button type="button" class="ghost-btn" (click)="resetForm()">Limpiar</button>
+        }
+      </div>
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="loading-wrap">
+      <div class="admin-loader"></div>
+      <p>Procesando servicios...</p>
+    </div>
+    } @else if (error()) {
+    <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (services().length === 0) {
+    <div class="admin-empty-state">No hay servicios para el negocio seleccionado.</div>
+    } @else {
+    <div class="list-wrap">
+      @for (service of services(); track service.id) {
+      <article class="service-item">
+        <div>
+          <h4>{{ serviceName(service) }}</h4>
+          <p>{{ service.description || '-' }}</p>
+        </div>
+        <div class="actions">
+          <span class="admin-badge">ID {{ service.id }}</span>
+          <span class="admin-badge">{{ service.price || service.basePrice || 0 }} {{ service.currency || 'COP' }}</span>
+          <span class="admin-badge">{{ service.approvalStatusName || service.approvalStatus || 'Pendiente' }}</span>
+          @if (canEdit()) {
+          <button type="button" class="small" (click)="editService(service)">Editar</button>
+          <button type="button" class="small danger-btn" (click)="deleteService(service.id!)">Eliminar</button>
+          }
+        </div>
+      </article>
+      }
+    </div>
+    @if (isSuperAdmin()) {
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="listFilters.page <= 1" (click)="loadServicesPage(listFilters.page - 1)">Anterior</button>
+      <span>Página {{ listFilters.page }} de {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="listFilters.page >= totalPages()" (click)="loadServicesPage(listFilters.page + 1)">Siguiente</button>
+    </div>
+    }
+    }
+  </section>
+</section>

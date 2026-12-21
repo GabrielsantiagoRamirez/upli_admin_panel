@@ -1,0 +1,212 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">ENVÍO SEGURO</p>
+    <h1>Detalle {{ publicId() }}</h1>
+    <p><a routerLink="/admin/secure-shipments">← Volver al listado</a></p>
+  </header>
+
+  @if (loading()) {
+    <section class="admin-card">
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    </section>
+  } @else if (error()) {
+    <section class="admin-card admin-empty-state">{{ error() }}</section>
+  } @else {
+    @if (shipment(); as s) {
+    <section class="admin-card">
+      <h2>Resumen</h2>
+      <div class="detail-grid">
+        <p><strong>Estado:</strong> <span class="admin-badge" [ngClass]="statusClass(s.status)">{{ statusLabel(s.status, s.statusName) }}</span></p>
+        <p><strong>Emisor:</strong> #{{ s.senderUserId }}</p>
+        <p><strong>Receptor:</strong> {{ s.receiverUserId ? '#' + s.receiverUserId : s.receiverName ?? '-' }}</p>
+        <p><strong>Teléfono:</strong> {{ s.receiverPhone ?? '-' }}</p>
+        <p><strong>Ciervo ID:</strong> {{ s.receiverCiervoId ?? '-' }}</p>
+        <p><strong>Negocio:</strong> {{ s.businessId ?? '-' }}</p>
+        <p><strong>Tipo:</strong> {{ s.shipmentType ?? '-' }}</p>
+        <p><strong>Logística:</strong> {{ s.logisticsCompany ?? '-' }}</p>
+        <p><strong>Tracking:</strong> {{ s.trackingNumber ?? '-' }}</p>
+        <p><strong>Creado:</strong> {{ formatDate(s.createdAt) }}</p>
+        <p><strong>Completado:</strong> {{ formatDate(s.completedAt) }}</p>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Direcciones</h2>
+      <div class="detail-grid">
+        <p><strong>Origen:</strong> {{ s.originAddress }}</p>
+        <p><strong>Destino:</strong> {{ s.destinationAddress }}</p>
+        <p><strong>Ciudad:</strong> {{ s.city ?? '-' }}</p>
+        <p><strong>País:</strong> {{ s.country ?? '-' }}</p>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Montos</h2>
+      <div class="detail-grid">
+        <p><strong>Producto:</strong> {{ formatMoney(s.productValue, s.currency) }}</p>
+        <p><strong>Envío:</strong> {{ formatMoney(s.shippingValue, s.currency) }}</p>
+        <p><strong>Seguro:</strong> {{ formatMoney(s.insuranceValue, s.currency) }}</p>
+        <p><strong>Impuesto:</strong> {{ formatMoney(s.taxValue, s.currency) }}</p>
+        <p><strong>Comisión:</strong> {{ formatMoney(s.commissionValue, s.currency) }}</p>
+        <p><strong>Total:</strong> {{ formatMoney(s.totalAmount, s.currency) }}</p>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Hold wallet</h2>
+      @if (hold(); as h) {
+        <div class="detail-grid">
+          <p><strong>Estado:</strong> {{ h.statusName }}</p>
+          <p><strong>Monto:</strong> {{ formatMoney(h.amount, h.currency) }}</p>
+          <p><strong>Tarjeta:</strong> #{{ h.walletCardId }}</p>
+          <p><strong>Creado:</strong> {{ formatDate(h.createdAt) }}</p>
+          <p><strong>Liberado:</strong> {{ formatDate(h.releasedAt) }}</p>
+          <p><strong>Capturado:</strong> {{ formatDate(h.capturedAt) }}</p>
+        </div>
+      } @else {
+        <p>{{ s.hasActiveHold ? 'Hold activo (sin detalle)' : 'Sin hold activo' }}</p>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h2>Timeline PIN (sin PIN plano)</h2>
+      <ul class="pin-timeline">
+        @for (step of pinTimeline(); track step.label) {
+          <li [class.done]="step.done">{{ step.label }} — {{ step.done ? 'OK' : 'Pendiente' }}</li>
+        }
+      </ul>
+    </section>
+
+    <section class="admin-card">
+      <h2>Pago y recibo</h2>
+      <div class="detail-grid">
+        <p><strong>Payment Intent:</strong>
+          @if (s.paymentIntentId) {
+            <a routerLink="/admin/payments">{{ s.paymentIntentId }}</a>
+          } @else { - }
+        </p>
+        <p><strong>Recibo ID:</strong> {{ s.paymentReceiptId ?? receipt()?.id ?? '-' }}</p>
+      </div>
+      @if (payment(); as p) {
+        <div class="detail-grid detail-panel">
+          <p><strong>Liquidación:</strong> {{ p.statusName }}</p>
+          <p><strong>Debitado comprador:</strong> {{ formatMoney(p.buyerDebitedAmount, p.currency) }}</p>
+          <p><strong>Acreditado vendedor:</strong> {{ formatMoney(p.sellerCreditedAmount, p.currency) }}</p>
+          <p><strong>Comisión:</strong> {{ formatMoney(p.commissionAmount, p.currency) }}</p>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h2>Evidencias</h2>
+      @if (!evidence().length) {
+        <p class="admin-empty-state">Sin evidencias.</p>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Tipo</th><th>Usuario</th><th>URL</th><th>Fecha</th></tr></thead>
+            <tbody>
+              @for (ev of evidence(); track ev.id) {
+                <tr>
+                  <td>{{ ev.evidenceTypeName }}</td>
+                  <td>#{{ ev.uploadedByUserId }}</td>
+                  <td>
+                    @if (ev.publicUrl) {
+                      <a [href]="ev.publicUrl" target="_blank" rel="noopener">Ver</a>
+                    } @else { - }
+                  </td>
+                  <td>{{ formatDate(ev.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h2>Disputas</h2>
+      @if (!disputes().length) {
+        <p class="admin-empty-state">Sin disputas registradas.</p>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>ID</th><th>Motivo</th><th>Estado</th><th>Reembolso</th><th>Creado</th><th>Acciones</th></tr></thead>
+            <tbody>
+              @for (d of disputes(); track d.id) {
+                <tr>
+                  <td>{{ d.id }}</td>
+                  <td>{{ d.reason }}</td>
+                  <td>{{ disputeLabel(d.status) }}</td>
+                  <td>{{ d.refundAmount != null ? formatMoney(d.refundAmount, s.currency) : '-' }}</td>
+                  <td>{{ formatDate(d.createdAt) }}</td>
+                  <td class="actions-cell">
+                    @if (isOpenDispute(d)) {
+                      <button type="button" class="ghost-btn" (click)="openDisputeModal(d, 'resolve')">Resolver</button>
+                      <button type="button" class="ghost-btn" (click)="openDisputeModal(d, 'refund')">Reembolsar</button>
+                      <button type="button" class="ghost-btn" (click)="openDisputeModal(d, 'release')">Liberar</button>
+                    } @else {
+                      —
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="admin-card">
+      <h2>Eventos audit (secure_*)</h2>
+      @if (!auditEvents().length) {
+        <p class="admin-empty-state">Sin eventos para este envío.</p>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>Evento</th><th>Actor</th><th>Monto</th><th>Fecha</th></tr></thead>
+            <tbody>
+              @for (ev of auditEvents(); track ev.id) {
+                <tr>
+                  <td><code>{{ ev.eventType }}</code></td>
+                  <td>{{ ev.actorUserId ?? '-' }}</td>
+                  <td>{{ ev.amount != null ? formatMoney(ev.amount, ev.currency ?? 'COP') : '-' }}</td>
+                  <td>{{ formatDate(ev.createdAt) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+    }
+  }
+
+  @if (modalAction()) {
+    <div class="modal-backdrop" (click)="closeModal()"></div>
+    <div class="modal-panel admin-card" role="dialog">
+      <h3>{{ modalTitle() }}</h3>
+      <p>Disputa #{{ modalDispute()?.id }} — envío <code>{{ publicId() }}</code></p>
+      @if (modalAction() !== 'release') {
+        <label>Notas de resolución
+          <textarea [(ngModel)]="resolutionNotes" rows="3"></textarea>
+        </label>
+        <label>Monto parcial (opcional)
+          <input type="number" [(ngModel)]="partialAmount" step="0.01" />
+        </label>
+      } @else {
+        <p class="auto-note">Se ejecutará la liberación de pago con idempotencyKey único.</p>
+      }
+      <label class="confirm-row">
+        <input type="checkbox" [(ngModel)]="confirmChecked" />
+        Confirmo esta acción administrativa
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="ghost-btn" (click)="closeModal()">Cancelar</button>
+        <button type="button" [disabled]="!confirmChecked || actionLoading()" (click)="submitDisputeAction()">
+          {{ actionLoading() ? 'Procesando...' : 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  }
+</section>

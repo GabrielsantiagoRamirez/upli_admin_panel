@@ -1,0 +1,95 @@
+<section class="module-page">
+  <header class="admin-card">
+    <p class="module-kicker">SUPERADMIN · PRODUCTOS</p>
+    <h1>Comisiones de productos</h1>
+    <p class="auto-note">
+      Los productos son gratuitos de publicar. Ciervo cobra 1% por venta realizada.
+    </p>
+  </header>
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'commissions'" (click)="setTab('commissions')">Comisiones</button>
+    <button type="button" [class.active]="tab() === 'sales'" (click)="setTab('sales')">Ventas</button>
+  </nav>
+
+  <section class="admin-card">
+    <form class="filters-grid" (ngSubmit)="load(1)">
+      <input [(ngModel)]="filters.businessId" name="businessId" placeholder="Comercio ID" />
+      <input [(ngModel)]="filters.productId" name="productId" placeholder="Producto ID" />
+      <input type="date" [(ngModel)]="filters.fromDate" name="fromDate" />
+      <input type="date" [(ngModel)]="filters.toDate" name="toDate" />
+      <button type="submit">Filtrar</button>
+    </form>
+  </section>
+
+  <section class="admin-card">
+    @if (loading()) {
+      <div class="loading-wrap"><div class="admin-loader"></div><p>Cargando...</p></div>
+    } @else if (error()) {
+      <div class="admin-empty-state">{{ error() }}</div>
+    } @else if (tab() === 'commissions') {
+      @if (!commissions().length) {
+        <div class="admin-empty-state">Sin comisiones registradas.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Venta</th><th>Producto</th><th>Comercio</th><th>Bruto</th><th>%</th>
+                <th>Comisión</th><th>Neto comercio</th><th>Fecha</th><th>Estado venta</th><th>Liquidación</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of commissions(); track row.saleId) {
+                <tr>
+                  <td>{{ row.saleId ?? '-' }}</td>
+                  <td>{{ row.productName ?? row.productId }}</td>
+                  <td>{{ row.businessName ?? row.businessId }}</td>
+                  <td>{{ formatMoney(row.grossAmount, row.currency) }}</td>
+                  <td>{{ row.commissionPercentage ?? 1 }}%</td>
+                  <td>{{ formatMoney(row.commissionAmount, row.currency) }}</td>
+                  <td>{{ formatMoney(row.businessNetAmount, row.currency) }}</td>
+                  <td>{{ formatDate(row.soldAt) }}</td>
+                  <td>{{ row.saleStatus ?? '-' }}</td>
+                  <td>{{ row.settlementStatus ?? '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    } @else {
+      @if (!sales().length) {
+        <div class="admin-empty-state">Sin ventas registradas.</div>
+      } @else {
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>Venta</th><th>Producto</th><th>Comercio</th><th>Bruto</th><th>Comisión</th><th>Neto</th><th>Fecha</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              @for (row of sales(); track row.saleId) {
+                <tr>
+                  <td>{{ row.saleId ?? '-' }}</td>
+                  <td>{{ row.productName ?? row.productId }}</td>
+                  <td>{{ row.businessName ?? row.businessId }}</td>
+                  <td>{{ formatMoney(row.grossAmount, row.currency) }}</td>
+                  <td>{{ formatMoney(row.commissionAmount, row.currency) }}</td>
+                  <td>{{ formatMoney(row.businessNetAmount, row.currency) }}</td>
+                  <td>{{ formatDate(row.soldAt) }}</td>
+                  <td>{{ row.saleStatus ?? '-' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+
+    <div class="pager">
+      <button type="button" class="ghost-btn" [disabled]="filters.page <= 1" (click)="load(filters.page - 1)">Anterior</button>
+      <span>Página {{ filters.page }} de {{ totalPages() }}</span>
+      <button type="button" class="ghost-btn" [disabled]="filters.page >= totalPages()" (click)="load(filters.page + 1)">Siguiente</button>
+    </div>
+  </section>
+</section>

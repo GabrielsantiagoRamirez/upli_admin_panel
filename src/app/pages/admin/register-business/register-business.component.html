@@ -1,0 +1,78 @@
+<section class="auth-shell">
+  <form class="auth-card" (ngSubmit)="register()">
+    <div class="brand-head">
+      <img src="/trans-conecta.jpg" alt="CIERVO logo" />
+      <div>
+        <p class="brand">CIERVO</p>
+        <h2>Registrar comercio</h2>
+        <span>Cuenta de dueño + comercio en revisión</span>
+      </div>
+    </div>
+
+    <p class="subtitle">Crea tu cuenta de dueño. Podrás iniciar sesión de inmediato y completar los datos del comercio desde el panel.</p>
+
+    <div class="form-grid country-block">
+      <label class="wide">País del comercio *
+        <select name="country" [(ngModel)]="location.country" (ngModelChange)="onCountryChange()" required>
+          <option value="">Seleccionar país</option>
+          <option value="CO">Colombia</option>
+          <option value="CL">Chile</option>
+        </select>
+        <small class="help-text">El SuperAdmin filtra solicitudes por país. Define documentos y bancos disponibles.</small>
+      </label>
+    </div>
+
+    <div class="form-grid">
+      <label>Nombre del dueño<input name="name" [(ngModel)]="payload.name" autocomplete="given-name" required /></label>
+      <label>Apellido<input name="lastname" [(ngModel)]="payload.lastname" autocomplete="family-name" /></label>
+      <label>Email<input type="email" name="email" [(ngModel)]="payload.email" autocomplete="email" required /></label>
+      <label>Contraseña<input type="password" name="password" [(ngModel)]="payload.password" autocomplete="new-password" required /></label>
+      <label>Teléfono<input name="phone" [(ngModel)]="payload.phone" autocomplete="tel" /></label>
+      <label>Nombre comercial<input name="businessName" [(ngModel)]="payload.businessName" required /></label>
+      <label class="wide">Descripción del negocio<input name="businessDescription" [(ngModel)]="payload.businessDescription" /></label>
+      <label>Categoría
+        <select name="businessCategory" [(ngModel)]="payload.businessCategory">
+          <option [ngValue]="null">Seleccionar categoría</option>
+          @for (group of categoryGroups(); track group.bucket) {
+          <optgroup [label]="group.label">
+            @for (category of group.items; track category.id) {
+            <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </optgroup>
+          }
+        </select>
+      </label>
+      <label>Teléfono del comercio<input name="businessPhone" [(ngModel)]="payload.businessPhone" autocomplete="tel" /></label>
+      <label class="wide">{{ taxIdLabel() }}
+        <input
+          name="taxId"
+          [(ngModel)]="payload.taxId"
+          [placeholder]="taxIdPlaceholder()"
+          required
+        />
+        <small class="help-text">
+          Identificador tributario de la empresa. Chile: RUT. Colombia: NIT.
+        </small>
+      </label>
+      <div class="wide">
+        <app-location-selector
+          [country]="location.country"
+          [state]="location.state"
+          [city]="location.city"
+          (locationChange)="onLocationChange($event)"
+        />
+      </div>
+      <label class="wide">Dirección puntual<input name="addressLine" [(ngModel)]="payload.addressLine" (blur)="geocodeAddress()" placeholder="Calle 85 # 12-34, local 2" /></label>
+      <div class="location-row wide">
+        <button type="button" class="ghost-btn" (click)="geocodeAddress()" [disabled]="geocoding() || !payload.addressLine || !location.city">
+          {{ geocoding() ? 'Buscando ubicación...' : 'Detectar ubicación' }}
+        </button>
+        @if (geocodeMessage()) { <small>{{ geocodeMessage() }}</small> }
+        @if (locationError()) { <small class="field-error">{{ locationError() }}</small> }
+      </div>
+    </div>
+
+    <button type="submit" [disabled]="loading()">{{ loading() ? 'Creando cuenta...' : 'Crear cuenta de dueño' }}</button>
+    <a routerLink="/login">Ya tengo una cuenta</a>
+  </form>
+</section>

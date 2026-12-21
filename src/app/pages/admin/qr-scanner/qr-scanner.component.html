@@ -1,0 +1,150 @@
+<section class="scanner-page">
+  <header class="page-header">
+    <div>
+      <p>PERSONAL / DUENO</p>
+      <h1>Escanear QR</h1>
+      <span>Flujo unificado: resolve → validate/redeem segun channel del backend.</span>
+    </div>
+    <button type="button" class="secondary" (click)="loadHistory()">Historial</button>
+    <a class="secondary link-btn" [routerLink]="generatorLink()">Generar QR</a>
+  </header>
+
+  @if (!hasScannerPermission()) {
+    <section class="state error">Sin permiso: tu cuenta de personal no tiene permisos de lector QR.</section>
+  }
+
+  <section class="scanner-grid">
+    <article class="panel camera-panel">
+      <div class="panel-heading">
+        <h2>Camara</h2>
+        <span>{{ canUseCamera ? 'Disponible' : 'Entrada manual' }}</span>
+      </div>
+      <div class="video-box" [class.active]="cameraActive()">
+        <video #video muted playsinline></video>
+        @if (!cameraActive()) { <div class="video-placeholder">QR</div> }
+      </div>
+      @if (cameraError()) { <p class="inline-error">{{ cameraError() }}</p> }
+      <div class="button-row">
+        <button type="button" (click)="startCamera()" [disabled]="cameraActive() || !hasScannerPermission()">Activar camara</button>
+        <button type="button" class="secondary" (click)="stopCamera()" [disabled]="!cameraActive()">Detener</button>
+      </div>
+    </article>
+
+    <article class="panel manual-panel">
+      <div class="panel-heading">
+        <h2>Entrada manual</h2>
+        <span>Codigo, token o publicCode</span>
+      </div>
+      <label>Codigo QR
+        <textarea [(ngModel)]="code" rows="5" placeholder="Pega aqui el token/publicCode del QR"></textarea>
+      </label>
+      <label>Modo de redencion
+        <select [(ngModel)]="mode">
+          <option value="qr">QR universal</option>
+          <option value="ticketValidate">Ticket CIERVO (puerta)</option>
+          <option value="ciervoPin">PIN CIERVO (cobro)</option>
+          <option value="eventCheckin">Registro de entrada a evento</option>
+        </select>
+      </label>
+      @if (mode === 'ciervoPin') {
+        <label>Monto
+          <input type="number" [(ngModel)]="pinAmount" min="1" placeholder="25000" />
+        </label>
+        <label>Terminal
+          <input [(ngModel)]="pinTerminal" placeholder="POS-001" />
+        </label>
+        <label>PIN CIERVO (6 digitos)
+          <input [(ngModel)]="code" inputmode="numeric" maxlength="6" placeholder="482910" />
+        </label>
+      }
+      @if (mode === 'eventCheckin') {
+        <label>Evento ID
+          <input [(ngModel)]="eventId" placeholder="123" />
+        </label>
+      }
+      @if (mode === 'ticketValidate') {
+        <p class="hint">Valida QR `CIERVO-TICKET-...` o token de cine via POST /api/v1/tickets/validate.</p>
+      }
+      <div class="button-row">
+        @if (mode === 'ciervoPin') {
+          <button type="button" (click)="validateManual()" [disabled]="loading() || !canCapturePin()">Capturar PIN</button>
+        } @else {
+          <button type="button" (click)="validateManual()" [disabled]="loading() || !hasScannerPermission()">Validar</button>
+          <button type="button" class="redeem" (click)="redeem()" [disabled]="loading() || !canRedeem()">Redimir / registrar entrada</button>
+        }
+      </div>
+    </article>
+  </section>
+
+  @if (loading()) { <section class="state">Consultando backend...</section> }
+  @if (error()) { <section class="state error">{{ error() }}</section> }
+
+  <section class="result-grid">
+    <article class="panel result" [class.ok]="status() === 'Active'" [class.warn]="status() === 'Expired' || status() === 'Already used' || status() === 'Used'" [class.bad]="status() === 'Invalid' || status() === 'Cancelled' || status() === 'No permission'">
+      <div class="panel-heading">
+        <h2>Resultado</h2>
+        <span class="status-pill">{{ statusLabel() }}</span>
+      </div>
+      @if (resolveResult()) {
+        <p class="channel-line">Canal detectado: <strong>{{ resolvedChannelLabel() }}</strong></p>
+      }
+      @if (validation()) {
+        <dl>
+          <div><dt>Canal</dt><dd>{{ field('channel') }}</dd></div>
+          <div><dt>Tipo</dt><dd>{{ field('type', 'qrType', 'ownerType') }}</dd></div>
+          <div><dt>Estado</dt><dd>{{ field('status', 'qrStatus', 'state', 'ticketStatus') }}</dd></div>
+          <div><dt>Ticket</dt><dd>{{ field('ticketId', 'title', 'name', 'resourceName', 'ownerName') }}</dd></div>
+          <div><dt>Titular</dt><dd>{{ field('holder', 'ownerName', 'clientName', 'holderName', 'userName') }}</dd></div>
+          <div><dt>Entrada</dt><dd>{{ field('entryTime', 'expiresAt', 'expirationDate', 'expiresOn') }}</dd></div>
+          <div><dt>Puede redimir</dt><dd>{{ canRedeem() ? 'Si' : 'No' }}</dd></div>
+        </dl>
+      } @else {
+        <div class="empty">Escanea o pega un codigo para validar.</div>
+      }
+    </article>
+
+    <article class="panel raw">
+      <div class="panel-heading">
+        <h2>Respuesta cruda</h2>
+        <span>validacion / redencion / PIN</span>
+      </div>
+      <pre>{{ { resolve: resolveResult(), validate: validation(), redeem: redeemResult(), pin: pinResult() } | json }}</pre>
+    </article>
+    @if (pinResult()) {
+      <article class="panel result ok">
+        <div class="panel-heading"><h2>Pago PIN CIERVO</h2><span class="status-pill">Capturado</span></div>
+        <dl>
+          <div><dt>Puntos</dt><dd>{{ pinResult()?.pointsAwarded ?? '-' }}</dd></div>
+          <div><dt>Recibo</dt><dd>{{ pinResult()?.receipt ? 'Generado' : '-' }}</dd></div>
+        </dl>
+      </article>
+    }
+  </section>
+
+  <section class="panel history">
+    <div class="panel-heading">
+      <h2>Ultimos escaneos</h2>
+      <span>{{ scans().length }} registros</span>
+    </div>
+    @if (!scans().length) {
+      <div class="empty">Sin historial disponible o endpoint no expuesto para este perfil.</div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fecha</th><th>Tipo</th><th>Resultado</th><th>Recurso</th><th>Personal</th></tr></thead>
+          <tbody>
+            @for (scan of scans(); track $index) {
+              <tr>
+                <td>{{ scanValue(scan, 'scannedAt', 'createdAt') }}</td>
+                <td>{{ scanValue(scan, 'qrType', 'type') }}</td>
+                <td>{{ scanValue(scan, 'result', 'status') }}</td>
+                <td>{{ scanValue(scan, 'resourceName', 'title', 'ownerId') }}</td>
+                <td>{{ scanValue(scan, 'staffName', 'staffId', 'staffUserId') }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

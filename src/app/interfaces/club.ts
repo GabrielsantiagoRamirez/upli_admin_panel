@@ -22,7 +22,17 @@ export interface Club {
     score?: number,
     likes?: number,
     category?: number,
+    open24Hours?: boolean,
+    acceptsCiervoPayments?: boolean,
+    hasDelivery?: boolean,
+    requiresReservation?: boolean,
+    isFamilyFriendly?: boolean,
+    isPetFriendly?: boolean,
+    isAccessible?: boolean,
+    hasParking?: boolean,
     statusId?: number,
+    approvalStatus?: number,
+    approvalStatusName?: string,
     bookings?: Booking[],
     clubComments?: ClubComment[],
     manages?: Manage[],
@@ -32,6 +42,8 @@ export interface Club {
     ImageUrl?: string;
     image?: string;
     clubUserId?: number;
+    ciervoId?: string;
+    qrCode?: string;
 }
 
 export type ClubCreateDTO = Omit<Club, 'id'>;

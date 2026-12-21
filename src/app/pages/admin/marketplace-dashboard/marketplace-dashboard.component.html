@@ -1,0 +1,100 @@
+<section class="module-page marketplace-dashboard-page">
+  <header class="admin-card hero">
+    <p class="module-kicker">CIERVO MARKETPLACE</p>
+    <h1>Dashboard del comercio</h1>
+    <p>Ventas, QR, CIERVO ID, reservas, cashback entregado y horarios pico.</p>
+    @if (isSuperAdmin()) {
+      <label class="business-picker">
+        Negocio
+        <select [ngModel]="selectedBusinessId" (ngModelChange)="onBusinessSelected($event)">
+          <option value="">Selecciona un negocio</option>
+          @for (item of businessOptions(); track item.id) {
+            <option [value]="item.id">{{ item.name || ('Negocio #' + item.id) }}</option>
+          }
+        </select>
+      </label>
+    }
+    <div class="hero-actions">
+      <a [routerLink]="promotionsPath()">Gestionar promociones</a>
+      <button type="button" class="ghost-btn" (click)="load()" [disabled]="loading()">Actualizar</button>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <section class="admin-card"><p>Cargando metricas...</p></section>
+  } @else if (error()) {
+    <section class="admin-card"><div class="admin-empty-state">{{ error() }}</div></section>
+  } @else {
+    <section class="admin-card identity-card">
+      <h3>Identidad publica del comercio</h3>
+      <p class="identity-copy">
+        Muestra o imprime el QR para que la app abra el perfil marketplace del negocio.
+      </p>
+      <div class="identity-grid">
+        <div class="identity-meta">
+          <p><span>Nombre</span><strong>{{ business()?.name || 'Negocio activo' }}</strong></p>
+          <p><span>CIERVO ID</span><strong>{{ businessCiervoId() || '—' }}</strong></p>
+          <p><span>Payload QR</span><strong class="mono">{{ businessQrPayload() || '—' }}</strong></p>
+        </div>
+        @if (businessQrPayload()) {
+          <div class="identity-qr">
+            <app-ciervo-qr-display
+              [payload]="businessQrPayload()"
+              [size]="180"
+              [shareTitle]="'QR ' + (business()?.name || 'comercio')"
+              [shareText]="'Escanea para abrir el perfil marketplace de ' + (business()?.name || 'este comercio')"
+            ></app-ciervo-qr-display>
+            <app-ciervo-qr-share-contacts
+              [payload]="businessQrPayload()"
+              [productName]="business()?.name || 'comercio'"
+            ></app-ciervo-qr-share-contacts>
+          </div>
+        } @else {
+          <div class="admin-empty-state">Sin QR disponible para este negocio.</div>
+        }
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h3>Resumen</h3>
+      <div class="stats-grid">
+        <article><span>Ventas</span><strong>{{ formatMoney(dashboard()?.ventas) }}</strong></article>
+        <article><span>Visualizaciones</span><strong>{{ dashboard()?.visualizaciones ?? 0 }}</strong></article>
+        <article><span>Clics</span><strong>{{ dashboard()?.clics ?? 0 }}</strong></article>
+        <article><span>Promociones</span><strong>{{ dashboard()?.promociones ?? 0 }}</strong></article>
+        <article><span>Favoritos</span><strong>{{ dashboard()?.favoritos ?? 0 }}</strong></article>
+        <article><span>Ordenes</span><strong>{{ dashboard()?.ordenes ?? 0 }}</strong></article>
+        <article><span>Pagos</span><strong>{{ dashboard()?.pagos ?? 0 }}</strong></article>
+        <article><span>Ticket promedio</span><strong>{{ formatMoney(dashboard()?.ticketPromedio ?? statistics()?.ticketPromedio) }}</strong></article>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h3>Identidad y fidelizacion</h3>
+      <div class="stats-grid">
+        <article><span>Escaneos QR</span><strong>{{ dashboard()?.escaneosQr ?? statistics()?.escaneosQr ?? 0 }}</strong></article>
+        <article><span>Consultas CIERVO ID</span><strong>{{ dashboard()?.consultasCiervoId ?? statistics()?.consultasCiervoId ?? 0 }}</strong></article>
+        <article><span>Reservas</span><strong>{{ dashboard()?.reservas ?? statistics()?.reservas ?? 0 }}</strong></article>
+        <article><span>Cashback (conteo)</span><strong>{{ dashboard()?.cashback ?? 0 }}</strong></article>
+        <article><span>Cashback entregado</span><strong>{{ formatMoney(dashboard()?.cashbackEntregado ?? statistics()?.cashbackEntregado) }}</strong></article>
+        <article><span>Puntos otorgados</span><strong>{{ dashboard()?.puntosOtorgados ?? statistics()?.puntosOtorgados ?? 0 }}</strong></article>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h3>Horarios pico</h3>
+      @if (peakHours().length === 0) {
+        <div class="admin-empty-state">Sin datos de horarios pico todavia.</div>
+      } @else {
+        <div class="peak-list">
+          @for (slot of peakHours(); track $index) {
+            <article>
+              <span>{{ slot.hour ?? '-' }}:00</span>
+              <strong>{{ slot.visits ?? 0 }} visitas</strong>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+</section>

@@ -1,48 +1,117 @@
-.spinner {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    --clr: var(--primaryColor);
-    --gap: 6px;
-    /* gap between each circle */
-    width: 100px;
-    height: 100px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: var(--gap);
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: grid;
+  place-items: center;
+  pointer-events: all;
 }
 
-.spinner span {
-    cursor: wait;
-    min-width: 20px;
-    height: 20px;
-    border-radius: 100%;
-    background-color: var(--clr);
-    opacity: 0;
+:host::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(155, 74, 248, 0.16), transparent 30rem),
+    #000;
+  backdrop-filter: blur(3px);
 }
 
-.spinner span:nth-child(1) {
-    animation: fade 1s ease-in-out infinite;
+.ciervo-loader {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  width: min(520px, calc(100vw - 2rem));
+  color: var(--ciervo-gold-soft, #e8d0ff);
 }
 
-.spinner span:nth-child(2) {
-    animation: fade 1s ease-in-out 0.33s infinite;
+.logo-frame {
+  position: relative;
+  width: min(340px, 72vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 46px rgba(155, 74, 248, 0.2),
+    0 0 110px rgba(155, 74, 248, 0.12);
+  animation: ciervo-logo-pulse 1.8s ease-in-out infinite;
 }
 
-.spinner span:nth-child(3) {
-    animation: fade 1s ease-in-out 0.66s infinite;
+.logo-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 166, 0.14) 50%, transparent 65%);
+  transform: translateX(-125%);
+  animation: ciervo-logo-sheen 2.1s ease-in-out infinite;
 }
 
-@keyframes fade {
+.logo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-    0%,
-    100% {
-        opacity: 1;
-    }
+.gold-line {
+  width: min(260px, 58vw);
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #914dff, #e8d0ff, #914dff, transparent);
+  overflow: hidden;
+  animation: ciervo-line-glow 1.6s ease-in-out infinite;
+}
 
-    60% {
-        opacity: 0;
-    }
+.ciervo-loader p {
+  margin: 0;
+  color: var(--ciervo-gold-soft, #e8d0ff);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.ciervo-loader small {
+  color: rgba(245, 215, 122, 0.72);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+}
+
+@keyframes ciervo-logo-pulse {
+  0%,
+  100% {
+    transform: scale(0.985);
+    filter: brightness(0.94);
+  }
+
+  50% {
+    transform: scale(1.015);
+    filter: brightness(1.08);
+  }
+}
+
+@keyframes ciervo-logo-sheen {
+  0%,
+  42% {
+    transform: translateX(-125%);
+  }
+
+  100% {
+    transform: translateX(125%);
+  }
+}
+
+@keyframes ciervo-line-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }

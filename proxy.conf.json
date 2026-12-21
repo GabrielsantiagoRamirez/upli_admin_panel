@@ -8,8 +8,8 @@
     }
   },
   "/api": {
-    "target": "http://localhost:5298",
-    "secure": false,
+    "target": "https://ciervo-backend-613568140358.southamerica-east1.run.app",
+    "secure": true,
     "changeOrigin": true
   }
 }

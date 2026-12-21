@@ -1,0 +1,128 @@
+<section class="memberships-admin">
+  <header class="admin-card hero-card">
+    <div>
+      <p class="module-kicker">SUPERADMIN</p>
+      <h1>Membresias</h1>
+      <p>Gestiona planes, limites, features, overrides y trials de owners.</p>
+    </div>
+    <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
+  </header>
+
+  <section class="admin-card">
+    <div class="tab-row">
+      <button type="button" class="ghost-btn" [class.active-tab]="activeTab() === 'plans'" (click)="activeTab.set('plans')">Planes</button>
+      <button type="button" class="ghost-btn" [class.active-tab]="activeTab() === 'owners'" (click)="activeTab.set('owners')">Owners</button>
+    </div>
+  </section>
+
+  @if (loading()) {
+  <section class="admin-card loading-state"><div class="admin-loader"></div><p>Cargando membresias...</p></section>
+  } @else if (activeTab() === 'plans') {
+  <section class="admin-grid">
+    <article class="admin-card">
+      <h3>{{ selectedPlanId ? 'Editar plan' : 'Crear plan' }}</h3>
+      <div class="editor">
+        <input type="text" [(ngModel)]="planPayload.code" placeholder="Codigo: free, silver, gold, black" />
+        <input type="text" [(ngModel)]="planPayload.name" placeholder="Nombre" />
+        <input type="text" [(ngModel)]="planPayload.description" placeholder="Descripcion" />
+        <input type="text" [(ngModel)]="planPayload.billingPeriod" placeholder="Periodo" />
+        <input type="number" [(ngModel)]="planPayload.price" placeholder="Precio" />
+        <input type="text" [(ngModel)]="planPayload.currency" placeholder="Moneda" />
+        <label class="inline-check"><input type="checkbox" [(ngModel)]="planPayload.isActive" /><span>Activo</span></label>
+        <div class="admin-actions">
+          <button type="button" (click)="savePlan()" [disabled]="saving()">Guardar plan</button>
+          <button type="button" class="ghost-btn" (click)="resetPlan()">Limpiar</button>
+        </div>
+      </div>
+
+      @if (selectedPlanId) {
+      <h4>Limites JSON</h4>
+      <textarea [(ngModel)]="limitsJson" rows="8"></textarea>
+      <button type="button" (click)="saveLimits()" [disabled]="saving()">Guardar limites</button>
+      <h4>Features JSON</h4>
+      <textarea [(ngModel)]="featuresJson" rows="8"></textarea>
+      <button type="button" (click)="saveFeatures()" [disabled]="saving()">Guardar features</button>
+      }
+    </article>
+
+    <article class="admin-card">
+      <h3>Planes configurados</h3>
+      @if (plans().length === 0) {
+      <div class="admin-empty-state">Sin planes para mostrar.</div>
+      } @else {
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Plan</th><th>Precio</th><th>Periodo</th><th>Estado</th><th></th></tr></thead>
+          <tbody>
+            @for (plan of plans(); track field(plan, 'id', 'planId', 'code')) {
+            <tr>
+              <td><strong>{{ field(plan, 'name', 'code') }}</strong><br /><small>{{ field(plan, 'code') }}</small></td>
+              <td>{{ field(plan, 'currency') }} {{ field(plan, 'price') }}</td>
+              <td>{{ field(plan, 'billingPeriod') }}</td>
+              <td><span class="admin-badge">{{ plan.isActive === false ? 'Inactivo' : 'Activo' }}</span></td>
+              <td><button type="button" class="small" (click)="editPlan(plan)">Editar</button></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      }
+    </article>
+  </section>
+  } @else {
+  <section class="admin-grid">
+    <article class="admin-card">
+      <div class="section-heading">
+        <div>
+          <h3>Membresias de owners</h3>
+          <p>Busca por owner, email, negocio o plan.</p>
+        </div>
+      </div>
+      <input type="text" [(ngModel)]="ownerQuery" placeholder="Buscar owner..." />
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>Owner</th><th>Plan</th><th>Estado</th><th>Vence</th><th></th></tr></thead>
+          <tbody>
+            @for (item of filteredMemberships(); track field(item, 'ownerId', 'id')) {
+            <tr>
+              <td><strong>{{ field(item, 'ownerName', 'ownerEmail') }}</strong><br /><small>{{ field(item, 'ownerEmail', 'businessName') }}</small></td>
+              <td>{{ field(item, 'planName', 'planCode', 'overridePlanCode') }}</td>
+              <td><span class="admin-badge">{{ field(item, 'status') }}</span></td>
+              <td>{{ dateText(field(item, 'expiresAt', 'endDate', 'trialEndsAt')) }}</td>
+              <td><button type="button" class="small" (click)="openOwner(item)">Ver</button></td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="admin-card">
+      <h3>Detalle</h3>
+      @if (!selectedOwner()) {
+      <div class="admin-empty-state">Selecciona un owner.</div>
+      } @else {
+      <dl class="detail-list">
+        <div><dt>Owner</dt><dd>{{ field(selectedOwner(), 'ownerName', 'ownerEmail', 'ownerId') }}</dd></div>
+        <div><dt>Plan</dt><dd>{{ field(selectedOwner(), 'planName', 'planCode', 'overridePlanCode') }}</dd></div>
+        <div><dt>Estado</dt><dd>{{ field(selectedOwner(), 'status') }}</dd></div>
+        <div><dt>Inicio</dt><dd>{{ dateText(field(selectedOwner(), 'startedAt', 'startDate')) }}</dd></div>
+        <div><dt>Vence</dt><dd>{{ dateText(field(selectedOwner(), 'expiresAt', 'endDate', 'trialEndsAt')) }}</dd></div>
+      </dl>
+      <h4>Override</h4>
+      <input type="text" [(ngModel)]="overridePayload.planCode" placeholder="Plan" />
+      <input type="text" [(ngModel)]="overridePayload.reason" placeholder="Motivo" />
+      <input type="date" [(ngModel)]="overridePayload.expiresAt" />
+      <button type="button" (click)="overrideOwner()" [disabled]="saving()">Aplicar override</button>
+      <h4>Trial</h4>
+      <input type="text" [(ngModel)]="trialPayload.planCode" placeholder="Plan" />
+      <input type="number" [(ngModel)]="trialPayload.days" placeholder="Dias" />
+      <input type="text" [(ngModel)]="trialPayload.reason" placeholder="Motivo" />
+      <button type="button" (click)="grantTrial()" [disabled]="saving()">Otorgar trial</button>
+      <h4>Uso y limites</h4>
+      <pre>{{ selectedOwner() | json }}</pre>
+      }
+    </article>
+  </section>
+  }
+</section>
