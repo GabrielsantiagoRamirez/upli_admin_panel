@@ -1,4 +1,3 @@
-import { isTransConectaPath } from '../../../trans-conecta-scope';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -21,11 +20,5 @@ export class AdminModuleHubComponent {
     { initialValue: '' },
   );
 
-  readonly hub = computed(() => {
-    const id = this.hubId();
-    const hub = ADMIN_MODULE_HUBS[id];
-    return hub && isTransConectaPath(id)
-      ? { ...hub, links: hub.links.filter(link => isTransConectaPath(link.path)) }
-      : null;
-  });
+  readonly hub = computed(() => ADMIN_MODULE_HUBS[this.hubId()] ?? null);
 }

@@ -1,19 +1,32 @@
 <section class="enterprise-page">
   <header class="admin-card hero">
     <div>
-      <p class="kicker">ADMINISTRADOR ENTERPRISE</p>
-      <h1>Dashboard de plataforma</h1>
-      <p>Salud agregada de módulos, outbox y actividad auditada. Los indicadores no habilitan acceso a entidades individuales.</p>
+      <p class="kicker">TRANS CONECTA · SUPERADMINISTRADOR</p>
+      <h1>Panel de administración</h1>
+      <p>Colombia y Chile</p>
     </div>
     <button type="button" (click)="load()" [disabled]="loading()">Actualizar</button>
   </header>
 
+  <nav class="admin-card" aria-label="Solicitudes por país">
+    <h2>Solicitudes de cobro por país</h2>
+    <div class="nav-hub-grid">
+      <a class="nav-hub-card" routerLink="/admin/mercadopago-funds" [queryParams]="{countryCode: 'CO'}">
+        <strong><img src="/images/colombia.svg" alt="" width="24" height="16" /> Colombia</strong>
+        <span>Mercado Pago · COP</span>
+      </a>
+      <a class="nav-hub-card" routerLink="/admin/mercadopago-funds" [queryParams]="{countryCode: 'CL'}">
+        <strong><img src="/images/chile.svg" alt="" width="24" height="16" /> Chile</strong>
+        <span>Mercado Pago · CLP</span>
+      </a>
+    </div>
+  </nav>
+
   <section class="admin-card nav-index">
     <div class="section-heading">
       <div>
-        <p class="kicker">MAPA DEL PANEL</p>
-        <h2>¿Dónde está cada cosa?</h2>
-        <p class="nav-index-hint">El menú lateral está agrupado por áreas. Entra a un módulo y verás todos sus accesos.</p>
+        <h2>Módulos</h2>
+        <p class="nav-index-hint">Selecciona un área para consultar sus herramientas.</p>
       </div>
     </div>
     <div class="nav-hub-grid">
@@ -29,7 +42,7 @@
   @if (loading() && !dashboard()) {
     <section class="admin-card loading" aria-live="polite">
       <div class="admin-loader"></div>
-      <p>Cargando dashboard Enterprise…</p>
+      <p>Cargando indicadores…</p>
     </section>
   } @else if (error() && !dashboard()) {
     <section class="admin-card error-state" role="alert">
@@ -126,17 +139,16 @@
       </nav>
     </section>
 
-    @if (legacyMetrics().length) {
+  }
+  }
+  @if (legacyMetrics().length) {
       <details class="admin-card legacy">
-        <summary>Resumen administrativo compatible (legacy)</summary>
-        <p>Indicadores temporales de negocios y usuarios durante la migración.</p>
+        <summary>Resumen de comercios y usuarios</summary>
         <div class="legacy-grid">
           @for (metric of legacyMetrics(); track metric.label) {
             <div><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></div>
           }
         </div>
       </details>
-    }
-  }
   }
 </section>

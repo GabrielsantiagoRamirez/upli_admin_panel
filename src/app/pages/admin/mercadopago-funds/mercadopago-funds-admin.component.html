@@ -3,7 +3,7 @@
     <p class="module-kicker">SUPERADMIN · MERCADO PAGO</p>
     <h1>Fondos y solicitudes MP</h1>
     <p class="hint">
-      Resumen por país y estado, saldo live de cuenta plataforma MP, y listado de cobros con comercio y solicitante.
+      El filtro de país se aplica a las solicitudes. El resumen muestra los saldos por país y moneda.
     </p>
   </header>
 
@@ -37,10 +37,12 @@
         }
       </div>
       <div class="cards-grid">
-        <article class="stat-card"><span>Bruto exitoso</span><strong>{{ formatMoney(summary()?.totalGrossSucceeded, defaultCurrency()) }}</strong></article>
-        <article class="stat-card"><span>Comisión</span><strong>{{ formatMoney(summary()?.totalCommission, defaultCurrency()) }}</strong></article>
-        <article class="stat-card highlight"><span>Neto comercios</span><strong>{{ formatMoney(summary()?.totalNetToBusinesses, defaultCurrency()) }}</strong></article>
-        <article class="stat-card"><span>Pendiente</span><strong>{{ formatMoney(summary()?.totalPending, defaultCurrency()) }}</strong></article>
+        @if (summaryCurrency(); as currency) {
+          <article class="stat-card"><span>Bruto exitoso</span><strong>{{ formatMoney(summary()?.totalGrossSucceeded, currency) }}</strong></article>
+          <article class="stat-card"><span>Comisión</span><strong>{{ formatMoney(summary()?.totalCommission, currency) }}</strong></article>
+          <article class="stat-card highlight"><span>Neto comercios</span><strong>{{ formatMoney(summary()?.totalNetToBusinesses, currency) }}</strong></article>
+          <article class="stat-card"><span>Pendiente</span><strong>{{ formatMoney(summary()?.totalPending, currency) }}</strong></article>
+        }
         <article class="stat-card"><span>Solicitudes</span><strong>{{ summary()?.totalRequests ?? 0 }}</strong></article>
       </div>
 

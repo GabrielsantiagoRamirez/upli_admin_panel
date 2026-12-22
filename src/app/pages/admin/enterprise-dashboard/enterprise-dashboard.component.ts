@@ -10,7 +10,6 @@ import {
   SuperAdminDashboardSummary,
 } from '../../../core/admin-api/admin-dashboard.models';
 import { AdminDashboardService } from '../../../core/admin-api/admin-dashboard.service';
-import { ApiErrorService } from '../../../core/admin-api/api-error.service';
 import { ApiResponse, isApiFailure } from '../../../core/admin-api/api-response.models';
 import { formatAdminDate } from '../../../core/admin-api/content-status.util';
 
@@ -23,7 +22,6 @@ import { formatAdminDate } from '../../../core/admin-api/content-status.util';
 })
 export class EnterpriseDashboardComponent implements OnInit {
   #api = inject(AdminDashboardService);
-  #errors = inject(ApiErrorService);
 
   readonly formatDate = formatAdminDate;
   readonly pageSize = 25;
@@ -45,10 +43,10 @@ export class EnterpriseDashboardComponent implements OnInit {
     return [
       { label: 'Negocios', value: summary.totalBusinesses ?? 0 },
       { label: 'Negocios pendientes', value: summary.pendingBusinesses ?? 0 },
-      { label: 'Owners', value: summary.totalOwners ?? 0 },
-      { label: 'Staff', value: summary.totalStaff ?? 0 },
+      { label: 'Propietarios', value: summary.totalOwners ?? 0 },
+      { label: 'Personal', value: summary.totalStaff ?? 0 },
       { label: 'Clientes', value: summary.totalClients ?? 0 },
-      { label: 'Sin owner', value: summary.businessesWithoutOwnerCount ?? 0 },
+      { label: 'Sin propietario', value: summary.businessesWithoutOwnerCount ?? 0 },
     ];
   });
 
@@ -62,22 +60,15 @@ export class EnterpriseDashboardComponent implements OnInit {
     this.auditPage.set(Math.max(1, page));
 
     forkJoin({
-      enterprise: this.#api.getEnterpriseDashboard(this.auditPage(), this.pageSize),
+      enterprise: this.#api.getEnterpriseDashboard(this.auditPage(), this.pageSize).pipe(catchError(() => of(null))),
       legacy: this.#api.getSuperAdminSummary().pipe(catchError(() => of(null))),
     }).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: ({ enterprise, legacy }) => {
-        if (isApiFailure(enterprise)) {
-          this.dashboard.set(null);
-          this.error.set(enterprise.msg ?? enterprise.message ?? 'No se pudo cargar el dashboard Enterprise.');
-          return;
-        }
         this.dashboard.set(this.extract(enterprise));
         this.legacySummary.set(this.extract(legacy));
-        if (!this.dashboard()) this.error.set('El dashboard Enterprise no devolvió información.');
-      },
-      error: error => {
-        this.dashboard.set(null);
-        this.error.set(this.#errors.getErrorMessage(error));
+        if (!this.dashboard()) {
+          this.error.set('No se pudieron cargar los indicadores de actividad. Puedes seguir usando los módulos.');
+        }
       },
     });
   }

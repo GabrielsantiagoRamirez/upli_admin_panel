@@ -1,4 +1,3 @@
-import { isTransConectaPath } from './trans-conecta-scope';
 import { Routes } from '@angular/router';
 import { AuthGuardService } from './services/auth-guard.service';
 import { RolEnum } from './interfaces/rol-enum';
@@ -425,11 +424,13 @@ const inheritedRoutes: Routes = [
         loadComponent: () =>
           import('./pages/admin/loyalty/loyalty-admin.component').then((m) => m.LoyaltyAdminComponent),
       },
-      {
-        path: 'tupana-bank-accounts',
-        canActivate: [superAdminGuard],
-        loadComponent: () => import('./pages/admin/tupana-bank-accounts/tupana-bank-accounts.component').then(m => m.TupanaBankAccountsComponent),
-      },
+      // Tupana queda pendiente de la configuración de la empresa en Chile.
+      // {
+      //   path: 'tupana-bank-accounts',
+      //   canActivate: [superAdminGuard],
+      //   loadComponent: () => import('./pages/admin/tupana-bank-accounts/tupana-bank-accounts.component').then(m => m.TupanaBankAccountsComponent),
+      // },
+      { path: 'tupana-bank-accounts', redirectTo: 'dashboard', pathMatch: 'full' },
       {
         path: 'trans-conecta-pay',
         canActivate: [superAdminGuard],
@@ -933,21 +934,6 @@ const inheritedRoutes: Routes = [
   },
 ];
 
-// Legacy Ciervo screens remain in source for their original deployments.
-// Only authentication and the implemented Chilean banking pilot are published here.
-const publicPaths = new Set(['', 'login', 'recover-password', 'admin/login', 'admin', '**']);
-const bankAccountsPath = 'tupana-bank-accounts';
-
-export const routes: Routes = inheritedRoutes
-  .filter(route => publicPaths.has(route.path ?? ''))
-  .map(route => route.path === 'admin'
-    ? {
-        ...route,
-        loadComponent: () => import('./pages/admin/admin-layout/trans-conecta-layout.component')
-          .then(module => module.TransConectaLayoutComponent),
-        children: [
-          ...route.children!.filter(child => child.path === bankAccountsPath),
-          { path: '**', redirectTo: bankAccountsPath },
-        ],
-      }
-    : route);
+// El portal de Trans Conecta publica solo autenticación y superadministración.
+const panelPaths = new Set(['', 'login', 'recover-password', 'admin/login', 'admin', '**']);
+export const routes: Routes = inheritedRoutes.filter(route => panelPaths.has(route.path ?? ''));
