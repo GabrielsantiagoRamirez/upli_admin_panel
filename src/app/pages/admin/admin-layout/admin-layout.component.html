@@ -1,6 +1,6 @@
 <div class="admin-shell" [class.scan-focus]="isScannerRoute()" [class.sidebar-open-shell]="sidebarOpen">
   @if (sidebarOpen) {
-  <button class="sidebar-backdrop" type="button" aria-label="Cerrar menu" (click)="closeSidebar()"></button>
+  <button class="sidebar-backdrop" type="button" aria-label="Cerrar menú" (click)="closeSidebar()"></button>
   }
   <aside class="sidebar" [class.sidebar-open]="sidebarOpen" id="admin-sidebar">
     <div class="brand">
@@ -115,7 +115,6 @@
         <img src="/images/chile.svg" alt="Chile" />
       </span>
       <span>{{ appVersion }}</span>
-      <span>{{ environmentLabel }}</span>
       <span>{{ currentYear }}</span>
     </footer>
     }

@@ -54,6 +54,8 @@ export class MercadopagoFundsAdminComponent implements OnInit {
   };
 
   ngOnInit(): void {
+    const country = this.#route.snapshot.queryParamMap.get('countryCode');
+    if (country === 'CO' || country === 'CL') this.filters.countryCode = country;
     const businessId = this.#route.snapshot.queryParamMap.get('businessId');
     if (businessId) this.filters.businessId = businessId;
     this.loadSummary();
@@ -103,7 +105,9 @@ export class MercadopagoFundsAdminComponent implements OnInit {
     this.loadRequests(1);
   }
 
-  defaultCurrency(): string {
-    return this.summary()?.byCountry?.[0]?.currency ?? 'COP';
+  summaryCurrency(): string | null {
+    const rows = this.summary()?.byCountry ?? [];
+    const currency = rows[0]?.currency;
+    return currency && rows.every(row => row.currency === currency) ? currency : null;
   }
 }

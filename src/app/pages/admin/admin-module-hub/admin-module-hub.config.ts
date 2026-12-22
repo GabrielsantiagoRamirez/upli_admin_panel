@@ -1,4 +1,3 @@
-import { isTransConectaPath } from '../../../trans-conecta-scope';
 export interface AdminHubLink {
   label: string;
   path: string;
@@ -15,7 +14,7 @@ export interface AdminHubConfig {
 export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
   movie: {
     id: 'movie',
-    title: 'CIERVO Movie',
+    title: 'Trans Conecta Movie',
     subtitle: 'Cartelera, cines, funciones y control de admisión.',
     links: [
       { label: 'Películas', path: '/admin/movie/movies', description: 'Catálogo y publicación de películas.' },
@@ -25,7 +24,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
   },
   move: {
     id: 'move',
-    title: 'CIERVO MOVE',
+    title: 'Trans Conecta Move',
     subtitle: 'Transporte, conductores y tarifas de la plataforma.',
     links: [
       { label: 'Tarifas', path: '/admin/move/fares', description: 'Precios base y reglas de cobro.' },
@@ -38,6 +37,8 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
     subtitle: 'Usuarios, negocios, membresías y comunicaciones globales.',
     links: [
       { label: 'Usuarios', path: '/admin/users', description: 'Cuentas, roles y acceso al ecosistema.' },
+      { label: 'Propietarios', path: '/admin/business-owners', description: 'Cuentas de propietarios y comercios asociados.' },
+      { label: 'Personal', path: '/admin/staff', description: 'Personal y permisos de los comercios.' },
       { label: 'Negocios', path: '/admin/businesses', description: 'Comercios registrados y su estado.' },
       { label: 'Solicitudes comercios', path: '/admin/business-registrations', description: 'Altas pendientes de revisión.' },
       { label: 'Membresías', path: '/admin/memberships', description: 'Planes y suscripciones de negocios.' },
@@ -63,7 +64,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
     subtitle: 'Promociones, catálogo, descuentos y métricas comerciales.',
     links: [
       { label: 'Promociones', path: '/admin/promotions', description: 'Crear, editar y aprobar promociones v2.' },
-      { label: 'Dashboard marketplace', path: '/admin/marketplace', description: 'QR, CIERVO ID y visibilidad del comercio.' },
+      { label: 'Dashboard marketplace', path: '/admin/marketplace', description: 'QR, ID del comercio y visibilidad del comercio.' },
       { label: 'Productos', path: '/admin/products', description: 'Catálogo de productos de negocios.' },
       { label: 'Descuentos', path: '/admin/discounts', description: 'Descuentos y su aprobación.' },
       { label: 'Bonos', path: '/admin/bonuses', description: 'Bonificaciones y beneficios.' },
@@ -87,6 +88,7 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
     title: 'Finanzas',
     subtitle: 'Pagos, monetización, recibos e historial económico.',
     links: [
+      { label: 'Trans Conecta Pay', path: '/admin/trans-conecta-pay', description: 'Consulta de movimientos por referencia en Chile.' },
       { label: 'Pagos', path: '/admin/payments', description: 'Transacciones y cobros de la plataforma.' },
       { label: 'Links / QR de cobro', path: '/admin/payment-links', description: 'Motor wallet: QR, link y PIN de cobro.' },
       { label: 'Fondos Mercado Pago', path: '/admin/mercadopago-funds', description: 'Resumen MP por país, solicitante y saldo plataforma.' },
@@ -111,6 +113,9 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
       { label: 'Config. delivery', path: '/admin/delivery-config', description: 'Parámetros globales de domicilios.' },
       { label: 'Vakuply', path: '/admin/vakupli', description: 'Gestión del módulo Vakuply.' },
       { label: 'Envíos seguros', path: '/admin/secure-shipments', description: 'Envíos, disputas y auditoría.' },
+      { label: 'Chat familiar', path: '/admin/family-chat', description: 'Conversaciones familiares.' },
+      { label: 'Disputas de envíos', path: '/admin/secure-shipments/disputes', description: 'Revisión de incidencias en envíos seguros.' },
+      { label: 'Auditoría de envíos', path: '/admin/secure-shipments/audit', description: 'Seguimiento de operaciones y cambios.' },
       { label: 'Chat', path: '/admin/chat', description: 'Conversaciones y soporte.' },
       { label: 'Botones chat', path: '/admin/chat-buttons', description: 'Accesos rápidos configurables en chat.' },
       { label: 'No financieros', path: '/admin/non-financial', description: 'Cupones, beneficios y módulos sin cobro.' },
@@ -130,10 +135,10 @@ export const ADMIN_MODULE_HUBS: Record<string, AdminHubConfig> = {
 };
 
 /** Tarjetas del índice en Inicio (dashboard superadmin). */
-const inheritedNavHubs: Array<{ label: string; path: string; description: string }> = [
-  { label: 'CIERVO Movie', path: '/admin/hub/movie', description: 'Películas, cines y admisión.' },
+export const SUPERADMIN_NAV_HUBS: Array<{ label: string; path: string; description: string }> = [
+  { label: 'Trans Conecta Movie', path: '/admin/hub/movie', description: 'Películas, cines y admisión.' },
   { label: 'Kids QR', path: '/admin/kids/qr-sessions', description: 'Supervisión de sesiones Kids.' },
-  { label: 'CIERVO MOVE', path: '/admin/hub/move', description: 'Conductores y tarifas.' },
+  { label: 'Trans Conecta Move', path: '/admin/hub/move', description: 'Conductores y tarifas.' },
   { label: 'Plataforma', path: '/admin/hub/platform', description: 'Usuarios, negocios y membresías.' },
   { label: 'Moderación', path: '/admin/hub/moderation', description: 'Aprobaciones y contenido.' },
   { label: 'Marketplace', path: '/admin/hub/marketplace', description: 'Promociones, productos y descuentos.' },
@@ -142,5 +147,3 @@ const inheritedNavHubs: Array<{ label: string; path: string; description: string
   { label: 'Operaciones', path: '/admin/hub/operations', description: 'Delivery, envíos, chat y QR.' },
   { label: 'Auditoría', path: '/admin/hub/audit', description: 'Actividad y trazabilidad.' },
 ];
-
-export const SUPERADMIN_NAV_HUBS = inheritedNavHubs.filter(hub => isTransConectaPath(hub.path));

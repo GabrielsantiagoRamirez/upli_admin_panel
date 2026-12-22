@@ -1,4 +1,3 @@
-import { isTransConectaPath } from '../../../trans-conecta-scope';
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, HostListener, inject, OnDestroy, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
@@ -63,7 +62,6 @@ export class AdminLayoutComponent implements OnDestroy {
   #lastLoadedBusinessId = '';
   readonly currentYear = new Date().getFullYear();
   readonly appVersion = 'v1.0.0';
-  readonly environmentLabel = 'Cloud Run';
 
   /** Compact layout for door/phone QR scanning workflows. */
   isScannerRoute = computed(() =>
@@ -236,77 +234,24 @@ export class AdminLayoutComponent implements OnDestroy {
     this.currentUrl.set(this.#router.url);
   };
 
-  menuItems = computed(() => this.inheritedMenuItems()
-    .filter(item => isTransConectaPath(item.path)));
-
-  private inheritedMenuItems = computed<AdminMenuItem[]>(() => {
+  menuItems = computed<AdminMenuItem[]>(() => {
     this.#membershipContext.loaded();
     this.#membershipContext.features();
     this.#businessContext.enabledModules();
     this.#businessContext.activeProfile();
     if (this.#sessionService.isSuperAdmin()) {
-      /*
-       * Menú simplificado: cada hub agrupa vistas que antes aparecían sueltas.
-       * Las rutas individuales siguen activas; ver admin-module-hub.config.ts.
-       *
-       * { label: 'Películas', path: '/admin/movie/movies', ... },
-       * { label: 'Cines y funciones', path: '/admin/movie/cinemas', ... },
-       * { label: 'Escáner admisión', path: '/admin/movie/scanner', ... },
-       * { label: 'Notificaciones', path: '/admin/notifications', ... },
-       * { label: 'Membresias', path: '/admin/memberships', ... },
-       * { label: 'Usuarios', path: '/admin/users', ... },
-       * { label: 'Solicitudes comercios', path: '/admin/business-registrations', ... },
-       * { label: 'Negocios', path: '/admin/businesses', ... },
-       * { label: 'Aprobaciones', path: '/admin/approvals', ... },
-       * { label: 'Auditoría de contenido', path: '/admin/content-audit', ... },
-       * { label: 'Moderacion reseñas', path: '/admin/reviews', ... },
-       * { label: 'Auto-publicaciones', path: '/admin/auto-publications', ... },
-       * { label: 'Payment Intents', path: '/admin/payment-intents', ... },
-       * { label: 'Monetización', path: '/admin/monetization', ... },
-       * { label: 'Comisiones productos', path: '/admin/product-commissions', ... },
-       * { label: 'Servicios', path: '/admin/services', ... },
-       * { label: 'Eventos', path: '/admin/events', ... },
-       * { label: 'Tickets organizador', path: '/admin/organizer-tickets', ... },
-       * { label: 'Productos', path: '/admin/products', ... },
-       * { label: 'Promociones', path: '/admin/promotions', ... },
-       * { label: 'Marketplace', path: '/admin/marketplace', ... },
-       * { label: 'Descuentos', path: '/admin/discounts', ... },
-       * { label: 'Ads auditoria', path: '/admin/ads', ... },
-       * { label: 'Bonos', path: '/admin/bonuses', ... },
-       * { label: 'Favoritos', path: '/admin/favorite-stats', ... },
-       * { label: 'Reservas', path: '/admin/bookings', ... },
-       * { label: 'Pagos', path: '/admin/payments', ... },
-       * { label: 'Kids pagos', path: '/admin/kids-payments', ... },
-       * { label: 'Family Payments', path: '/admin/family-payments', ... },
-       * { label: 'Vakuply', path: '/admin/vakupli', ... },
-       * { label: 'Envíos seguros', path: '/admin/secure-shipments', ... },
-       * { label: 'Auditoría financiera', path: '/admin/financial-audit', ... },
-       * { label: 'Recibos globales', path: '/admin/receipts', ... },
-       * { label: 'Historial financiero', path: '/admin/financial-history', ... },
-       * { label: 'Paga por mí', path: '/admin/pay-for-me', ... },
-       * { label: 'Aprobaciones pago', path: '/admin/payment-approvals', ... },
-       * { label: 'Config. delivery', path: '/admin/delivery-config', ... },
-       * { label: 'Botones chat', path: '/admin/chat-buttons', ... },
-       * { label: 'Chat', path: '/admin/chat', ... },
-       * { label: 'Domiciliarios', path: '/admin/delivery', ... },
-       * { label: 'Escanear QR', path: '/admin/qr-scanner', ... },
-       * { label: 'Generar QR', path: '/admin/qr-generator', ... },
-       * { label: 'No financieros', path: '/admin/non-financial', ... },
-       * { label: 'Auditoría', path: '/admin/audit', ... },
-       * { label: 'Tarifas', path: '/admin/move/fares', ... },
-       * { label: 'Conductores', path: '/admin/move/drivers', ... },
-       */
       return [
         { label: 'Inicio', path: '/admin/dashboard', icon: 'D' },
-        { label: 'CIERVO Movie', path: '/admin/hub/movie', icon: 'P', section: 'PRODUCTOS CIERVO' },
-        { label: 'Supervisión Kids QR', path: '/admin/kids/qr-sessions', icon: 'K', section: 'PRODUCTOS CIERVO' },
-        { label: 'CIERVO MOVE', path: '/admin/hub/move', icon: 'M', section: 'PRODUCTOS CIERVO' },
+        { label: 'Trans Conecta Movie', path: '/admin/hub/movie', icon: 'P', section: 'PRODUCTOS' },
+        { label: 'Supervisión Kids QR', path: '/admin/kids/qr-sessions', icon: 'K', section: 'PRODUCTOS' },
+        { label: 'Trans Conecta Move', path: '/admin/hub/move', icon: 'M', section: 'PRODUCTOS' },
         { label: 'Plataforma', path: '/admin/hub/platform', icon: 'U', section: 'ADMINISTRACIÓN' },
         { label: 'Moderación', path: '/admin/hub/moderation', icon: 'A', section: 'ADMINISTRACIÓN' },
         { label: 'Marketplace', path: '/admin/hub/marketplace', icon: 'K', section: 'COMERCIO' },
         { label: 'Comercio y eventos', path: '/admin/hub/commerce', icon: 'S', section: 'COMERCIO' },
         { label: 'Trans Conecta Pay', path: '/admin/trans-conecta-pay', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
-        { label: 'Cuentas bancarias Chile', path: '/admin/tupana-bank-accounts', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
+        // Tupana pendiente de configuración.
+        // { label: 'Cuentas bancarias Chile', path: '/admin/tupana-bank-accounts', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
         { label: 'Finanzas', path: '/admin/hub/finances', icon: '$', section: 'FINANZAS Y AUDITORÍA' },
         { label: 'Operaciones', path: '/admin/hub/operations', icon: 'O', section: 'OPERACIONES' },
         { label: 'Auditoría', path: '/admin/hub/audit', icon: 'L', section: 'FINANZAS Y AUDITORÍA' },

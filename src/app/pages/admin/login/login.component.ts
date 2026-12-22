@@ -76,7 +76,7 @@ export class LoginComponent {
       this.loginError = 'Esta cuenta no tiene acceso al panel de Trans Conecta.';
       return;
     }
-    void this.#router.navigateByUrl('/admin/tupana-bank-accounts');
+    void this.#router.navigateByUrl('/admin/dashboard');
   }
 
 }
