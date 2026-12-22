@@ -29,6 +29,7 @@ export class LoginComponent {
     password: ['', Validators.required]
   });
   showPassword = false;
+  loginError: string | null = null;
 
   constructor() {
     const email = this.#route.snapshot.queryParamMap.get('email')?.trim();
@@ -44,6 +45,7 @@ export class LoginComponent {
   login() {
     if (this.form.invalid) return;
 
+    this.loginError = null;
     this.#alertService.loadingStatus(true);
     const { email, password } = this.form.value;
     const request = { email, password };
@@ -53,14 +55,16 @@ export class LoginComponent {
         const response = data as ApiResponse<AdminSession>;
         if (response.status === false || response.success === false) {
           this.#alertService.loadingStatus(false);
-          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo iniciar sesion.');
+          this.#alertService.displayError(response.message ?? response.msg ?? 'No se pudo iniciar sesión.');
           return;
         }
         this.finishLogin();
       },
       error: (ex) => {
         this.#alertService.loadingStatus(false);
-        this.#alertService.displayError(this.#apiErrorService.getErrorMessage(ex));
+        this.loginError = ex?.status === 401
+          ? 'No pudimos iniciar sesión. Revisa tu correo y contraseña del panel administrativo.'
+          : this.#apiErrorService.getErrorMessage(ex);
       }
     });
   }
@@ -69,7 +73,7 @@ export class LoginComponent {
     this.#alertService.loadingStatus();
     if (!this.#sessionService.isSuperAdmin()) {
       this.#sessionService.clearSession();
-      this.#alertService.displayError('Esta cuenta no tiene acceso al panel de Trans Conecta.');
+      this.loginError = 'Esta cuenta no tiene acceso al panel de Trans Conecta.';
       return;
     }
     void this.#router.navigateByUrl('/admin/tupana-bank-accounts');

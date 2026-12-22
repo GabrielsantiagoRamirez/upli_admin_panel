@@ -9,22 +9,22 @@
     </div>
 
     <p class="subtitle">Ingresa con tu cuenta para acceder al panel correspondiente.</p>
-    <form [formGroup]="form" (submit)="login()">
+    <form [formGroup]="form" (ngSubmit)="login()" (input)="loginError = null">
       <label>Email</label>
       <app-input placeHolder="Ingresa tu email" formControlName="email" />
 
-      <label>Contrasena</label>
+      <label>Contraseña</label>
       <div class="password-field">
         <app-input
-          placeHolder="Ingresa tu contrasena"
+          placeHolder="Ingresa tu contraseña"
           formControlName="password"
           [type]="showPassword ? 'text' : 'password'"
         />
         <button
           type="button"
           class="password-toggle"
-          [attr.aria-label]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
-          [attr.title]="showPassword ? 'Ocultar contrasena' : 'Mostrar contrasena'"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [attr.title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
           (click)="togglePasswordVisibility()"
         >
           <span class="eye-icon" [class.visible]="showPassword" aria-hidden="true"></span>
@@ -36,10 +36,14 @@
         [routerLink]="['/recover-password']"
         [queryParams]="form.value.email ? { email: form.value.email } : null"
       >
-        Olvide mi contrasena
+        Olvidé mi contraseña
       </a>
 
-      <button [disabled]="form.invalid">Entrar al panel</button>
+      @if (loginError) {
+        <p class="login-error" role="alert">{{ loginError }}</p>
+      }
+
+      <button type="submit" [disabled]="form.invalid">Entrar al panel</button>
     </form>
   </section>
 </div>

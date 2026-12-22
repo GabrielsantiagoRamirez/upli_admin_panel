@@ -72,7 +72,7 @@ export class PasswordRecoveryComponent {
       next: () => {
         this.recoveredEmail = email;
         this.step.set('confirm');
-        this.#alerts.displaySuccess('Si el correo existe, te enviamos un codigo de 6 digitos.');
+        this.#alerts.displaySuccess('Si el correo existe, te enviamos un código de 6 dígitos.');
       },
       error: (err) => {
         const status = Number(err?.status ?? 0);
@@ -87,7 +87,7 @@ export class PasswordRecoveryComponent {
         // Mensaje generico para no filtrar existencia del correo.
         this.recoveredEmail = email;
         this.step.set('confirm');
-        this.#alerts.displaySuccess('Si el correo existe, te enviamos un codigo de 6 digitos.');
+        this.#alerts.displaySuccess('Si el correo existe, te enviamos un código de 6 dígitos.');
       },
     });
   }
@@ -107,11 +107,11 @@ export class PasswordRecoveryComponent {
       next: (response) => {
         const api = response as ApiResponse<unknown>;
         if (api.status === false || api.success === false) {
-          this.#alerts.displayError(api.msg ?? api.message ?? 'No se pudo restablecer la contrasena.');
+          this.#alerts.displayError(api.msg ?? api.message ?? 'No se pudo restablecer la contraseña.');
           return;
         }
         this.step.set('done');
-        this.#alerts.displaySuccess('Contrasena actualizada. Ya puedes iniciar sesion.');
+        this.#alerts.displaySuccess('Contraseña actualizada. Ya puedes iniciar sesión.');
       },
       error: (err) => this.#alerts.displayError(this.#errors.getErrorMessage(err)),
     });
