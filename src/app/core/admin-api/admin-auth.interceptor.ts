@@ -4,7 +4,7 @@ import { AdminSessionService } from './admin-session.service';
 import { environment } from '../../../environments/environment';
 import { Router } from '@angular/router';
 import { HttpClient, HttpRequest } from '@angular/common/http';
-import { catchError, finalize, Observable, shareReplay, switchMap, throwError } from 'rxjs';
+import { catchError, finalize, map, Observable, shareReplay, switchMap, throwError } from 'rxjs';
 import { ApiResponse } from './api-response.models';
 import { AdminSession } from './admin-auth.models';
 import { buildApiUrl } from './api-url.util';
@@ -14,7 +14,7 @@ function normalizeApiRoot(raw: string): string {
   return trimmed.replace(/\/api$/i, '');
 }
 
-let refreshRequest$: Observable<ApiResponse<AdminSession> | AdminSession> | null = null;
+let refreshRequest$: Observable<string> | null = null;
 
 function isAuthEndpoint(url: string): boolean {
   return /\/auth\/(login|admin\/login|business\/login|staff\/login|refresh-token|logout|request-password-recovery|recover-password)$/i.test(url);
@@ -76,8 +76,9 @@ function extractSession(response: ApiResponse<AdminSession> | AdminSession): Adm
 
 function refreshSession(
   http: HttpClient,
-  sessionService: AdminSessionService
-): Observable<ApiResponse<AdminSession> | AdminSession> {
+  sessionService: AdminSessionService,
+  router: Router
+): Observable<string> {
   const refreshToken = sessionService.getRefreshToken();
   if (!refreshToken) return throwError(() => new Error('No hay refresh token.'));
   if (!refreshRequest$) {
@@ -87,10 +88,19 @@ function refreshSession(
         { refreshToken }
       )
       .pipe(
-        shareReplay(1),
-        finalize(() => {
-          refreshRequest$ = null;
-        })
+        map(response => {
+          const session = extractSession(response);
+          if (!session?.accessToken) throw new Error('La renovación no devolvió un token de acceso.');
+          sessionService.updateSession(session);
+          sessionService.touchActivity();
+          return session.accessToken;
+        }),
+        catchError(error => {
+          forceLogout(sessionService, router);
+          return throwError(() => error);
+        }),
+        finalize(() => { refreshRequest$ = null; }),
+        shareReplay(1)
       );
   }
   return refreshRequest$;
@@ -107,6 +117,17 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const shouldAttachToken = shouldAttachAdminToken(req.url, token, isApiRequest);
   const correlatedRequest = isApiRequest ? withCorrelationId(req) : req;
 
+  // Un fallo del módulo tras renovar no invalida la sesión.
+  const retryWithToken = (accessToken: string) =>
+    next(withBearer(correlatedRequest, accessToken)).pipe(
+      catchError(error => {
+        if (error?.status === 401 && sessionService.getToken() === accessToken) {
+          forceLogout(sessionService, router);
+        }
+        return throwError(() => error);
+      })
+    );
+
   const handle = (request: typeof req) => next(request).pipe(
     catchError((error) => {
       const status = Number(error?.status ?? 0);
@@ -122,22 +143,7 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
         return throwError(() => error);
       }
 
-      return refreshSession(http, sessionService).pipe(
-        switchMap((response) => {
-          const session = extractSession(response);
-          if (!session?.accessToken) {
-            forceLogout(sessionService, router);
-            return throwError(() => error);
-          }
-          sessionService.updateSession(session);
-          sessionService.touchActivity();
-          return next(withBearer(correlatedRequest, session.accessToken));
-        }),
-        catchError((refreshError) => {
-          forceLogout(sessionService, router);
-          return throwError(() => refreshError);
-        })
-      );
+      return refreshSession(http, sessionService, router).pipe(switchMap(retryWithToken));
     })
   );
 
@@ -152,22 +158,7 @@ export const adminAuthInterceptor: HttpInterceptorFn = (req, next) => {
     && !isAuthEndpoint(req.url)
     && !isPublicRegistrationEndpoint(req.url);
   if (canRestoreSession) {
-    return refreshSession(http, sessionService).pipe(
-      switchMap((response) => {
-        const session = extractSession(response);
-        if (!session?.accessToken) {
-          forceLogout(sessionService, router);
-          return throwError(() => new Error('La renovación no devolvió access token.'));
-        }
-        sessionService.updateSession(session);
-        sessionService.touchActivity();
-        return handle(withBearer(correlatedRequest, session.accessToken));
-      }),
-      catchError((error) => {
-        forceLogout(sessionService, router);
-        return throwError(() => error);
-      })
-    );
+    return refreshSession(http, sessionService, router).pipe(switchMap(retryWithToken));
   }
 
   if (!shouldAttachToken) {
