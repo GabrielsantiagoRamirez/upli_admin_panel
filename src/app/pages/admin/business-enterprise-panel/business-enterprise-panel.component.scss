@@ -10,8 +10,8 @@
 }
 
 .tab-row .active-tab {
-  background: rgba(212, 175, 55, 0.22);
-  border-color: rgba(212, 175, 55, 0.7);
+  background: rgba(145, 77, 255, 0.22);
+  border-color: rgba(145, 77, 255, 0.7);
 }
 
 .json-box,
@@ -21,8 +21,8 @@
   padding: 0.85rem;
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(212, 175, 55, 0.2);
-  color: #f3e7c4;
+  border: 1px solid rgba(145, 77, 255, 0.2);
+  color: #e8d0ff;
   font-size: 0.78rem;
   overflow: auto;
   max-height: 420px;
@@ -40,8 +40,8 @@
 .metrics-grid.compact .metric {
   padding: 0.85rem;
   border-radius: 10px;
-  background: rgba(212, 175, 55, 0.08);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  background: rgba(145, 77, 255, 0.08);
+  border: 1px solid rgba(145, 77, 255, 0.2);
 }
 
 .metrics-grid.compact .metric p {

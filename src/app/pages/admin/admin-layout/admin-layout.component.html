@@ -62,7 +62,7 @@
         }
         <div class="topbar-titles">
           <span class="eyebrow">Trans Conecta</span>
-          <h1>{{ isScannerRoute() ? (isGeneratorRoute() ? 'Generar QR' : 'Lector QR') : 'Administracion premium' }}</h1>
+          <h1>{{ isScannerRoute() ? (isGeneratorRoute() ? 'Generar QR' : 'Lector QR') : 'Administración' }}</h1>
           @if (currentBusinessId() && !isScannerRoute()) {
           <p class="business-context">
             Negocio activo: {{ currentBusinessName() || 'Negocio' }} #{{ currentBusinessId() }}
@@ -80,8 +80,8 @@
         <span class="identity-ciervo">{{ sessionCiervoId() || '—' }}</span>
         <span class="identity-user">{{ sessionUsernameLabel() }}</span>
       </div>
-      <button class="logout-btn" type="button" (click)="logout()" aria-label="Cerrar sesion">
-        <span class="logout-full">Cerrar sesion</span>
+      <button class="logout-btn" type="button" (click)="logout()" aria-label="Cerrar sesión">
+        <span class="logout-full">Cerrar sesión</span>
         <span class="logout-short">Salir</span>
       </button>
     </header>

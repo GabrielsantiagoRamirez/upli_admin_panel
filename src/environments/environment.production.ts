@@ -2,15 +2,14 @@ export const environment = {
     production: true,
     firebase: {
         apiKey: "AIzaSyC-ssBA5gFfUtlmHe4nV5AmpoXQgvR1s-A",
-        authDomain: "ciervoclub-70a3c.firebaseapp.com",
-        projectId: "ciervoclub-70a3c",
-        storageBucket: "ciervoclub-70a3c.firebasestorage.app",
-        messagingSenderId: "613568140358",
-        appId: "1:613568140358:web:d53f26f590d064cb916647",
-        measurementId: "G-YFPY7T2BMX"
+        authDomain: "uplipay-ubitt.firebaseapp.com",
+        projectId: "uplipay-ubitt",
+        storageBucket: "uplipay-ubitt.firebasestorage.app",
+        messagingSenderId: "420721280337",
+        appId: "1:420721280337:web:ubitt-trans-conecta"
     },
 
-    CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/ciervoclub-70a3c.firebasestorage.app/o/',
+    CDNBasePAth: 'https://firebasestorage.googleapis.com/v0/b/uplipay-ubitt.firebasestorage.app/o/',
     CDNMediaToken: '',
 
     apiUrl: 'https://api.ciervo.club',

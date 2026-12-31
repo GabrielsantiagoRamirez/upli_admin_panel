@@ -10,8 +10,8 @@ import { Component, output } from '@angular/core';
     </div>
   `,
   styles: [`
-    .banner { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid #f59e0b; border-radius:.5rem; background:#fffbeb; color:#78350f; }
-    button { border:0; border-radius:.35rem; padding:.45rem .7rem; cursor:pointer; background:#92400e; color:#fff; white-space:nowrap; }
+    .banner { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.8rem 1rem; border:1px solid #914dff; border-radius:.5rem; background:#f4edff; color:#78350f; }
+    button { border:0; border-radius:.35rem; padding:.45rem .7rem; cursor:pointer; background:#8040e2; color:#fff; white-space:nowrap; }
   `],
 })
 export class MoveConflictBannerComponent {

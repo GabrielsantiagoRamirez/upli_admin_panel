@@ -1,15 +1,15 @@
 :host {
   display: block;
-  --gold: #d4af37;
+  --gold: #914dff;
   --pickup: #3ecf8e;
   --pickup-soft: rgba(62, 207, 142, 0.14);
   --delivery: #5b9fd4;
   --delivery-soft: rgba(91, 159, 212, 0.14);
   --panel: #121212;
   --panel-soft: #191919;
-  --border: rgba(212, 175, 55, 0.34);
-  --text: #f6f0df;
-  --muted: #aaa59b;
+  --border: rgba(145, 77, 255, 0.34);
+  --text: #f7f3ff;
+  --muted: #c6bdd6;
 }
 
 .page { display: grid; gap: 20px; color: var(--text); }
@@ -81,7 +81,7 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   align-items: center;
 }
 
-.order-row:hover, .order-row.selected { background: rgba(212, 175, 55, 0.09); }
+.order-row:hover, .order-row.selected { background: rgba(145, 77, 255, 0.09); }
 .order-row.selected { box-shadow: inset 4px 0 var(--gold); }
 .order-row.pickup-row.selected { box-shadow: inset 4px 0 var(--pickup); }
 .order-row.pickup-row:hover { background: var(--pickup-soft); }
@@ -109,8 +109,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .status {
   border-radius: 7px;
-  background: rgba(212, 175, 55, 0.14);
-  color: #f0cf68;
+  background: rgba(145, 77, 255, 0.14);
+  color: #ceafff;
   padding: 4px 8px;
   font-size: 0.72rem;
   font-weight: 800;
@@ -213,12 +213,12 @@ dd { margin: 4px 0; color: var(--text); overflow-wrap: anywhere; }
   justify-items: center;
   border: 1px solid var(--gold);
   border-radius: 10px;
-  background: rgba(212, 175, 55, 0.08);
+  background: rgba(145, 77, 255, 0.08);
   padding: 18px;
 }
 
 .pin strong { color: var(--gold); font-size: 2rem; letter-spacing: 0.18em; }
-.pin small { color: #d7c58d; }
+.pin small { color: #914dff; }
 
 .handover-box {
   display: grid;
@@ -251,7 +251,7 @@ dd { margin: 4px 0; color: var(--text); overflow-wrap: anywhere; }
 button.action-handover { background: var(--pickup); border-color: var(--pickup); color: #062014; }
 
 .pickup-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-button.action-preparing { background: #e8a838; border-color: #e8a838; color: #1a1200; }
+button.action-preparing { background: #914dff; border-color: #914dff; color: #141119; }
 button.action-ready { background: var(--pickup); border-color: var(--pickup); color: #062014; font-size: 1rem; padding: 12px 18px; }
 
 .action-box {
@@ -269,10 +269,10 @@ button.action-ready { background: var(--pickup); border-color: var(--pickup); co
 .error { color: #fca5a5; }
 
 .notice {
-  border: 1px solid rgba(212, 175, 55, 0.45);
+  border: 1px solid rgba(145, 77, 255, 0.45);
   border-radius: 8px;
-  background: rgba(212, 175, 55, 0.1);
-  color: #f0cf68;
+  background: rgba(145, 77, 255, 0.1);
+  color: #ceafff;
   padding: 12px;
 }
 

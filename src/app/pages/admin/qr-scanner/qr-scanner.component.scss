@@ -1,11 +1,11 @@
 :host {
   display: block;
-  --gold:#d4af37;
-  --panel:#151411;
-  --soft:#1f1d18;
-  --border:rgba(212,175,55,.3);
-  --text:#f7f0df;
-  --muted:#bdb4a3;
+  --gold:#914dff;
+  --panel:#141119;
+  --soft:#141119;
+  --border:rgba(145, 77, 255,.3);
+  --text:#f7f3ff;
+  --muted:#c6bdd6;
 }
 
 .scanner-page {
@@ -16,7 +16,7 @@
 .page-header,
 .panel,
 .state {
-  border: 1px solid #e4e0d7;
+  border: 1px solid #f7f3ff;
   border-radius: 8px;
   border-color: var(--border);
   background: var(--panel);
@@ -114,9 +114,9 @@
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 2px solid #d4af37;
+  border: 2px solid #914dff;
   border-radius: 8px;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 900;
   letter-spacing: .16em;
 }
@@ -180,7 +180,7 @@ a.link-btn.secondary {
 }
 
 button.redeem {
-  background: #9b7b35;
+  background: #8040e2;
 }
 
 button:disabled {
@@ -212,7 +212,7 @@ button:disabled {
 }
 
 .result {
-  border-left: 5px solid #b8ad95;
+  border-left: 5px solid #8040e2;
 }
 
 .result.ok {
@@ -220,7 +220,7 @@ button:disabled {
 }
 
 .result.warn {
-  border-left-color: #b88a1d;
+  border-left-color: #8040e2;
 }
 
 .result.bad {
@@ -229,7 +229,7 @@ button:disabled {
 
 .status-pill {
   border-radius: 999px;
-  background: rgba(212,175,55,.16);
+  background: rgba(145, 77, 255,.16);
   color: var(--gold);
   padding: 5px 9px;
   font-size: .75rem;
@@ -262,7 +262,7 @@ pre {
   margin: 0;
   border-radius: 7px;
   background: #171717;
-  color: #f6efe0;
+  color: #f7f3ff;
   padding: 14px;
   white-space: pre-wrap;
   word-break: break-word;

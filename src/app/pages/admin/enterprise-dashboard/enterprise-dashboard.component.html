@@ -42,7 +42,7 @@
   @if (loading() && !dashboard()) {
     <section class="admin-card loading" aria-live="polite">
       <div class="admin-loader"></div>
-      <p>Cargando indicadores…</p>
+      <p>Cargando indicadores de actividad…</p>
     </section>
   } @else if (error() && !dashboard()) {
     <section class="admin-card error-state" role="alert">
@@ -51,7 +51,7 @@
     </section>
   } @else {
   @if (dashboard(); as data) {
-    <p class="generated">Generado {{ formatDate(data.generatedAt) }}</p>
+    <div class="section-heading"><h2>Indicadores de actividad</h2><p class="generated">Actualizado {{ formatDate(data.generatedAt) }}</p></div>
 
     <section class="module-grid" aria-label="Indicadores por módulo">
       @for (item of data.modules; track item.module) {
@@ -87,13 +87,13 @@
     <section class="admin-card outbox-card">
       <div>
         <p class="kicker">PROCESAMIENTO ASÍNCRONO</p>
-        <h2>Outbox</h2>
+        <h2>Cola de eventos de la plataforma</h2>
       </div>
       <div class="outbox-kpis">
         <div><span>Pendientes</span><strong>{{ data.outbox.pending }}</strong></div>
         <div><span>Procesando</span><strong>{{ data.outbox.processing }}</strong></div>
         <div><span>Procesados</span><strong>{{ data.outbox.processed }}</strong></div>
-        <div><span>Dead letter</span><strong>{{ data.outbox.deadLetter }}</strong></div>
+        <div><span>Sin procesar tras reintentos</span><strong>{{ data.outbox.deadLetter }}</strong></div>
       </div>
       <div class="stacked-chart" role="img"
         [attr.aria-label]="'Outbox: ' + data.outbox.pending + ' pendientes, ' + data.outbox.processing + ' procesando, ' + data.outbox.processed + ' procesados y ' + data.outbox.deadLetter + ' dead letter'">
@@ -113,15 +113,15 @@
         <span>{{ data.audit.total }} registros</span>
       </div>
       @if (!data.audit.items.length) {
-        <div class="empty">No hay actividad auditada en esta página.</div>
+        <div class="empty">No hay registros de auditoría para el alcance de tu sesión.</div>
       } @else {
         <div class="table-wrap">
           <table>
             <thead><tr><th>ID</th><th>Acción</th><th>Recurso</th><th>Actor</th><th>Fecha</th></tr></thead>
             <tbody>
-              @for (row of data.audit.items; track row.id) {
+              @for (row of data.audit.items; track $index) {
                 <tr>
-                  <td>{{ row.id }}</td>
+                  <td>{{ row.id || '—' }}</td>
                   <td><strong>{{ row.action }}</strong></td>
                   <td>{{ row.resourceType }} @if (row.resourceId) { · {{ row.resourceId }} }</td>
                   <td>{{ row.actorUserId ?? 'Sistema' }} @if (row.actorRoleId) { (rol {{ row.actorRoleId }}) }</td>
@@ -140,15 +140,5 @@
     </section>
 
   }
-  }
-  @if (legacyMetrics().length) {
-      <details class="admin-card legacy">
-        <summary>Resumen de comercios y usuarios</summary>
-        <div class="legacy-grid">
-          @for (metric of legacyMetrics(); track metric.label) {
-            <div><span>{{ metric.label }}</span><strong>{{ metric.value }}</strong></div>
-          }
-        </div>
-      </details>
   }
 </section>

@@ -44,6 +44,14 @@ export class AdminBookingsService {
   getReservableOptions(businessId: number | string) {
     return this.#http.get<ApiResponse<ReservableOption[]>>(buildApiUrl(`businesses/${businessId}/reservable-options`));
   }
+  getReservableBusinesses(params: { countryCode: string; city: string; latitude?: number; longitude?: number; page?: number; pageSize?: number }) {
+    let query = new HttpParams().set('countryCode', params.countryCode).set('city', params.city);
+    for (const key of ['latitude', 'longitude', 'page', 'pageSize'] as const) {
+      const value = params[key];
+      if (value !== undefined) query = query.set(key, String(value));
+    }
+    return this.#http.get<ApiResponse<unknown>>(buildApiUrl('businesses/reservable'), { params: query });
+  }
   updateReservationStatus(businessId: number | string, reservationId: number | string, status: string, payload: BookingStateRequest = {}) {
     return this.#http.put<ApiResponse<AdminBooking>>(buildApiUrl(`businesses/${businessId}/reservations/${reservationId}/status`), { status, ...payload });
   }

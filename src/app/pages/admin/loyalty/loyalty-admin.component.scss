@@ -6,7 +6,7 @@
 .actions { display: flex; gap: 0.5rem; margin-top: 1rem; }
 .preview-box, .audit-row pre { font-size: 0.75rem; overflow: auto; max-height: 200px; }
 .audit-row { border-bottom: 1px solid var(--admin-border, rgba(255,255,255,0.08)); padding: 0.75rem 0; }
-.warnings { color: var(--admin-warning, #fbbf24); }
+.warnings { color: var(--admin-warning, #ceafff); }
 .input-error { outline: 1px solid #ef4444; }
 .error-banner { margin-top: 0.75rem; }
 .link-btn { display: inline-flex; align-items: center; text-decoration: none; }

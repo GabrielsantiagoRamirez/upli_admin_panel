@@ -40,13 +40,13 @@
   display: grid;
   gap: 0.25rem;
   padding: 0.85rem 1rem;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(145, 77, 255, 0.18);
   border-radius: 12px;
 }
 
 .stat-card.highlight {
-  border-color: rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.06);
+  border-color: rgba(145, 77, 255, 0.45);
+  background: rgba(145, 77, 255, 0.06);
 }
 
 .stat-card span { color: var(--ciervo-text-muted); font-size: 0.82rem; }

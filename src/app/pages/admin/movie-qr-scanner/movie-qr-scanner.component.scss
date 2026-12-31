@@ -25,7 +25,7 @@
 }
 
 .card-head span {
-  color: var(--ciervo-gold-soft, #f5d77a);
+  color: var(--ciervo-gold-soft, #ceafff);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -37,7 +37,7 @@
   aspect-ratio: 3 / 4;
   max-height: min(58dvh, 480px);
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.3);
+  border: 1px solid rgba(145, 77, 255, 0.3);
   border-radius: 10px;
   background: #0a0a0a;
 }
@@ -54,9 +54,9 @@
   place-items: center;
   width: 88px;
   height: 88px;
-  border: 2px solid #d4af37;
+  border: 2px solid #914dff;
   border-radius: 8px;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 900;
   letter-spacing: 0.14em;
 }
@@ -83,7 +83,7 @@
 
 .actions .ghost {
   background: transparent;
-  color: var(--ciervo-gold-soft, #f5d77a);
+  color: var(--ciervo-gold-soft, #ceafff);
 }
 
 label {

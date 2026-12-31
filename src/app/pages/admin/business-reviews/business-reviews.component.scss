@@ -53,7 +53,7 @@
 }
 
 tr.selected {
-  background: rgba(212, 175, 55, 0.08);
+  background: rgba(145, 77, 255, 0.08);
 }
 
 .stars {
@@ -78,12 +78,12 @@ tr.selected {
   margin: 0;
   padding: 0.75rem;
   border-radius: 8px;
-  background: rgba(212, 175, 55, 0.08);
+  background: rgba(145, 77, 255, 0.08);
 }
 
 textarea {
   width: 100%;
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 1px solid rgba(145, 77, 255, 0.28);
   border-radius: 8px;
   background: #090909;
   color: var(--ciervo-text);

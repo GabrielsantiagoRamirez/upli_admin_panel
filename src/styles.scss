@@ -349,7 +349,7 @@ form {
         padding: 0.35rem 0.75rem;
         border: none;
         border-radius: 6px;
-        background: var(--ciervo-gold, #c9a227);
+        background: var(--ciervo-gold, #914dff);
         color: #111;
         font-weight: 600;
         cursor: pointer;
@@ -537,12 +537,12 @@ input:checked+.slider:before {
     --ciervo-surface-elevated: #141414;
     --ciervo-gold: #914dff;
     --ciervo-gold-soft: #e8d0ff;
-    --ciervo-text-primary: #F8F5EC;
+    --ciervo-text-primary: #f7f3ff;
     --ciervo-text-muted: #B8B8B8;
     --ciervo-border-gold: rgba(155, 74, 248, 0.25);
     --ciervo-error: #EF4444;
     --ciervo-success: #22C55E;
-    --ciervo-warning: #F59E0B;
+    --ciervo-warning: #914dff;
     --ciervo-radius: 12px;
     --ciervo-radius-sm: 10px;
     --ciervo-space-xs: 0.5rem;
@@ -613,7 +613,7 @@ input:focus,
 select:focus,
 textarea:focus {
     border-color: var(--ciervo-gold);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2);
+    box-shadow: 0 0 0 3px rgba(145, 77, 255, 0.2);
 }
 
 button {
@@ -687,7 +687,7 @@ body.ciervo-admin-route a.button:focus-visible,
 body.ciervo-admin-route input:focus-visible,
 body.ciervo-admin-route select:focus-visible,
 body.ciervo-admin-route textarea:focus-visible {
-    outline: 2px solid rgba(245, 215, 122, 0.75);
+    outline: 2px solid rgba(206, 175, 255, 0.75);
     outline-offset: 2px;
 }
 
@@ -710,7 +710,7 @@ body.ciervo-admin-route a.button.ghost-btn {
 body.ciervo-admin-route .ghost-btn:hover,
 body.ciervo-admin-route .secondary-btn:hover,
 body.ciervo-admin-route a.button.ghost-btn:hover {
-    background: rgba(212, 175, 55, 0.12);
+    background: rgba(145, 77, 255, 0.12);
     color: var(--ciervo-text-primary);
     filter: none;
 }
@@ -853,7 +853,7 @@ body.ciervo-admin-route .inline-check {
     gap: 0.75rem;
     padding: 0.85rem 0.95rem 0.85rem 3.4rem;
     margin: 0;
-    border: 1px solid rgba(212, 175, 55, 0.22);
+    border: 1px solid rgba(145, 77, 255, 0.22);
     border-radius: var(--ciervo-control-radius);
     background: rgba(255, 255, 255, 0.025);
     color: var(--ciervo-text-primary);
@@ -873,7 +873,7 @@ body.ciervo-admin-route .inline-check input[type="checkbox"] {
     min-height: 1.55rem;
     margin: 0;
     padding: 0;
-    border: 1px solid rgba(245, 215, 122, 0.55);
+    border: 1px solid rgba(206, 175, 255, 0.55);
     border-radius: 7px;
     background: #0b0b0b;
     display: grid;
@@ -900,8 +900,8 @@ body.ciervo-admin-route .inline-check input[type="checkbox"]:checked::after {
 }
 
 body.ciervo-admin-route .inline-check:has(input[type="checkbox"]:checked) {
-    border-color: rgba(245, 215, 122, 0.75);
-    background: rgba(212, 175, 55, 0.1);
+    border-color: rgba(206, 175, 255, 0.75);
+    background: rgba(145, 77, 255, 0.1);
 }
 
 body.ciervo-admin-route .inline-check span {
@@ -922,7 +922,7 @@ body.ciervo-admin-route .event-item {
     gap: 1rem;
     align-items: center;
     padding: 0.9rem 1rem;
-    border: 1px solid rgba(212, 175, 55, 0.18);
+    border: 1px solid rgba(145, 77, 255, 0.18);
     border-radius: var(--ciervo-radius);
     background: rgba(255, 255, 255, 0.025);
 }
@@ -967,7 +967,7 @@ body.ciervo-admin-route .table-wrap th,
 body.ciervo-admin-route .table-wrap td,
 body.ciervo-admin-route .admin-table th,
 body.ciervo-admin-route .admin-table td {
-    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    border-bottom: 1px solid rgba(145, 77, 255, 0.16);
     padding: 0.85rem 0.75rem;
     text-align: left;
     vertical-align: middle;
@@ -1014,7 +1014,7 @@ body.ciervo-admin-route .admin-table th {
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
     border: 1px solid var(--ciervo-border-gold);
-    background: rgba(212, 175, 55, 0.12);
+    background: rgba(145, 77, 255, 0.12);
     color: var(--ciervo-gold-soft);
 }
 
@@ -1092,7 +1092,7 @@ body.ciervo-admin-route .admin-table th {
 
 .admin-actions a.button:hover,
 .admin-table a.button:hover {
-    background: rgba(212, 175, 55, 0.12);
+    background: rgba(145, 77, 255, 0.12);
     color: var(--ciervo-text-primary);
     filter: none;
     transform: translateY(-1px);
@@ -1119,7 +1119,7 @@ body.ciervo-admin-route .admin-table th {
 
 .admin-table th,
 .admin-table td {
-    border-bottom: 1px solid rgba(212, 175, 55, 0.16);
+    border-bottom: 1px solid rgba(145, 77, 255, 0.16);
     padding: 0.75rem;
     text-align: left;
     vertical-align: top;
@@ -1321,11 +1321,11 @@ body.admin-sidebar-open {
     width: 3rem;
     height: 3rem;
     border-radius: 50%;
-    border: 1px solid rgba(212, 175, 55, 0.18);
+    border: 1px solid rgba(145, 77, 255, 0.18);
     border-top-color: var(--ciervo-gold);
     border-right-color: var(--ciervo-gold-soft);
     animation: ciervo-spin 0.95s linear infinite;
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.12);
+    box-shadow: 0 0 20px rgba(145, 77, 255, 0.12);
 }
 
 .admin-loader::before {
@@ -1347,7 +1347,7 @@ body.admin-sidebar-open {
     transform: translate(-50%, -50%);
     background: var(--ciervo-gold-soft);
     clip-path: polygon(50% 0, 64% 32%, 100% 15%, 76% 48%, 86% 100%, 50% 70%, 14% 100%, 24% 48%, 0 15%, 36% 32%);
-    filter: drop-shadow(0 0 6px rgba(245, 215, 122, 0.35));
+    filter: drop-shadow(0 0 6px rgba(206, 175, 255, 0.35));
 }
 
 @keyframes ciervo-spin {

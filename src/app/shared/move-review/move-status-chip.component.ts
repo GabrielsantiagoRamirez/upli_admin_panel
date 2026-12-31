@@ -9,8 +9,8 @@ import { parseMoveReviewStatus } from './move-review.util';
     .chip { display:inline-flex; padding:.25rem .6rem; border-radius:999px; font-size:.78rem; font-weight:700; background:#e5e7eb; color:#374151; }
     .chip--approved { background:#dcfce7; color:#166534; }
     .chip--blocked,.chip--rejected { background:#fee2e2; color:#991b1b; }
-    .chip--pending { background:#fef3c7; color:#92400e; }
-    .chip--suspended { background:#ffedd5; color:#9a3412; }
+    .chip--pending { background:#f4edff; color:#8040e2; }
+    .chip--suspended { background:#f4edff; color:#9a3412; }
     .chip--draft { background:#e0e7ff; color:#3730a3; }
   `],
 })

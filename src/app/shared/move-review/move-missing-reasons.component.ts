@@ -22,7 +22,7 @@ import { Component, input } from '@angular/core';
   `,
   styles: [`
     :host { display:grid; gap:.65rem; }
-    section { padding:.65rem .8rem; border-left:3px solid #d97706; background:#fffbeb; }
+    section { padding:.65rem .8rem; border-left:3px solid #ae7aff; background:#f4edff; }
     ul { margin:.35rem 0 0; padding-left:1.2rem; overflow-wrap:anywhere; }
     .empty { color:#6b7280; font-size:.9rem; }
   `],

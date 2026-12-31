@@ -8,7 +8,7 @@
   min-height: 420px;
   border-radius: 18px;
   overflow: hidden;
-  border: 2px solid #c9a227;
+  border: 2px solid #914dff;
   background: #050505;
   color: #f5f5f5;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
@@ -20,7 +20,7 @@
   justify-content: space-between;
   padding: 2rem 1.5rem;
   background: linear-gradient(180deg, #111 0%, #080808 100%);
-  border-right: 2px solid #c9a227;
+  border-right: 2px solid #914dff;
   text-align: center;
 }
 
@@ -29,14 +29,14 @@
   height: 88px;
   object-fit: contain;
   margin: 0 auto 1rem;
-  filter: drop-shadow(0 0 12px rgba(201, 162, 39, 0.35));
+  filter: drop-shadow(0 0 12px rgba(145, 77, 255, 0.35));
 }
 
 .brand-name {
   margin: 0;
   font-size: 2rem;
   letter-spacing: 0.28em;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 800;
 }
 
@@ -44,28 +44,28 @@
   margin: 0.75rem 0 0;
   font-size: 0.72rem;
   letter-spacing: 0.18em;
-  color: #d4af37;
+  color: #914dff;
   opacity: 0.85;
 }
 
 .premium-badge {
   margin-top: 2rem;
   padding: 1rem 0.75rem;
-  border: 2px solid #c9a227;
+  border: 2px solid #914dff;
   border-radius: 12px;
-  background: rgba(201, 162, 39, 0.08);
+  background: rgba(145, 77, 255, 0.08);
 }
 
 .premium-badge .crown {
   display: block;
   font-size: 1.4rem;
-  color: #d4af37;
+  color: #914dff;
   margin-bottom: 0.35rem;
 }
 
 .premium-badge strong {
   display: block;
-  color: #d4af37;
+  color: #914dff;
   letter-spacing: 0.2em;
   font-size: 0.95rem;
 }
@@ -80,7 +80,7 @@
 
 .receipt-body {
   padding: 2rem 2.25rem 1.5rem;
-  background: radial-gradient(circle at top right, rgba(201, 162, 39, 0.08), transparent 42%), #050505;
+  background: radial-gradient(circle at top right, rgba(145, 77, 255, 0.08), transparent 42%), #050505;
 }
 
 .receipt-head {
@@ -94,7 +94,7 @@
 .receipt-head h1 {
   margin: 0;
   font-size: clamp(1.6rem, 2.4vw, 2.2rem);
-  color: #d4af37;
+  color: #914dff;
   letter-spacing: 0.06em;
 }
 
@@ -110,9 +110,9 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  border: 2px solid #c9a227;
+  border: 2px solid #914dff;
   color: #050505;
-  background: linear-gradient(180deg, #f0d875, #c9a227);
+  background: linear-gradient(180deg, #ceafff, #914dff);
   font-weight: 900;
   font-size: 1.35rem;
   flex-shrink: 0;
@@ -128,7 +128,7 @@
   gap: 1rem;
   align-items: center;
   padding: 0.85rem 0;
-  border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+  border-bottom: 1px solid rgba(145, 77, 255, 0.22);
 }
 
 .receipt-row dt {
@@ -138,7 +138,7 @@
   gap: 0.65rem;
   font-size: 0.78rem;
   letter-spacing: 0.08em;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 700;
 }
 
@@ -160,7 +160,7 @@
 .receipt-row.highlight dd {
   font-size: 1.55rem;
   font-weight: 800;
-  color: #d4af37;
+  color: #914dff;
 }
 
 .icon {
@@ -169,8 +169,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  color: #d4af37;
+  border: 1px solid rgba(145, 77, 255, 0.45);
+  color: #914dff;
   font-size: 0.82rem;
   flex-shrink: 0;
 }
@@ -179,8 +179,8 @@
   display: inline-block;
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid #c9a227;
-  background: rgba(201, 162, 39, 0.1);
+  border: 1px solid #914dff;
+  background: rgba(145, 77, 255, 0.1);
   font-family: ui-monospace, monospace;
   font-size: 0.88rem;
 }
@@ -194,12 +194,12 @@
 .receipt-footer {
   margin-top: 1.25rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(201, 162, 39, 0.22);
+  border-top: 1px solid rgba(145, 77, 255, 0.22);
 }
 
 .footer-thanks {
   margin: 0;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 700;
 }
 
@@ -220,7 +220,7 @@
 }
 
 .success-mark {
-  color: #d4af37;
+  color: #914dff;
   font-weight: 700;
 }
 
@@ -228,7 +228,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 800;
 }
 
@@ -245,7 +245,7 @@
 
   .receipt-brand {
     border-right: none;
-    border-bottom: 2px solid #c9a227;
+    border-bottom: 2px solid #914dff;
   }
 
   .receipt-row {
