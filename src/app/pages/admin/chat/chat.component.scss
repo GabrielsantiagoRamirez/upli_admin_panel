@@ -1,4 +1,4 @@
-:host{display:block;--ciervo-gold:#8040e2;--ciervo-black:#11110f;--ciervo-panel:#141119;--ciervo-soft:#141119;--ciervo-border:rgba(128, 64, 226,.28);--ciervo-text:#f7f3ff;--ciervo-muted:#c6bdd6}
+:host{display:block;--trans-accent:#8040e2;--ciervo-black:#11110f;--ciervo-panel:#141119;--ciervo-soft:#141119;--ciervo-border:rgba(128, 64, 226,.28);--ciervo-text:#f7f3ff;--ciervo-muted:#c6bdd6}
 .chat-page{display:grid;gap:20px}
 .page-header,.panel-heading,.message-heading,.actions,.pagination,.message-pagination,.composer>div{display:flex;align-items:center}
 .page-header,.panel-heading,.message-heading{justify-content:space-between;gap:16px}
@@ -24,7 +24,7 @@ h1,h2,p{margin:0}h1{margin-top:5px}
 .conversation{display:grid;gap:6px;width:100%;min-height:88px;padding:15px 18px;border:0;border-bottom:1px solid var(--ciervo-border);background:var(--ciervo-panel);color:var(--ciervo-text);text-align:left;cursor:pointer}
 .conversation strong{display:block;overflow:hidden;font-size:.9rem;text-overflow:ellipsis;white-space:nowrap}
 .conversation:hover,.conversation.selected{background:#141119}
-.conversation.selected{box-shadow:inset 4px 0 var(--ciervo-gold)}
+.conversation.selected{box-shadow:inset 4px 0 var(--trans-accent)}
 .conversation-topline{display:flex;justify-content:space-between;gap:8px}
 .unread{min-width:22px;border-radius:999px;background:#8040e2;color:#fff;padding:3px 7px;font-size:.72rem;text-align:center}
 .conversation-meta,time{color:var(--ciervo-muted);font-size:.78rem}
@@ -35,7 +35,7 @@ h1,h2,p{margin:0}h1{margin-top:5px}
 .message{display:grid;gap:7px;max-width:75%;justify-self:start;border:1px solid var(--ciervo-border);border-radius:10px;background:#141119;padding:12px}
 .message.own{justify-self:end;background:#141119;border-color:rgba(128, 64, 226,.45)}
 .message p{white-space:pre-wrap}.message-author,.message time{color:var(--ciervo-muted);font-size:.72rem}
-.booking-receipt{display:grid;gap:10px;width:min(100%,560px);justify-self:center;border:1px solid var(--ciervo-gold);border-radius:10px;background:#141119;padding:16px}
+.booking-receipt{display:grid;gap:10px;width:min(100%,560px);justify-self:center;border:1px solid var(--trans-accent);border-radius:10px;background:#141119;padding:16px}
 .receipt-title{font-size:1rem;color:#ceafff}
 .receipt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px;font-size:.85rem}
 .message-pagination{flex:0 0 auto;justify-content:center;gap:12px;padding:10px;border-top:1px solid var(--ciervo-border);font-size:.8rem;color:var(--ciervo-muted)}

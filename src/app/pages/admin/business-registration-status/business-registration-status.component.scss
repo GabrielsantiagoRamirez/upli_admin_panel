@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: .12em;
   font-size: .75rem;
   font-weight: 800;
@@ -194,7 +194,7 @@ input:disabled {
   border-radius: 999px;
   background: transparent;
   border: 1px solid transparent;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   box-shadow: none;
 }
 

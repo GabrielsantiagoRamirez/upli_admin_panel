@@ -26,13 +26,13 @@
 .hero, .section-heading, .module-title { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
 .hero h1, .hero p, h2 { margin-top: 0; }
 .hero p:not(.kicker), .generated { color: var(--ciervo-text-muted); }
-.kicker { margin: 0 0 .35rem; color: var(--ciervo-gold); font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
+.kicker { margin: 0 0 .35rem; color: var(--trans-accent); font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
 .loading, .error-state, .empty { display: grid; justify-items: center; gap: .75rem; padding: 2rem; text-align: center; }
 .generated { margin: 0; text-align: right; font-size: .85rem; }
 .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; }
 .module-card { min-width: 0; }
 .module-title h2 { margin: 0; font-size: 1.05rem; }
-.module-title strong { color: var(--ciervo-gold-soft); font-size: 1.4rem; }
+.module-title strong { color: var(--trans-accent-soft); font-size: 1.4rem; }
 .module-chart { width: 100%; height: 82px; margin: .65rem 0; overflow: visible; }
 .track { fill: rgba(255, 255, 255, .08); }
 .bar.total { fill: #8040e2; }

@@ -349,7 +349,7 @@ form {
         padding: 0.35rem 0.75rem;
         border: none;
         border-radius: 6px;
-        background: var(--ciervo-gold, #914dff);
+        background: var(--trans-accent, #914dff);
         color: #111;
         font-weight: 600;
         cursor: pointer;
@@ -535,11 +535,11 @@ input:checked+.slider:before {
     --ciervo-bg: #050505;
     --ciervo-surface: #0D0D0D;
     --ciervo-surface-elevated: #141414;
-    --ciervo-gold: #914dff;
-    --ciervo-gold-soft: #e8d0ff;
+    --trans-accent: #914dff;
+    --trans-accent-soft: #e8d0ff;
     --ciervo-text-primary: #f7f3ff;
     --ciervo-text-muted: #B8B8B8;
-    --ciervo-border-gold: rgba(155, 74, 248, 0.25);
+    --trans-border-accent: rgba(155, 74, 248, 0.25);
     --ciervo-error: #EF4444;
     --ciervo-success: #22C55E;
     --ciervo-warning: #914dff;
@@ -553,7 +553,7 @@ input:checked+.slider:before {
     /* legacy aliases to avoid breaking old styles */
     --app-container: var(--ciervo-bg);
     --secondaryColor: var(--ciervo-surface);
-    --primaryColor: var(--ciervo-gold);
+    --primaryColor: var(--trans-accent);
     --main-color: var(--ciervo-text-primary);
     --errorColor: var(--ciervo-error);
     --success: var(--ciervo-success);
@@ -566,7 +566,7 @@ input:checked+.slider:before {
     min-width: 1.4rem;
     padding: 0.1rem 0.45rem;
     border-radius: 999px;
-    background: var(--ciervo-gold);
+    background: var(--trans-accent);
     color: #090909;
     font-size: 0.72rem;
     font-weight: 800;
@@ -601,7 +601,7 @@ input,
 select,
 textarea {
     background: var(--ciervo-surface-elevated);
-    border: 1px solid var(--ciervo-border-gold);
+    border: 1px solid var(--trans-border-accent);
     color: var(--ciervo-text-primary);
     border-radius: var(--ciervo-radius);
     min-height: 44px;
@@ -612,14 +612,14 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-    border-color: var(--ciervo-gold);
+    border-color: var(--trans-accent);
     box-shadow: 0 0 0 3px rgba(145, 77, 255, 0.2);
 }
 
 button {
-    background: linear-gradient(135deg, var(--ciervo-gold), var(--ciervo-gold-soft));
+    background: linear-gradient(135deg, var(--trans-accent), var(--trans-accent-soft));
     color: #111111;
-    border: 1px solid var(--ciervo-gold);
+    border: 1px solid var(--trans-accent);
     border-radius: var(--ciervo-radius);
     font-weight: 700;
     min-height: 44px;
@@ -665,8 +665,8 @@ body.ciervo-admin-route .file {
     padding: 0 1rem;
     margin: 0;
     border-radius: var(--ciervo-control-radius);
-    border: 1px solid var(--ciervo-gold);
-    background: linear-gradient(135deg, var(--ciervo-gold), var(--ciervo-gold-soft));
+    border: 1px solid var(--trans-accent);
+    background: linear-gradient(135deg, var(--trans-accent), var(--trans-accent-soft));
     color: #0b0b0b;
     font: 800 0.92rem "DM Sans", sans-serif;
     line-height: 1;
@@ -703,8 +703,8 @@ body.ciervo-admin-route .ghost-btn,
 body.ciervo-admin-route .secondary-btn,
 body.ciervo-admin-route a.button.ghost-btn {
     background: transparent;
-    color: var(--ciervo-gold-soft);
-    border-color: var(--ciervo-gold);
+    color: var(--trans-accent-soft);
+    border-color: var(--trans-accent);
 }
 
 body.ciervo-admin-route .ghost-btn:hover,
@@ -891,8 +891,8 @@ body.ciervo-admin-route .inline-check input[type="checkbox"]::after {
 }
 
 body.ciervo-admin-route .inline-check input[type="checkbox"]:checked {
-    background: var(--ciervo-gold-soft);
-    border-color: var(--ciervo-gold-soft);
+    background: var(--trans-accent-soft);
+    border-color: var(--trans-accent-soft);
 }
 
 body.ciervo-admin-route .inline-check input[type="checkbox"]:checked::after {
@@ -975,14 +975,14 @@ body.ciervo-admin-route .admin-table td {
 
 body.ciervo-admin-route .table-wrap th,
 body.ciervo-admin-route .admin-table th {
-    color: var(--ciervo-gold-soft);
+    color: var(--trans-accent-soft);
     font-size: 0.78rem;
     letter-spacing: 0.02em;
 }
 
 .admin-card {
     background: linear-gradient(180deg, #151515, #0f0f0f);
-    border: 1px solid var(--ciervo-border-gold);
+    border: 1px solid var(--trans-border-accent);
     border-radius: var(--ciervo-radius);
     padding: var(--ciervo-space-lg);
     box-shadow: 0 14px 24px rgba(0, 0, 0, 0.35);
@@ -1013,16 +1013,16 @@ body.ciervo-admin-route .admin-table th {
     font-weight: 700;
     padding: 0.25rem 0.6rem;
     border-radius: 999px;
-    border: 1px solid var(--ciervo-border-gold);
+    border: 1px solid var(--trans-border-accent);
     background: rgba(145, 77, 255, 0.12);
-    color: var(--ciervo-gold-soft);
+    color: var(--trans-accent-soft);
 }
 
 .admin-empty-state {
     text-align: center;
     margin-top: var(--ciervo-space-md);
     padding: 2.5rem 1rem;
-    border: 1px dashed var(--ciervo-border-gold);
+    border: 1px dashed var(--trans-border-accent);
     border-radius: var(--ciervo-radius);
     color: var(--ciervo-text-muted);
 }
@@ -1082,9 +1082,9 @@ body.ciervo-admin-route .admin-table th {
     padding: 0 0.95rem;
     box-sizing: border-box;
     border-radius: var(--ciervo-radius);
-    border: 1px solid var(--ciervo-gold);
+    border: 1px solid var(--trans-accent);
     background: transparent;
-    color: var(--ciervo-gold-soft);
+    color: var(--trans-accent-soft);
     line-height: 1;
     white-space: nowrap;
     text-decoration: none;
@@ -1126,7 +1126,7 @@ body.ciervo-admin-route .admin-table th {
 }
 
 .admin-table th {
-    color: var(--ciervo-gold-soft);
+    color: var(--trans-accent-soft);
     font-size: 0.78rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1322,8 +1322,8 @@ body.admin-sidebar-open {
     height: 3rem;
     border-radius: 50%;
     border: 1px solid rgba(145, 77, 255, 0.18);
-    border-top-color: var(--ciervo-gold);
-    border-right-color: var(--ciervo-gold-soft);
+    border-top-color: var(--trans-accent);
+    border-right-color: var(--trans-accent-soft);
     animation: ciervo-spin 0.95s linear infinite;
     box-shadow: 0 0 20px rgba(145, 77, 255, 0.12);
 }
@@ -1334,7 +1334,7 @@ body.admin-sidebar-open {
     inset: 0.58rem;
     border-radius: 50%;
     background: linear-gradient(180deg, #151515, #050505);
-    border: 1px solid var(--ciervo-border-gold);
+    border: 1px solid var(--trans-border-accent);
 }
 
 .admin-loader::after {
@@ -1345,7 +1345,7 @@ body.admin-sidebar-open {
     width: 1.15rem;
     height: 1.15rem;
     transform: translate(-50%, -50%);
-    background: var(--ciervo-gold-soft);
+    background: var(--trans-accent-soft);
     clip-path: polygon(50% 0, 64% 32%, 100% 15%, 76% 48%, 86% 100%, 50% 70%, 14% 100%, 24% 48%, 0 15%, 36% 32%);
     filter: drop-shadow(0 0 6px rgba(206, 175, 255, 0.35));
 }

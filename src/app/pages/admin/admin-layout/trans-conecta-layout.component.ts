@@ -19,11 +19,11 @@ import { AdminAuthService } from '../../../core/admin-api/admin-auth.service';
   styles: `
     :host { display: block; min-height: 100dvh; background: var(--ciervo-bg); }
     header, main, footer { width: min(100% - 2rem, 70rem); margin-inline: auto; }
-    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--ciervo-border-gold); }
-    .brand { display: flex; align-items: center; gap: .75rem; color: var(--ciervo-gold-soft); font-weight: 700; }
+    header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding-block: 1rem; border-bottom: 1px solid var(--trans-border-accent); }
+    .brand { display: flex; align-items: center; gap: .75rem; color: var(--trans-accent-soft); font-weight: 700; }
     img { width: 3rem; height: 3rem; border-radius: .5rem; object-fit: contain; }
     main { padding-block: 2rem; }
-    footer { color: var(--ciervo-text-muted); padding-block: 1rem; border-top: 1px solid var(--ciervo-border-gold); }
+    footer { color: var(--ciervo-text-muted); padding-block: 1rem; border-top: 1px solid var(--trans-border-accent); }
   `,
 })
 export class TransConectaLayoutComponent {

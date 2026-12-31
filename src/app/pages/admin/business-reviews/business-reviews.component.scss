@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   font-weight: 700;
@@ -36,7 +36,7 @@
 
 .summary-stats strong {
   font-size: 1.75rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .filters {
@@ -57,7 +57,7 @@ tr.selected {
 }
 
 .stars {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   letter-spacing: 0.05em;
 }
 

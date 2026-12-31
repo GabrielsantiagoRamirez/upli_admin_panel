@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   font-weight: 700;
@@ -25,8 +25,8 @@
 }
 
 .tab-bar button.active {
-  border-color: var(--ciervo-gold-soft);
-  color: var(--ciervo-gold-soft);
+  border-color: var(--trans-accent-soft);
+  color: var(--trans-accent-soft);
   background: rgba(145, 77, 255, 0.1);
 }
 
@@ -57,7 +57,7 @@
 }
 
 .stats-grid strong {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 1.35rem;
 }
 

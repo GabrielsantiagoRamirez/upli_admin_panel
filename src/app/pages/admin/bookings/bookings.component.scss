@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   font-weight: 700;
@@ -55,12 +55,12 @@ td {
 
 .ghost-btn {
   background: transparent;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:.8rem; margin:1rem 0; }
 .form-grid label { display:grid; gap:.35rem; }
 .form-grid .wide { grid-column:1/-1; }
-.link-btn { width:auto; padding:0; background:transparent; color:var(--ciervo-gold-soft); text-decoration:underline; }
+.link-btn { width:auto; padding:0; background:transparent; color:var(--trans-accent-soft); text-decoration:underline; }
 
 @media (max-width: 640px) {
   .filters input,

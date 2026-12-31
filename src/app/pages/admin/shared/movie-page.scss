@@ -18,7 +18,7 @@ table { width: 100%; border-collapse: collapse; }
 th, td { padding: .7rem; border-bottom: 1px solid #2c3848; text-align: left; }
 .error, .notice { padding: .9rem; border-radius: 8px; }
 .error { color: #ffdce0; background: #672832; }
-.notice { color: var(--ciervo-gold-soft, #914dff); background: rgba(145, 77, 255, 0.12); border: 1px solid rgba(145, 77, 255, 0.28); }
+.notice { color: var(--trans-accent-soft, #914dff); background: rgba(145, 77, 255, 0.12); border: 1px solid rgba(145, 77, 255, 0.28); }
 .empty { color: #9cabbc; }
 .pager { justify-content: center; margin-top: 1rem; }
 @media (max-width: 640px) {

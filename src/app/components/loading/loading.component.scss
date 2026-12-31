@@ -23,7 +23,7 @@
   justify-items: center;
   gap: 0.85rem;
   width: min(520px, calc(100vw - 2rem));
-  color: var(--ciervo-gold-soft, #e8d0ff);
+  color: var(--trans-accent-soft, #e8d0ff);
 }
 
 .logo-frame {
@@ -68,7 +68,7 @@
 
 .ciervo-loader p {
   margin: 0;
-  color: var(--ciervo-gold-soft, #e8d0ff);
+  color: var(--trans-accent-soft, #e8d0ff);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.22em;

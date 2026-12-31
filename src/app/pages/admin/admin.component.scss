@@ -11,7 +11,7 @@
 }
 
 .kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   font-size: 0.75rem;
   letter-spacing: 0.14em;
   font-weight: 700;
@@ -37,7 +37,7 @@ h1 {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   background: rgba(145, 77, 255, 0.12);
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -108,7 +108,7 @@ h1 {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: var(--ciervo-gold-soft);
+  background: var(--trans-accent-soft);
   color: #111;
   font-weight: 800;
   font-size: 0.82rem;
@@ -121,7 +121,7 @@ h1 {
 .metric h3 {
   margin: 0.2rem 0;
   font-size: 1.75rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .table-wrap {
@@ -163,11 +163,11 @@ h1 {
 .usage-bar span {
   display: block;
   height: 100%;
-  background: var(--ciervo-gold-soft, #914dff);
+  background: var(--trans-accent-soft, #914dff);
 }
 
 .inline-link {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 600;
 }
 
@@ -243,7 +243,7 @@ h1 {
 
 .report-card h4 {
   margin: 0;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .report-card dl {

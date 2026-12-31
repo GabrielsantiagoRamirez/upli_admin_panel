@@ -7,7 +7,7 @@
 
 .dashboard-link {
   width: fit-content;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 800;
 }
 
@@ -19,7 +19,7 @@
 
 .form-section h4 {
   margin: 0 0 0.65rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 0.95rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -58,7 +58,7 @@
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--ciervo-gold, #914dff);
+  accent-color: var(--trans-accent, #914dff);
   flex-shrink: 0;
 }
 
@@ -66,7 +66,7 @@
   display: grid;
   gap: 0.3rem;
   font-size: 0.82rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .form-grid > label.wide {
@@ -215,7 +215,7 @@
 }
 
 .stats-grid strong {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 1.35rem;
 }
 
@@ -225,7 +225,7 @@
   padding: 0.1rem 0.4rem;
   border-radius: 999px;
   border: 1px solid rgba(145, 77, 255, 0.35);
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 0.72rem;
   font-weight: 800;
 }

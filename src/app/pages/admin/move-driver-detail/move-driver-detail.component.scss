@@ -7,7 +7,7 @@
 
 .eyebrow {
   margin: 0 0 .25rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: .78rem;
   font-weight: 800;
   letter-spacing: .08em;
@@ -33,7 +33,7 @@
   gap: .4rem;
   overflow-x: auto;
   padding: .45rem;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
   background: rgba(255, 255, 255, .04);
 
@@ -45,7 +45,7 @@
   }
 
   button.active {
-    border-color: var(--ciervo-gold-soft);
+    border-color: var(--trans-accent-soft);
     background: rgba(145, 77, 255, .14);
   }
 }
@@ -65,7 +65,7 @@
 .stage-card,
 .legacy-operation {
   padding: 1rem;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
 }
 
@@ -119,7 +119,7 @@ textarea {
   display: grid;
   gap: .8rem;
   padding: 1rem;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
 }
 

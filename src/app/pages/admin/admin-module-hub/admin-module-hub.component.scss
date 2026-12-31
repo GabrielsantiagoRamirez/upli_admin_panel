@@ -21,14 +21,14 @@
 
 .kicker {
   margin: 0 0 0.35rem;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.13em;
 }
 
 .back-link {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   text-decoration: none;
   font-weight: 700;
   white-space: nowrap;
@@ -77,7 +77,7 @@
 }
 
 .error-state a {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 @media (max-width: 650px) {

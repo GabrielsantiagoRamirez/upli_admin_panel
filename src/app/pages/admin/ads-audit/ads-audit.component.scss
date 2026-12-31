@@ -1,8 +1,8 @@
 :host { display: block; }
 
 .auto-note {
-  color: var(--ciervo-gold-soft);
-  border-left: 3px solid var(--ciervo-gold);
+  color: var(--trans-accent-soft);
+  border-left: 3px solid var(--trans-accent);
   padding-left: 0.75rem;
 }
 
@@ -18,12 +18,12 @@
   border: 1px solid rgba(145, 77, 255, 0.25);
   border-radius: 10px;
   background: #0d0d0d;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   cursor: pointer;
 }
 
 .tabs button.active {
-  background: var(--ciervo-gold);
+  background: var(--trans-accent);
   color: #090909;
 }
 

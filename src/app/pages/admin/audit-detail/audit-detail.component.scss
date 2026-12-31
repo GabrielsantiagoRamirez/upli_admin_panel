@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   font-weight: 700;
@@ -18,7 +18,7 @@
 }
 
 .readonly-summary span {
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: 8px;
   color: var(--ciervo-text-muted);
   font-size: 0.82rem;

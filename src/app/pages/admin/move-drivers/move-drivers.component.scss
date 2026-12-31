@@ -4,7 +4,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 0.8rem;
 }
 
@@ -24,9 +24,9 @@
   cursor: pointer;
 
   &.active {
-    border-color: var(--ciervo-gold);
+    border-color: var(--trans-accent);
     background: rgba(145, 77, 255, 0.18);
-    color: var(--ciervo-gold-soft);
+    color: var(--trans-accent-soft);
   }
 }
 
@@ -58,7 +58,7 @@
 
 progress {
   width: 7rem;
-  accent-color: var(--ciervo-gold);
+  accent-color: var(--trans-accent);
 }
 
 @keyframes skeleton-pulse {

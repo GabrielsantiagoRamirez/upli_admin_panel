@@ -12,7 +12,7 @@
 .auth-card {
   width: min(640px, 100%);
   background: linear-gradient(180deg, #171717 0%, #101010 100%);
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
   padding: clamp(1.5rem, 4vw, 2.25rem);
   box-shadow: 0 20px 36px rgba(0, 0, 0, 0.38);
@@ -30,14 +30,14 @@
   height: 60px;
   object-fit: cover;
   border-radius: var(--ciervo-radius);
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
 }
 
 .brand {
   margin: 0;
   font-size: 0.82rem;
   letter-spacing: 0.18em;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   font-weight: 700;
 }
 
@@ -59,7 +59,7 @@ h2 {
 }
 
 .credentials-note strong {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 form {
@@ -90,7 +90,7 @@ button {
 .forgot-link {
   display: block;
   margin-top: 0.15rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   text-align: right;
   font-size: 0.95rem;
   font-weight: 700;
@@ -100,13 +100,13 @@ button {
 .forgot-link:hover,
 .forgot-link:focus-visible {
   text-decoration: underline;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
 }
 
 .register-link {
   display: block;
   margin-top: 1rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   text-align: center;
   font-weight: 800;
 }
@@ -129,13 +129,13 @@ button {
   border-radius: 999px;
   background: transparent;
   border: 1px solid transparent;
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   box-shadow: none;
 }
 
 .password-toggle:hover,
 .password-toggle:focus-visible {
-  border-color: var(--ciervo-border-gold);
+  border-color: var(--trans-border-accent);
   background: rgba(145, 77, 255, 0.12);
 }
 

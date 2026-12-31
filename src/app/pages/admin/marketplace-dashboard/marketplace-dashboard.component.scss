@@ -13,7 +13,7 @@
 }
 
 .hero-actions a {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 800;
 }
 
@@ -21,7 +21,7 @@
   display: grid;
   gap: 0.35rem;
   max-width: 420px;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 0.82rem;
 }
 
@@ -61,7 +61,7 @@
 .identity-meta .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.86rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .identity-qr {
@@ -97,7 +97,7 @@
 
 .stats-grid strong,
 .peak-list strong {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 1.3rem;
 }
 

@@ -11,7 +11,7 @@
 }
 
 .section-label {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.76rem;
   font-weight: 700;
@@ -97,7 +97,7 @@ h2 {
 
 .filter-group input[type='checkbox'],
 .schedule-builder input[type='checkbox'] {
-  accent-color: var(--ciervo-gold);
+  accent-color: var(--trans-accent);
 }
 
 .filter-group input.invalid,
@@ -195,7 +195,7 @@ h2 {
   align-items: center;
   gap: 0.6rem;
   padding: 0.7rem;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
   background: rgba(255, 255, 255, 0.025);
 }
@@ -229,7 +229,7 @@ h2 {
   display: grid;
   gap: 0.75rem;
   padding: 0.85rem;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: var(--ciervo-radius);
   background: linear-gradient(180deg, rgba(145, 77, 255, 0.08), rgba(255, 255, 255, 0.02));
 }
@@ -279,7 +279,7 @@ h2 {
 
 .advanced-location summary {
   cursor: pointer;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 700;
 }
 
@@ -347,7 +347,7 @@ h2 {
 
 .marketplace-identity h4 {
   margin: 0 0 0.35rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .marketplace-identity p {
@@ -375,8 +375,8 @@ h2 {
 
 .admin-badge.bucket,
 .bucket-badge {
-  color: var(--ciervo-gold);
-  border-color: var(--ciervo-border-gold);
+  color: var(--trans-accent);
+  border-color: var(--trans-border-accent);
   background: rgba(145, 77, 255, 0.08);
 }
 
@@ -385,7 +385,7 @@ h2 {
   align-items: center;
   margin-top: 0.35rem;
   width: fit-content;
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   border-radius: 999px;
   padding: 0.2rem 0.65rem;
   font-size: 0.72rem;
@@ -412,7 +412,7 @@ h2 {
   width: 18px;
   height: 18px;
   margin: 0;
-  accent-color: var(--ciervo-gold);
+  accent-color: var(--trans-accent);
 }
 
 .amenity-chips {
@@ -488,7 +488,7 @@ h2 {
 
 .card-image {
   border-radius: var(--ciervo-radius);
-  border: 1px solid var(--ciervo-border-gold);
+  border: 1px solid var(--trans-border-accent);
   object-fit: cover;
 }
 
@@ -537,7 +537,7 @@ h2 {
 
 .ghost-btn {
   background: transparent;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .status {
@@ -578,13 +578,13 @@ h2 {
   border-radius: 999px;
   background: transparent;
   border: 1px solid transparent;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   box-shadow: none;
 }
 
 .password-toggle:hover,
 .password-toggle:focus-visible {
-  border-color: var(--ciervo-border-gold);
+  border-color: var(--trans-border-accent);
   background: rgba(145, 77, 255, 0.12);
 }
 

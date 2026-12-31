@@ -19,7 +19,7 @@ import { resolveAdminHubBack } from '../../pages/admin/admin-module-hub/admin-hu
       gap: 0.35rem;
       margin-bottom: 0.65rem;
       padding: 0.35rem 0;
-      color: var(--ciervo-gold-soft);
+      color: var(--trans-accent-soft);
       font-size: 0.88rem;
       font-weight: 600;
       text-decoration: none;

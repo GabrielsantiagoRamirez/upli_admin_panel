@@ -4,7 +4,7 @@
 }
 
 .module-kicker {
-  color: var(--ciervo-gold);
+  color: var(--trans-accent);
   letter-spacing: 0.12em;
   font-size: 0.75rem;
   font-weight: 700;
@@ -25,7 +25,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 700;
 }
 
@@ -76,9 +76,9 @@
 }
 
 .permission-chip.selected {
-  background: var(--ciervo-gold);
+  background: var(--trans-accent);
   color: #080808;
-  border-color: var(--ciervo-gold);
+  border-color: var(--trans-accent);
 }
 
 .selected-permissions {
@@ -89,7 +89,7 @@
 .selected-permissions span {
   border-radius: 7px;
   background: rgba(206, 175, 255, 0.12);
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   padding: 0.25rem 0.65rem;
   font-size: 0.78rem;
   font-weight: 700;

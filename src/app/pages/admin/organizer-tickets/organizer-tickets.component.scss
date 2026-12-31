@@ -7,7 +7,7 @@
 
 .dashboard-link {
   width: fit-content;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-weight: 800;
 }
 
@@ -22,7 +22,7 @@
   display: grid;
   gap: 0.3rem;
   font-size: 0.82rem;
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
 }
 
 .form-grid > label.wide {
@@ -44,7 +44,7 @@
 .check input[type='checkbox'] {
   width: 14px;
   height: 14px;
-  accent-color: var(--ciervo-gold, #914dff);
+  accent-color: var(--trans-accent, #914dff);
 }
 
 .stats-grid {
@@ -68,7 +68,7 @@
 }
 
 .stats-grid strong {
-  color: var(--ciervo-gold-soft);
+  color: var(--trans-accent-soft);
   font-size: 1.25rem;
 }
 
