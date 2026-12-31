@@ -45,7 +45,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 236, 166, 0.14) 50%, transparent 65%);
+  background: linear-gradient(115deg, transparent 35%, rgba(232, 208, 255, 0.14) 50%, transparent 65%);
   transform: translateX(-125%);
   animation: ciervo-logo-sheen 2.1s ease-in-out infinite;
 }
@@ -76,7 +76,7 @@
 }
 
 .ciervo-loader small {
-  color: rgba(245, 215, 122, 0.72);
+  color: rgba(232, 208, 255, 0.72);
   font-size: 0.82rem;
   letter-spacing: 0.02em;
 }

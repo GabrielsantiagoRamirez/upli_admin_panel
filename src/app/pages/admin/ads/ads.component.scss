@@ -32,9 +32,9 @@
 }
 
 .gold-btn {
-  background: linear-gradient(135deg, #d4af37, #f5d77a);
+  background: linear-gradient(135deg, #914dff, #e8d0ff);
   color: #090909;
-  border-color: #d4af37;
+  border-color: #914dff;
 }
 
 .quote-breakdown {
@@ -42,9 +42,9 @@
   gap: 0.45rem;
   margin: 1rem 0;
   padding: 1rem;
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(145, 77, 255, 0.25);
   border-radius: 12px;
-  background: rgba(212, 175, 55, 0.05);
+  background: rgba(145, 77, 255, 0.05);
 }
 
 .quote-row {
@@ -57,12 +57,12 @@
 .quote-row.total {
   margin-top: 0.35rem;
   padding-top: 0.55rem;
-  border-top: 1px solid rgba(212, 175, 55, 0.2);
+  border-top: 1px solid rgba(145, 77, 255, 0.2);
   color: var(--ciervo-gold-soft);
   font-weight: 800;
 }
 
 .admin-badge.status-ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-.admin-badge.status-pending { border-color: rgba(212, 175, 55, 0.45); color: #f5d77a; }
+.admin-badge.status-pending { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
 .admin-badge.status-muted { border-color: rgba(184, 184, 184, 0.35); color: #d4d4d4; }
 .admin-badge.status-error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }

@@ -60,7 +60,7 @@ import { PrivateMediaDirective } from '../../../shared/private-media/private-med
     </section>
   `,
   styles: [`
-    .module-page{display:grid;gap:1rem}.module-kicker{color:var(--ciervo-gold);letter-spacing:.12em;font-size:.75rem;font-weight:800;margin:0 0 .35rem}.profile-grid{display:grid;gap:1rem}.logo-preview{display:flex;align-items:center;gap:1rem}.logo-preview img{width:82px;height:82px;border:1px solid rgba(212,175,55,.35);border-radius:12px;background:#050505;object-fit:cover}.logo-preview h2,.logo-preview p,.admin-note{margin:0}.admin-note{color:var(--ciervo-text-muted);font-size:.9rem;margin-top:.5rem}
+    .module-page{display:grid;gap:1rem}.module-kicker{color:var(--ciervo-gold);letter-spacing:.12em;font-size:.75rem;font-weight:800;margin:0 0 .35rem}.profile-grid{display:grid;gap:1rem}.logo-preview{display:flex;align-items:center;gap:1rem}.logo-preview img{width:82px;height:82px;border:1px solid rgba(145, 77, 255,.35);border-radius:12px;background:#050505;object-fit:cover}.logo-preview h2,.logo-preview p,.admin-note{margin:0}.admin-note{color:var(--ciervo-text-muted);font-size:.9rem;margin-top:.5rem}
   `],
 })
 export class AdminProfileComponent implements OnInit {

@@ -37,8 +37,8 @@ import { AlertService } from '../../services/alert.service';
     </section>
   `,
   styles: [`
-    .share-contacts { display: grid; gap: .65rem; margin-top: .75rem; padding: .85rem; border: 1px solid rgba(212,175,55,.28); border-radius: 12px; background: rgba(0,0,0,.18); }
-    h4 { margin: 0; color: var(--ciervo-gold-soft, #f5d77a); font-size: .92rem; }
+    .share-contacts { display: grid; gap: .65rem; margin-top: .75rem; padding: .85rem; border: 1px solid rgba(145, 77, 255,.28); border-radius: 12px; background: rgba(0,0,0,.18); }
+    h4 { margin: 0; color: var(--ciervo-gold-soft, #e8d0ff); font-size: .92rem; }
     label { display: grid; gap: .35rem; font-size: .86rem; color: #bdb4a3; }
     select, button { width: 100%; }
     .muted { margin: 0; color: #bdb4a3; font-size: .86rem; }

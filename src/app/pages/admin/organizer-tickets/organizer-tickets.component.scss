@@ -34,7 +34,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.5rem;
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(145, 77, 255, 0.25);
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.2);
   color: var(--ciervo-text-muted);
@@ -44,7 +44,7 @@
 .check input[type='checkbox'] {
   width: 14px;
   height: 14px;
-  accent-color: var(--ciervo-gold, #d4af37);
+  accent-color: var(--ciervo-gold, #914dff);
 }
 
 .stats-grid {
@@ -56,9 +56,9 @@
 
 .stats-grid article {
   padding: 1rem;
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(145, 77, 255, 0.25);
   border-radius: 12px;
-  background: rgba(212, 175, 55, 0.05);
+  background: rgba(145, 77, 255, 0.05);
 }
 
 .stats-grid span {

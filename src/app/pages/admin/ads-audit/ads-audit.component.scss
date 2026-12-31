@@ -15,7 +15,7 @@
 .tabs button {
   min-height: 40px;
   padding: 0.5rem 1rem;
-  border: 1px solid rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(145, 77, 255, 0.25);
   border-radius: 10px;
   background: #0d0d0d;
   color: var(--ciervo-gold);
@@ -50,6 +50,6 @@ pre {
 }
 
 .admin-badge.status-ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
-.admin-badge.status-pending { border-color: rgba(212, 175, 55, 0.45); color: #f5d77a; }
+.admin-badge.status-pending { border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
 .admin-badge.status-muted { border-color: rgba(184, 184, 184, 0.35); color: #d4d4d4; }
 .admin-badge.status-error { border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }

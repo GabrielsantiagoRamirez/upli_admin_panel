@@ -12,7 +12,7 @@
 }
 
 .permission-picker {
-  border: 1px solid rgba(240, 200, 84, 0.32);
+  border: 1px solid rgba(206, 175, 255, 0.32);
   border-radius: var(--ciervo-radius);
   padding: 0.9rem;
   background: rgba(255, 255, 255, 0.02);
@@ -45,7 +45,7 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.7rem;
-  border: 1px solid rgba(240, 200, 84, 0.2);
+  border: 1px solid rgba(206, 175, 255, 0.2);
   border-radius: var(--ciervo-radius);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -65,7 +65,7 @@
 .permission-chip {
   min-height: 36px;
   border-radius: 8px;
-  border: 1px solid rgba(240, 200, 84, 0.42);
+  border: 1px solid rgba(206, 175, 255, 0.42);
   background: transparent;
   color: var(--ciervo-text-muted);
   padding: 0.45rem 0.85rem;
@@ -88,7 +88,7 @@
 
 .selected-permissions span {
   border-radius: 7px;
-  background: rgba(240, 200, 84, 0.12);
+  background: rgba(206, 175, 255, 0.12);
   color: var(--ciervo-gold-soft);
   padding: 0.25rem 0.65rem;
   font-size: 0.78rem;
@@ -106,7 +106,7 @@
   display: grid;
   gap: 0.25rem;
   padding: 0.85rem;
-  border: 1px solid rgba(240, 200, 84, 0.2);
+  border: 1px solid rgba(206, 175, 255, 0.2);
   border-radius: var(--ciervo-radius-sm);
   background: rgba(255, 255, 255, 0.025);
 }
