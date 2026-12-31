@@ -5,7 +5,7 @@
   align-items: start;
   padding: 28px 18px 42px;
   background:
-    radial-gradient(circle at 20% 0%, rgba(212, 175, 55, 0.12), transparent 34%),
+    radial-gradient(circle at 20% 0%, rgba(145, 77, 255, 0.12), transparent 34%),
     #080808;
   color: #f6f0df;
 }
@@ -15,7 +15,7 @@
   gap: 20px;
   width: min(100%, 760px);
   margin: 0 auto;
-  border: 1px solid rgba(212, 175, 55, 0.34);
+  border: 1px solid rgba(145, 77, 255, 0.34);
   border-radius: 14px;
   background: #121212;
   padding: clamp(22px, 4vw, 34px);
@@ -32,13 +32,13 @@
   width: 58px;
   height: 58px;
   object-fit: contain;
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(145, 77, 255, 0.18);
   background: #050505;
 }
 
 .brand {
   margin: 0;
-  color: #d4af37;
+  color: #914dff;
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.14em;
@@ -83,7 +83,7 @@ input,
 select {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid rgba(212, 175, 55, 0.34);
+  border: 1px solid rgba(145, 77, 255, 0.34);
   border-radius: 10px;
   background: #080808;
   color: #f6f0df;
@@ -94,8 +94,8 @@ select {
 
 input:focus,
 select:focus {
-  border-color: #f0cf68;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+  border-color: #ceafff;
+  box-shadow: 0 0 0 3px rgba(145, 77, 255, 0.14);
 }
 
 button {
@@ -103,7 +103,7 @@ button {
   min-width: min(100%, 280px);
   border: 0;
   border-radius: 10px;
-  background: #f0cf68;
+  background: #ceafff;
   color: #080808;
   padding: 13px 18px;
   font-weight: 900;
@@ -116,7 +116,7 @@ button:disabled {
 }
 
 a {
-  color: #f0cf68;
+  color: #ceafff;
   text-align: center;
   font-weight: 800;
 }

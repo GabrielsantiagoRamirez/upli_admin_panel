@@ -13,14 +13,14 @@
   border-radius: 12px;
   background: #ffffff;
   padding: 12px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
+  border: 1px solid rgba(145, 77, 255, 0.35);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
 }
 
 .placeholder {
   display: grid;
   place-items: center;
-  border: 1px dashed rgba(212, 175, 55, 0.4);
+  border: 1px dashed rgba(145, 77, 255, 0.4);
   border-radius: 12px;
   color: #bdb4a3;
   font-weight: 700;
@@ -49,8 +49,8 @@
   height: auto;
   min-height: 36px;
   padding: 0.4rem 0.75rem;
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(145, 77, 255, 0.45);
+  background: rgba(145, 77, 255, 0.12);
   color: #f7f0df;
   border-radius: 8px;
   cursor: pointer;
@@ -65,8 +65,8 @@
 
 .action:hover,
 .action:focus-visible {
-  border-color: rgba(212, 175, 55, 0.9);
-  background: rgba(212, 175, 55, 0.2);
+  border-color: rgba(145, 77, 255, 0.9);
+  background: rgba(145, 77, 255, 0.2);
 }
 
 .error {

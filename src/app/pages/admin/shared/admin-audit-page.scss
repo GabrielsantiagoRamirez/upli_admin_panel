@@ -80,7 +80,7 @@
   padding: 1rem;
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(212, 175, 55, 0.18);
+  border: 1px solid rgba(145, 77, 255, 0.18);
 }
 
 .stat-card span {
@@ -96,12 +96,12 @@
 }
 
 .stat-card.highlight {
-  border-color: rgba(212, 175, 55, 0.45);
-  background: rgba(212, 175, 55, 0.08);
+  border-color: rgba(145, 77, 255, 0.45);
+  background: rgba(145, 77, 255, 0.08);
 }
 
 .stat-card.highlight strong {
-  color: var(--ciervo-gold-soft, #e8c547);
+  color: var(--ciervo-gold-soft, #ceafff);
 }
 
 .section-head {

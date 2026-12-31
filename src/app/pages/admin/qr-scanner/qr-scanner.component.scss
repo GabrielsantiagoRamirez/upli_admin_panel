@@ -1,9 +1,9 @@
 :host {
   display: block;
-  --gold:#d4af37;
+  --gold:#914dff;
   --panel:#151411;
-  --soft:#1f1d18;
-  --border:rgba(212,175,55,.3);
+  --soft:#1c1823;
+  --border:rgba(145, 77, 255,.3);
   --text:#f7f0df;
   --muted:#bdb4a3;
 }
@@ -114,9 +114,9 @@
   place-items: center;
   width: 96px;
   height: 96px;
-  border: 2px solid #d4af37;
+  border: 2px solid #914dff;
   border-radius: 8px;
-  color: #d4af37;
+  color: #914dff;
   font-weight: 900;
   letter-spacing: .16em;
 }
@@ -180,7 +180,7 @@ a.link-btn.secondary {
 }
 
 button.redeem {
-  background: #9b7b35;
+  background: #6932bc;
 }
 
 button:disabled {
@@ -229,7 +229,7 @@ button:disabled {
 
 .status-pill {
   border-radius: 999px;
-  background: rgba(212,175,55,.16);
+  background: rgba(145, 77, 255,.16);
   color: var(--gold);
   padding: 5px 9px;
   font-size: .75rem;

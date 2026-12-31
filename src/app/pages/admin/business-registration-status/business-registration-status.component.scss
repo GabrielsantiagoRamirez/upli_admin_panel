@@ -19,16 +19,16 @@
 
 .status-grid span,
 .missing span {
-  border: 1px solid rgba(212, 175, 55, .18);
+  border: 1px solid rgba(145, 77, 255, .18);
   border-radius: 6px;
   background: rgba(0, 0, 0, .18);
   padding: .7rem;
 }
 
 .review-notes {
-  border-left: 3px solid #f0cf68;
+  border-left: 3px solid #ceafff;
   padding-left: .8rem;
-  color: #f0cf68;
+  color: #ceafff;
 }
 
 .owner-action-banner {
@@ -74,7 +74,7 @@
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  border: 1px solid rgba(212, 175, 55, .18);
+  border: 1px solid rgba(145, 77, 255, .18);
   border-radius: 6px;
   padding: .55rem .75rem;
   background: rgba(0, 0, 0, .18);
@@ -115,7 +115,7 @@
 }
 
 .steps .active {
-  background: #f0cf68;
+  background: #ceafff;
   color: #080808;
 }
 
@@ -155,7 +155,7 @@
 
 input,
 select {
-  border: 1px solid rgba(212, 175, 55, .26);
+  border: 1px solid rgba(145, 77, 255, .26);
   border-radius: 6px;
   background: #090909;
   color: var(--ciervo-text);
@@ -200,8 +200,8 @@ input:disabled {
 
 .password-toggle:hover,
 .password-toggle:focus-visible {
-  border-color: rgba(212, 175, 55, .35);
-  background: rgba(228, 190, 91, 0.12);
+  border-color: rgba(145, 77, 255, .35);
+  background: rgba(174, 122, 255, 0.12);
 }
 
 .eye-icon {
@@ -254,7 +254,7 @@ input[type='file'] {
 .document-upload-card {
   display: grid;
   gap: .65rem;
-  border: 1px solid rgba(212, 175, 55, .26);
+  border: 1px solid rgba(145, 77, 255, .26);
   border-radius: 8px;
   padding: .9rem;
   background: rgba(0, 0, 0, .18);
@@ -313,7 +313,7 @@ input[type='file'] {
 }
 
 .validation-panel {
-  border: 1px solid rgba(212, 175, 55, .26);
+  border: 1px solid rgba(145, 77, 255, .26);
   border-radius: 8px;
   padding: 1rem;
   margin-bottom: 1rem;
@@ -344,7 +344,7 @@ input[type='file'] {
   grid-template-columns: auto 1fr auto;
   gap: .65rem;
   align-items: center;
-  border: 1px solid rgba(212, 175, 55, .18);
+  border: 1px solid rgba(145, 77, 255, .18);
   border-radius: 6px;
   padding: .65rem .75rem;
 }
@@ -364,7 +364,7 @@ input[type='file'] {
 }
 
 .map-hint {
-  color: #f0cf68;
+  color: #ceafff;
 }
 
 .checks {
@@ -394,7 +394,7 @@ input[type='file'] {
 .map-panel {
   display: grid;
   gap: .7rem;
-  border: 1px solid rgba(212, 175, 55, .26);
+  border: 1px solid rgba(145, 77, 255, .26);
   border-radius: 6px;
   padding: .8rem;
 }
@@ -419,7 +419,7 @@ input[type='file'] {
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, .22);
+  border: 1px solid rgba(145, 77, 255, .22);
   border-radius: 6px;
   background: #090909;
 }
